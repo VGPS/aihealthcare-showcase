@@ -11,7 +11,11 @@
       "Bash(rm -rf .claude/worktrees/*)",
       "Write",
       "Edit",
-      "Read"
+      "Read",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(curl *)",
+      "Bash(sleep *)"
       ],
     "deny": [
       "Bash(rm -rf *)",

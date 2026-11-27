@@ -6,6 +6,7 @@ import com.wgblackmon.aihealthcare.domain.model.IncidentType;
 import com.wgblackmon.aihealthcare.domain.model.LiabilityIncident;
 import com.wgblackmon.aihealthcare.domain.port.outbound.LiabilityIncidentPort;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,11 +36,19 @@ import java.util.stream.Collectors;
 @RequestMapping("/liability")
 public class LiabilityController {
 
-    private final LiabilityIncidentPort port;
+    private static final String PAGE_DESCRIPTION =
+            "A longitudinal record of AI healthcare lawsuits, FDA enforcement actions, " +
+            "wrongful-death claims, and regulatory sanctions where AI systems are named in " +
+            "patient harm. Updated as new cases are filed.";
 
-    public LiabilityController(LiabilityIncidentPort port) {
+    private final LiabilityIncidentPort port;
+    private final String baseUrl;
+
+    public LiabilityController(LiabilityIncidentPort port,
+                                @Value("${aihealthcare.base-url}") String baseUrl) {
         log.debug("LiabilityController() | port={}", port.getClass().getSimpleName());
-        this.port = port;
+        this.port    = port;
+        this.baseUrl = baseUrl;
     }
 
     @GetMapping
@@ -70,10 +79,13 @@ public class LiabilityController {
                 Arrays.stream(IncidentStatus.values())
                       .filter(s -> s != IncidentStatus.PENDING_REVIEW)
                       .collect(Collectors.toList()));
-        model.addAttribute("activeType",     type);
-        model.addAttribute("activeHarmType", harmType);
-        model.addAttribute("activeStatus",   status);
-        model.addAttribute("sort",           sort);
+        model.addAttribute("activeType",        type);
+        model.addAttribute("activeHarmType",    harmType);
+        model.addAttribute("activeStatus",      status);
+        model.addAttribute("sort",              sort);
+        model.addAttribute("baseUrl",           baseUrl);
+        model.addAttribute("canonicalUrl",      baseUrl + "/liability");
+        model.addAttribute("pageDescription",   PAGE_DESCRIPTION);
 
         log.debug("registry() | return=liability-public, filtered={} of {}, sort={}", filtered.size(), all.size(), sort);
         return "liability-public";
