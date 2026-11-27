@@ -188,12 +188,15 @@ public class SeoController {
         addUrl(sb, "/developer", today);
         addUrl(sb, "/directory", today);
         addUrl(sb, "/wiki", today);
+        addUrl(sb, "/wiki/contradictions", today);
         addUrl(sb, "/legislation", today);
+        addUrl(sb, "/liability", today);
+        addUrl(sb, "/claims/methodology", today);
         addUrl(sb, "/insights/", today);
         addUrl(sb, "/privacy", today);
         sb.append("</urlset>\n");
         String result = sb.toString();
-        log.debug("sitemapPages() | return=sitemap with 9 static pages");
+        log.debug("sitemapPages() | return=sitemap with 11 static pages");
         return result;
     }
 

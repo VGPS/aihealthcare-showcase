@@ -5,6 +5,7 @@ import com.wgblackmon.aihealthcare.domain.model.ClaimVerdict;
 import com.wgblackmon.aihealthcare.domain.model.FrontierClaim;
 import com.wgblackmon.aihealthcare.domain.port.inbound.TrackFrontierClaimsUseCase;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,10 +42,18 @@ public class ClaimsMethodologyController {
             DateTimeFormatter.ofPattern("MMMM d, yyyy")
                              .withZone(ZoneId.of("America/Chicago"));
 
-    private final TrackFrontierClaimsUseCase claimsUseCase;
+    private static final String PAGE_DESCRIPTION =
+            "How the BigSkyLabs Frontier AI Claim Tracker rates vendor claims — verdict " +
+            "definitions, detection methodology, and live statistics on AI healthcare vendor " +
+            "marketing assertions from Anthropic, Microsoft, OpenAI, and others.";
 
-    public ClaimsMethodologyController(TrackFrontierClaimsUseCase claimsUseCase) {
+    private final TrackFrontierClaimsUseCase claimsUseCase;
+    private final String baseUrl;
+
+    public ClaimsMethodologyController(TrackFrontierClaimsUseCase claimsUseCase,
+                                       @Value("${aihealthcare.base-url}") String baseUrl) {
         this.claimsUseCase = claimsUseCase;
+        this.baseUrl       = baseUrl;
     }
 
     @GetMapping
@@ -92,8 +101,11 @@ public class ClaimsMethodologyController {
         model.addAttribute("total", all.size());
         model.addAttribute("companyCount", companyCount);
         model.addAttribute("trackingSince", trackingSince);
-        model.addAttribute("latestHype", latestHype.orElse(null));
-        model.addAttribute("activePage", "claimsMethodology");
+        model.addAttribute("latestHype",      latestHype.orElse(null));
+        model.addAttribute("activePage",      "claimsMethodology");
+        model.addAttribute("baseUrl",         baseUrl);
+        model.addAttribute("canonicalUrl",    baseUrl + "/claims/methodology");
+        model.addAttribute("pageDescription", PAGE_DESCRIPTION);
 
         log.debug("methodology() | return=view total={} verdictCounts={}", all.size(), verdictCounts);
         return "claims-methodology";
