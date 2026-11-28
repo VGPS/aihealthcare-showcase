@@ -99,8 +99,10 @@ Browse the AI Healthcare Company Directory (no login required):
 https://app.bigskylabs.ai/directory
 
 Data Provenance:
+
 STAT News — The market shouldn't decide which medical AI technologies survive
   (https://www.statnews.com/2026/11/23/ai-bubble-medical-artificial-intelligence-health/)
+  
 Healthcare Digital — Healthcare AI Bubble Bursting: 2026 Risks
   (https://www.healthcare.digital/single-post/healthcare-ai-bubble-bursting-2026-risks)
 
@@ -110,6 +112,8 @@ Healthcare Digital — Healthcare AI Bubble Bursting: 2026 Risks
 
 https://app.bigskylabs.ai/register
 https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+
 
 ===== EDITING NOTES (NOT FOR PASTING) =====
 Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter

@@ -62,14 +62,6 @@ https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
 
 https://app.bigskylabs.ai/register
 
-===== POSTING INSTRUCTIONS =====
-Post to 1–2 groups per sitting. Wait 5–10 minutes after publishing before pasting
-the First Comment. Do not paste both links as a single block — paste them as two
-separate lines so LinkedIn auto-linkifies both.
-
-===== STRATEGY NOTES =====
-Screenshot available: linkedin-posts/shots/company-directory.png
-Attach this as the post image to show the platform tracking these companies.
 
 Data Provenance:
 Oura/Counsel $625M — techcrunch.com/2026/11/10/oura-to-acquire-ai-native-primary-care-startup-counsel-health-for-625m/

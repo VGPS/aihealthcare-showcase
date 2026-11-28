@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -36,6 +37,8 @@ import java.util.stream.Collectors;
 @RequestMapping("/liability")
 public class LiabilityController {
 
+    private static final int ANONYMOUS_ROW_LIMIT = 10;
+
     private static final String PAGE_DESCRIPTION =
             "A longitudinal record of AI healthcare lawsuits, FDA enforcement actions, " +
             "wrongful-death claims, and regulatory sanctions where AI systems are named in " +
@@ -57,8 +60,10 @@ public class LiabilityController {
             @RequestParam(required = false) String harmType,
             @RequestParam(required = false) String status,
             @RequestParam(required = false, defaultValue = "dateDesc") String sort,
+            Principal principal,
             Model model) {
-        log.debug("registry() | type={}, harmType={}, status={}, sort={}", type, harmType, status, sort);
+        log.debug("registry() | type={}, harmType={}, status={}, sort={}, authenticated={}",
+                  type, harmType, status, sort, principal != null);
 
         List<LiabilityIncident> all = port.findAll().stream()
                 .filter(i -> i.status() != IncidentStatus.PENDING_REVIEW)
@@ -71,8 +76,16 @@ public class LiabilityController {
                 .sorted(sortComparator(sort))
                 .collect(Collectors.toList());
 
-        model.addAttribute("incidents",     filtered);
+        boolean anonymous = principal == null;
+        boolean capped = anonymous && filtered.size() > ANONYMOUS_ROW_LIMIT;
+        List<LiabilityIncident> displayed = capped
+                ? filtered.subList(0, ANONYMOUS_ROW_LIMIT)
+                : filtered;
+
+        model.addAttribute("incidents",     displayed);
         model.addAttribute("totalCount",    all.size());
+        model.addAttribute("capped",        capped);
+        model.addAttribute("hiddenCount",   filtered.size() - displayed.size());
         model.addAttribute("incidentTypes", IncidentType.values());
         model.addAttribute("harmTypes",     HarmType.values());
         model.addAttribute("statuses",
@@ -87,7 +100,7 @@ public class LiabilityController {
         model.addAttribute("canonicalUrl",      baseUrl + "/liability");
         model.addAttribute("pageDescription",   PAGE_DESCRIPTION);
 
-        log.debug("registry() | return=liability-public, filtered={} of {}, sort={}", filtered.size(), all.size(), sort);
+        log.debug("registry() | return=liability-public, displayed={} of {}, capped={}", displayed.size(), all.size(), capped);
         return "liability-public";
     }
 

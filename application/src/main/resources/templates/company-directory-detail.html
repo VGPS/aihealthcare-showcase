@@ -146,8 +146,8 @@
         </div>
     </div>
 
-    <!-- Signal Intelligence Panel -->
-    <div th:if="${sentiment != null}" class="bg-white rounded-lg border border-outline-variant shadow-sm p-5 mb-6">
+    <!-- Signal Intelligence Panel — authenticated users only -->
+    <div th:if="${sentiment != null}" sec:authorize="isAuthenticated()" class="bg-white rounded-lg border border-outline-variant shadow-sm p-5 mb-6">
         <h3 class="font-display font-semibold text-base text-on-surface mb-3">Market Intelligence Signals</h3>
         <div class="flex flex-wrap items-start gap-6 mb-3">
             <div>

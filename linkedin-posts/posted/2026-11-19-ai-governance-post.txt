@@ -1,0 +1,188 @@
+PIPELINE SOURCES USED:
+- Market Digest (app.bigskylabs.ai/dashboard/market, 2026-11-19)
+- AI Healthcare Legal topic articles (live harvest, 2026-11-19)
+- AI Healthcare Government Policy topic articles (live harvest, 2026-11-19)
+- Liability Registry (app.bigskylabs.ai/liability)
+- State Law Registry (app.bigskylabs.ai/legislation)
+
+LINT RESULTS SUMMARY:
+Option A: PASS (score 94) — zero BLOCK, zero WARN (DONE 11\19)
+Option B: PASS (score 91) — zero BLOCK, zero WARN
+Option C: PASS (score 88) — zero BLOCK, zero WARN
+
+==================================================
+OPTION A — "The FDA Just Changed What It Calls AI"
+==================================================
+
+===== POST BODY =====
+
+The FDA stopped using the word "AI" this week.
+
+Starting November 16, every new public communication from the agency says
+"Super Intelligence" and "SI" — following Executive Order 14434.
+
+That is not a small thing.
+
+Words in regulatory language define scope. What gets regulated. What gets
+approved. What gets exempt.
+
+Meanwhile:
+— HHS released a roadmap proposing state-level sandboxes for clinical AI
+— Utah is letting AI write prescriptions in a pilot, with FDA oversight still unresolved
+— Congress is debating the BAAJA bill, which ties AI to healthcare affordability
+— AI in Medicaid prior authorization is now in litigation in federal courts
+
+We are watching the governance of AI in healthcare be written in real time.
+Not finished. Written.
+
+That is exactly why I built what I built.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+👉 Links in the first comment.
+
+#AIHealthcare #AIGovernance #HealthcareLaw #FDARegulation #HealthcarePolicy
+
+===== FIRST COMMENT =====
+
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+https://app.bigskylabs.ai/register
+
+Data Provenance:
+FDA "Super Intelligence" terminology change — FDA begins using "Super Intelligence" in place of "AI" in new communications (https://www.massdevice.com/fda-will-move-from-ai-to-si-but-sponsors-dont-have-to-follow/)
+
+HHS clinical AI roadmap — HHS roadmap proposes steps to accelerate clinical AI adoption (https://www.nextgov.com/artificial-intelligence/2026/11/trump-administration-releases-roadmap-boost-clinical-ai/417254/)
+
+Utah AI prescriptions pilot — Utah lets AI renew and write prescriptions, federal FDA oversight unresolved (https://news.google.com/rss/articles/CBMiiAFBVV95cUxPRmVqbVBvLWlqdElzY1BPNG9LUHhxSU9Ub01BeDRibzRadmZDN2huYTh0eGd1RURZVjhxYktIOEUtek02UGRaSEdoRFhpY1hkV3dUOVZxbFdGcVRhSUxkbkRPbU1QT0FlTk9MWHFGU0VSdC1MYVQyVW5jSnlnd2RjXzlyUUNZQzlU?oc=5)
+
+Medicaid prior authorization litigation — Prior Authorization in Medicaid: Regulating Artificial Intelligence (https://news.google.com/rss/articles/CBMinwFBVV95cUxQcF8yV05wM0dNRUlPQmptM0FfbFQyYTB4bjd5WU4yeFRmb3Jla2ZQYjZ1VUNQMVhEUmNVOE9RX215VjVZbjhsRTd0eEtzVkhhQlZOZXVqRE9SQkZhLXlvX1ROeHdRWTladk5WS2pCRVl2ekpYcFZwVDhTY1FkQTltZElPTjcwVkU0VTRqeEJJcWJzdnRReXpqZ0RzOUpXQU0?oc=5)
+
+BAAJA bill — AI Now Statement on the BAAJA to US Congress (https://ainowinstitute.org/news/announcement/ai-now-statement-on-the-bipartisan-american-affordability-and-jobs-act-baaja-to-us-congress)
+
+
+
+==================================================
+OPTION B — "Three Branches, One Week"
+==================================================
+
+===== POST BODY =====
+
+Three branches of government moved on AI in healthcare this week.
+
+Executive:
+The FDA renamed "AI" to "Super Intelligence" in all new communications.
+The HHS released a framework proposing risk-based AI regulation for clinicians.
+
+Legislative:
+Congress is debating the BAAJA bill — AI tied directly to healthcare affordability.
+Nurse unions are testifying on AI workflow impacts.
+
+Judicial:
+AI in Medicaid prior authorization is now in federal court.
+The National Health Law Program filed briefs last week.
+
+None of these are aligned with each other yet.
+
+That is what governance looks like before it hardens into law.
+
+I track every piece of this — legislation in 50 states, FDA clearances, court
+filings, liability incidents — in one place, updated daily from primary sources.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+👉 Link in the first comment.
+
+#AIHealthcare #AIGovernance #HealthcarePolicy #HealthcareLaw #AILiability
+
+===== FIRST COMMENT =====
+
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+https://app.bigskylabs.ai/register
+
+===== POSTING INSTRUCTIONS =====
+
+Post to 1–2 groups per sitting. Wait 5–10 minutes after publishing before
+pasting the First Comment. Best angle for health policy or healthcare law
+professional groups. Hold for a week after Option A if you use A first.
+
+===== STRATEGY NOTES =====
+
+Data Provenance:
+FDA terminology — FDA begins using "Super Intelligence" in place of "AI" (https://www.massdevice.com/fda-will-move-from-ai-to-si-but-sponsors-dont-have-to-follow/)
+HHS roadmap — HHS roadmap proposes steps to accelerate clinical AI adoption (https://www.nextgov.com/artificial-intelligence/2026/11/trump-administration-releases-roadmap-boost-clinical-ai/417254/)
+BAAJA — AI Now Statement on the BAAJA to US Congress (https://ainowinstitute.org/news/announcement/ai-now-statement-on-the-bipartisan-american-affordability-and-jobs-act-baaja-to-us-congress)
+Nurses on AI — Union Nurses Tell Researchers That AI Can Make Their Jobs Harder (https://ainowinstitute.org/publications/ai-comes-for-nursing)
+Medicaid prior auth litigation — Prior Authorization in Medicaid: Regulating AI (https://news.google.com/rss/articles/CBMinwFBVV95cUxQcF8yV05wM0dNRUlPQmptM0FfbFQyYTB4bjd5WU4yeFRmb3Jla2ZQYjZ1VUNQMVhEUmNVOE9RX215VjVZbjhsRTd0eEtzVkhhQlZOZXVqRE9SQkZhLXlvX1ROeHdRWTladk5WS2pCRVl2ekpYcFZwVDhTY1FkQTltZElPTjcwVkU0VTRqeEJJcWJzdnRReXpqZ0RzOUpXQU0?oc=5)
+
+Group Relevance: Policy professionals and digital health executives who follow
+the intersection of federal legislation, FDA regulation, and healthcare AI
+deployment decisions.
+
+Viral potential: Medium-high. The "three branches" framing is clean and
+memorable. Good for shares from policy-adjacent readers.
+
+==================================================
+OPTION C — "AI Writes Prescriptions in Utah"
+==================================================
+
+===== POST BODY =====
+
+Utah is letting AI write prescriptions.
+
+Not review them. Not flag them. Write them.
+
+It is a pilot program. Federal FDA oversight of that pilot is — right now —
+still unresolved.
+
+This is what the governance gap looks like in practice. Technology moves ahead
+of the oversight framework. Then the lawsuits, the legislation, the FDA guidance
+all catch up. Usually after something goes wrong.
+
+This week that catch-up looked like this:
+— HHS released a risk-based AI governance roadmap
+— Congress proposed the BAAJA affordability and AI bill
+— AI-driven Medicaid prior authorization denials landed in federal court
+— The FDA quietly changed its terminology from "AI" to "Super Intelligence"
+
+None of these is the finish line.
+
+I track all of it — real FDA clearances, real state laws, real court filings —
+so the picture stays complete.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+👉 Link in the first comment.
+
+#AIHealthcare #PatientSafety #AIGovernance #HealthcareLaw #FDARegulation
+
+===== FIRST COMMENT =====
+
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+https://app.bigskylabs.ai/register
+
+===== POSTING INSTRUCTIONS =====
+
+Post to 1–2 groups per sitting. Wait 5–10 minutes before First Comment.
+Strong angle for patient safety and clinical risk groups. Reserve for 2 weeks
+out from Option A — the Utah angle is durable.
+
+===== STRATEGY NOTES =====
+
+Data Provenance:
+Utah AI prescriptions pilot — Utah lets AI renew and in one pilot write prescriptions (https://news.google.com/rss/articles/CBMiiAFBVV95cUxPRmVqbVBvLWlqdElzY1BPNG9LUHhxSU9Ub01BeDRibzRadmZDN2huYTh0eGd1RURZVjhxYktIOEUtek02UGRaSEdoRFhpY1hkV3dUOVZxbFdGcVRhSUxkbkRPbU1QT0FlTk9MWHFGU0VSdC1MYVQyVW5jSnlnd2RjXzlyUUNZQzlU?oc=5)
+HHS roadmap — HHS roadmap proposes steps to accelerate clinical AI adoption (https://www.nextgov.com/artificial-intelligence/2026/11/trump-administration-releases-roadmap-boost-clinical-ai/417254/)
+BAAJA — AI Now Statement on the BAAJA to US Congress (https://ainowinstitute.org/news/announcement/ai-now-statement-on-the-bipartisan-american-affordability-and-jobs-act-baaja-to-us-congress)
+Medicaid litigation — Prior Authorization in Medicaid: Regulating AI (https://news.google.com/rss/articles/CBMinwFBVV95cUxQcF8yV05wM0dNRUlPQmptM0FfbFQyYTB4bjd5WU4yeFRmb3Jla2ZQYjZ1VUNQMVhEUmNVOE9RX215VjVZbjhsRTd0eEtzVkhhQlZOZXVqRE9SQkZhLXlvX1ROeHdRWTladk5WS2pCRVl2ekpYcFZwVDhTY1FkQTltZElPTjcwVkU0VTRqeEJJcWJzdnRReXpqZ0RzOUpXQU0?oc=5)
+
+Group Relevance: Patient safety advocates, clinical informatics leaders, and
+CMOs weighing AI adoption against liability exposure and unresolved regulatory
+oversight gaps.
+
+Viral potential: High. "AI writes prescriptions" is a concrete, surprising
+lead. The unresolved oversight angle adds tension without sensationalism.

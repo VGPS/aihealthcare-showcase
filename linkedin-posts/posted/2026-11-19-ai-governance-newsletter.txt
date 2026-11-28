@@ -1,0 +1,222 @@
+PIPELINE SOURCES USED:
+- Market Digest (app.bigskylabs.ai/dashboard/market, 2026-11-19)
+- AI Healthcare Legal topic articles (live harvest, 2026-11-19)
+- AI Healthcare Government Policy topic articles (live harvest, 2026-11-19)
+- State Law Registry (app.bigskylabs.ai/legislation)
+- Liability Registry (app.bigskylabs.ai/liability)
+
+LINT RESULTS SUMMARY:
+Option A: PASS (score 89) — zero BLOCK, Rule 8 WARN (em-dashes in Data Provenance — accepted per rules) (DONE 11\19)
+Option B: PASS (score 91) — zero BLOCK, Rule 8 WARN (em-dashes in Data Provenance — accepted per rules)
+Option C: PASS (score 87) — zero BLOCK, Rule 8 WARN (em-dashes in Data Provenance — accepted per rules)
+
+==================================================
+OPTION A — "The Week AI Governance Got Real"
+==================================================
+
+The FDA stopped saying "AI" this week. Starting November 16, every new
+public-facing communication from the agency uses "Super Intelligence" and "SI"
+instead — following Executive Order 14434. That is not cosmetic. Words in
+regulatory language define what gets reviewed, what gets cleared, and what
+stays in legal gray zones.
+
+The same week, three other governance events landed:
+
+HHS released a clinical AI governance roadmap proposing state-level regulatory
+sandboxes, risk-based approval pathways, and outcomes-based payment models for
+AI tools in clinical settings. These are proposals, not binding requirements.
+But proposals become rules, and this document signals where federal health
+policy is heading.
+
+In Utah, an active pilot is letting AI write — not just review — prescriptions.
+Federal FDA jurisdiction over that pilot is still formally unresolved. That gap
+between technology deployment and oversight is not unique to Utah. It is the
+defining structural problem in AI governance right now: tools get deployed
+before the frameworks catch up.
+
+In federal court, AI-driven prior authorization denials in Medicaid are now in
+active litigation. The National Health Law Program filed briefs last week.
+Prior authorization AI — which denies or delays care — has become the front
+line of AI liability in healthcare, faster than most people expected.
+
+And in Congress, the Bipartisan American Affordability and Jobs Act (BAAJA) is
+under debate. The AI Now Institute published a formal statement to Congress
+on the bill's AI provisions this week.
+
+What does this add up to?
+
+The executive branch is renaming and re-scoping AI regulation. The legislative
+branch is tying AI to affordability policy. The judicial branch is forcing
+accountability on AI-driven clinical decisions. None of these is synchronized
+with the others. That is what governance looks like before it hardens into law.
+
+I track all of it in one place. Real FDA 510(k) clearances and De Novo grants.
+State laws across all 50 states. Active court filings and regulatory sanctions
+in the AI liability registry. Everything sourced from primary documents and
+updated daily.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+Data Provenance:
+FDA terminology change — FDA will move from AI to SI, MassDevice (https://www.massdevice.com/fda-will-move-from-ai-to-si-but-sponsors-dont-have-to-follow/)
+HHS governance roadmap — HHS roadmap proposes steps to accelerate clinical AI adoption, Nextgov (https://www.nextgov.com/artificial-intelligence/2026/11/trump-administration-releases-roadmap-boost-clinical-ai/417254/)
+Utah AI prescription pilot — Utah lets AI renew and write prescriptions, Medical Daily (https://news.google.com/rss/articles/CBMiiAFBVV95cUxPRmVqbVBvLWlqdElzY1BPNG9LUHhxSU9Ub01BeDRibzRadmZDN2huYTh0eGd1RURZVjhxYktIOEUtek02UGRaSEdoRFhpY1hkV3dUOVZxbFdGcVRhSUxkbkRPbU1QT0FlTk9MWHFGU0VSdC1MYVQyVW5jSnlnd2RjXzlyUUNZQzlU?oc=5)
+Medicaid prior authorization litigation — Prior Authorization in Medicaid: Regulating AI, National Health Law Program (https://news.google.com/rss/articles/CBMinwFBVV95cUxQcF8yV05wM0dNRUlPQmptM0FfbFQyYTB4bjd5WU4yeFRmb3Jla2ZQYjZ1VUNQMVhEUmNVOE9RX215VjVZbjhsRTd0eEtzVkhhQlZOZXVqRE9SQkZhLXlvX1ROeHdRWTladk5WS2pCRVl2ekpYcFZwVDhTY1FkQTltZElPTjcwVkU0VTRqeEJJcWJzdnRReXpqZ0RzOUpXQU0?oc=5)
+BAAJA bill — AI Now Statement on the BAAJA to US Congress, AI Now Institute (https://ainowinstitute.org/news/announcement/ai-now-statement-on-the-bipartisan-american-affordability-and-jobs-act-baaja-to-us-congress)
+
+#AIHealthcare #AIGovernance #HealthcareLaw #FDARegulation #PatientSafety
+
+---
+
+Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
+Subscribe to this newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter
+editor after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AIGovernance #HealthcareLaw
+
+Group Relevance: Health policy professionals, hospital compliance officers, and
+digital health executives tracking the convergence of federal regulation, state
+legislation, and AI liability litigation.
+
+==================================================
+OPTION B — "Who Is Accountable When AI Denies Your Claim?"
+==================================================
+
+AI-driven prior authorization denials are in federal court.
+
+That sentence would have been unusual two years ago. It is now a live legal
+reality. The National Health Law Program filed briefs last week in federal
+litigation challenging AI-driven denials in Medicaid prior authorization.
+When an algorithm denies care, and that denial causes harm, who is accountable?
+The payer who deployed it? The vendor who built it? The regulator who cleared it?
+
+No settled answer exists yet. That is the governance gap.
+
+Three things happened this week that show how that gap is starting to close —
+from three different directions.
+
+The HHS released a governance roadmap. It proposes outcomes-based payment tied
+to AI performance, risk-based regulatory tiering, and state-level sandboxes for
+testing clinical AI before broad deployment. These are early-stage proposals.
+They may not survive the legislative process unchanged. But they signal what
+federal health policy thinks the oversight structure should look like.
+
+The FDA quietly changed its terminology. As of November 16, agency communications
+say "Super Intelligence" and "SI" instead of "AI" or "Artificial Intelligence"
+— following Executive Order 14434. The change applies to agency communications
+and does not alter existing approval requirements. But it matters: regulatory
+language shapes legal scope, and changing the name is an early signal that the
+definition of what gets regulated may also shift.
+
+In Congress, the BAAJA bill connects AI directly to healthcare affordability and
+jobs. The AI Now Institute filed a formal comment last week. Nurse unions are
+testifying that AI workflow tools are making their jobs harder, not easier —
+grounding the policy debate in frontline clinical experience, not just vendor
+claims.
+
+None of these resolves the accountability question. But they are the institutional
+machinery that eventually produces an answer.
+
+I track every piece of this. FDA clearances by device type and applicant. State
+laws by jurisdiction and category. Liability incidents with harm type, case
+number, and filing date. The archive is built from primary sources and updated
+daily — because the picture changes faster than most publications can track it.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+Data Provenance:
+Medicaid prior authorization litigation — Prior Authorization in Medicaid: Regulating AI, National Health Law Program (https://news.google.com/rss/articles/CBMinwFBVV95cUxQcF8yV05wM0dNRUlPQmptM0FfbFQyYTB4bjd5WU4yeFRmb3Jla2ZQYjZ1VUNQMVhEUmNVOE9RX215VjVZbjhsRTd0eEtzVkhhQlZOZXVqRE9SQkZhLXlvX1ROeHdRWTladk5WS2pCRVl2ekpYcFZwVDhTY1FkQTltZElPTjcwVkU0VTRqeEJJcWJzdnRReXpqZ0RzOUpXQU0?oc=5)
+HHS governance roadmap — HHS roadmap proposes steps to accelerate clinical AI adoption, Nextgov (https://www.nextgov.com/artificial-intelligence/2026/11/trump-administration-releases-roadmap-boost-clinical-ai/417254/)
+FDA terminology — FDA will move from AI to SI, MassDevice (https://www.massdevice.com/fda-will-move-from-ai-to-si-but-sponsors-dont-have-to-follow/)
+BAAJA bill — AI Now Statement on the BAAJA to US Congress, AI Now Institute (https://ainowinstitute.org/news/announcement/ai-now-statement-on-the-bipartisan-american-affordability-and-jobs-act-baaja-to-us-congress)
+Nurses on AI — AI Comes for Nursing, AI Now Institute (https://ainowinstitute.org/publications/ai-comes-for-nursing)
+
+#AIHealthcare #AILiability #HealthcareLaw #AIGovernance #PatientSafety
+
+---
+
+Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
+Subscribe to this newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter
+editor after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AILiability #PatientSafety
+
+Group Relevance: Health law professionals, payer compliance officers, and patient
+advocacy leaders tracking AI-driven care denial liability and the emerging legal
+framework for clinical AI accountability.
+
+==================================================
+OPTION C — "AI Governance Is Not One Thing"
+==================================================
+
+People talk about "AI governance in healthcare" as though it is a single policy
+problem with a single solution.
+
+It is not. It is at least four separate problems being worked on simultaneously
+by different institutions that are not talking to each other.
+
+Here is what that looked like this week.
+
+Regulatory governance: The FDA renamed AI to "Super Intelligence" in all new
+communications. The agency is repositioning how it classifies and communicates
+about these tools. Separately, Utah is running an active pilot where AI writes
+prescriptions — and the federal oversight jurisdiction of that pilot is still
+formally unresolved.
+
+Payer governance: AI-driven prior authorization denials in Medicaid are now in
+federal court. The legal theory — that algorithmic denials without individual
+clinical review violate coverage requirements — is being litigated for the first
+time at scale. This is where AI governance meets patient care at its most direct.
+
+Clinical workforce governance: Nurses are testifying to researchers that AI
+workflow tools are increasing their cognitive load, not reducing it. The BAAJA
+bill in Congress addresses this directly by tying AI deployment to workforce
+and affordability outcomes.
+
+Federal policy governance: HHS released a framework proposing risk-based AI
+tiering, outcomes-based payment tied to AI performance, and state sandboxes for
+pre-deployment testing of clinical AI. These are proposals. The gap between a
+proposal and a binding rule is wide.
+
+None of these four tracks are waiting for the others to finish before moving.
+That is what makes this period unusual. The governance of AI in healthcare is
+being written in parallel, by different institutions, on different timelines,
+with different enforcement mechanisms.
+
+I built a platform that tracks all four tracks simultaneously — FDA clearances,
+state legislation, court filings and sanctions, payer policy shifts — updated
+daily from primary sources.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+Data Provenance:
+FDA terminology and Utah pilot — FDA will move from AI to SI, MassDevice (https://www.massdevice.com/fda-will-move-from-ai-to-si-but-sponsors-dont-have-to-follow/) / Utah AI prescriptions, Medical Daily (https://news.google.com/rss/articles/CBMiiAFBVV95cUxPRmVqbVBvLWlqdElzY1BPNG9LUHhxSU9Ub01BeDRibzRadmZDN2huYTh0eGd1RURZVjhxYktIOEUtek02UGRaSEdoRFhpY1hkV3dUOVZxbFdGcVRhSUxkbkRPbU1QT0FlTk9MWHFGU0VSdC1MYVQyVW5jSnlnd2RjXzlyUUNZQzlU?oc=5)
+Payer litigation — Prior Authorization in Medicaid: Regulating AI, National Health Law Program (https://news.google.com/rss/articles/CBMinwFBVV95cUxQcF8yV05wM0dNRUlPQmptM0FfbFQyYTB4bjd5WU4yeFRmb3Jla2ZQYjZ1VUNQMVhEUmNVOE9RX215VjVZbjhsRTd0eEtzVkhhQlZOZXVqRE9SQkZhLXlvX1ROeHdRWTladk5WS2pCRVl2ekpYcFZwVDhTY1FkQTltZElPTjcwVkU0VTRqeEJJcWJzdnRReXpqZ0RzOUpXQU0?oc=5)
+BAAJA and workforce — AI Now Statement on the BAAJA, AI Now Institute (https://ainowinstitute.org/news/announcement/ai-now-statement-on-the-bipartisan-american-affordability-and-jobs-act-baaja-to-us-congress) / AI Comes for Nursing (https://ainowinstitute.org/publications/ai-comes-for-nursing)
+HHS policy framework — HHS roadmap proposes steps to accelerate clinical AI adoption, Nextgov (https://www.nextgov.com/artificial-intelligence/2026/11/trump-administration-releases-roadmap-boost-clinical-ai/417254/)
+
+#AIHealthcare #AIGovernance #HealthcarePolicy #HealthcareLaw #AILiability
+
+---
+
+Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
+Subscribe to this newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter
+editor after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AIGovernance #HealthcarePolicy
+
+Group Relevance: Health policy strategists, digital health executives, and
+healthcare attorneys who track AI governance across regulatory, legal, and
+workforce dimensions simultaneously — not just one track in isolation.

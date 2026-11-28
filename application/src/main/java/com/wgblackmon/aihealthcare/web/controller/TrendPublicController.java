@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -56,6 +57,7 @@ public class TrendPublicController {
     private static final DateTimeFormatter DISPLAY_DATE =
             DateTimeFormatter.ofPattern("MMM d, yyyy").withZone(ZoneId.of("America/New_York"));
     private static final int CHART_LIMIT = 10;
+    private static final int ANONYMOUS_RISING_LIMIT = 5;
 
     private final DetectTrendsUseCase detectTrendsUseCase;
 
@@ -94,8 +96,8 @@ public class TrendPublicController {
      * @return the "trends-public-detail" view
      */
     @GetMapping("/trends/{date}")
-    public String detail(@PathVariable String date, Model model) {
-        log.debug("detail() | date={}", date);
+    public String detail(@PathVariable String date, Principal principal, Model model) {
+        log.debug("detail() | date={}, authenticated={}", date, principal != null);
 
         LocalDate localDate;
         try {
@@ -122,20 +124,29 @@ public class TrendPublicController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No snapshot for " + date);
         }
 
-        populateModel(target, date, model);
+        boolean anonymous = principal == null;
+        populateModel(target, date, anonymous, model);
 
-        log.debug("detail() | return=trends-public-detail");
+        log.debug("detail() | return=trends-public-detail, anonymous={}", anonymous);
         return "trends-public-detail";
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────
 
-    private void populateModel(TrendSnapshot snapshot, String dateSlug, Model model) {
-        log.debug("populateModel() | dateSlug={}, rising={}, new={}",
-                  dateSlug, snapshot.risingTopics().size(), snapshot.newTopics().size());
+    private void populateModel(TrendSnapshot snapshot, String dateSlug, boolean anonymous, Model model) {
+        log.debug("populateModel() | dateSlug={}, rising={}, new={}, anonymous={}",
+                  dateSlug, snapshot.risingTopics().size(), snapshot.newTopics().size(), anonymous);
 
-        List<TrendSignal> risingTopics = titleCaseSignals(snapshot.risingTopics());
-        List<TrendSignal> newTopics    = titleCaseSignals(snapshot.newTopics());
+        List<TrendSignal> allRising = titleCaseSignals(snapshot.risingTopics());
+        List<TrendSignal> newTopics = titleCaseSignals(snapshot.newTopics());
+
+        boolean capped = anonymous && allRising.size() > ANONYMOUS_RISING_LIMIT;
+        List<TrendSignal> risingTopics = capped
+                ? allRising.subList(0, ANONYMOUS_RISING_LIMIT)
+                : allRising;
+
+        model.addAttribute("trendsCapped",   capped);
+        model.addAttribute("hiddenCount",    allRising.size() - risingTopics.size());
 
         String displayDate  = TITLE_DATE.format(snapshot.generatedAt());
         String topKeyword   = risingTopics.isEmpty() ? "healthcare AI" : risingTopics.get(0).keyword();

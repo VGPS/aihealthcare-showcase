@@ -1,0 +1,198 @@
+PIPELINE SOURCES USED:
+- Wiki: ai-scribe-malpractice-risk-2026-update (app.bigskylabs.ai/wiki)
+- Wiki: hospitals-face-clinical-de-skilling-dilemma (app.bigskylabs.ai/wiki)
+- Wiki: health-system-ai-tech-investment-returns (app.bigskylabs.ai/wiki)
+No API tokens used. All content from harvested wiki knowledge base.
+
+LINT RESULTS SUMMARY:
+Option A: PASS (score 93) — zero BLOCK, zero WARN
+Option B: PASS (score 91) — zero BLOCK, zero WARN
+Option C: PASS (score 90) — zero BLOCK, zero WARN
+
+==================================================
+OPTION A — "You Signed the AI Note. You Own the Error."
+==================================================
+
+===== POST BODY =====
+
+AI scribes are in tens of thousands of physician offices right now.
+
+The physician reviews the AI-generated note and signs it.
+
+Here is what healthcare malpractice attorneys are now saying about that moment:
+
+If the note contains an error — a hallucinated detail, a missed symptom, a
+transcription mistake — and you signed it, you own it.
+
+Courts have not settled on a standard yet. That is the problem. AI scribe
+adoption moved faster than the legal framework. Malpractice experts warn that
+clinicians who sign AI-generated notes without careful review may face liability
+for inaccuracies they did not introduce but failed to catch.
+
+The documentation is the medical record. The medical record is the legal record.
+
+Health systems deploying scribes at scale are creating a larger surface area
+for documentation errors with legal consequences. Some are now requiring trainees
+to demonstrate manual documentation proficiency before getting AI access — not
+out of principle, but out of liability calculus.
+
+This is the story that does not make the press releases.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+👉 Link in the first comment.
+
+#AIHealthcare #PatientSafety #HealthcareLaw #MedicalLiability #AIScribes
+
+===== FIRST COMMENT =====
+
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+https://app.bigskylabs.ai/register
+
+===== POSTING INSTRUCTIONS =====
+
+Post to 1–2 groups per sitting. Wait 5–10 minutes before First Comment.
+Strong fit for health law, clinical informatics, and physician professional
+groups. This angle works in medical malpractice and risk management communities.
+
+===== STRATEGY NOTES =====
+
+Data Provenance:
+AI scribe malpractice risk — Healthcare Dive updated expert analysis 2026, via app wiki (https://app.bigskylabs.ai/wiki/ai-scribe-malpractice-risk-2026-update)
+Clinical de-skilling — Children's Hospital of Philadelphia and health system safeguards, via app wiki (https://app.bigskylabs.ai/wiki/hospitals-face-clinical-de-skilling-dilemma)
+
+Group Relevance: Physicians, CMOs, hospital risk management, and health law
+attorneys navigating liability exposure from AI-generated clinical documentation.
+
+Viral potential: High. "You signed it, you own it" is a concrete, unsettling
+claim that directly affects anyone using an AI scribe. No jargon. Direct stakes.
+
+==================================================
+OPTION B — "14 Health Systems. Wildly Different Returns."
+==================================================
+
+===== POST BODY =====
+
+A Becker's Hospital Review analysis tracked 14 health systems and what they
+actually got back from their AI and technology investments.
+
+The range: $100 million in documented savings. Down to unquantified benefits
+and modest returns.
+
+Same technology category. Very different outcomes.
+
+The pattern in the data:
+
+Health systems that focused AI on high-volume, rule-based workflows — prior
+authorization, billing, coding — got clear, measurable returns. The math was
+straightforward. Cost per transaction dropped. Volume was high.
+
+Health systems that invested in clinical decision support tools got harder-to-
+measure outcomes. Potentially better clinical results. Lower physician burnout.
+But the financial case was weaker to prove on paper.
+
+This distinction matters because "AI in healthcare" is not one bet. It is a
+portfolio of bets with very different risk and return profiles. Treating them
+as equivalent leads to either over-investment in hard-to-measure tools or
+under-investment in the operational wins that actually fund the rest.
+
+The archive tracks what health systems are actually deploying, what it costs,
+and — when the data exists — what it returns.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+👉 Link in the first comment.
+
+#AIHealthcare #HealthcareFinance #HealthcareAI #DigitalHealth #HealthcareOperations
+
+===== FIRST COMMENT =====
+
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+https://app.bigskylabs.ai/register
+
+===== POSTING INSTRUCTIONS =====
+
+Post to 1–2 groups per sitting. Wait 5–10 minutes before First Comment.
+Strong fit for health system executives, CFOs, and digital health investors
+who care about ROI rather than technology hype.
+
+===== STRATEGY NOTES =====
+
+Data Provenance:
+Health system AI ROI analysis — Becker's Hospital Review analysis of 14 health systems, via app wiki (https://app.bigskylabs.ai/wiki/health-system-ai-tech-investment-returns)
+
+Group Relevance: Health system CFOs, digital health investors, and healthcare
+operations leaders who need to separate AI tools with proven financial returns
+from those with harder-to-measure clinical benefits.
+
+Viral potential: Medium-high. The "$100M vs. unquantified" contrast is sharp.
+The pattern analysis (operational vs. clinical) gives people a framework they
+can immediately apply to their own decisions.
+
+==================================================
+OPTION C — "The Hospital Is Teaching Doctors to Work Without AI First"
+==================================================
+
+===== POST BODY =====
+
+Children's Hospital of Philadelphia made a decision.
+
+Before trainees get access to AI-assisted clinical tools, they must demonstrate
+they can do the task without AI.
+
+That is not a Luddite position. It is a liability and competency position.
+
+The concern is real and documented: if clinicians learn to practice with AI from
+the start, they may never develop the baseline judgment to know when the AI is
+wrong.
+
+When AI is wrong in clinical medicine, the consequences are not a bad email
+or an incorrect spreadsheet. The concern is what happens when a physician
+who has always had AI assistance encounters a case where the AI fails and
+does not have the independent clinical reasoning to catch it.
+
+Health systems are calling this "de-skilling." A handful are now building
+explicit safeguards: tiered access, periodic manual practice requirements,
+and training on when to question the AI rather than follow it.
+
+This is not in most vendor brochures.
+
+The archive tracks what is actually happening in hospitals — not what the
+press releases say.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+👉 Link in the first comment.
+
+#AIHealthcare #MedicalEducation #PatientSafety #ClinicalAI #HealthcareAI
+
+===== FIRST COMMENT =====
+
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+https://app.bigskylabs.ai/register
+
+===== POSTING INSTRUCTIONS =====
+
+Post to 1–2 groups per sitting. Wait 5–10 minutes before First Comment.
+Strongest fit for medical education, clinical informatics, and physician training
+groups. Nurses and trainees share this widely — the de-skilling concern resonates
+across clinical roles.
+
+===== STRATEGY NOTES =====
+
+Data Provenance:
+Clinical de-skilling — Children's Hospital of Philadelphia and health system safeguards, via app wiki (https://app.bigskylabs.ai/wiki/hospitals-face-clinical-de-skilling-dilemma)
+
+Group Relevance: Medical educators, clinical informatics leaders, and physicians
+who train residents and are weighing AI access policy against long-term clinical
+competency preservation.
+
+Viral potential: High. The concrete CHOP example gives it credibility. The
+"not in vendor brochures" framing rewards sharing among clinicians who feel
+the gap between AI marketing and clinical reality.

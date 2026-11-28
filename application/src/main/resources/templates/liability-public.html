@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/head :: head('AI Healthcare Liability Registry')}"></head>
 <body class="bg-surface text-on-surface">
 
-<nav th:replace="~{fragments/nav :: nav('liability')}"></nav>
+<nav th:replace="~{fragments/public-nav :: public-nav('liability')}"></nav>
 
 <main class="max-w-7xl mx-auto px-4 py-8">
 
@@ -157,6 +157,24 @@
                  th:text="${incident.notes}"></div>
 
         </div>
+    </div>
+
+    <!-- Anonymous row-cap CTA -->
+    <div th:if="${capped}" class="mt-6 bg-primary-50 border border-primary-200 rounded-lg p-5 text-center">
+        <p class="text-primary-800 font-semibold mb-1">
+            Showing <span th:text="${#lists.size(incidents)}">10</span> of
+            <span th:text="${totalCount}">0</span> incidents
+        </p>
+        <p class="text-sm text-primary-700 mb-3">
+            Register for free to view the full AI Healthcare Liability Registry with all filters and sort options.
+        </p>
+        <a href="/register"
+           class="inline-block bg-primary-600 text-white px-5 py-2 rounded font-medium hover:bg-primary-700 transition-colors">
+            Register Free →
+        </a>
+        <span class="text-sm text-primary-600 ml-3">
+            Already have an account? <a href="/login" class="underline hover:text-primary-800">Sign in</a>
+        </span>
     </div>
 
     <!-- Footer note -->
