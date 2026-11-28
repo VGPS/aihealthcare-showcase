@@ -249,17 +249,22 @@
         </p>
     </div>
 
-    <!-- Export buttons -->
+    <!-- Export buttons — SUBSCRIBER+ only -->
     <div th:if="${totalLaws > 0}" class="mt-4 mb-6 flex justify-center gap-3 items-center">
-        <span class="text-sm text-gray-500">Save as:</span>
-        <button onclick="exportCSV()"
+        <span sec:authorize="hasAnyRole('SUBSCRIBER','ADMIN')" class="text-sm text-gray-500">Save as:</span>
+        <button sec:authorize="hasAnyRole('SUBSCRIBER','ADMIN')"
+                onclick="exportCSV()"
                 class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
             ⬇ CSV
         </button>
-        <button onclick="exportText()"
+        <button sec:authorize="hasAnyRole('SUBSCRIBER','ADMIN')"
+                onclick="exportText()"
                 class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
             ⬇ Text
         </button>
+        <span sec:authorize="!hasAnyRole('SUBSCRIBER','ADMIN')" class="text-sm text-gray-500">
+            🔒 <a th:href="@{/pricing}" class="text-primary-600 underline hover:text-primary-800">Upgrade to Subscriber</a> to export data
+        </span>
     </div>
 
 </main>

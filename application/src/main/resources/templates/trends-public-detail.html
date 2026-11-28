@@ -28,7 +28,7 @@
     </div>
 </header>
 
-<nav th:replace="~{fragments/nav :: nav('')}"></nav>
+<nav th:replace="~{fragments/public-nav :: public-nav('trends')}"></nav>
 
 <main class="max-w-7xl mx-auto px-4 py-6">
 
@@ -121,6 +121,24 @@
             </div>
         </div>
     </section>
+
+    <!-- Anonymous cap CTA -->
+    <div th:if="${trendsCapped}" class="mb-6 bg-primary-50 border border-primary-200 rounded-lg p-5 text-center">
+        <p class="text-primary-800 font-semibold mb-1">
+            Showing top <span th:text="${#lists.size(risingTopics)}">5</span> rising topics —
+            <span th:text="${hiddenCount}">0</span> more available
+        </p>
+        <p class="text-sm text-primary-700 mb-3">
+            Register for free to see all rising, fading, and new topics with full article details.
+        </p>
+        <a href="/register"
+           class="inline-block bg-primary-600 text-white px-5 py-2 rounded font-medium hover:bg-primary-700 transition-colors">
+            Register Free →
+        </a>
+        <span class="text-sm text-primary-600 ml-3">
+            Already have an account? <a href="/login" class="underline hover:text-primary-800">Sign in</a>
+        </span>
+    </div>
 
     <!-- New Topics -->
     <section th:if="${!newTopics.isEmpty()}" class="mb-8">
