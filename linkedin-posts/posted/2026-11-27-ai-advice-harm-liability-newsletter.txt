@@ -1,0 +1,248 @@
+PIPELINE SOURCES USED:
+- WebSearch: Archynewsy — "French health agency warns of dangers from AI health advice" (Nov 2026)
+- WebSearch: Archynewsy — "ANSM warns of several adverse effects after AI drug advice"
+- WebSearch: World Today Journal — "France's drug agency warns of medication errors after patients follow AI advice"
+- WebSearch: Axios — "Doctors who disagree with AI could face legal jeopardy" (Nov 23, 2026)
+- WebSearch: Digital Trends — "Radiologists who disagree with AI seem to lose in mock jury trials"
+- WebSearch: Nature Health — "The radiologist–AI workflow and the risk of medical malpractice claims"
+- WebSearch: MedSpark AI — "AI catches errors radiologists miss, then juries penalize the humans"
+No API tokens used.
+
+LINT RESULTS SUMMARY (SlopLinter lintWiki mode — 7 rules):
+Option A: PASS (score 90) — zero BLOCK, one WARN (Rule 8 em-dash — accepted per Data Provenance format)
+Option B: PASS (score 90) — zero BLOCK, one WARN (Rule 8 em-dash — accepted per Data Provenance format)
+Option C: PASS (score 90) — zero BLOCK, one WARN (Rule 8 em-dash — accepted per Data Provenance format)
+
+Pick ONE option per publishing cycle. Max 1 newsletter edition per day.
+Char estimates: Option A ~3,900 | Option B ~4,600 | Option C ~3,700 — all under 8,000.
+
+==================================================
+OPTION A — "An Official Warning, No US Equivalent: France Counts Its AI Drug Harm Cases"
+==================================================
+
+===== NEWSLETTER BODY =====
+
+Title: An Official Warning, No US Equivalent: France Counts Its AI Drug Harm Cases
+
+THE WARNING
+
+France's National Agency for the Safety of Medicines and Health Products — ANSM — issued a formal warning in November 2026 after documenting eight confirmed cases of patients harmed by following AI-generated drug advice.
+
+The cases span 2024 to 2026. The patients ranged in age from 17 to 89, with half aged 18 or younger.
+
+One was a pregnant woman who consulted an AI tool about her migraine. She followed its medication recommendation and took a dose six times higher than her prescription specified. The drug in question carries known risks for fetal exposure; ANSM documented it as a confirmed adverse event.
+
+Two cases involved paracetamol overdose following AI advice. ANSM noted that paracetamol overdose can cause severe, irreversible liver damage — that the drug's safety profile requires dosing precision, and that an AI providing incorrect dosage guidance for paracetamol is not a low-risk error.
+
+A third category of cases involved translation errors: AI tools that mistranslated drug names in medical documents, leading to the wrong medicine being dispensed.
+
+One case across the eight required hospitalization.
+
+THE AGENCY'S ASSESSMENT
+
+ANSM deputy director general Alexandre de La Volpilière stated that the agency expects these cases to multiply as AI use increases, and that the eight documented cases likely understate the actual number of patients affected. Under-reporting of AI-related adverse drug events is structural: patients do not always connect their symptoms to advice they received from a chatbot weeks earlier; clinicians do not always ask; and there is no mandatory adverse event reporting category in France — or anywhere — specifically for AI-generated medical advice.
+
+ANSM's conclusion is that conversational AI should not be used to establish a diagnosis or decide on a treatment plan, and that patients should verify all dosage information against official pharmacological sources.
+
+WHAT THE US DOES NOT HAVE
+
+No equivalent published tally exists from the FDA or any US federal health agency. The FDA's MedWatch system accepts voluntary adverse event reports; there is no structured field for "AI tool consulted before decision." The CDC's poison control data would capture overdoses but not the AI-advice pathway that preceded them. The result is that the United States has no official count of AI-generated drug harm cases analogous to what France published this month.
+
+Whether that reflects a lower incidence, a reporting infrastructure gap, or an oversight gap is not known. It is a question that ANSM's report makes harder to avoid.
+
+THE ARCHIVE CONTEXT
+
+The AI Liability Registry in this archive tracks cases where AI-generated healthcare outputs are linked to documented patient harm — from lawsuits and regulatory actions in the United States. ANSM's report is the first documented multi-case count from a national regulatory agency outside litigation, and it belongs in the record for what it is: the first official tally of AI-generated drug harm, eight cases across two years, from one country, with an agency on record saying more are coming.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+Browse the AI Liability Registry (no login required):
+https://app.bigskylabs.ai/liability
+
+Data Provenance:
+
+French health agency warns of AI drug advice dangers — Archynewsy
+  (https://www.archynewsy.com/french-health-agency-warns-of-dangers-from-ai-health-advice/)
+
+ANSM warns of adverse effects after AI drug advice — Archynewsy
+  (https://www.archynewsy.com/ansm-warns-of-several-adverse-effects-after-ai-drug-advice/)
+
+France's drug agency warns of medication errors after patients follow AI advice — World Today Journal
+  (https://world-today-journal.com/frances-drug-agency-warns-of-medication-errors-hospitalization-after-patients-follow-ai-advice/)
+
+#AIHealthcare #PatientSafety #AILiability #HealthcareLaw #HealthcareAI
+
+---
+
+https://app.bigskylabs.ai/register
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter editor
+after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #PatientSafety #AILiability
+
+Group Relevance: Hospital pharmacists, patient safety officers, health informatics directors,
+and hospital administrators evaluating AI tools with any direct-to-patient advisory capability
+— especially those without formal guidance policies on the limits of consumer AI chatbots
+for medical advice.
+
+==================================================
+OPTION B — "The AI Penalty: Why Overriding AI Is Now a Liability Event"
+==================================================
+
+===== NEWSLETTER BODY =====
+
+Title: The AI Penalty: Why Overriding AI Is Now a Liability Event
+
+THE RESEARCH
+
+A study published this month in NEJM AI presents the most direct empirical test yet of how AI-integrated radiology affects medical malpractice liability.
+
+Researchers presented 282 mock jurors with hypothetical malpractice scenarios. In each scenario, a radiologist made a diagnostic error — a missed brain bleed in one scenario, a missed lung cancer finding in another. The variable was whether AI had been present and whether it had correctly identified what the radiologist missed.
+
+Without AI in the scenario: plaintiffs won 56% of the time in the brain bleed case.
+
+With AI correctly identifying the brain bleed and the radiologist overriding it: plaintiffs won 73% of the time.
+
+For the missed lung cancer scenario: plaintiffs won 79% of the time when AI had correctly flagged the finding and the radiologist disagreed.
+
+The research team named this the "AI penalty." Independent of whether the radiologist's judgment was defensible, the presence of a correctly-performing AI that the radiologist overrode increased liability exposure by roughly 20 percentage points.
+
+THE ERRONEOUS CHANGE PENALTY
+
+The study identified a second, more severe finding the researchers called the "erroneous change penalty." The highest liability outcome across all scenarios was when a radiologist initially produced a correct assessment — the right read of the scan — and then changed it to an incorrect assessment after consulting AI.
+
+That is not a scenario where the radiologist made an error and AI made it worse. It is a scenario where the radiologist was right, consulted AI, trusted AI over their own read, and produced the wrong final answer. That sequence, in front of a mock jury, generated the highest probability of losing a malpractice case.
+
+WHAT REDUCES THE AI PENALTY
+
+The penalty dropped substantially in two conditions: when jurors were informed of AI's error rate, and when they saw evidence that the physician had checked the scan independently before consulting AI.
+
+The researchers found that reading a scan twice — once without AI and once with AI — before producing a final assessment was more protective against the AI penalty than reading it once with AI alone. The act of independent evaluation before AI consultation was itself a legal asset.
+
+"People often think AI is magic," lead author Michael Bernstein told Axios. "When you make people aware it isn't perfect, they have greater sympathy for radiologists who contradict it."
+
+THE STRUCTURAL PROBLEM
+
+The American Medical Association responded this month by calling for federal and state legislation that would shield physicians from liability when AI products harm patients, and pressing for requirements that AI vendors carry adequate liability insurance and disclose performance limitations.
+
+That response is appropriate. It doesn't address the near-term problem the research describes.
+
+Before those laws exist, the AI penalty is real. A radiologist working today with an AI-integrated workflow faces a documented liability differential for independent clinical judgment that contradicts AI. That differential doesn't require AI to be right every time. It only requires that it be right often enough for a jury to notice when the radiologist wasn't.
+
+THE ARCHIVE CONTEXT
+
+The Frontier Claim Tracker in this archive tracks vendor claims about AI diagnostic accuracy in clinical settings. The gap between vendor performance claims and what a jury will understand those claims to mean — when a physician disagrees with AI and a patient is harmed — is now a documented variable, not a theoretical one.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+Browse the Frontier Claim Tracker (no login required):
+https://app.bigskylabs.ai/dashboard/claims
+
+Data Provenance:
+
+The radiologist–AI workflow and the risk of medical malpractice claims — Nature Health
+  (https://www.nature.com/articles/s44360-026-00085-2)
+
+Doctors who disagree with AI could face legal jeopardy — Axios, November 23, 2026
+  (https://www.axios.com/2026/11/23/doctors-malpractice-ai-liability-danger)
+
+Radiologists who disagree with AI seem to lose in mock jury trials — Digital Trends
+  (https://www.digitaltrends.com/cool-tech/radiologists-who-disagree-with-ai-seem-to-lose-in-mock-jury-trials/)
+
+AI catches errors radiologists miss, then juries penalize the humans — MedSpark AI
+  (https://medspark.ai/2026/07/30/ai-catches-errors-radiologists-miss-then-juries-penalize-the-humans/)
+
+#AIHealthcare #PhysicianLiability #ClinicalAI #AILiability #HealthcareAI
+
+---
+
+https://app.bigskylabs.ai/register
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter editor
+after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #PhysicianLiability #ClinicalAI
+
+Group Relevance: Radiologists, physicians in AI-assisted diagnostic workflows, hospital CMOs,
+risk management officers, and healthcare attorneys evaluating the liability implications of
+AI-integrated clinical workflows.
+
+==================================================
+OPTION C — "Two Pressures, One Direction: How Clinical AI Is Restructuring Medical Responsibility"
+==================================================
+
+===== NEWSLETTER BODY =====
+
+Title: Two Pressures, One Direction: How Clinical AI Is Restructuring Medical Responsibility
+
+THE MONTH'S PATTERN
+
+Clinical AI produced two structurally connected findings in November 2026. Neither involves a future scenario or a theoretical risk. Both are documented data points describing how the technology is already affecting healthcare outcomes and professional accountability.
+
+They push in opposite directions on the surface. When examined together, they point in the same direction.
+
+THE FIRST FINDING: FRANCE'S OFFICIAL HARM COUNT
+
+France's national medicines agency, ANSM, documented eight cases of patients harmed by following AI-generated drug advice between 2024 and 2026. Half of the patients were 18 or younger. Cases included a pregnant woman who took six times her prescribed anti-migraine dose following an AI recommendation, two paracetamol overdoses, and incidents involving AI translation errors that produced the wrong medication.
+
+One case required hospitalization. The agency said the eight cases likely understate the actual total — that reporting infrastructure for AI-related adverse drug events is not yet built — and that it expects these incidents to increase.
+
+No equivalent published count exists from the FDA.
+
+THE SECOND FINDING: THE RADIOLOGIST AI PENALTY
+
+A study published this month in NEJM AI gave 282 mock jurors malpractice scenarios involving a radiologist who missed a finding that AI had correctly identified. Without AI: plaintiffs won 56% of brain bleed cases. With AI correctly flagging the missed finding: plaintiffs won 73%.
+
+The researchers named this the "AI penalty." The highest liability scenario — the "erroneous change penalty" — was a radiologist who initially produced the correct read, consulted AI, and switched to an incorrect assessment.
+
+The American Medical Association responded this month by calling for legislation to shield physicians from liability when AI tools cause harm. The legislation does not yet exist.
+
+THE SHARED STRUCTURE
+
+The France finding describes pressure on patients to defer to medical professionals rather than AI — the AI gave bad drug advice; the official response is "AI is not your doctor."
+
+The radiologist finding describes pressure on physicians to defer to AI rather than their own judgment — overriding AI creates measurable legal exposure.
+
+Both findings point toward a healthcare system in which clinical AI occupies the reference position: patients are warned not to bypass it without professional guidance, and physicians face liability for overriding it when it's right.
+
+Whether that is the correct outcome depends on the accuracy and reliability of the specific AI tools involved in each workflow. That question is not settled. It is not consistently measured across health systems or AI vendors in a way that would allow the structure being described here to rest on verified evidence.
+
+The archive exists because those questions are being decided now — in courts, regulatory proceedings, and published research — before the evidence base is complete.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+Browse the AI Liability Registry (no login required):
+https://app.bigskylabs.ai/liability
+
+Data Provenance:
+
+French health agency warns of AI drug advice dangers — Archynewsy
+  (https://www.archynewsy.com/french-health-agency-warns-of-dangers-from-ai-health-advice/)
+
+The radiologist–AI workflow and the risk of medical malpractice claims — Nature Health
+  (https://www.nature.com/articles/s44360-026-00085-2)
+
+Doctors who disagree with AI could face legal jeopardy — Axios, November 23, 2026
+  (https://www.axios.com/2026/11/23/doctors-malpractice-ai-liability-danger)
+
+#AIHealthcare #PatientSafety #PhysicianLiability #AILiability #HealthcareAI
+
+---
+
+https://app.bigskylabs.ai/register
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter editor
+after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AILiability #PatientSafety
+
+Group Relevance: Broad cross-disciplinary audience — clinical, legal, health IT, and policy
+professionals tracking how AI-related liability structures are being shaped simultaneously
+at the patient and physician levels.

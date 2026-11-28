@@ -1,0 +1,234 @@
+PIPELINE SOURCES USED:
+- WebSearch: NEJM AI juror perception study (via 2 Minute Medicine) — AI disclosure and radiologist liability findings
+- WebSearch: Becker's Hospital Review — "AI's legal impact on radiology: 5 notes"
+- WebSearch: American Medical Association — Highlights from the 2026 AMA Interim Meeting (Nov 8-10, Orlando)
+- WebSearch: Becker's Hospital Review — "AMA lays out who should be liable when clinical AI harms patients"
+- WebSearch: Brick Research — "The FDA Has Cleared Over 1,500 AI Medical Devices. Nobody Has Solved Who's Liable When One Gets It Wrong."
+No API tokens used.
+
+LINT RESULTS SUMMARY (SlopLinter lintWiki mode — 7 rules):
+Option A: PASS (score 98) — zero BLOCK, one WARN (Rule 8 em-dash, structural in Data Provenance — accepted)
+Option B: PASS (score 86) — zero BLOCK, two WARN (Rule 7 reflexive-triplet, Rule 8 em-dash — accepted)
+Option C: PASS (score 98) — zero BLOCK, one WARN (Rule 8 em-dash, structural in Data Provenance — accepted)
+
+Pick ONE option per publishing cycle. Max 1 newsletter edition per day. Each option
+is independently pasteable and under 8,000 characters (4,244 / 4,970 / 4,796 chars).
+
+==================================================
+OPTION A — "The Verdict Before the Verdict: What Juries Already Decided About AI and Doctors"
+==================================================
+
+===== NEWSLETTER BODY =====
+
+Title: The Verdict Before the Verdict: What Juries Already Decided About AI and Doctors
+
+No AI malpractice case has worked its way through a completed U.S. trial. But researchers already know, with real numbers, how a jury reacts when an AI tool disagrees with a doctor who turns out to be wrong.
+
+THE STUDY
+
+Researchers recruited 1,334 Americans eligible for jury duty and had them read one of two clinical vignettes, published in NEJM AI. In the first, a radiologist missed a brain bleed on a scan. In the second, a radiologist missed early lung cancer. Each participant was randomly assigned one of several conditions describing whether an AI tool was involved, and if so, whether it also missed the finding or caught it.
+
+The results split sharply along one line: did the AI agree with the doctor's error, or did it catch what she missed?
+
+Brain bleed scenario: 56.3% of jurors found the radiologist liable with no AI involved at all. That dropped slightly to 50% when an AI tool was present but also missed the bleed. It rose to 72.9% when the AI tool flagged the bleed and the radiologist missed it anyway.
+
+Lung cancer scenario: 65.2% liable with no AI. 63.5% liable when the AI also missed it. 78.7% liable when the AI caught it and the doctor didn't.
+
+Same clinical error in every condition. The only thing that changed was whether a machine had, in effect, testified against the doctor.
+
+WHAT MOVED THE NUMBER BACK
+
+The researchers tested one mitigation: disclosing the AI tool's known error rate to jurors. Telling jurors the tool had a 50% false-positive rate pulled the brain-bleed liability finding from 72.9% back down to 48.8%, lower than the no-AI baseline. The effect was much smaller for lung cancer, where disclosure only nudged the number from 78.7% to 73.1%.
+
+Transparency about a tool's limitations changed how jurors assigned blame. It did not eliminate the AI-disagreement penalty, and it worked better for some clinical scenarios than others.
+
+WHY THIS MATTERS BEFORE THE FIRST REAL CASE
+
+More than 1,500 AI medical devices now carry FDA clearance. Lawsuits testing how courts will actually assign liability for an AI-involved error remain rare, which means the jury-perception research is close to the only empirical signal available on how this plays out once cases do reach trial.
+
+The practical implication for clinicians: declining an AI recommendation and being wrong carries real legal exposure, and that exposure appears to run higher than being wrong without any AI feedback at all. For health systems and malpractice insurers, the referral-rate implication is just as real: a tool's published error rate is not just a clinical input, it may become a jury instruction.
+
+WHAT I TRACK, AND WHY
+
+The AI Liability Registry in this archive exists for exactly this reason: the legal framework for clinical AI is not being written in a statute first and applied second. It is being assembled case by case, verdict by verdict, out of incidents, regulatory flags, and now peer-reviewed studies like this one. Watching it accumulate in real time is the only way to see the pattern before a single landmark case gets to claim it set one.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+Browse the AI Liability Registry (no login required):
+https://app.bigskylabs.ai/liability
+
+Data Provenance:
+
+NEJM AI juror perception study — 2 Minute Medicine, Juror perception of radiologist liability can be affected by AI use in diagnosis
+  (https://www.2minutemedicine.com/juror-perception-of-radiologist-liability-can-be-affected-by-artificial-intelligence-ai-use-in-diagnosis/)
+
+AI's legal impact on radiology: 5 notes — Becker's Hospital Review
+  (https://www.beckershospitalreview.com/radiology/ais-legal-impact-on-radiology-5-notes/)
+
+FDA AI device clearance count — Brick Research, The FDA Has Cleared Over 1,500 AI Medical Devices. Nobody Has Solved Who's Liable When One Gets It Wrong.
+  (https://brickresearch.substack.com/p/the-fda-has-cleared-over-1500-ai)
+
+#AIHealthcare #AILiability #PatientSafety #MedicalLiability #HealthcareAI
+
+---
+
+https://app.bigskylabs.ai/register
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter
+editor after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AILiability #MedicalLiability
+
+Group Relevance: Radiologists, clinical informaticists, malpractice defense
+attorneys, and health system risk managers who need to understand how AI
+disagreement is already shaping jury behavior before a single landmark case
+reaches verdict.
+
+==================================================
+OPTION B — "The AMA Just Told Vendors They're Liable. Can It Make That Stick?"
+==================================================
+
+===== NEWSLETTER BODY =====
+
+Title: The AMA Just Told Vendors They're Liable. Can It Make That Stick?
+
+At its November Interim Meeting in Orlando, the American Medical Association's House of Delegates adopted policy answering a question hospitals have mostly avoided out loud: when a clinical AI tool contributes to patient harm, who is responsible?
+
+WHAT THE POLICY SAYS
+
+The policy has several distinct parts.
+
+Physicians who decline to use an AI tool, or who decline to follow its recommendation, should be protected from liability for that choice. The AMA wants legislation that keeps "I didn't trust the AI, and I was right not to" from becoming a malpractice liability in itself.
+
+When a defective AI product causes harm, liability should rest with the vendor, manufacturer, or distributor, not the treating physician.
+
+When a hospital, health system, or insurer requires a specific AI product, and errors from that product cause harm, responsibility should fall on the organization that mandated its use and the vendor who built it, not the doctor who was required to use it.
+
+The policy also directs the AMA to pursue legislation prohibiting contract terms, including end-user license agreements and vendor contracts, that shift liability for AI tool failures from the manufacturer to the physician or health system. Those terms exist in current clinical AI contracts today.
+
+The AMA is also calling for legislation requiring vendors to carry adequate liability insurance and disclose known failure rates, product limitations, and performance data before deployment.
+
+WHAT THIS POLICY IS NOT
+
+This is advocacy, not binding law. No state has adopted these liability rules. Adoption of AMA policy does not change a single malpractice statute. The AMA's own framing is clear that this builds the case for legislators to act, not a substitute for legislators acting.
+
+It is also not organized medicine's first attempt to map this terrain. An earlier framework from the AMA's Center for Digital Health and AI already allocated responsibility among developers, health systems, and physicians based on who controls which part of a clinical AI deployment. That framework's premise was that liability law built for single-actor errors does not fit a technology where developers, hospitals, and physicians each control a different slice of the outcome.
+
+WHY THE TIMING MATTERS
+
+More than 1,500 AI medical devices carry FDA clearance, and the agency is authorizing new ones at roughly one per business day. Malpractice litigation testing how courts actually assign blame for an AI-involved error remains rare. A separate NEJM AI study found jurors hold physicians more liable, not less, when an AI tool flags something a doctor misses: 72.9% liable for a missed brain bleed when AI caught it, versus 50% when the AI missed it too.
+
+That combination, a jury-perception penalty for disagreeing with AI and zero binding liability framework to counter it, is precisely the gap the AMA's policy is trying to close before the first real verdict sets the pattern by default.
+
+A SURVEY FINDING WORTH NOTING
+
+More than a third of respondents to the AMA's own 2026 Physician Survey on Augmented Intelligence named clear liability frameworks as the single regulatory action most likely to raise their trust in AI. Physicians are not asking for AI to disappear. They are asking for someone to settle who is responsible before the tools they are already using cause the harm the frameworks are supposed to prevent.
+
+TRACKING WHAT HAPPENS NEXT
+
+Advocacy positions do not always become law, and when they do, the gap between adoption and enforcement can run years. The AI Liability Registry in this archive tracks the incidents, lawsuits, and regulatory actions that will determine whether this policy becomes real protection or a position paper. The pattern is still being written. That is exactly why it's worth watching now.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+Browse the AI Liability Registry (no login required):
+https://app.bigskylabs.ai/liability
+
+Data Provenance:
+
+AMA 2026 Interim Meeting highlights — American Medical Association
+  (https://www.ama-assn.org/house-delegates/interim-meeting/highlights-2026-ama-interim-meeting)
+
+AMA lays out who should be liable when clinical AI harms patients — Becker's Hospital Review
+  (https://www.beckershospitalreview.com/healthcare-information-technology/ai/ama-lays-out-who-should-be-liable-when-clinical-ai-harms-patients/)
+
+NEJM AI juror perception study — 2 Minute Medicine, Juror perception of radiologist liability can be affected by AI use in diagnosis
+  (https://www.2minutemedicine.com/juror-perception-of-radiologist-liability-can-be-affected-by-artificial-intelligence-ai-use-in-diagnosis/)
+
+#AIHealthcare #AMA #AILiability #MedicalLiability #HealthcareAI
+
+---
+
+https://app.bigskylabs.ai/register
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter
+editor after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AMA #AILiability
+
+Group Relevance: Employed physicians, hospital administrators, health policy
+professionals, and medical association members tracking how liability
+responsibility is being reallocated between vendors, employers, and clinicians.
+
+==================================================
+OPTION C — "1,524 Cleared Devices, Zero Completed Trials: Reading the Liability Vacuum in Two New Data Points"
+==================================================
+
+===== NEWSLETTER BODY =====
+
+Title: 1,524 Cleared Devices, Zero Completed Trials: Reading the Liability Vacuum in Two New Data Points
+
+The FDA has cleared more than 1,500 AI medical devices for clinical use, authorizing roughly one new device per business day this year. No AI-involved malpractice case has yet worked through a completed U.S. trial to verdict.
+
+That gap between deployment volume and legal precedent is the real story in AI healthcare right now, and two new data points from this month show both sides of it.
+
+DATA POINT ONE: WHAT JURIES ALREADY DECIDE
+
+A study published in NEJM AI put the question to 1,334 Americans eligible for jury duty, well before any real case reaches them. Each read a vignette where a radiologist missed either a brain bleed or early lung cancer, under conditions that varied whether an AI tool was involved and what it found.
+
+The pattern was consistent across both scenarios. When an AI tool also missed the finding, liability findings against the radiologist were close to or below the no-AI baseline, 50% versus 56.3% for the brain bleed case. When the AI tool caught what the radiologist missed, liability jumped to 72.9% for the brain bleed case and 78.7% for lung cancer.
+
+Disclosing the AI tool's known 50% false-positive rate to jurors pulled the brain-bleed number back to 48.8%, below the no-AI baseline. The lung cancer disclosure effect was far smaller, moving the number from 78.7% to only 73.1%.
+
+The clinical error was identical across every condition. What changed the verdict was whether, and how, a machine had weighed in.
+
+DATA POINT TWO: ORGANIZED MEDICINE'S ANSWER
+
+At its November Interim Meeting, the AMA's House of Delegates adopted policy that reads almost like a direct response to that liability gap, even though the two developments are unconnected. The policy seeks legal protection for physicians who decline to use an AI tool or decline to follow its recommendation. It assigns liability for defective AI products to the vendor or manufacturer rather than the treating physician. For AI tools a hospital or insurer requires clinicians to use, it assigns responsibility to the mandating organization and the vendor, not the doctor. And it calls for legislation banning contract terms that shift AI failure liability onto physicians or health systems.
+
+This is advocacy, not law. No state has adopted any of it. But it is the first attempt by organized medicine to draw a liability map for a category of device that has shipped at scale without one.
+
+READING THEM TOGETHER
+
+The jury study shows what happens today, right now, if a case involving AI disagreement reached an actual courtroom: physicians face meaningfully higher liability findings for disagreeing with an AI tool that turns out to be right, with limited protection from disclosure alone. The AMA policy is an attempt to change that outcome going forward, through legislation that does not exist yet in any state.
+
+Between those two points sits more than 1,500 cleared devices already in clinical use, under a liability framework that is still being argued over rather than settled. Hospitals and clinicians are making deployment decisions inside that gap today, not after it closes.
+
+WHY THIS GOES IN THE ARCHIVE
+
+Neither the jury study nor the AMA policy settles anything by itself. Together, they are the clearest signal yet of how the actual liability framework for clinical AI will get built, not from a single landmark ruling, but case by case, policy position by policy position, while thousands of devices are already in use. The AI Liability Registry in this archive exists to track that accumulation as it happens, rather than reconstruct it after the first major verdict claims to have settled it.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+Browse the AI Liability Registry (no login required):
+https://app.bigskylabs.ai/liability
+
+Data Provenance:
+
+FDA AI device clearance count — Brick Research, The FDA Has Cleared Over 1,500 AI Medical Devices. Nobody Has Solved Who's Liable When One Gets It Wrong.
+  (https://brickresearch.substack.com/p/the-fda-has-cleared-over-1500-ai)
+
+NEJM AI juror perception study — 2 Minute Medicine, Juror perception of radiologist liability can be affected by AI use in diagnosis
+  (https://www.2minutemedicine.com/juror-perception-of-radiologist-liability-can-be-affected-by-artificial-intelligence-ai-use-in-diagnosis/)
+
+AMA 2026 Interim Meeting highlights — American Medical Association
+  (https://www.ama-assn.org/house-delegates/interim-meeting/highlights-2026-ama-interim-meeting)
+
+#AIHealthcare #AILiability #FDA #MedicalLiability #HealthcareAI
+
+---
+
+https://app.bigskylabs.ai/register
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter
+editor after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AILiability #FDA
+
+Group Relevance: Hospital counsel, digital health investors, and health IT policy
+leads tracking the gap between AI device clearance volume and tested legal precedent.
