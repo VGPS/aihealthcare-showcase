@@ -1,7 +1,7 @@
 # LinkedIn Post and Newsletter Rules — AIHealthcare / BigSkyLabs
 
 > Referenced by CLAUDE.md. All LinkedIn drafting must follow these rules exactly.
-> Last updated: 2026-11-27 | Extracted from CLAUDE.md LinkedIn Group Post Convention.
+> Last updated: 2026-11-28 | Extracted from CLAUDE.md LinkedIn Group Post Convention.
 
 ---
 
@@ -296,6 +296,20 @@ pages, you **MUST**:
 - Save to `linkedin-posts/shots/YYYY-MM-DD-<slug>.png`
 - Reference the screenshot filename in the POSTING INSTRUCTIONS or EDITING NOTES block so
   the publisher knows which image to attach.
+
+**Screenshot Cropping (MANDATORY):**
+All screenshots saved to `linkedin-posts/shots/` **must be cropped to 1200x628 pixels**
+(LinkedIn's optimal 1.91:1 landscape ratio) before being considered ready for posting.
+
+- Use Pillow (`PIL.Image`) to crop and resize after Playwright capture.
+- Crop from the **top** of the full-page screenshot (the header/nav/above-fold data is the
+  most visually useful region). Take a horizontal slice at the image's full width, with
+  height = `width / 1.91`, then resize the result to exactly 1200x628 using `LANCZOS`.
+- This step is **not optional.** The publisher should never have to crop manually. Every
+  screenshot in `shots/` must already be at 1200x628 when the output files reference it.
+- LinkedIn does not provide a pop-out/zoom for single-image posts — the image displays at
+  a fixed size in the feed card. Cropping to the correct ratio ensures the screenshot fills
+  the card cleanly without letterboxing or compression artifacts.
 
 **Public pages eligible for deep linking** (all `permitAll()` — no login required):
 
