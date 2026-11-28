@@ -1,7 +1,7 @@
 # LinkedIn Post and Newsletter Rules — AIHealthcare / BigSkyLabs
 
 > Referenced by CLAUDE.md. All LinkedIn drafting must follow these rules exactly.
-> Last updated: 2026-11-15 | Extracted from CLAUDE.md LinkedIn Group Post Convention.
+> Last updated: 2026-11-27 | Extracted from CLAUDE.md LinkedIn Group Post Convention.
 
 ---
 
@@ -73,6 +73,8 @@ The combined-file format replaces this.
    `https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/`
 2. Free app email newsletter sign-up link SECOND (on its own line):
    `https://app.bigskylabs.ai/register`
+3. **Relevant public page deep link THIRD** (if the post topic matches a public page):
+   e.g. `https://app.bigskylabs.ai/liability` — see Public Page Deep Links rule above.
 
 No exceptions. This applies to every feed post and every group post.
 
@@ -265,6 +267,54 @@ Subscriber emails are **lightly-formatted HTML files** (`.html` extension):
 - **Every generated option must include Data Provenance and Group Relevance.** No exceptions.
 - **Newsletter articles:** all links in the body — no First Comment for links.
 - **Feed posts:** all links in the First Comment — no links in the body.
+
+---
+
+## Public Page Deep Links + Screenshot Illustration (MANDATORY)
+
+When the topic of a Post or Newsletter is relevant to one of the app's publicly accessible
+pages, you **MUST**:
+
+1. **Include a full URL deep link** to the relevant page so the reader can view the live data.
+   Use the production URL (`https://app.bigskylabs.ai/...`), not localhost.
+
+2. **Capture a Playwright screenshot** of the page and include it with the Post as an
+   illustration image. The screenshot must show **current data** — navigate to the page and
+   screenshot it live.
+
+3. **Exception:** If the prompt includes a no-tokens-spent or NO API CHARGES instruction,
+   the screenshot may show whatever data is currently displayed (no pipeline refresh needed),
+   but you must still capture it live from the running app — do not reuse old screenshots.
+
+**Where to place the link:**
+- **Feed Posts:** The deep link goes in the **First Comment** (after the Newsletter subscribe
+  link and register link). Never in the post body — LinkedIn suppresses reach for body URLs.
+- **Newsletters:** The deep link goes **directly in the newsletter body** as a hyperlinked
+  anchor (newsletters allow inline URLs without reach penalty).
+
+**Where to save the screenshot:**
+- Save to `linkedin-posts/shots/YYYY-MM-DD-<slug>.png`
+- Reference the screenshot filename in the POSTING INSTRUCTIONS or EDITING NOTES block so
+  the publisher knows which image to attach.
+
+**Public pages eligible for deep linking** (all `permitAll()` — no login required):
+
+| Page | URL | Relevant topics |
+|------|-----|-----------------|
+| AI Liability Registry | `https://app.bigskylabs.ai/liability` | Lawsuits, FDA actions, patient harm, AI safety |
+| Claims Methodology | `https://app.bigskylabs.ai/claims/methodology` | Vendor hype, marketing claims, evidence ratings |
+| Claim Tracker | `https://app.bigskylabs.ai/dashboard/claims` | Vendor claims (requires login — link methodology page instead) |
+| State Legislation | `https://app.bigskylabs.ai/legislation` | AI regulation, state laws, compliance |
+| Company Directory | `https://app.bigskylabs.ai/directory` | AI healthcare companies, market landscape |
+| Wiki | `https://app.bigskylabs.ai/wiki` | Longitudinal AI healthcare knowledge base |
+| Wiki Contradictions | `https://app.bigskylabs.ai/wiki/contradictions` | Reversal watch, vendor claim reversals |
+| Trend Analysis | `https://app.bigskylabs.ai/trends` | Rising/fading keywords, market signals |
+| Market Digest | `https://app.bigskylabs.ai/dashboard/market` | Daily market news (requires login — omit) |
+
+**Why this rule exists:** Posts and newsletters that discuss a topic without linking the
+app's data page are content marketing without a funnel. The deep link gives readers a reason
+to visit. The screenshot proves the data exists and shows them what they'll get — it's visual
+proof, not just a claim. Every post should drive traffic to the application.
 
 ---
 
