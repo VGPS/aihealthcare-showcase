@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-10-05
- * @updated 2026-10-05
+ * @updated 2026-11-29
  */
 @DataJpaTest
 @Import(FrontierClaimAdapter.class)
@@ -74,7 +74,8 @@ class FrontierClaimAdapterTest {
                 UUID.randomUUID().toString(), "Meta", "Llama leads.",
                 null, null, null,
                 ClaimType.BENCHMARK_CLAIM, ClaimVerdict.ALLEGED_UNVERIFIED,
-                null, null, null, null, null, NOW, null);
+                null, null, null, null, null, NOW, null,
+                null, null, null);
         adapter.save(claim);
 
         Optional<FrontierClaim> found = adapter.findById(claim.claimId());
@@ -109,7 +110,8 @@ class FrontierClaimAdapterTest {
                 ClaimType.OUTCOME_CLAIM, ClaimVerdict.MARKETING_HYPE,
                 "No peer-reviewed trial cited.",
                 HypeSeverity.SEVERE, "detects sepsis 6 hours earlier", DeploymentContext.CLINICAL,
-                "art-99", NOW, null);
+                "art-99", NOW, null,
+                null, null, null);
         adapter.save(claim);
 
         Optional<FrontierClaim> found = adapter.findById(claim.claimId());
@@ -139,6 +141,7 @@ class FrontierClaimAdapterTest {
                 UUID.randomUUID().toString(), company, text,
                 LocalDate.of(2026, 10, 1), "https://example.com", "Example",
                 type, verdict,
-                "Evidence rationale.", null, null, null, "art-1", NOW, null);
+                "Evidence rationale.", null, null, null, "art-1", NOW, null,
+                null, null, null);
     }
 }

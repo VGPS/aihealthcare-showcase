@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-10-05
- * @updated 2026-10-05
+ * @updated 2026-11-29
  */
 @ExtendWith(MockitoExtension.class)
 class FrontierClaimServiceTest {
@@ -154,6 +154,7 @@ class FrontierClaimServiceTest {
                 id, company, text,
                 null, "https://example.com", "Example",
                 ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
-                "No evidence.", null, null, null, "art-1", NOW, null);
+                "No evidence.", null, null, null, "art-1", NOW, null,
+                null, null, null);
     }
 }

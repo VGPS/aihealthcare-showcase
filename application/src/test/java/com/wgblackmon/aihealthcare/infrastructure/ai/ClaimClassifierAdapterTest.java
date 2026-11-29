@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
  * @author  Bill Blackmon
  * @version 1.1
  * @since   2026-10-05
- * @updated 2026-10-05
+ * @updated 2026-11-29
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -215,7 +215,8 @@ class ClaimClassifierAdapterTest {
 
     private FrontierClaim buildClaim(String id, String company, ClaimVerdict verdict, String text) {
         return new FrontierClaim(id, company, text, null, null, null,
-                ClaimType.CAPABILITY_CLAIM, verdict, null, null, null, null, null, Instant.now(), null);
+                ClaimType.CAPABILITY_CLAIM, verdict, null, null, null, null, null, Instant.now(), null,
+                null, null, null);
     }
 
     // --- parseEvidenceNotes tests ---

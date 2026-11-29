@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
  * lines are logged at WARN and skipped — they never abort the batch.
  *
  * <p>Response line format (pipe-delimited):
- * {@code COMPANY|TYPE|VERDICT|CLAIM_TEXT|EVIDENCE_NOTES|SOURCE_URL|ARTICLE_ID}
+ * {@code COMPANY|TYPE|VERDICT|CLAIM_TEXT|EVIDENCE_NOTES|SOURCE_URL|ARTICLE_ID|METRIC|VALUE|UNIT}
  *
  * <p>Uses {@code aihealthcare.ai.claim-classifier-model} (Sonnet by default) —
  * verdict judgment (MARKETING_HYPE vs ALLEGED_UNVERIFIED) requires reasoning
@@ -165,7 +165,8 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
                         c.claimDate(), c.sourceUrl(), c.sourceTitle(),
                         c.claimType(), ClaimVerdict.CONTRADICTED, note,
                         c.hypeSeverity(), c.triggeringPhrase(), c.deploymentContext(),
-                        c.articleId(), c.detectedAt(), c.lastReviewedAt()));
+                        c.articleId(), c.detectedAt(), c.lastReviewedAt(),
+                        c.claimedMetric(), c.claimedValue(), c.claimedUnit()));
             } else {
                 updated.add(c);
             }
@@ -262,6 +263,10 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
 
                 ParsedNotes parsed = parseEvidenceNotes(rawNotes);
 
+                String metric = parts.length > 7 && !parts[7].trim().isEmpty() ? parts[7].trim() : null;
+                String value = parts.length > 8 && !parts[8].trim().isEmpty() ? parts[8].trim() : null;
+                String unit = parts.length > 9 && !parts[9].trim().isEmpty() ? parts[9].trim() : null;
+
                 FrontierClaim claim = new FrontierClaim(
                         UUID.randomUUID().toString(),
                         company,
@@ -277,7 +282,10 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
                         parsed.context(),
                         articleId,
                         now,
-                        null
+                        null,
+                        metric,
+                        value,
+                        unit
                 );
                 claims.add(claim);
 

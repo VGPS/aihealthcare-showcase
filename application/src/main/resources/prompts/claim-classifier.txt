@@ -62,6 +62,13 @@ EVIDENCE NOTES — write 1-2 sentences structured as follows:
 For MARKETING_HYPE: always fill in SEVERITY and TRIGGER. The TRIGGER must be a direct quote of 3-15 words from the claim — the specific phrase that is promotional, superlative, or unverified.
 For other verdicts: set SEVERITY:N/A and omit TRIGGER or set TRIGGER:N/A.
 
+ROI EXTRACTION — for COST_CLAIM and OUTCOME_CLAIM types only, extract:
+- METRIC: what is being measured (e.g. "documentation time", "cost savings", "readmission rate", "diagnostic accuracy", "physician burnout")
+- VALUE: the quantitative assertion exactly as stated (e.g. "40%", "$2M", "6 hours", "2-3x", "up to 50%")
+- UNIT: the unit of measure (e.g. "percent", "USD", "hours", "multiplier", "rate")
+If the claim does not contain a specific quantitative assertion, use N/A for all three.
+For all other claim types, use N/A for all three.
+
 ---
 
 <examples>
@@ -72,7 +79,7 @@ For other verdicts: set SEVERITY:N/A and omit TRIGGER or set TRIGGER:N/A.
               within the first year of deployment." — Microsoft Health blog
     </input>
     <ideal_output>
-      Microsoft|COST_CLAIM|MARKETING_HYPE|Dragon Ambient eXperience reduces physician burnout by 70% and pays for itself within the first year.|[SEVERITY:MODERATE] [CONTEXT:OPERATIONAL] [TRIGGER:"reduces physician burnout by 70%"] Specific percentage and ROI claim with no cited study or trial. "Pays for itself" is a classic sales claim with no independent financial analysis referenced.|[url]|[articleId]
+      Microsoft|COST_CLAIM|MARKETING_HYPE|Dragon Ambient eXperience reduces physician burnout by 70% and pays for itself within the first year.|[SEVERITY:MODERATE] [CONTEXT:OPERATIONAL] [TRIGGER:"reduces physician burnout by 70%"] Specific percentage and ROI claim with no cited study or trial. "Pays for itself" is a classic sales claim with no independent financial analysis referenced.|[url]|[articleId]|physician burnout|70%|percent
     </ideal_output>
   </example>
 
@@ -83,7 +90,7 @@ For other verdicts: set SEVERITY:N/A and omit TRIGGER or set TRIGGER:N/A.
               preventing thousands of deaths annually." — Oracle Health press release
     </input>
     <ideal_output>
-      Oracle|OUTCOME_CLAIM|MARKETING_HYPE|Oracle Clinical AI detects sepsis 6 hours earlier than standard care, preventing thousands of deaths annually.|[SEVERITY:SEVERE] [CONTEXT:CLINICAL] [TRIGGER:"detects sepsis 6 hours earlier than standard care"] Specific clinical outcome claim — earlier detection and mortality reduction — with no peer-reviewed trial or independent study cited. If believed by a clinician, this claim could directly influence deployment decisions affecting patient care.|[url]|[articleId]
+      Oracle|OUTCOME_CLAIM|MARKETING_HYPE|Oracle Clinical AI detects sepsis 6 hours earlier than standard care, preventing thousands of deaths annually.|[SEVERITY:SEVERE] [CONTEXT:CLINICAL] [TRIGGER:"detects sepsis 6 hours earlier than standard care"] Specific clinical outcome claim — earlier detection and mortality reduction — with no peer-reviewed trial or independent study cited. If believed by a clinician, this claim could directly influence deployment decisions affecting patient care.|[url]|[articleId]|sepsis detection lead time|6 hours|hours
     </ideal_output>
   </example>
 
@@ -94,7 +101,7 @@ For other verdicts: set SEVERITY:N/A and omit TRIGGER or set TRIGGER:N/A.
               publicly available model." — Anthropic press release
     </input>
     <ideal_output>
-      Anthropic|BENCHMARK_CLAIM|ALLEGED_UNVERIFIED|Claude 3.5 Sonnet achieves 92.0% on HumanEval, the highest score of any publicly available model.|[SEVERITY:N/A] [CONTEXT:GENERAL] [TRIGGER:N/A] Specific numeric score on a named benchmark — factual language, not promotional. Self-reported with no independent verification cited; could in principle be independently reproduced.|[url]|[articleId]
+      Anthropic|BENCHMARK_CLAIM|ALLEGED_UNVERIFIED|Claude 3.5 Sonnet achieves 92.0% on HumanEval, the highest score of any publicly available model.|[SEVERITY:N/A] [CONTEXT:GENERAL] [TRIGGER:N/A] Specific numeric score on a named benchmark — factual language, not promotional. Self-reported with no independent verification cited; could in principle be independently reproduced.|[url]|[articleId]|N/A|N/A|N/A
     </ideal_output>
   </example>
 
@@ -105,7 +112,7 @@ For other verdicts: set SEVERITY:N/A and omit TRIGGER or set TRIGGER:N/A.
               that far surpass previous generation models." — OpenAI CEO interview
     </input>
     <ideal_output>
-      OpenAI|CAPABILITY_CLAIM|MARKETING_HYPE|GPT-4 represents a paradigm shift in human-AI collaboration, with capabilities that far surpass previous generation models.|[SEVERITY:MILD] [CONTEXT:GENERAL] [TRIGGER:"paradigm shift in human-AI collaboration"] "Paradigm shift" and "far surpass" are promotional and comparative with no cited benchmark or baseline. Generic positioning language with no healthcare-specific or clinical framing.|[url]|[articleId]
+      OpenAI|CAPABILITY_CLAIM|MARKETING_HYPE|GPT-4 represents a paradigm shift in human-AI collaboration, with capabilities that far surpass previous generation models.|[SEVERITY:MILD] [CONTEXT:GENERAL] [TRIGGER:"paradigm shift in human-AI collaboration"] "Paradigm shift" and "far surpass" are promotional and comparative with no cited benchmark or baseline. Generic positioning language with no healthcare-specific or clinical framing.|[url]|[articleId]|N/A|N/A|N/A
     </ideal_output>
   </example>
 </examples>
@@ -120,4 +127,4 @@ ARTICLES:
 Return ONLY the structured block below. If no qualifying claims are found, return an empty block.
 
 CLAIM_RESULTS:
-COMPANY|TYPE|VERDICT|CLAIM_TEXT|EVIDENCE_NOTES|SOURCE_URL|ARTICLE_ID
+COMPANY|TYPE|VERDICT|CLAIM_TEXT|EVIDENCE_NOTES|SOURCE_URL|ARTICLE_ID|METRIC|VALUE|UNIT
