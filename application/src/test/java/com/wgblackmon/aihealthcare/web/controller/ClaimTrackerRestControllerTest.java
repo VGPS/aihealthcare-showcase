@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-10-05
- * @updated 2026-10-05
+ * @updated 2026-11-29
  */
 @WebMvcTest(ClaimTrackerRestController.class)
 class ClaimTrackerRestControllerTest {
@@ -103,6 +103,7 @@ class ClaimTrackerRestControllerTest {
         return new FrontierClaim(id, company, "Claim text here.",
                 null, "https://example.com", "Source",
                 ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
-                "No evidence cited.", null, null, null, "art-1", NOW, null);
+                "No evidence cited.", null, null, null, "art-1", NOW, null,
+                null, null, null);
     }
 }

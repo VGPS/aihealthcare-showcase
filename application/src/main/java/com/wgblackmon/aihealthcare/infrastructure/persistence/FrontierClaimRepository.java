@@ -29,4 +29,6 @@ public interface FrontierClaimRepository extends JpaRepository<FrontierClaimEnti
 
     List<FrontierClaimEntity> findByCompanyIgnoreCaseAndDetectedAtAfterOrderByDetectedAtDesc(
             String company, Instant since);
+
+    List<FrontierClaimEntity> findByClaimTypeInOrderByDetectedAtDesc(List<String> claimTypes);
 }

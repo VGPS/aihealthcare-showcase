@@ -19,7 +19,7 @@
  *                    clinical-trials | companies | company-directory | risk | frameworks | watchlist | notes |
  *                    relationships | search | pricing | about | profile | developer | webhooks | admin | admin-pipelines |
  *                    intelligence | deals | market | market-history | admin-documents | enterprise-data | social | social-drafts |
- *                    claims | admin-outreach | admin-wiki-gaps | admin-sso
+ *                    claims | roi | admin-outreach | admin-wiki-gaps | admin-sso
  *
  * Nav groups: Enterprise | Dashboard | Content | Research | Legal | Reference | Admin | Account
  *
@@ -88,7 +88,7 @@
     <div class="nav-group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
         <button @click="open = !open" class="nav-link nav-group-btn"
                 title="News, trends, deal signals, and market digests"
-                th:classappend="${activePage == 'news' || activePage == 'trends' || activePage == 'trend-history' || activePage == 'market' || activePage == 'market-history' || activePage == 'market-enrichment' || activePage == 'deals' || activePage == 'claims' || activePage == 'claimsMethodology'} ? ' active'">
+                th:classappend="${activePage == 'news' || activePage == 'trends' || activePage == 'trend-history' || activePage == 'market' || activePage == 'market-history' || activePage == 'market-enrichment' || activePage == 'deals' || activePage == 'claims' || activePage == 'claimsMethodology' || activePage == 'roi'} ? ' active'">
             Content ▾
         </button>
         <div x-show="open" x-cloak class="nav-dropdown">
@@ -109,6 +109,8 @@
                th:classappend="${activePage == 'market-history'} ? ' active'">Market History</a>
             <a th:href="@{/dashboard/news}" title="Recent articles grouped by topic/feed — browse only, no search"
                th:classappend="${activePage == 'news'} ? ' active'">News Listing</a>
+            <a th:href="@{/dashboard/roi}" title="Longitudinal tracking of vendor ROI claims — escalations, contradictions, evidence ratios"
+               th:classappend="${activePage == 'roi'} ? ' active'">ROI Watch</a>
             <a th:href="@{/dashboard/trends/history}" title="Multi-line chart of keyword trend snapshots over time"
                th:classappend="${activePage == 'trend-history'} ? ' active'">Trend History</a>
             <a th:href="@{/dashboard/trends}" title="This week's rising, fading, and newly-emerging keywords"

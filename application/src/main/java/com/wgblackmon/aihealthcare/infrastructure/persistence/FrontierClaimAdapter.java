@@ -96,6 +96,15 @@ public class FrontierClaimAdapter implements FrontierClaimPort {
     }
 
     @Override
+    public List<FrontierClaim> findByTypeIn(List<String> claimTypes) {
+        log.debug("findByTypeIn() | claimTypes={}", claimTypes);
+        List<FrontierClaim> result = repository.findByClaimTypeInOrderByDetectedAtDesc(claimTypes)
+                .stream().map(this::toDomain).collect(Collectors.toList());
+        log.debug("findByTypeIn() | return={} claims", result.size());
+        return result;
+    }
+
+    @Override
     public List<FrontierClaim> findByCompanyDetectedAfter(String company, Instant since) {
         log.debug("findByCompanyDetectedAfter() | company={}, since={}", company, since);
         List<FrontierClaim> result = repository
@@ -122,6 +131,9 @@ public class FrontierClaimAdapter implements FrontierClaimPort {
         e.setArticleId(claim.articleId());
         e.setDetectedAt(claim.detectedAt());
         e.setLastReviewedAt(claim.lastReviewedAt());
+        e.setClaimedMetric(claim.claimedMetric());
+        e.setClaimedValue(claim.claimedValue());
+        e.setClaimedUnit(claim.claimedUnit());
         return e;
     }
 
@@ -141,7 +153,10 @@ public class FrontierClaimAdapter implements FrontierClaimPort {
                 e.getDeploymentContext() != null ? DeploymentContext.valueOf(e.getDeploymentContext()) : null,
                 e.getArticleId(),
                 e.getDetectedAt(),
-                e.getLastReviewedAt()
+                e.getLastReviewedAt(),
+                e.getClaimedMetric(),
+                e.getClaimedValue(),
+                e.getClaimedUnit()
         );
     }
 }

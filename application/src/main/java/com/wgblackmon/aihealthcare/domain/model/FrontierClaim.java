@@ -20,13 +20,18 @@ import java.time.LocalDate;
  *
  * <p>Claims link back to their source article via {@code articleId} and {@code sourceUrl}.
  *
+ * <p>COST_CLAIM and OUTCOME_CLAIM types may additionally carry structured ROI fields:
+ * {@code claimedMetric} (what is measured), {@code claimedValue} (the quantitative
+ * assertion), and {@code claimedUnit} (the unit of measure). These enable longitudinal
+ * tracking of how a company's ROI claims evolve over time.
+ *
  * <p>This record does not carry any Spring or Lombok dependencies — it is a
  * pure JDK type and safe to use anywhere in the hexagonal architecture.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-10-05
- * @updated 2026-11-24
+ * @updated 2026-11-29
  */
 public record FrontierClaim(
         String claimId,
@@ -43,7 +48,10 @@ public record FrontierClaim(
         DeploymentContext deploymentContext,
         String articleId,
         Instant detectedAt,
-        Instant lastReviewedAt
+        Instant lastReviewedAt,
+        String claimedMetric,
+        String claimedValue,
+        String claimedUnit
 ) {
     public FrontierClaim {
         if (claimId == null || claimId.isBlank()) {

@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * @author  Bill Blackmon
  * @version 1.1
  * @since   2026-10-05
- * @updated 2026-11-24
+ * @updated 2026-11-29
  */
 class FrontierClaimTest {
 
@@ -36,7 +36,8 @@ class FrontierClaimTest {
                 null, "OpenAI", "GPT-5 is perfect.",
                 null, null, null,
                 ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
-                null, null, null, null, null, NOW, null))
+                null, null, null, null, null, NOW, null,
+                null, null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("claimId");
     }
@@ -47,7 +48,8 @@ class FrontierClaimTest {
                 "  ", "OpenAI", "GPT-5 is perfect.",
                 null, null, null,
                 ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
-                null, null, null, null, null, NOW, null))
+                null, null, null, null, null, NOW, null,
+                null, null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("claimId");
     }
@@ -58,7 +60,8 @@ class FrontierClaimTest {
                 "id-1", null, "GPT-5 is perfect.",
                 null, null, null,
                 ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
-                null, null, null, null, null, NOW, null))
+                null, null, null, null, null, NOW, null,
+                null, null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("company");
     }
@@ -69,7 +72,8 @@ class FrontierClaimTest {
                 "id-1", "OpenAI", null,
                 null, null, null,
                 ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
-                null, null, null, null, null, NOW, null))
+                null, null, null, null, null, NOW, null,
+                null, null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("claimText");
     }
@@ -80,7 +84,8 @@ class FrontierClaimTest {
                 "id-1", "OpenAI", "GPT-5 is perfect.",
                 null, null, null,
                 null, ClaimVerdict.MARKETING_HYPE,
-                null, null, null, null, null, NOW, null))
+                null, null, null, null, null, NOW, null,
+                null, null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("claimType");
     }
@@ -91,7 +96,8 @@ class FrontierClaimTest {
                 "id-1", "OpenAI", "GPT-5 is perfect.",
                 null, null, null,
                 ClaimType.CAPABILITY_CLAIM, null,
-                null, null, null, null, null, NOW, null))
+                null, null, null, null, null, NOW, null,
+                null, null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("verdict");
     }
@@ -146,7 +152,8 @@ class FrontierClaimTest {
                 "id-1", "Anthropic", "Claude 4 leads all benchmarks.",
                 null, null, null,
                 ClaimType.BENCHMARK_CLAIM, ClaimVerdict.ALLEGED_UNVERIFIED,
-                null, null, null, null, null, NOW, null);
+                null, null, null, null, null, NOW, null,
+                null, null, null);
         assertThat(claim.claimDate()).isNull();
         assertThat(claim.sourceUrl()).isNull();
         assertThat(claim.evidenceNotes()).isNull();
@@ -167,7 +174,8 @@ class FrontierClaimTest {
                 HypeSeverity.SEVERE,
                 "detects sepsis 6 hours earlier than standard care",
                 DeploymentContext.CLINICAL,
-                "art-456", NOW, null);
+                "art-456", NOW, null,
+                null, null, null);
         assertThat(claim.hypeSeverity()).isEqualTo(HypeSeverity.SEVERE);
         assertThat(claim.triggeringPhrase()).isEqualTo("detects sepsis 6 hours earlier than standard care");
         assertThat(claim.deploymentContext()).isEqualTo(DeploymentContext.CLINICAL);
@@ -181,6 +189,7 @@ class FrontierClaimTest {
                 ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
                 "No independent verification cited.",
                 HypeSeverity.MILD, null, DeploymentContext.GENERAL,
-                "art-123", NOW, null);
+                "art-123", NOW, null,
+                null, null, null);
     }
 }
