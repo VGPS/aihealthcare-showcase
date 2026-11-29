@@ -37,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author  Bill Blackmon
  * @version 1.2
  * @since   2026-10-05
- * @updated 2026-10-06 — sortable column visibility tests
+ * @updated 2026-11-29 — add claimedMetric/claimedValue/claimedUnit constructor args
  */
 @WebMvcTest(ClaimTrackerController.class)
 class ClaimTrackerControllerTest {
@@ -244,12 +244,14 @@ class ClaimTrackerControllerTest {
                 null, "https://oracle.com", "Oracle",
                 ClaimType.OUTCOME_CLAIM, ClaimVerdict.MARKETING_HYPE,
                 "No trial cited.", HypeSeverity.SEVERE, "detects sepsis", DeploymentContext.CLINICAL,
-                "art-s", NOW, null);
+                "art-s", NOW, null,
+                null, null, null);
         FrontierClaim mild = new FrontierClaim("id-m", "OpenAI", "Industry leading AI.",
                 null, "https://openai.com", "OpenAI",
                 ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
                 "Generic positioning.", HypeSeverity.MILD, null, DeploymentContext.GENERAL,
-                "art-m", NOW, null);
+                "art-m", NOW, null,
+                null, null, null);
         when(claimsUseCase.getAll()).thenReturn(List.of(severe, mild));
         when(tierResolver.hasFullAccess(any())).thenReturn(true);
 
@@ -266,12 +268,14 @@ class ClaimTrackerControllerTest {
                 null, "https://microsoft.com", "Microsoft",
                 ClaimType.COST_CLAIM, ClaimVerdict.MARKETING_HYPE,
                 "No study cited.", HypeSeverity.MODERATE, "reduces burnout by 70%", DeploymentContext.CLINICAL,
-                "art-c", NOW, null);
+                "art-c", NOW, null,
+                null, null, null);
         FrontierClaim general = new FrontierClaim("id-g", "Google", "Gemini is best.",
                 null, "https://google.com", "Google",
                 ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
                 "Generic.", HypeSeverity.MILD, null, DeploymentContext.GENERAL,
-                "art-g", NOW, null);
+                "art-g", NOW, null,
+                null, null, null);
         when(claimsUseCase.getAll()).thenReturn(List.of(clinical, general));
         when(tierResolver.hasFullAccess(any())).thenReturn(true);
 
@@ -283,7 +287,8 @@ class ClaimTrackerControllerTest {
 
     private FrontierClaim buildClaim(String id, String company, String text, ClaimVerdict verdict) {
         return new FrontierClaim(id, company, text, null, "https://example.com", "Source",
-                ClaimType.CAPABILITY_CLAIM, verdict, "Notes.", null, null, null, "art-1", NOW, null);
+                ClaimType.CAPABILITY_CLAIM, verdict, "Notes.", null, null, null, "art-1", NOW, null,
+                null, null, null);
     }
 
     private List<FrontierClaim> buildManyClaims(int count) {

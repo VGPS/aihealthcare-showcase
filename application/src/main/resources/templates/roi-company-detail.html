@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+/**
+ * ROI Watch company detail — chronological list of ROI claims for a single company.
+ *
+ * Shows all COST_CLAIM and OUTCOME_CLAIM records for the named company in
+ * detection order, with structured ROI fields (metric, value, unit) and
+ * verdict/severity badges.
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-11-29
+ * @updated 2026-11-29
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('ROI Watch — ' + ${company})}">
+</head>
+<body class="bg-surface font-sans text-on-surface">
+
+<header class="bg-primary-600 text-white px-6 py-4 shadow-md">
+    <h1 class="font-display text-2xl font-bold tracking-tight" th:text="${company} + ' — ROI Claim History'">Company</h1>
+    <p class="text-primary-200 text-sm mt-0.5">
+        <span th:text="${claimCount}">0</span> ROI claims tracked
+        &middot;
+        <a th:href="@{/dashboard/roi}" class="underline text-primary-100 hover:text-white">Back to ROI Watch</a>
+    </p>
+</header>
+
+<nav th:replace="~{fragments/nav :: nav('roi')}"></nav>
+
+<main class="max-w-5xl mx-auto px-4 py-6">
+
+    <div class="space-y-4">
+        <div th:each="claim,iter : ${claims}"
+             class="bg-white border rounded-lg p-5"
+             th:classappend="${claim['verdict'] == 'CONTRADICTED'} ? ' border-l-4 border-l-red-500' : (${claim['verdict'] == 'MARKETING_HYPE'} ? ' border-l-4 border-l-orange-400' : (${claim['verdict'] == 'EVIDENCE_BACKED'} ? ' border-l-4 border-l-green-500' : ''))">
+
+            <div class="flex items-start justify-between mb-2">
+                <div class="flex gap-2 items-center">
+                    <span class="text-xs font-mono text-gray-400" th:text="'#' + ${iter.count}">1</span>
+                    <span class="px-2 py-0.5 rounded text-xs font-bold"
+                          th:classappend="${claim['verdict'] == 'EVIDENCE_BACKED'} ? 'bg-green-100 text-green-800' :
+                                          (${claim['verdict'] == 'MARKETING_HYPE'} ? 'bg-red-100 text-red-700' :
+                                          (${claim['verdict'] == 'CONTRADICTED'} ? 'bg-red-200 text-red-900' :
+                                          'bg-gray-100 text-gray-700'))"
+                          th:text="${claim['verdict']}">VERDICT</span>
+                    <span class="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700"
+                          th:text="${claim['claimType']}">TYPE</span>
+                    <span th:if="${!claim['hypeSeverity'].isEmpty()}"
+                          class="px-2 py-0.5 rounded text-xs bg-orange-50 text-orange-700"
+                          th:text="${claim['hypeSeverity']}">SEVERITY</span>
+                    <span th:if="${!claim['deploymentContext'].isEmpty()}"
+                          class="px-2 py-0.5 rounded text-xs bg-gray-50 text-gray-600"
+                          th:text="${claim['deploymentContext']}">CONTEXT</span>
+                </div>
+                <span class="text-xs text-gray-500" th:text="${claim['detectedAt']}">Date</span>
+            </div>
+
+            <p class="text-sm text-gray-800 mb-2" th:text="${claim['claimText']}">Claim text</p>
+
+            <!-- Structured ROI fields -->
+            <div th:if="${!claim['metric'].isEmpty() and claim['metric'] != 'N/A'}"
+                 class="flex gap-4 mb-2 text-xs">
+                <span class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded">
+                    Metric: <strong th:text="${claim['metric']}">metric</strong>
+                </span>
+                <span th:if="${!claim['value'].isEmpty()}"
+                      class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded">
+                    Value: <strong th:text="${claim['value']}">value</strong>
+                </span>
+                <span th:if="${!claim['unit'].isEmpty()}"
+                      class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded">
+                    Unit: <strong th:text="${claim['unit']}">unit</strong>
+                </span>
+            </div>
+
+            <!-- Evidence notes -->
+            <div th:if="${!claim['evidenceNotes'].isEmpty()}" class="text-xs text-gray-500 italic">
+                <span th:text="${claim['evidenceNotes']}">notes</span>
+            </div>
+
+            <!-- Source link -->
+            <div th:if="${!claim['sourceUrl'].isEmpty()}" class="mt-2">
+                <a th:href="${claim['sourceUrl']}" target="_blank" rel="noopener"
+                   class="text-xs text-blue-600 hover:underline"
+                   th:text="${!claim['sourceTitle'].isEmpty()} ? ${claim['sourceTitle']} : 'Source'">Source</a>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

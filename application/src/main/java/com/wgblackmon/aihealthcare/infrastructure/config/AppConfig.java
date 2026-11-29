@@ -1728,4 +1728,14 @@ public class AppConfig {
         log.debug("frontierClaimService() | return={}", result.getClass().getSimpleName());
         return result;
     }
+
+    @Bean
+    public com.wgblackmon.aihealthcare.domain.service.RoiClaimService roiClaimService(
+            com.wgblackmon.aihealthcare.domain.port.outbound.FrontierClaimPort claimPort) {
+        log.debug("roiClaimService() | claimPort={}", claimPort.getClass().getSimpleName());
+        com.wgblackmon.aihealthcare.domain.service.RoiClaimService result =
+                new com.wgblackmon.aihealthcare.domain.service.RoiClaimService(claimPort);
+        log.debug("roiClaimService() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
 }

@@ -15,13 +15,14 @@ import java.time.LocalDate;
  * {@code deploymentContext}) are stored as their {@code name()} string.
  * Nullable fields ({@code claimDate}, {@code sourceUrl}, {@code sourceTitle},
  * {@code evidenceNotes}, {@code hypeSeverity}, {@code triggeringPhrase},
- * {@code deploymentContext}, {@code articleId}, {@code lastReviewedAt}) are
+ * {@code deploymentContext}, {@code articleId}, {@code lastReviewedAt},
+ * {@code claimedMetric}, {@code claimedValue}, {@code claimedUnit}) are
  * mapped with {@code nullable = true}.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-10-05
- * @updated 2026-11-24
+ * @updated 2026-11-29
  */
 @Entity
 @Table(name = "frontier_claims")
@@ -73,6 +74,15 @@ public class FrontierClaimEntity {
     @Column(name = "last_reviewed_at", nullable = true)
     private Instant lastReviewedAt;
 
+    @Column(name = "claimed_metric", nullable = true)
+    private String claimedMetric;
+
+    @Column(name = "claimed_value", nullable = true)
+    private String claimedValue;
+
+    @Column(name = "claimed_unit", nullable = true, length = 100)
+    private String claimedUnit;
+
     public FrontierClaimEntity() {}
 
     public String getId() { return id; }
@@ -119,4 +129,13 @@ public class FrontierClaimEntity {
 
     public Instant getLastReviewedAt() { return lastReviewedAt; }
     public void setLastReviewedAt(Instant lastReviewedAt) { this.lastReviewedAt = lastReviewedAt; }
+
+    public String getClaimedMetric() { return claimedMetric; }
+    public void setClaimedMetric(String claimedMetric) { this.claimedMetric = claimedMetric; }
+
+    public String getClaimedValue() { return claimedValue; }
+    public void setClaimedValue(String claimedValue) { this.claimedValue = claimedValue; }
+
+    public String getClaimedUnit() { return claimedUnit; }
+    public void setClaimedUnit(String claimedUnit) { this.claimedUnit = claimedUnit; }
 }

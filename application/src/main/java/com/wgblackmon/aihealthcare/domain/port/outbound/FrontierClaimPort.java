@@ -46,4 +46,10 @@ public interface FrontierClaimPort {
      * Used to build the 90-day prior-claims context for contradiction detection.
      */
     List<FrontierClaim> findByCompanyDetectedAfter(String company, Instant since);
+
+    /**
+     * Returns all claims whose claim type is in the given list, most recently detected first.
+     * Used by the ROI Watch dashboard to query COST_CLAIM and OUTCOME_CLAIM together.
+     */
+    List<FrontierClaim> findByTypeIn(List<String> claimTypes);
 }
