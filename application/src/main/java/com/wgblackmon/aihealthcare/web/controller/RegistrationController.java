@@ -1,5 +1,7 @@
 package com.wgblackmon.aihealthcare.web.controller;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.wgblackmon.aihealthcare.domain.exception.DuplicateUserException;
 import com.wgblackmon.aihealthcare.domain.model.AppUser;
 import com.wgblackmon.aihealthcare.domain.port.inbound.RegisterUserUseCase;
@@ -18,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Thymeleaf controller for the self-registration flow at {@code /register}.
@@ -26,14 +31,30 @@ import java.util.List;
  * (POST). On successful registration the user is automatically logged in
  * and redirected to the dashboard.
  *
+ * <p>Guards against abuse: disposable/pen-test email domains are rejected,
+ * and per-IP registrations are capped at 5 per hour (Caffeine TTL cache).
+ *
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-20
- * @updated 2026-09-11
+ * @updated 2026-11-30
  */
 @Slf4j
 @Controller
 public class RegistrationController {
+
+    private static final Set<String> BLOCKED_DOMAINS = Set.of(
+            "mailinator.com", "example.com", "guerrillamail.com", "tempmail.com",
+            "yopmail.com", "throwam.com", "sharklasers.com", "grr.la",
+            "bigskylabs.ai", "test.bigskylabs.ai", "t.com", "test.com"
+    );
+
+    private static final int MAX_REGISTRATIONS_PER_HOUR = 5;
+
+    /** Per-IP registration counter; resets after 1 hour of inactivity. */
+    private final Cache<String, AtomicInteger> ipRegCounter = Caffeine.newBuilder()
+            .expireAfterWrite(1, TimeUnit.HOURS)
+            .build();
 
     private final RegisterUserUseCase registerUserUseCase;
 
@@ -93,6 +114,37 @@ public class RegistrationController {
             model.addAttribute("email", email);
             model.addAttribute("displayName", displayName);
             log.debug("register() | return=register (password mismatch)");
+            return "register";
+        }
+
+        // Block disposable / pen-test email domains
+        int atIdx = email.indexOf('@');
+        if (atIdx < 0) {
+            model.addAttribute("error", "Please enter a valid email address.");
+            model.addAttribute("email", email);
+            model.addAttribute("displayName", displayName);
+            log.warn("register() | blocked: malformed email={}", email);
+            return "register";
+        }
+        String domain = email.substring(atIdx + 1).toLowerCase();
+        if (BLOCKED_DOMAINS.contains(domain)) {
+            model.addAttribute("error", "Registration is not available with this email domain.");
+            model.addAttribute("email", email);
+            model.addAttribute("displayName", displayName);
+            log.warn("register() | blocked: disposable domain={}", domain);
+            return "register";
+        }
+
+        // Per-IP rate limit: max 5 registrations per hour
+        String clientIp = request.getHeader("X-Forwarded-For");
+        if (clientIp == null || clientIp.isBlank()) clientIp = request.getRemoteAddr();
+        String ip = clientIp.split(",")[0].trim();
+        AtomicInteger count = ipRegCounter.get(ip, k -> new AtomicInteger(0));
+        if (count.incrementAndGet() > MAX_REGISTRATIONS_PER_HOUR) {
+            model.addAttribute("error", "Too many registration attempts from your location. Please try again later.");
+            model.addAttribute("email", email);
+            model.addAttribute("displayName", displayName);
+            log.warn("register() | rate-limited: ip={}", ip);
             return "register";
         }
 

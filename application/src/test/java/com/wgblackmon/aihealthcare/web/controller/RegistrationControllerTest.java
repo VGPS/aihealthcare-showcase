@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-20
- * @updated 2026-08-07
+ * @updated 2026-11-30
  */
 @Import(SecurityConfig.class)
 @WebMvcTest(RegistrationController.class)
@@ -59,14 +59,14 @@ class RegistrationControllerTest {
 
     @Test
     void postRegister_success_redirectsToDashboard() throws Exception {
-        AppUser demoUser = new AppUser("new@example.com", "hash", "New User", "USER", true,
+        AppUser demoUser = new AppUser("new@gmail.com", "hash", "New User", "USER", true,
                 SubscriptionTier.DEMO, Instant.now().plus(7, ChronoUnit.DAYS));
-        when(registerUserUseCase.register("new@example.com", "New User", "password123"))
+        when(registerUserUseCase.register("new@gmail.com", "New User", "password123"))
                 .thenReturn(demoUser);
 
         mockMvc.perform(post("/register")
                         .with(csrf())
-                        .param("email", "new@example.com")
+                        .param("email", "new@gmail.com")
                         .param("displayName", "New User")
                         .param("password", "password123")
                         .param("confirmPassword", "password123"))
@@ -78,7 +78,7 @@ class RegistrationControllerTest {
     void postRegister_passwordMismatch_showsError() throws Exception {
         mockMvc.perform(post("/register")
                         .with(csrf())
-                        .param("email", "new@example.com")
+                        .param("email", "new@gmail.com")
                         .param("displayName", "New User")
                         .param("password", "password123")
                         .param("confirmPassword", "different"))
@@ -91,12 +91,12 @@ class RegistrationControllerTest {
 
     @Test
     void postRegister_duplicateEmail_showsError() throws Exception {
-        when(registerUserUseCase.register("existing@example.com", "User", "password123"))
-                .thenThrow(new DuplicateUserException("existing@example.com"));
+        when(registerUserUseCase.register("existing@gmail.com", "User", "password123"))
+                .thenThrow(new DuplicateUserException("existing@gmail.com"));
 
         mockMvc.perform(post("/register")
                         .with(csrf())
-                        .param("email", "existing@example.com")
+                        .param("email", "existing@gmail.com")
                         .param("displayName", "User")
                         .param("password", "password123")
                         .param("confirmPassword", "password123"))
@@ -116,6 +116,21 @@ class RegistrationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("register"))
                 .andExpect(content().string(containsString("All fields are required")));
+
+        verify(registerUserUseCase, never()).register(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void postRegister_blockedDomain_showsError() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("email", "anyone@mailinator.com")
+                        .param("displayName", "Tester")
+                        .param("password", "password123")
+                        .param("confirmPassword", "password123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("register"))
+                .andExpect(content().string(containsString("not available with this email domain")));
 
         verify(registerUserUseCase, never()).register(anyString(), anyString(), anyString());
     }
