@@ -39,7 +39,7 @@ import java.util.UUID;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-11-29
- * @updated 2026-11-29
+ * @updated 2026-11-30
  */
 @Slf4j
 @Controller
@@ -63,9 +63,10 @@ public class RoiEvidenceAdminController {
             @RequestParam(required = false) String selectedSegment,
             @RequestParam(required = false) String selectedUseCase,
             @RequestParam(required = false) String selectedEvidenceType,
+            @RequestParam(required = false) String selectedMeasurementType,
             Model model) {
-        log.debug("list() | selectedConfidence={}, selectedSegment={}, selectedUseCase={}, selectedEvidenceType={}",
-                  selectedConfidence, selectedSegment, selectedUseCase, selectedEvidenceType);
+        log.debug("list() | selectedConfidence={}, selectedSegment={}, selectedUseCase={}, selectedEvidenceType={}, selectedMeasurementType={}",
+                  selectedConfidence, selectedSegment, selectedUseCase, selectedEvidenceType, selectedMeasurementType);
 
         List<RoiSource> sources = roiEvidenceService.getAllSources();
         List<RoiClaim> pendingClaims = roiEvidenceService.getPendingClaims();
@@ -73,7 +74,7 @@ public class RoiEvidenceAdminController {
 
         // Apply filters
         List<RoiClaim> filteredClaims = applyFilters(allClaims,
-                selectedConfidence, selectedSegment, selectedUseCase, selectedEvidenceType);
+                selectedConfidence, selectedSegment, selectedUseCase, selectedEvidenceType, selectedMeasurementType);
 
         model.addAttribute("sources", sources);
         model.addAttribute("claims", filteredClaims);
@@ -96,6 +97,7 @@ public class RoiEvidenceAdminController {
         model.addAttribute("selectedSegment", selectedSegment);
         model.addAttribute("selectedUseCase", selectedUseCase);
         model.addAttribute("selectedEvidenceType", selectedEvidenceType);
+        model.addAttribute("selectedMeasurementType", selectedMeasurementType);
 
         model.addAttribute("activePage", "roi-evidence");
 
@@ -254,7 +256,8 @@ public class RoiEvidenceAdminController {
                                         String confidence,
                                         String segment,
                                         String useCase,
-                                        String evidenceType) {
+                                        String evidenceType,
+                                        String measurementType) {
         List<RoiClaim> result = new ArrayList<>(claims);
         if (confidence != null && !confidence.isBlank()) {
             result.removeIf(c -> c.confidence() != ConfidenceLevel.valueOf(confidence));
@@ -268,6 +271,9 @@ public class RoiEvidenceAdminController {
         if (evidenceType != null && !evidenceType.isBlank()) {
             result.removeIf(c -> c.evidenceType() == null
                     || c.evidenceType() != EvidenceType.valueOf(evidenceType));
+        }
+        if (measurementType != null && !measurementType.isBlank()) {
+            result.removeIf(c -> c.measurementType() != RoiMeasurementType.valueOf(measurementType));
         }
         return result;
     }

@@ -47,7 +47,7 @@
             Tier 1–5 by independence and rigor. Claims link each measurable assertion
             (metric, value, unit) to its source with confidence level and evidence type.
             New claims enter as Pending and require admin approval before appearing publicly.
-            Use the filter dropdowns to slice the claims table by confidence, segment, use case, or evidence type.
+            Use the filter dropdowns or click any colored badge in the claims table to filter by that value instantly.
         </p>
     </div>
 
@@ -289,6 +289,14 @@
                             th:selected="${selectedEvidenceType != null and selectedEvidenceType == e.name()}"></option>
                 </select>
             </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Measurement</label>
+                <select name="selectedMeasurementType" class="border border-gray-300 rounded px-2 py-1.5 text-sm">
+                    <option value="">All</option>
+                    <option th:each="m : ${measurementTypes}" th:value="${m}" th:text="${m}"
+                            th:selected="${selectedMeasurementType != null and selectedMeasurementType == m.name()}"></option>
+                </select>
+            </div>
             <button type="submit"
                     class="bg-gray-600 hover:bg-gray-700 text-white text-sm px-4 py-1.5 rounded">
                 Filter
@@ -327,20 +335,23 @@
                         <td class="px-3 py-2 text-xs font-medium" th:text="${claim.value()}"></td>
                         <td class="px-3 py-2 text-xs" th:text="${claim.unit()}"></td>
                         <td class="px-3 py-2">
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-800"
-                                  th:text="${claim.measurementType()}"></span>
+                            <a th:href="@{/admin/roi-evidence(selectedMeasurementType=${claim.measurementType().name()})}"
+                               class="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 hover:bg-purple-200"
+                               th:text="${claim.measurementType()}"></a>
                         </td>
                         <td class="px-3 py-2">
-                            <span class="text-xs px-2 py-0.5 rounded-full font-medium"
-                                  th:classappend="${claim.confidence().name() == 'HIGH'} ? 'bg-green-100 text-green-800'
-                                      : (${claim.confidence().name() == 'MED'} ? 'bg-yellow-100 text-yellow-800'
-                                      : 'bg-red-100 text-red-800')"
-                                  th:text="${claim.confidence()}"></span>
+                            <a th:href="@{/admin/roi-evidence(selectedConfidence=${claim.confidence().name()})}"
+                               class="text-xs px-2 py-0.5 rounded-full font-medium hover:opacity-75"
+                               th:classappend="${claim.confidence().name() == 'HIGH'} ? 'bg-green-100 text-green-800'
+                                   : (${claim.confidence().name() == 'MED'} ? 'bg-yellow-100 text-yellow-800'
+                                   : 'bg-red-100 text-red-800')"
+                               th:text="${claim.confidence()}"></a>
                         </td>
                         <td class="px-3 py-2">
-                            <span th:if="${claim.evidenceType()}"
-                                  class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700"
-                                  th:text="${claim.evidenceType()}"></span>
+                            <a th:if="${claim.evidenceType()}"
+                               th:href="@{/admin/roi-evidence(selectedEvidenceType=${claim.evidenceType().name()})}"
+                               class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200"
+                               th:text="${claim.evidenceType()}"></a>
                         </td>
                         <td class="px-3 py-2">
                             <span class="text-xs px-2 py-0.5 rounded-full font-medium"
