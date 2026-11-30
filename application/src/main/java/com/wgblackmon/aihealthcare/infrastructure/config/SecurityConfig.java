@@ -36,7 +36,7 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
  * @author  Bill Blackmon
  * @version 1.8
  * @since   2026-05-28
- * @updated 2026-09-15 — SSO-1: SAML2 login + dynamic IdP registry
+ * @updated 2026-11-30 — Google OAuth2 login
  */
 @Slf4j
 @Configuration
@@ -46,15 +46,20 @@ public class SecurityConfig {
     private final ApiKeyPort apiKeyPort;
     private final RelyingPartyRegistrationRepository ssoRegistrationRepo;
     private final SsoAuthenticationSuccessHandler ssoSuccessHandler;
+    private final GoogleOAuthSuccessHandler googleOAuthSuccessHandler;
 
     public SecurityConfig(ApiKeyPort apiKeyPort,
                           ObjectProvider<RelyingPartyRegistrationRepository> ssoRepoProvider,
-                          ObjectProvider<SsoAuthenticationSuccessHandler> ssoHandlerProvider) {
+                          ObjectProvider<SsoAuthenticationSuccessHandler> ssoHandlerProvider,
+                          ObjectProvider<GoogleOAuthSuccessHandler> googleHandlerProvider) {
         log.debug("SecurityConfig() | apiKeyPort={}", apiKeyPort.getClass().getSimpleName());
         this.apiKeyPort = apiKeyPort;
         this.ssoRegistrationRepo = ssoRepoProvider.getIfAvailable();
         this.ssoSuccessHandler = ssoHandlerProvider.getIfAvailable();
-        log.debug("SecurityConfig() | ssoEnabled={}", ssoRegistrationRepo != null && ssoSuccessHandler != null);
+        this.googleOAuthSuccessHandler = googleHandlerProvider.getIfAvailable();
+        log.debug("SecurityConfig() | ssoEnabled={}, googleOAuthEnabled={}",
+                  ssoRegistrationRepo != null && ssoSuccessHandler != null,
+                  googleOAuthSuccessHandler != null);
     }
 
     /**
@@ -128,6 +133,13 @@ public class SecurityConfig {
                 .relyingPartyRegistrationRepository(ssoRegistrationRepo)
                 .successHandler(ssoSuccessHandler)
                 .loginPage("/login")
+            );
+        }
+
+        if (googleOAuthSuccessHandler != null) {
+            http.oauth2Login(oauth2 -> oauth2
+                .loginPage("/login")
+                .successHandler(googleOAuthSuccessHandler)
             );
         }
 
