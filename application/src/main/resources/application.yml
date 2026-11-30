@@ -113,8 +113,8 @@ spring:
 server:
   port: 8080
   error:
-    include-message: always
-    include-exception: true
+    include-message: never
+    include-exception: false
 
 # -----------------------------------------------------------------------------
 # Logging

@@ -260,22 +260,24 @@ public class AppConfig {
      * Creates the {@link RegistrationService} bean that implements
      * {@link com.wgblackmon.aihealthcare.domain.port.inbound.RegisterUserUseCase}.
      *
-     * @param appUserPort         Adapter implementing app user persistence (auto-detected).
-     * @param subscriberPort      Adapter implementing subscriber persistence (auto-detected).
-     * @param passwordHashingPort Adapter implementing password hashing (auto-detected).
+     * @param appUserPort               Adapter implementing app user persistence.
+     * @param subscriberPort            Adapter implementing subscriber persistence.
+     * @param passwordHashingPort       Adapter implementing password hashing.
+     * @param transactionalEmailPort    Adapter implementing transactional email.
+     * @param pendingVerificationPort   Adapter for verification token storage.
+     * @param baseUrl                   Application base URL for constructing verification links.
      * @return The wired {@link RegistrationService} instance.
      */
     @Bean
     public RegistrationService registrationService(AppUserPort appUserPort,
                                                    SubscriberPort subscriberPort,
                                                    PasswordHashingPort passwordHashingPort,
-                                                   TransactionalEmailPort transactionalEmailPort) {
-        log.debug("registrationService() | appUserPort={}, subscriberPort={}, passwordHashingPort={}, transactionalEmailPort={}",
-                  appUserPort.getClass().getSimpleName(),
-                  subscriberPort.getClass().getSimpleName(),
-                  passwordHashingPort.getClass().getSimpleName(),
-                  transactionalEmailPort.getClass().getSimpleName());
-        RegistrationService result = new RegistrationService(appUserPort, subscriberPort, passwordHashingPort, transactionalEmailPort);
+                                                   TransactionalEmailPort transactionalEmailPort,
+                                                   com.wgblackmon.aihealthcare.domain.port.outbound.PendingVerificationPort pendingVerificationPort,
+                                                   @Value("${aihealthcare.base-url}") String baseUrl) {
+        log.debug("registrationService() | baseUrl={}", baseUrl);
+        RegistrationService result = new RegistrationService(appUserPort, subscriberPort, passwordHashingPort,
+                transactionalEmailPort, pendingVerificationPort, baseUrl);
         log.debug("registrationService() | return={}", result.getClass().getSimpleName());
         return result;
     }

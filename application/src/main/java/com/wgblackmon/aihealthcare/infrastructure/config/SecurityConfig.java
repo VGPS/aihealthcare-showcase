@@ -76,7 +76,7 @@ public class SecurityConfig {
             .addFilterBefore(new ApiKeyAuthenticationFilter(apiKeyPort),
                              UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/register", "/choose-path", "/unsubscribe", "/unsubscribe/downgrade",
+                .requestMatchers("/", "/login", "/register", "/verify", "/choose-path", "/unsubscribe", "/unsubscribe/downgrade",
                                  "/forgot-password", "/reset-password",
                                  "/css/**", "/js/**", "/webjars/**", "/videos/**",
                                  "/pricing", "/about", "/tour", "/press", "/press/og.png", "/error", "/privacy",
