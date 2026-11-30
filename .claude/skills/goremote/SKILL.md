@@ -109,7 +109,11 @@ cp C:/workspaces/SpringAIClaude/AIHealthcare/docs/William_Blackmon_Resume.docx \
 Commit and push in the showcase repo:
 ```bash
 cd C:/workspaces/SpringAIClaude/aihealthcare-showcase
-git add William_Blackmon_Resume.docx
+git rm --cached pom.xml 2>/dev/null || true
+git rm --cached application/src/main/resources/data.sql 2>/dev/null || true
+grep -qxF 'pom.xml' .gitignore || echo 'pom.xml' >> .gitignore
+grep -qxF 'application/src/main/resources/data.sql' .gitignore || echo 'application/src/main/resources/data.sql' >> .gitignore
+git add .gitignore William_Blackmon_Resume.docx
 git diff --cached --quiet || git commit -m "<same short summary as private commit>"
 git push origin master
 cd C:/workspaces/SpringAIClaude/AIHealthcare
@@ -117,6 +121,13 @@ cd C:/workspaces/SpringAIClaude/AIHealthcare
 
 (`git diff --cached --quiet || git commit` skips the commit if nothing changed, so you
 never get an empty commit even when the resume hasn't changed.)
+
+**Two files are permanently excluded from the showcase:**
+- `pom.xml` — reveals full dependency blueprint (Spring AI versions, pgvector, MCP, SAML2, Stripe)
+- `application/src/main/resources/data.sql` — contains real account emails and bcrypt password hashes
+
+The `git rm --cached` + `.gitignore` lines above re-enforce both exclusions on every sync
+because `git reset --hard FETCH_HEAD` would otherwise restore them from AIHealthcare history.
 
 ### 5. Build JAR
 
