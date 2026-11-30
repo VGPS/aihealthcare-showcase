@@ -28,6 +28,22 @@ file format, First Comment link order, Data Provenance format, and known conflic
 
 ---
 
+## ROI Pages — UX Decisions (2026-11-30)
+
+### Page explanation headers
+Both ROI pages use **Pattern A** (always-visible `<div class="mb-6">` with `<h1>` + `<p class="text-sm text-on-surface-muted mt-1">`), matching the liability-registry pattern. Upgrade to Pattern B (Alpine.js collapsible, like claim-tracker) only when the explanation grows to 4+ paragraphs or a methodology page is added.
+
+### ROI Watch (`/dashboard/roi`) — client-side pill filter
+Summary pills are `<button data-filter="...">` elements. Clicking a verdict pill filters company cards client-side (vanilla JS, no server roundtrip). Multi-select (OR logic). Zero-count pills are disabled with `opacity-40 cursor-not-allowed`. Active pill state uses `data-active="true"` + CSS outline (not Tailwind — avoids purge). `data-verdicts` attribute on each company card drives the filter. "No companies match" empty-state shown when filter yields nothing.
+
+### ROI Evidence Store (`/admin/roi-evidence`) — badge filter links
+Measurement, Confidence, and Evidence Type badges in the claims table are `<a>` tags linking to `?selectedX=VALUE`. Reuses the existing server-side filter machinery. A fifth Measurement Type dropdown was added to the filter bar. Segment and Use Case remain dropdown-only (no badge in table).
+
+### Local vs EC2 data gap
+ROI Watch (`frontier_claims` COST/OUTCOME types) is populated by the LLM classifier pipeline — not seeded. Local DB will always be empty until the Claim Classifier is manually triggered via `/admin/pipelines`. ROI Evidence Store seed data (44 sources, 41 claims) requires `data.sql` to have run against the local DB after ROI-2 schema was applied.
+
+---
+
 ## What NOT to Do
 - Do not add auth/security until explicitly requested.
 - Do not modify `openapi.yaml` without confirming the change first.
