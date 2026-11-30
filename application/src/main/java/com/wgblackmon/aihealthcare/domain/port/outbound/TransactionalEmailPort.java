@@ -48,4 +48,19 @@ public interface TransactionalEmailPort {
      * @param token the reset token to embed in the emailed link.
      */
     void sendPasswordReset(String email, String name, String token);
+
+    /**
+     * Sends an email-verification link to a newly registered user.
+     *
+     * <p>Returns {@code true} if the email was accepted by the mail server,
+     * {@code false} on any send failure (e.g. SES sandbox rejection). Callers
+     * use this return value to decide whether to fall back to enabling the
+     * account immediately.
+     *
+     * @param email           the recipient email address.
+     * @param name            the user's display name.
+     * @param verificationUrl the full {@code /verify?token=...} URL.
+     * @return {@code true} if the message was handed off successfully.
+     */
+    boolean sendVerificationEmail(String email, String name, String verificationUrl);
 }
