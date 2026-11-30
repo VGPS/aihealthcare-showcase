@@ -56,6 +56,19 @@
                 <a th:href="@{/pricing}" class="font-semibold underline text-red-900">Upgrade to Subscriber</a> for full access.
             </div>
 
+            <!-- Email verified success alert -->
+            <div th:if="${param.verified}"
+                 class="bg-green-50 border-l-4 border-green-500 text-green-900 text-sm p-3 mb-4 rounded">
+                Your email has been verified. Sign in to access your account.
+            </div>
+
+            <!-- Verification failed alert -->
+            <div th:if="${param.verifyFailed}"
+                 class="bg-amber-50 border-l-4 border-amber-500 text-amber-900 text-sm p-3 mb-4 rounded">
+                That verification link has expired or was already used.
+                <a th:href="@{/register}" class="font-semibold underline">Register again</a> to get a new one.
+            </div>
+
             <form th:action="@{/login}" method="post" class="space-y-4">
                 <div class="flex flex-col gap-1">
                     <label for="username" class="text-sm font-medium text-gray-700">Email</label>

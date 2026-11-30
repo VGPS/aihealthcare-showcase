@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-20
- * @updated 2026-11-30
+ * @updated 2026-11-30 — email verification: redirect to pending page, blocked domain test
  */
 @Import(SecurityConfig.class)
 @WebMvcTest(RegistrationController.class)
@@ -58,8 +58,8 @@ class RegistrationControllerTest {
     }
 
     @Test
-    void postRegister_success_redirectsToDashboard() throws Exception {
-        AppUser demoUser = new AppUser("new@gmail.com", "hash", "New User", "USER", true,
+    void postRegister_success_redirectsToPendingPage() throws Exception {
+        AppUser demoUser = new AppUser("new@gmail.com", "hash", "New User", "USER", false,
                 SubscriptionTier.DEMO, Instant.now().plus(7, ChronoUnit.DAYS));
         when(registerUserUseCase.register("new@gmail.com", "New User", "password123"))
                 .thenReturn(demoUser);
@@ -71,7 +71,7 @@ class RegistrationControllerTest {
                         .param("password", "password123")
                         .param("confirmPassword", "password123"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/dashboard"));
+                .andExpect(redirectedUrl("/register?pending=true"));
     }
 
     @Test

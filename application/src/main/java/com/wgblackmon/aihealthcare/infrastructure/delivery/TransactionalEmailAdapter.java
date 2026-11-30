@@ -125,9 +125,58 @@ public class TransactionalEmailAdapter implements TransactionalEmailPort {
         log.debug("sendPasswordReset() | return=void");
     }
 
+    @Override
+    public boolean sendVerificationEmail(String email, String name, String verificationUrl) {
+        log.debug("sendVerificationEmail() | email={}, name={}", email, name);
+
+        String subject = "Verify your AI Healthcare Intelligence email address";
+        String html = "<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px\">"
+                + "<div style=\"background:#1e40af;color:white;padding:24px;border-radius:8px 8px 0 0;text-align:center\">"
+                + "<h1 style=\"margin:0;font-size:24px\">Verify your email</h1></div>"
+                + "<div style=\"background:white;padding:24px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 8px 8px\">"
+                + "<p>Hi <strong>" + escapeHtml(name) + "</strong>,</p>"
+                + "<p>Thanks for registering. Click the button below to verify your email address "
+                + "and activate your account. This link expires in <strong>24 hours</strong>.</p>"
+                + "<p style=\"text-align:center;margin:28px 0\">"
+                + "<a href=\"" + verificationUrl + "\" style=\"background:#059669;color:white;padding:14px 36px;"
+                + "border-radius:6px;text-decoration:none;font-weight:bold;font-size:16px\">Verify Email</a></p>"
+                + "<p style=\"font-size:12px;color:#9ca3af\">If the button doesn't work, copy this link:<br>"
+                + "<a href=\"" + verificationUrl + "\" style=\"color:#1e40af\">" + verificationUrl + "</a></p>"
+                + "<p style=\"font-size:12px;color:#9ca3af\">If you didn't create this account you can safely ignore this email.</p>"
+                + "</div></div>";
+        String plain = "Hi " + name + ",\n\nVerify your AI Healthcare Intelligence account:\n"
+                + verificationUrl + "\n\nThis link expires in 24 hours.\n"
+                + "If you didn't create this account, ignore this email.";
+
+        boolean sent = trySendEmail(email, subject, html, plain);
+        log.debug("sendVerificationEmail() | return={}", sent);
+        return sent;
+    }
+
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
+
+    /** Sends an email and returns true on success, false on any send failure. */
+    private boolean trySendEmail(String to, String subject, String html, String plain) {
+        log.debug("trySendEmail() | to={}, subject={}", to, subject);
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(fromAddress);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(plain, html);
+            mailSender.send(message);
+            log.info("trySendEmail() | sent: to={}, subject={}", LogSanitizer.maskEmail(to), subject);
+            log.debug("trySendEmail() | return=true");
+            return true;
+        } catch (MessagingException | MailException e) {
+            log.warn("trySendEmail() | failed: to={}, error={}", LogSanitizer.maskEmail(to), e.getMessage());
+            log.debug("trySendEmail() | return=false");
+            return false;
+        }
+    }
 
     private void sendEmail(String to, String subject, String html, String plain) {
         log.debug("sendEmail() | to={}, subject={}", to, subject);

@@ -3,15 +3,9 @@ package com.wgblackmon.aihealthcare.web.controller;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.wgblackmon.aihealthcare.domain.exception.DuplicateUserException;
-import com.wgblackmon.aihealthcare.domain.model.AppUser;
 import com.wgblackmon.aihealthcare.domain.port.inbound.RegisterUserUseCase;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -64,13 +57,15 @@ public class RegistrationController {
     }
 
     /**
-     * Renders the registration form.
-     *
-     * @return Thymeleaf view name "register".
+     * Renders the registration form. If {@code pending=true} is present in the
+     * query string the form is replaced by a "check your email" message.
      */
     @GetMapping("/register")
-    public String showForm() {
-        log.debug("showForm() | (no args)");
+    public String showForm(@RequestParam(required = false) String pending, Model model) {
+        log.debug("showForm() | pending={}", pending);
+        if ("true".equals(pending)) {
+            model.addAttribute("verificationPending", true);
+        }
         log.debug("showForm() | return=register");
         return "register";
     }
@@ -98,7 +93,7 @@ public class RegistrationController {
                            @RequestParam String confirmPassword,
                            Model model,
                            HttpServletRequest request) {
-        log.debug("register() | email={}, displayName={}", email, displayName);
+        log.debug("register() | email=[REDACTED], displayName={}", displayName);
 
         if (email == null || email.isBlank() || displayName == null || displayName.isBlank()
                 || password == null || password.isBlank()) {
@@ -149,20 +144,9 @@ public class RegistrationController {
         }
 
         try {
-            AppUser user = registerUserUseCase.register(email, displayName, password);
-
-            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
-                    user.email(), null,
-                    List.of(new SimpleGrantedAuthority("ROLE_" + user.role())));
-            SecurityContextHolder.getContext().setAuthentication(auth);
-
-            HttpSession session = request.getSession(true);
-            session.setAttribute(
-                    HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                    SecurityContextHolder.getContext());
-
-            log.debug("register() | return=redirect:/dashboard (success)");
-            return "redirect:/dashboard";
+            registerUserUseCase.register(email, displayName, password);
+            log.debug("register() | return=redirect:/register?pending=true");
+            return "redirect:/register?pending=true";
         } catch (DuplicateUserException e) {
             model.addAttribute("error", "An account with this email already exists.");
             model.addAttribute("email", email);
