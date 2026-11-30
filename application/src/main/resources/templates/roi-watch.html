@@ -35,31 +35,44 @@
             Claims are extracted automatically from harvested articles and classified as
             Evidence-Backed, Marketing Hype, or Contradicted. An Escalation flag appears when
             a company's numeric claims grow significantly without new supporting evidence.
-            Click a company card to see its full chronological claim history.
+            Click a verdict pill to filter the company cards below — multi-select supported, click again or
+            "All Companies" to reset. Click a company name to see its full chronological claim history.
         </p>
     </div>
 
-    <!-- Summary pills -->
+    <!-- Summary pills / filter buttons -->
     <div class="flex flex-wrap gap-3 mb-6">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-700">
-            Companies: <strong th:text="${totalCompanies}">0</strong>
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-blue-100 text-blue-700">
+        <button data-filter="ALL"
+                class="filter-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 cursor-pointer">
+            All Companies: <strong th:text="${totalCompanies}">0</strong>
+        </button>
+        <button data-filter="ALL"
+                class="filter-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 cursor-pointer">
             ROI Claims: <strong th:text="${totalClaims}">0</strong>
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-green-100 text-green-700">
+        </button>
+        <button data-filter="EVIDENCE_BACKED"
+                th:disabled="${totalEvidenceBacked == 0}"
+                th:classappend="${totalEvidenceBacked == 0} ? ' opacity-40 cursor-not-allowed' : ' hover:bg-green-200 cursor-pointer'"
+                class="filter-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-green-100 text-green-700">
             Evidence-Backed: <strong th:text="${totalEvidenceBacked}">0</strong>
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-red-100 text-red-700">
+        </button>
+        <button data-filter="MARKETING_HYPE"
+                th:disabled="${totalHype == 0}"
+                th:classappend="${totalHype == 0} ? ' opacity-40 cursor-not-allowed' : ' hover:bg-red-200 cursor-pointer'"
+                class="filter-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-red-100 text-red-700">
             Marketing Hype: <strong th:text="${totalHype}">0</strong>
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-orange-100 text-orange-700">
+        </button>
+        <button data-filter="CONTRADICTED"
+                th:disabled="${totalContradicted == 0}"
+                th:classappend="${totalContradicted == 0} ? ' opacity-40 cursor-not-allowed' : ' hover:bg-orange-200 cursor-pointer'"
+                class="filter-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-orange-100 text-orange-700">
             Contradicted: <strong th:text="${totalContradicted}">0</strong>
-        </span>
-        <span th:if="${escalationCount > 0}"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-purple-100 text-purple-700">
-            Escalations Detected: <strong th:text="${escalationCount}">0</strong>
-        </span>
+        </button>
+        <button th:if="${escalationCount > 0}"
+                data-filter="ESCALATION"
+                class="filter-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-purple-100 text-purple-700 hover:bg-purple-200 cursor-pointer">
+            Escalations: <strong th:text="${escalationCount}">0</strong>
+        </button>
     </div>
 
     <!-- Upgrade notice for free tier -->
@@ -85,7 +98,8 @@
 
     <div class="grid gap-4" th:if="${not #lists.isEmpty(timelines)}">
         <div th:each="timeline : ${timelines}"
-             class="bg-white border rounded-lg p-5 hover:shadow-md transition-shadow">
+             class="company-card bg-white border rounded-lg p-5 hover:shadow-md transition-shadow"
+             th:attr="data-verdicts=|${timeline.evidenceBackedCount() > 0 ? 'EVIDENCE_BACKED' : ''} ${timeline.marketingHypeCount() > 0 ? 'MARKETING_HYPE' : ''} ${timeline.contradictedCount() > 0 ? 'CONTRADICTED' : ''} ${timeline.hasEscalation() ? 'ESCALATION' : ''}|">
             <div class="flex items-start justify-between mb-3">
                 <div>
                     <a th:href="@{/dashboard/roi/{company}(company=${timeline.company()})}"
@@ -143,6 +157,10 @@
         </div>
     </div>
 
+    <div id="filter-empty" class="hidden text-center py-8 text-gray-500 text-sm">
+        No companies match the selected filter.
+    </div>
+
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
@@ -190,6 +208,55 @@
             }
         }
     });
+</script>
+<style>
+  .filter-pill[data-active="true"] { outline: 2px solid currentColor; outline-offset: 2px; font-weight: 700; }
+  .company-card.hidden { display: none; }
+</style>
+<script>
+  (function () {
+    var activeFilters = new Set();
+
+    document.querySelectorAll('.filter-pill').forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        if (pill.disabled) return;
+        var filter = pill.dataset.filter;
+        if (filter === 'ALL') {
+          activeFilters.clear();
+        } else if (activeFilters.has(filter)) {
+          activeFilters.delete(filter);
+        } else {
+          activeFilters.add(filter);
+        }
+        applyFilter();
+        updatePillStates();
+      });
+    });
+
+    function applyFilter() {
+      var visibleCount = 0;
+      document.querySelectorAll('.company-card').forEach(function (card) {
+        if (activeFilters.size === 0) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          var verdicts = card.dataset.verdicts || '';
+          var matches = Array.from(activeFilters).some(function (f) { return verdicts.indexOf(f) !== -1; });
+          card.classList.toggle('hidden', !matches);
+          if (matches) visibleCount++;
+        }
+      });
+      var emptyEl = document.getElementById('filter-empty');
+      if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    function updatePillStates() {
+      document.querySelectorAll('.filter-pill').forEach(function (pill) {
+        var isActive = pill.dataset.filter !== 'ALL' && activeFilters.has(pill.dataset.filter);
+        pill.setAttribute('data-active', isActive ? 'true' : 'false');
+      });
+    }
+  })();
 </script>
 </body>
 </html>
