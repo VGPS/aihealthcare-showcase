@@ -1,0 +1,45 @@
+TASK: 
+New Slice: GUI Inspection:
+
+Steps and questions:
+
+Inspect and Validate evidence data:
+
+— new ROI Evidence Store admin page:
+https://app.bigskylabs.ai/dashboard/roi 
+
+1. No live links in pills TO Grouped ROI Claims in detail in lower sections:
+
+Evidence-Backed:
+
+Marketing Hype:
+
+Contradicted:
+
+Is this display\non-functionality necessary.
+Are these pills 'live' in other pages.
+If so, If pill record count is 0, disable link.
+
+2. roi\Microsoft example detail page
+— new ROI Evidence Store Detail page:
+https://app.bigskylabs.ai/admin/roi-evidence 
+
+Pills:
+MARKETING_HYPE OUTCOME_CLAIM MODERATE OPERATIONAL
+Inactive keywords - what exactly do they signify - where do they come from - is
+there evidence linking back
+
+--------------
+
+Needed for BOTH pages: Explanation of functionality for viewers at top of page like other pages.
+
+I believe there is a header for this. Create text, save it and insert it.
+If there isn't an existing header, please review steps to implement externalization of text for header for each page and SAVE it for easy editing later. 
+
+Verify the placement of the text with me BEFORE writing.
+Save this information in the CLAUDE.md file AFTER all if OK'ed by me. 
+
+DONE: 
+Questions answered, changes made, tested, THIS is documented and all is accepted by me. Thanks!
+
+
