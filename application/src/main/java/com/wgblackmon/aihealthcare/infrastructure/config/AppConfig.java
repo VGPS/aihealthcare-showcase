@@ -1674,6 +1674,21 @@ public class AppConfig {
     }
 
     @Bean
+    public GoogleOAuthSuccessHandler googleOAuthSuccessHandler(
+            com.wgblackmon.aihealthcare.domain.port.outbound.AppUserPort appUserPort,
+            com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort subscriberPort,
+            com.wgblackmon.aihealthcare.domain.port.outbound.PendingVerificationPort pendingVerificationPort,
+            TransactionalEmailPort transactionalEmailPort) {
+        log.debug("googleOAuthSuccessHandler() | appUserPort={}, subscriberPort={}",
+                  appUserPort.getClass().getSimpleName(),
+                  subscriberPort.getClass().getSimpleName());
+        GoogleOAuthSuccessHandler result = new GoogleOAuthSuccessHandler(
+                appUserPort, subscriberPort, pendingVerificationPort, transactionalEmailPort);
+        log.debug("googleOAuthSuccessHandler() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
+
+    @Bean
     public com.wgblackmon.aihealthcare.domain.service.OutreachService outreachService(
             com.wgblackmon.aihealthcare.domain.port.outbound.CompanyOutreachPort outreachPort,
             com.wgblackmon.aihealthcare.domain.port.outbound.CompanyContactPort contactPort) {

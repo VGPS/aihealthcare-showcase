@@ -110,6 +110,22 @@ spring:
       max-file-size: 50MB
       max-request-size: 51MB
 
+  # ---------------------------------------------------------------------------
+  # Google OAuth2 login — "Sign in with Google" button on /login.
+  # Client credentials are loaded from .env / environment variables.
+  # ---------------------------------------------------------------------------
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_OAUTH_CLIENT_ID:}
+            client-secret: ${GOOGLE_OAUTH_CLIENT_SECRET:}
+            scope:
+              - openid
+              - profile
+              - email
+
 server:
   port: 8080
   error:
