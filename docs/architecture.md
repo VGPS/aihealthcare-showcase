@@ -116,6 +116,7 @@ api  ──▶  web   (generated DTOs imported here only)
 | CT-1 | Frontier AI Claim Tracker — `FrontierClaim` domain record, `ClaimType` (8 values) + `ClaimVerdict` (5 values) enums, `ClaimClassifierAdapter` (batch LLM extraction + contradiction detection), `FrontierClaimAdapter` JPA, admin CRUD + public `/dashboard/claims` page with verdict/company/type filter dropdowns, sortable columns, expandable evidence notes, tier-gated CSV export, Generate Post action, sentinel-company filtering; `ClaimTrackerRestController` at `/api/v1/claims`; public `/claims/methodology` page with live stats + verdict definitions; Playwright e2e screenshot automation; 43 selective tests | 3,460 |
 | CT-2 | Frontier Claim structured hype fields — `HypeSeverity` enum (MILD/MODERATE/SEVERE) + `DeploymentContext` enum (CLINICAL/OPERATIONAL/RESEARCH/GENERAL) added as first-class DB columns (`hype_severity`, `triggering_phrase`, `deployment_context`) on `frontier_claims`; `ClaimClassifierAdapter.parseEvidenceNotes()` extracts `[SEVERITY:x][CONTEXT:x][TRIGGER:x]` prefix from LLM output; claim-tracker UI replaced Alpine.js parser with direct Thymeleaf rendering + added Severity/Context filter dropdowns; severity sub-badge in Verdict cell; 16 new tests | 3,476 |
 | ROI-1 | Longitudinal ROI Claim Tracking — 3 structured fields (`claimedMetric`, `claimedValue`, `claimedUnit`) on `FrontierClaim`/`FrontierClaimEntity`; `claim-classifier.txt` prompt METRIC/VALUE/UNIT extraction for COST_CLAIM/OUTCOME_CLAIM; `RoiCompanyTimeline` domain record with verdict ratios + escalation detection; `RoiClaimService` domain service (groups by company, chronological sort, numeric escalation); `RoiWatchController` at `/dashboard/roi` with Chart.js grouped bar chart, company cards, verdict distribution bars, tier-gated company limit; `/dashboard/roi/{company}` detail page with chronological claim cards + structured ROI pills; `findByTypeIn()` port/repository query; 20 new selective tests | 3,496 |
+| ROI-2 | Curated ROI Evidence Store — separate `RoiSource` (9 fields) + `RoiClaim` (20 fields) domain records with `BigDecimal` precision, CI intervals, p-values, sample sizes; 6 domain enums (`RoiSourceType`/`ReliabilityTier`/`RoiMeasurementType`/`EvidenceType`/`ConfidenceLevel`/`ReviewStatus`); `RoiEvidenceService` with approve/reject workflow; `RoiSourcePort`/`RoiClaimPort` outbound ports (12+5 methods); JPA adapters + repositories; admin CRUD at `/admin/roi-evidence` with pending-review queue, filterable claims table, source registry; 44 sources + 41 claims seeded from primary research (NEJM, Bain, HFMA, SEC EDGAR); 57 selective tests | 3,553 |
 
 ---
 
@@ -280,6 +281,7 @@ and persisting results so the DB is pre-warmed for subsequent queries.
 | `GET /claims/methodology` | `ClaimTrackerController` | `claims-methodology.html` — public methodology page: live verdict/type counts, company count, latest MARKETING_HYPE callout, verdict definitions, trajectory narrative; no login required |
 | `GET /dashboard/roi` | `RoiWatchController` | `roi-watch.html` — per-company ROI claim timelines with Chart.js bar chart, verdict distribution bars, escalation badges; tier-gated company limit |
 | `GET /dashboard/roi/{company}` | `RoiWatchController` | `roi-company-detail.html` — chronological claim cards with structured ROI fields (metric/value/unit), verdict/severity/context badges |
+| `GET /admin/roi-evidence` | `RoiEvidenceAdminController` | `roi-evidence-admin.html` — curated ROI evidence store: source registry, pending-review queue, filterable claims table with approve/reject workflow |
 
 ---
 
@@ -377,6 +379,8 @@ and persisting results so the DB is pre-warmed for subsequent queries.
 | `company_contacts` | `CompanyContactEntity` | id BIGSERIAL PK, slug FK (company slug), fullName, jobTitle, email, linkedinUrl, source, status, notes |
 | `llm_call_usage` | `LlmCallUsageEntity` | id BIGSERIAL PK, pipelineId, model, promptTokens, outputTokens, totalTokens, occurredAt |
 | `frontier_claims` | `FrontierClaimEntity` | claimId VARCHAR PK, company, claimText TEXT, claimDate, sourceUrl, sourceTitle, claimType, verdict, evidenceNotes TEXT, hype_severity (nullable), triggering_phrase TEXT (nullable), deployment_context (nullable), articleId, detectedAt, lastReviewedAt; deduped by company+text hash |
+| `roi_source` | `RoiSourceEntity` | id VARCHAR PK, name, url, sourceType, reliabilityTier INT (1-5), cadence, expectedPublishMonth, lastCheckedAt, lastSeenVersion |
+| `roi_claim` | `RoiClaimEntity` | claimId VARCHAR PK, sourceId FK, statement TEXT, metric, value DECIMAL(20,6), unit, measurementType, segment, useCase, sampleSize, period, selfReported, confidence, evidenceType (nullable), ci95Lower DECIMAL(20,6), ci95Upper DECIMAL(20,6), pValue DECIMAL(10,6), reviewStatus, createdAt, updatedAt |
 
 ---
 

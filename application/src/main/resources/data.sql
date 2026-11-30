@@ -526,3 +526,510 @@ SELECT 'lt-003-florida-ai-cancer-malpractice',
        CURRENT_TIMESTAMP,
        CURRENT_TIMESTAMP
 WHERE NOT EXISTS (SELECT 1 FROM liability_incidents WHERE incident_id = 'lt-003-florida-ai-cancer-malpractice');
+
+-- =====================================================================
+-- ROI AI — Source Registry and Claim Seeds
+-- Source: docs/ROI_AI/healthcare-ai-roi-2026.md (compiled 2026-11-29)
+-- =====================================================================
+
+-- ------------------------------------------
+-- Sources: Section 10 — Source Registry (S01-S21, S02b)
+-- ------------------------------------------
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S01', 'Bessemer Venture Partners with Bain & Company, The 2026 Healthcare AI ROI Scorecard (2026-09-30)',
+       'https://www.bvp.com/atlas/the-2026-healthcare-ai-roi-scorecard', 'SURVEY', 3, 'annual', 10, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S01');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S02', 'Vizient press release, AI deployments deliver average ROI of 3.2x (2026-11-12)',
+       'https://www.vizient.com/newsroom/news-releases/vizient-healthcare-ai-deployments-deliver-an-average-roi-of-3-2x', 'SURVEY', 3, 'annual', 11, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S02');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S02b', 'Vizient report, The state of AI in healthcare: adoption, ROI, and workforce',
+       'https://www.vizient.com/insights/reports/state-of-ai-in-healthcare/adoption-roi-and-workforce', 'SURVEY', 3, 'annual', 11, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S02b');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S03', 'Qventus, Beyond the Pilot: How CIOs Are Operationalizing AI (April 2026, 60+ health system leaders)',
+       'https://www.qventus.com/wp-content/uploads/2026/04/Qventus-Beyond-the-Pilot-How-CIOs-are-operationalizing-AI-across-health-systems-in-2026.pdf', 'SURVEY', 3, 'annual', 4, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S03');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S04', 'Becker''s Hospital Review, Health systems report 3.2x average return on AI investments',
+       'https://www.beckershospitalreview.com/healthcare-information-technology/ai/health-systems-report-3-2x-average-return-on-ai-investments/', 'JOURNALISM', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S04');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S05', 'Human Medical Billing, AI RCM: 63% adopted, 15% paid off (cites 2024 HFMA/FinThrive survey)',
+       'https://humanmedicalbilling.com/blog/ai-revenue-cycle-management-63-percent-adopted-15-percent-paid-off/', 'JOURNALISM', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S05');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S06', 'Assembly, State of AI in RCM 2026 benchmarks',
+       'https://aiassemblylines.com/resources/state-of-ai-revenue-cycle-management-2026-benchmarks', 'JOURNALISM', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S06');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S07', 'Stealth Agents, AI RCM automation statistics 2026 (cites McKinsey, Black Book)',
+       'https://stealthagents.com/research/ai-revenue-cycle-management-automation-statistics-2026', 'JOURNALISM', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S07');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S08', 'Vee Healthtek, AI in RCM: A 3x ROI Framework (cites Bain/KLAS)',
+       'https://www.veehealthtek.com/why-us/points-of-view/ai-revenue-cycle-management-roi-framework', 'JOURNALISM', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S08');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S09', 'QuickIntell, State of AI in Healthcare RCM 2026 (vendor)',
+       'https://quickintell.com/ai-revenue-cycle-management/state-of-ai-rcm-2026', 'VENDOR', 5, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S09');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S10', 'EngineerBabu, AI RCM software in the USA 2026 (vendor)',
+       'https://engineerbabu.com/blog/ai-revenue-cycle-management-software-usa/', 'VENDOR', 5, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S10');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S11', 'ProMantra, AI-driven prior authorization guide (vendor)',
+       'https://promantra.us/blog/ai-driven-prior-authorization/', 'VENDOR', 5, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S11');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S12', 'Cureis, The Prior Authorization Bot War of 2026',
+       'https://cureis.com/the-prior-authorization-bot-war-of-2026/', 'VENDOR', 5, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S12');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S13', 'Vatsal Shah, regional health system prior authorization case study (self-published)',
+       'https://shahvatsal.com/case-studies/healthcare-prior-authorization-ai-9days-38seconds-2026', 'VENDOR', 5, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S13');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S14', 'Intuceo, AI in RCM: where it pays back first',
+       'https://intuceo.com/2026/11/23/', 'JOURNALISM', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S14');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S15', 'Becker''s Hospital Review, 11 health systems reporting measurable AI ROI',
+       'https://www.beckershospitalreview.com/healthcare-information-technology/ai/11-health-systems-reporting-measurable-ai-roi/', 'JOURNALISM', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S15');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S16', 'Qventus, OhioHealth announcement (vendor)',
+       'https://www.qventus.com/company/newsroom/ohiohealth-taps-qventus-to-automate-care-operations-across-the-enterprise/', 'INDUSTRY_RESEARCH', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S16');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S17', 'Qventus blog, The AI Pilot-to-Payoff Gap Is Widening',
+       'https://www.qventus.com/resources/blog/the-ai-pilot-to-payoff-gap-is-widening-heres-what-60-health-system-cios-told-us-about-closing-it/', 'INDUSTRY_RESEARCH', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S17');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S18', 'Fierce Healthcare, EHR dependence is a barrier to health system AI',
+       'https://www.fiercehealthcare.com/ai-and-machine-learning/ehr-dependence-acts-barrier-health-systems-implementing-ai-qventus', 'JOURNALISM', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S18');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S19', 'HFMA, The Revenue Cycle of the Future: AI boom and workflow redesigns (Feb 2026, 95 respondents)',
+       'https://www.hfma.org/revenue-cycle/the-revenue-cycle-of-the-future-ai-boom-and-workflow-redesigns-accelerate-rev-cycle-transformation/', 'INDUSTRY_RESEARCH', 4, 'annual', 2, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S19');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S20', 'FinThrive and HFMA, Untapped Opportunities to Transform RCM with AI and Automation (101 organizations, late 2024)',
+       'https://finthrive.com/hubfs/assets/docs/infographics/FinThrive_IG_Untapped-Opportunities-to-Transform-RCM-with-AI-Automation.pdf', 'INDUSTRY_RESEARCH', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S20');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'S21', 'Healthcare Dive, Healthcare AI investment focused on profit margins, ROI (KLAS and Bain report, Oct 2025)',
+       'https://www.healthcaredive.com/news/healthcare-ai-investment-focused-profit-margins-roi-bain-company-klas-research/802531/', 'JOURNALISM', 4, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'S21');
+
+-- ------------------------------------------
+-- Sources: Sections 11.2/12.3 — Proposed Registry (P01-P13)
+-- ------------------------------------------
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P01', 'Bessemer Venture Partners with Bain & Company, Healthcare AI ROI Scorecard',
+       'https://www.bvp.com/atlas/the-2026-healthcare-ai-roi-scorecard', 'SURVEY', 3, 'annual', 10, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P01');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P02', 'Vizient, State of AI in Healthcare',
+       'https://www.vizient.com/insights/reports/state-of-ai-in-healthcare/adoption-roi-and-workforce', 'SURVEY', 3, 'annual', 11, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P02');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P03', 'Menlo Ventures, State of AI in Healthcare',
+       'https://menlovc.com/perspective/2026-the-state-of-ai-in-healthcare/', 'VC_RESEARCH', 4, 'annual', 10, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P03');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P04', 'Qventus, CIO report (Beyond the Pilot)',
+       'https://www.qventus.com/resources/blog/the-ai-pilot-to-payoff-gap-is-widening-heres-what-60-health-system-cios-told-us-about-closing-it/', 'SURVEY', 3, 'annual', 4, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P04');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P05', 'Peterson Health Technology Institute (PHTI), AI Taskforce',
+       'https://www.phti.org/collaboration/ai-taskforce/', 'INDEPENDENT', 1, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P05');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P06', 'ONC/ASTP Data Briefs (AHA IT supplement)',
+       'https://healthit.gov/data/data-briefs/hospital-trends-use-evaluation-and-governance-predictive-ai-2023-2024/', 'GOVERNMENT', 2, 'annual', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P06');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P07', 'PubMed (NCBI E-utilities)',
+       'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P07');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P08', 'NEJM AI',
+       'https://ai.nejm.org/', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P08');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P09', 'SEC EDGAR',
+       'https://data.sec.gov/', 'GOVERNMENT', 2, 'quarterly', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P09');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P10', 'KLAS Research',
+       'https://klasresearch.com/reports', 'INDUSTRY_RESEARCH', 3, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P10');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P11', 'HFMA',
+       'https://www.hfma.org/', 'INDUSTRY_RESEARCH', 3, 'irregular', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P11');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P12', 'Rock Health',
+       'https://rockhealth.com/', 'VC_RESEARCH', 4, 'quarterly', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P12');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'P13', 'Black Book Research',
+       'https://blackbookmarketresearch.com/', 'SURVEY', 4, 'annual', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'P13');
+
+-- ------------------------------------------
+-- Sources: Section 14.3 — NEJM (N01-N09)
+-- ------------------------------------------
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'N01', 'Afshar et al., A Pragmatic Randomized Controlled Trial of Ambient AI to Improve Health Practitioner Well-Being, NEJM AI 2025;2(12)',
+       'https://ai.nejm.org/doi/abs/10.1056/AIoa2500945', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'N01');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'N02', 'Editorial, AI Scribes Are Not Productivity Tools (Yet), NEJM AI',
+       'https://ai.nejm.org/doi/full/10.1056/AIe2501051', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'N02');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'N03', 'Does AI-Powered Clinical Documentation Enhance Clinician Efficiency? A Longitudinal Study, NEJM AI',
+       'https://ai.nejm.org/doi/full/10.1056/AIoa2400659', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'N03');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'N04', 'Aran et al., Comparative Cost of Care Recommended by LLMs versus Treating Physicians, NEJM AI',
+       'https://ai.nejm.org/doi/full/10.1056/AIoa2600537', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'N04');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'N05', 'Blumenthal and Rosenthal, How the Impact of AI on Health Care Costs Will Be Shaped by Policy and Management Choices, NEJM AI 2026;3(8)',
+       'https://ai.nejm.org/browse/ai-article-category/perspective', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'N05');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'N06', 'Ketcham, Artificial Intelligence as a Return on Investment Multiplier in Health Care, NEJM AI 2026;3(6)',
+       'https://ai.nejm.org/doi/full/10.1056/AIpc2600139', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'N06');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'N07', 'Catalyzing Health AI by Fixing Payment Systems, NEJM AI 2025;2(12)',
+       'https://ai.nejm.org/doi/full/10.1056/AIpc2500871', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'N07');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'N08', 'Ambient AI as a Tool for Returning Time to Care, NEJM Catalyst',
+       'https://catalyst.nejm.org/doi/full/10.1056/CAT.26.0269', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'N08');
+
+INSERT INTO roi_source (id, name, url, source_type, reliability_tier, cadence, expected_publish_month, last_checked_at, last_seen_version)
+SELECT 'N09', 'Lukac et al., Ambient AI Scribes in Clinical Practice: A Randomized Trial, NEJM AI',
+       'https://ai.nejm.org/doi/full/10.1056/AIoa2501000', 'PEER_REVIEWED', 1, 'continuous', NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM roi_source WHERE id = 'N09');
+
+-- ------------------------------------------
+-- Claims: Section 2 — Headline Benchmarks (C01-C07)
+-- ------------------------------------------
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C01', 'S01',
+       'Survey of 226 healthcare executives across 65 use cases (providers, payers, pharma) found average realized ROI of 3.5x',
+       'roi_multiple', 3.5, 'x', 'REALIZED', NULL, 'general', 226, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C01');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C02', 'S01',
+       'Typical time to realize ROI is about 12 months versus about 24 months buyers expected',
+       'time_to_roi_months', 12, 'months', 'REALIZED', NULL, 'general', 226, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C02');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C03', 'S01',
+       'About 40% of use cases exceeded expectations; 54% of organizations saw material ROI within the first year',
+       'pct_exceeding_expectations', 40, 'percent', 'REALIZED', NULL, 'general', 226, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C03');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C04', 'S01',
+       'Enterprise buyers typically require about 3x ROI before funding at scale',
+       'roi_hurdle_multiple', 3.0, 'x', 'REALIZED', NULL, 'general', 226, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C04');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C05', 'S02',
+       'Vizient survey (416 senior leaders, 385 US health systems): mean ROI 3.2x, median 2.5x, nearly two-thirds of deployments at 2x or more',
+       'roi_multiple_mean', 3.2, 'x', 'REALIZED', 'provider', 'general', 416, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C05');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C06', 'S02',
+       'Vizient ROI figures are self-reported estimates of annual net return relative to annual AI investment, not audited or independently verified',
+       'methodology_note', NULL, NULL, 'REALIZED', 'provider', 'general', 416, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C06');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C07', 'S02',
+       'Only 17% of Vizient ROI leaders reported AI-related layoffs; 59% redesigned roles, 56% redeployed staff, 53% reduced overtime, 21% reduced headcount through attrition',
+       'pct_ai_related_layoffs', 17, 'percent', 'REALIZED', 'provider', 'general', 416, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C07');
+
+-- ------------------------------------------
+-- Claims: Section 4.1 — RCM Benchmarks (C10-C14)
+-- ------------------------------------------
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C10', 'S01',
+       'Provider RCM AI realized ROI is 4.0x, the highest of all use cases; 67% of RCM solutions run as semi- or fully autonomous agents',
+       'roi_multiple', 4.0, 'x', 'REALIZED', 'provider', 'revenue_cycle', 226, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C10');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C11', 'S20',
+       '63% of organizations use AI in the revenue cycle and 15% report positive ROI (HFMA/FinThrive survey, 101 organizations, fielded Oct-Nov 2024)',
+       'pct_positive_roi', 15, 'percent', 'REALIZED', 'provider', 'revenue_cycle', 101, '2024', true, 'MED', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C11');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C12', 'S07',
+       'McKinsey estimates full-scale AI can cut cost-to-collect by 30-60%; Black Book found multi-function adopters report 27% drop in cost-to-collect and 6% rise in net patient revenue',
+       'cost_to_collect_reduction_pct', 30, 'percent', 'PROJECTED', 'provider', 'revenue_cycle', NULL, NULL, false, 'LOW', 'MODELING', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C12');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C13', 'S08',
+       'Among organizations with formal ROI thresholds, the most common hurdle is 3.0x to 3.9x (Bain/KLAS)',
+       'roi_hurdle_range', 3.0, 'x', 'PROJECTED', NULL, 'revenue_cycle', NULL, '2025', true, 'MED', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C13');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C14', 'S19',
+       '27% of healthcare finance professionals actively deploying AI at scale across multiple functions; 53% running pilots (HFMA Feb 2026, 95 respondents)',
+       'pct_deploying_at_scale', 27, 'percent', 'REALIZED', 'provider', 'revenue_cycle', 95, '2026', true, 'MED', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C14');
+
+-- ------------------------------------------
+-- Claims: Section 4.3 — RCM Case Examples (C20-C22)
+-- ------------------------------------------
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C20', 'S11',
+       'Care New England prior auth automation: 83% clean submission rate, 80% faster turnaround, 2841 staff hours saved, $644K avoided write-offs in one year; authorization-related denials down 55%',
+       'avoided_writeoffs_usd', 644000, 'dollars', 'REALIZED', 'provider', 'prior_authorization', NULL, '2026', true, 'MED', 'VENDOR_CLAIM', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C20');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C21', 'S13',
+       'Regional multi-hospital system prior auth (Claude on Amazon Bedrock, FHIR R4): packet assembly 9.2 min to 38 sec, 85% straight-through automation, initial denials 24.1% to 9.1%, $6.2M recurring annual savings',
+       'annual_savings_usd', 6200000, 'dollars', 'REALIZED', 'provider', 'prior_authorization', NULL, '2026', true, 'LOW', 'VENDOR_CLAIM', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C21');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C22', 'S07',
+       'Payback for prior-auth automation about 12 to 18 months at typical enterprise pricing (derived from C20)',
+       'payback_months', 12, 'months', 'PROJECTED', 'provider', 'prior_authorization', NULL, NULL, false, 'LOW', 'MODELING', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C22');
+
+-- ------------------------------------------
+-- Claims: Section 6 — Measurement Problem (C30-C34)
+-- ------------------------------------------
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C30', 'S03',
+       '42% of health systems deploy AI across multiple use cases, but only 4% have scaled it with measurable outcomes',
+       'pct_scaled_measurable', 4, 'percent', 'REALIZED', 'provider', 'general', 60, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C30');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C31', 'S03',
+       '80% of technology leaders struggle to quantify AI returns; 39% have no benchmarking process',
+       'pct_struggle_to_quantify', 80, 'percent', 'REALIZED', 'provider', 'general', 60, '2026', true, 'HIGH', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C31');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C32', 'S03',
+       'Top ROI priorities: revenue generation (62%), hard-dollar cost savings (59%), patient outcome improvement and staff productivity (49% each)',
+       'pct_priority_revenue', 62, 'percent', 'REALIZED', 'provider', 'general', 60, '2026', true, 'MED', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C32');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C33', 'S03',
+       'Nearly 40% of executives explicitly demand a 2x to 3x return',
+       'pct_demanding_2x_3x', 40, 'percent', 'REALIZED', NULL, 'general', 60, '2026', true, 'MED', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C33');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C34', 'S15',
+       'UT Health San Antonio counts burnout reduction (replacing a nurse ~$60K, a physician >$300K), risk reduction, and margin/revenue gains; Johns Hopkins requires positive returns in at least two of three categories (clinical, operational, financial)',
+       'framework_note', NULL, NULL, 'REALIZED', 'provider', 'general', NULL, '2026', true, 'LOW', 'SURVEY', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C34');
+
+-- ------------------------------------------
+-- Claims: Section 13.3 — NEJM Ambient Scribe Trial (C40-C47)
+-- ------------------------------------------
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C40', 'N09',
+       'Nabla ambient scribe reduced physician writing time-in-note vs control by -9.5% (95% CI -17.2% to -1.8%, p=0.02)',
+       'time_in_note_change_pct', -9.5, 'percent', 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'HIGH', 'RCT', -17.2, -1.8, 0.02, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C40');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C41', 'N09',
+       'DAX showed no significant change in time-in-note vs control: -1.7% (95% CI -9.4% to +5.9%, p=0.66)',
+       'time_in_note_change_pct', -1.7, 'percent', 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'HIGH', 'RCT', -9.4, 5.9, 0.66, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C41');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C42', 'N09',
+       'Total Mini-Z 2.0 score (10-50 scale; higher is better) improved with both scribes: DAX +2.83 (CI +1.28 to +4.37), Nabla +2.69 (CI +1.14 to +4.23)',
+       'mini_z_score_change', 2.83, 'points', 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'HIGH', 'RCT', 1.28, 4.37, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C42');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C43', 'N09',
+       'Physician task load (0-400; lower is better): DAX -39.9 (CI -71.9 to -7.9); Nabla -31.7 (CI -63.8 to +0.4, not significant)',
+       'task_load_change', -39.9, 'points', 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'HIGH', 'RCT', -71.9, -7.9, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C43');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C44', 'N09',
+       'Work exhaustion (PFI-WE, 0-4; lower is better): DAX -0.32 (CI -0.55 to -0.08); sign-corrected per data-quality flag; Nabla -0.23 (CI -0.46 to +0.01, not significant)',
+       'work_exhaustion_change', -0.32, 'points', 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'MED', 'RCT', -0.55, -0.08, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C44');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C45', 'N09',
+       'Clinically significant inaccuracies occur occasionally (5-point Likert): DAX 2.7 (CI 2.4-3.0), Nabla 2.8 (CI 2.6-3.0); authors note ongoing vigilance required',
+       'clinical_inaccuracy_likert', 2.7, 'likert_5pt', 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'HIGH', 'RCT', 2.4, 3.0, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C45');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C46', 'N09',
+       'One grade 1 (mild) adverse event reported in the trial',
+       'adverse_events', 1, 'count', 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'HIGH', 'RCT', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C46');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C47', 'N09',
+       'No cost, savings, or financial outcomes reported; do not cite this trial for dollar ROI',
+       'financial_outcome_note', NULL, NULL, 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'HIGH', 'RCT', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C47');
+
+-- ------------------------------------------
+-- Claims: Section 14.2 — NEJM Broader Findings (C50-C62)
+-- ------------------------------------------
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C50', 'N01',
+       'Ambient AI reduced work exhaustion/interpersonal disengagement in stepped-wedge RCT (66 practitioners, 24 weeks, two US states): -0.44 points on 5-point scale (95% CI -0.62 to -0.25, p<0.001)',
+       'work_exhaustion_change', -0.44, 'points', 'REALIZED', 'provider', 'clinical_documentation', 66, '24 weeks', false, 'HIGH', 'RCT', -0.62, -0.25, 0.001, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C50');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C51', 'N01',
+       'Same trial: professional fulfillment change +0.14 points (95% CI 0.004 to 0.28, p=0.04); authors report as not statistically significant',
+       'professional_fulfillment_change', 0.14, 'points', 'REALIZED', 'provider', 'clinical_documentation', 66, '24 weeks', false, 'MED', 'RCT', 0.004, 0.28, 0.04, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C51');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C52', 'N01',
+       'Same trial: time on notes decreased -0.36 hours per day (95% CI -0.55 to -0.17)',
+       'note_time_change_hours_per_day', -0.36, 'hours_per_day', 'REALIZED', 'provider', 'clinical_documentation', 66, '24 weeks', false, 'HIGH', 'RCT', -0.55, -0.17, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C52');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C53', 'N01',
+       'Same trial: documentation time fell without compromising diagnosis, billing compliance, or note quality (per authors)',
+       'quality_preservation_note', NULL, NULL, 'REALIZED', 'provider', 'clinical_documentation', 66, '24 weeks', false, 'HIGH', 'RCT', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C53');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C54', 'N02',
+       'In best case (high patient consent and physician uptake), AI scribing saved about 22 minutes per day, comparable to virtual human scribes (secondary analysis, per editorial)',
+       'time_saved_minutes_per_day', 22, 'minutes_per_day', 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'MED', 'RCT', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C54');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C55', 'N02',
+       'In the more typical case (Lukac trial), scribes saved less than one minute per visit, consistent with prior observational studies',
+       'time_saved_minutes_per_visit', 1, 'minutes_per_visit', 'REALIZED', 'provider', 'clinical_documentation', 238, '2024-11 to 2025-01', false, 'MED', 'RCT', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C55');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C56', 'N03',
+       'Longitudinal DAX study found no significant change in primary EHR and financial metrics; exploratory results suggested small documentation-hour decreases (means ratio 0.91-0.93)',
+       'documentation_means_ratio', 0.93, 'ratio', 'REALIZED', 'provider', 'clinical_documentation', NULL, NULL, false, 'HIGH', 'OBSERVATIONAL', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C56');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C57', 'N04',
+       'Across 24 AI systems and 200 notes, AI-suggested care cost $314 per visit vs physician-documented care at $97 (difference $216, 95% CI $177-$257, p<0.001; 3.2x higher), mainly from suggesting additional tests',
+       'cost_per_visit_ai_vs_physician', 314, 'dollars_per_visit', 'REALIZED', 'provider', 'clinical_care', 200, NULL, false, 'HIGH', 'MODELING', 177, 257, 0.001, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C57');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C58', 'N05',
+       'NEJM AI perspective: near-term AI effects on total US health spending will be incremental and depend on policy and management choices',
+       'spending_impact_note', NULL, NULL, 'PROJECTED', NULL, 'general', NULL, NULL, false, 'LOW', 'PERSPECTIVE', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C58');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C59', 'N06',
+       'Predictive AI can multiply therapy value through risk-based targeting; worked example: remote monitoring offset about $60 per patient-year at average ED risk, below breakeven for most programs',
+       'rpm_offset_per_patient_year', 60, 'dollars_per_patient_year', 'PROJECTED', 'provider', 'remote_monitoring', NULL, NULL, false, 'LOW', 'MODELING', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C59');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C60', 'N07',
+       'Payment barriers (procedure code adoption, integration overhead, pricing misaligned with AI cost structure) block deployment of workload-reducing AI',
+       'payment_barrier_note', NULL, NULL, 'PROJECTED', NULL, 'general', NULL, NULL, false, 'LOW', 'PERSPECTIVE', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C60');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C61', 'N08',
+       'Jefferson Health enterprise ambient scribe rollout (5234 provisioned clinicians, 1802 active, >283K encounters): 84% mean effort reduction for HPI and A&P sections; after-hours documentation down 8.9-16.6%; time in notes per appointment down 10.5-17.3%; time to chart closure down 25.3-39.3%',
+       'effort_reduction_pct', 84, 'percent', 'REALIZED', 'provider', 'clinical_documentation', 5234, NULL, true, 'MED', 'OBSERVATIONAL', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C61');
+
+INSERT INTO roi_claim (claim_id, source_id, statement, metric, value, unit, measurement_type, segment, use_case, sample_size, period, self_reported, confidence, evidence_type, ci95_lower, ci95_upper, p_value, review_status, created_at, updated_at)
+SELECT 'C62', 'N02',
+       'NEJM AI editorial: AI scribes are not productivity tools yet; implementing them is a large investment raising ROI questions',
+       'editorial_assessment_note', NULL, NULL, 'REALIZED', 'provider', 'clinical_documentation', NULL, NULL, false, 'MED', 'EDITORIAL', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C62');
