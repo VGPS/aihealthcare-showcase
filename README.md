@@ -98,7 +98,8 @@ An automated AI-powered newsletter, research, and competitive intelligence platf
 | **MCP Server (Model Context Protocol)** | Exposes 6 read-only intelligence tools via an HTTP/SSE MCP server (`GET /mcp/sse`, `POST /mcp/messages`) so any MCP-compatible AI agent or IDE can query AIHealthcare data without a browser: `search_legislation` (U.S. state + federal health-AI laws, filterable by state code and category), `search_companies` (AI healthcare company directory), `search_wiki` (hybrid keyword + semantic search over the LLM-compiled knowledge base), `get_market_digest` (daily ranked market digest with fact/speculation classification), `get_regulatory_events` (FDA 510(k)/De Novo and CMS rules), and `get_ai_trends` (30/90/180-day keyword momentum). All tools are unauthenticated and read-only; the MCP servlet runs outside DispatcherServlet via `ServletRegistrationBean` at `/mcp/*`. |
 | **Production LLM Cost Discipline** | Four freshness gates and cadence rules cut API spend by ~50%: topic summaries and wiki compilation skip when no new article is newer than the last run; AI post-processing runs once daily (not on every 4-hour industry tick); duplicate deal-detection cron removed; AI Search defaults to Claude-only instead of fanning out to all 5 providers. Rules tracked in `CLAUDE.md` with implemented / candidate status and dates. |
 | **Public Page Access Control** | 8 public pages (wiki index/detail/contradictions, claims methodology, liability, trends, company directory, legislation) use a minimal public nav hiding all login-required routes from anonymous visitors; anonymous cap on trends (5 rising topics) with register CTA; liability registry fully public with no cap; legislation CSV/text export locked behind SUBSCRIBER/ADMIN; company detail sentiment panel gated behind authentication; all data exports verified SUBSCRIBER+ only |
-| **3,476 Automated Tests** | Comprehensive test suite across 378 test classes spanning domain, web, persistence, and infrastructure layers — no live AI calls |
+| **ROI Watch + Curated Evidence Store** | Two complementary ROI tracking systems: (1) **ROI Watch** at `/dashboard/roi` — automated longitudinal tracking of vendor ROI claims extracted from news via the LLM claim classifier, with structured METRIC/VALUE/UNIT fields, per-company Chart.js timelines, escalation detection, and tier-gated company limits; (2) **ROI Evidence Store** at `/admin/roi-evidence` — curated primary-research database (44 sources, 41 claims from NEJM, Bain, HFMA, SEC EDGAR, Vizient) with BigDecimal precision, 95% confidence intervals, p-values, sample sizes, 6 domain enums (`RoiSourceType`/`ReliabilityTier`/`RoiMeasurementType`/`EvidenceType`/`ConfidenceLevel`/`ReviewStatus`), and an approve/reject review workflow. The gap between vendor claims (Tier 4-5) and independent evidence (Tier 1-2) is the core value proposition. |
+| **3,553 Automated Tests** | Comprehensive test suite across 384 test classes spanning domain, web, persistence, and infrastructure layers — no live AI calls |
 
 ### Resume / LinkedIn Feature Bullets
 
@@ -816,7 +817,7 @@ AIHealthcare/
 ├── application/src/main/resources/
 │   ├── prompts/             # 23 AI prompt templates
 │   └── templates/           # 88 Thymeleaf HTML templates + fragments
-├── application/src/test/    # 357 test classes (2,964 tests)
+├── application/src/test/    # 384 test classes (3,553 tests)
 ├── docs/                    # Architecture, conventions, QA plan documentation
 ├── pom.xml
 └── CLAUDE.md                # AI assistant project context
