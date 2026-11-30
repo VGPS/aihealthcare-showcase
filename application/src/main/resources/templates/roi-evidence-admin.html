@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<!--
+/**
+ * Admin page for the curated ROI Evidence Store.
+ *
+ * Displays the source registry sorted by reliability tier, a pending-review
+ * claim queue with approve/reject actions, and a filterable claims table.
+ * Includes inline add forms for both sources and claims.
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-11-29
+ * @updated 2026-11-29
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('ROI Evidence Store')}"></head>
+<body class="bg-surface font-sans text-on-surface">
+
+<header class="bg-primary-600 text-white px-6 py-4 shadow-md">
+    <h1 class="font-display text-2xl font-bold tracking-tight">ROI Evidence Store</h1>
+    <p class="text-primary-200 text-sm mt-0.5">
+        <span th:text="${sources.size()}">0</span> sources,
+        <span th:text="${claims.size()}">0</span> claims,
+        <span th:text="${pendingClaims.size()}">0</span> pending review
+    </p>
+</header>
+
+<nav th:replace="~{fragments/nav :: nav('roi-evidence')}"></nav>
+
+<main class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- Flash messages -->
+    <div th:if="${successMsg}"
+         class="bg-green-50 border-l-4 border-green-500 text-green-800 text-sm p-3 mb-4 rounded"
+         th:text="${successMsg}"></div>
+    <div th:if="${errorMsg}"
+         class="bg-red-50 border-l-4 border-red-500 text-red-800 text-sm p-3 mb-4 rounded"
+         th:text="${errorMsg}"></div>
+
+    <!-- ================================================================== -->
+    <!-- PENDING REVIEW QUEUE                                               -->
+    <!-- ================================================================== -->
+    <section th:if="${not #lists.isEmpty(pendingClaims)}"
+             class="bg-amber-50 border border-amber-300 rounded-lg p-6 mb-8">
+        <h2 class="text-lg font-medium text-amber-800 mb-1">Pending Review
+            <span class="text-sm font-normal"
+                  th:text="'(' + ${pendingClaims.size()} + ' claims awaiting review)'"></span>
+        </h2>
+        <p class="text-xs text-amber-700 mb-4">
+            Review each claim and approve (publishes to evidence store) or reject (marks as REJECTED).
+        </p>
+        <div class="space-y-3">
+            <div th:each="claim : ${pendingClaims}"
+                 class="bg-white border border-amber-200 rounded p-4">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="flex-1 min-w-0">
+                        <span class="font-medium text-sm" th:text="${claim.claimId()}"></span>
+                        <span class="ml-2 text-xs text-gray-500" th:text="'Source: ' + ${claim.sourceId()}"></span>
+                        <p class="text-sm text-gray-700 mt-1" th:text="${claim.statement()}"></p>
+                    </div>
+                    <div class="flex gap-2 flex-shrink-0">
+                        <form th:action="@{/admin/roi-evidence/claims/{id}/approve(id=${claim.claimId()})}"
+                              method="post" class="inline">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit"
+                                    class="text-xs bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded">
+                                Approve
+                            </button>
+                        </form>
+                        <form th:action="@{/admin/roi-evidence/claims/{id}/reject(id=${claim.claimId()})}"
+                              method="post" class="inline"
+                              onsubmit="return confirm('Reject this claim?')">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit"
+                                    class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded">
+                                Reject
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-1 text-xs text-gray-500 mt-2">
+                    <span th:if="${claim.metric()}"><strong>Metric:</strong>
+                        <span th:text="${claim.metric()}"></span></span>
+                    <span th:if="${claim.value()}"><strong>Value:</strong>
+                        <span th:text="${claim.value()}"></span>
+                        <span th:if="${claim.unit()}" th:text="${claim.unit()}"></span></span>
+                    <span><strong>Measurement:</strong>
+                        <span th:text="${claim.measurementType()}"></span></span>
+                    <span><strong>Confidence:</strong>
+                        <span th:text="${claim.confidence()}"></span></span>
+                    <span th:if="${claim.evidenceType()}"><strong>Evidence:</strong>
+                        <span th:text="${claim.evidenceType()}"></span></span>
+                    <span th:if="${claim.segment()}"><strong>Segment:</strong>
+                        <span th:text="${claim.segment()}"></span></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SOURCES TABLE                                                      -->
+    <!-- ================================================================== -->
+    <section class="mb-8">
+        <h2 class="text-lg font-medium mb-3">
+            Sources
+            <span class="text-sm font-normal text-gray-500"
+                  th:text="'(' + ${sources.size()} + ')'"></span>
+        </h2>
+
+        <div th:if="${sources.isEmpty()}" class="text-sm text-gray-500 mb-4">
+            No sources registered yet. Use the form below to add the first source.
+        </div>
+
+        <div th:unless="${sources.isEmpty()}" class="overflow-x-auto mb-4">
+            <table class="w-full text-sm border border-gray-200 rounded">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">ID</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Name</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Type</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Tier</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Cadence</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">URL</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="source : ${sources}" class="border-t border-gray-100 hover:bg-gray-50">
+                        <td class="px-3 py-2 font-mono text-xs" th:text="${source.id()}"></td>
+                        <td class="px-3 py-2" th:text="${source.name()}"></td>
+                        <td class="px-3 py-2">
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"
+                                  th:text="${source.sourceType()}"></span>
+                        </td>
+                        <td class="px-3 py-2">
+                            <span class="text-xs px-2 py-0.5 rounded-full font-medium"
+                                  th:classappend="${source.reliabilityTier().name() == 'TIER_1'} ? 'bg-green-100 text-green-800'
+                                      : (${source.reliabilityTier().name() == 'TIER_2'} ? 'bg-blue-100 text-blue-800'
+                                      : (${source.reliabilityTier().name() == 'TIER_3'} ? 'bg-yellow-100 text-yellow-800'
+                                      : (${source.reliabilityTier().name() == 'TIER_4'} ? 'bg-orange-100 text-orange-800'
+                                      : 'bg-red-100 text-red-800')))"
+                                  th:text="${source.reliabilityTier()}"></span>
+                        </td>
+                        <td class="px-3 py-2 text-xs text-gray-600" th:text="${source.cadence()}"></td>
+                        <td class="px-3 py-2 text-xs">
+                            <a th:href="${source.url()}" target="_blank" rel="noopener"
+                               class="text-blue-600 hover:underline truncate block max-w-xs"
+                               th:text="${source.url()}"></a>
+                        </td>
+                        <td class="px-3 py-2">
+                            <form th:action="@{/admin/roi-evidence/sources/{id}/delete(id=${source.id()})}"
+                                  method="post" class="inline"
+                                  onsubmit="return confirm('Delete this source?')">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="text-xs text-red-600 hover:underline">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Add Source Form (collapsible) -->
+        <details class="bg-white border border-gray-200 rounded-lg">
+            <summary class="px-4 py-3 cursor-pointer text-sm font-medium text-gray-700 hover:bg-gray-50">
+                + Add Source
+            </summary>
+            <div class="px-6 py-4 border-t border-gray-200">
+                <form th:action="@{/admin/roi-evidence/sources/add}" method="post"
+                      class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-1">Name <span class="text-red-500">*</span></label>
+                        <input type="text" name="name" required maxlength="500"
+                               placeholder="e.g. Bain/Bessemer Healthcare AI Survey"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-1">URL <span class="text-red-500">*</span></label>
+                        <input type="url" name="url" required maxlength="2000"
+                               placeholder="https://..."
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Source Type <span class="text-red-500">*</span></label>
+                        <select name="sourceType" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                            <option th:each="t : ${sourceTypes}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Reliability Tier <span class="text-red-500">*</span></label>
+                        <select name="reliabilityTier" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                            <option th:each="t : ${reliabilityTiers}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Cadence <span class="text-red-500">*</span></label>
+                        <input type="text" name="cadence" required maxlength="100"
+                               placeholder="e.g. Annual, Quarterly, One-time"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Expected Publish Month</label>
+                        <input type="number" name="expectedPublishMonth" min="1" max="12"
+                               placeholder="1-12"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Last Seen Version</label>
+                        <input type="text" name="lastSeenVersion" maxlength="100"
+                               placeholder="e.g. 2026 Edition"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <button type="submit"
+                                class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded">
+                            Add Source
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- CLAIMS TABLE (filterable)                                          -->
+    <!-- ================================================================== -->
+    <section>
+        <h2 class="text-lg font-medium mb-3">
+            All Claims
+            <span class="text-sm font-normal text-gray-500"
+                  th:text="'(' + ${claims.size()} + ')'"></span>
+        </h2>
+
+        <!-- Filter bar -->
+        <form th:action="@{/admin/roi-evidence}" method="get"
+              class="flex flex-wrap gap-3 mb-4 items-end">
+            <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Confidence</label>
+                <select name="selectedConfidence" class="border border-gray-300 rounded px-2 py-1.5 text-sm">
+                    <option value="">All</option>
+                    <option th:each="c : ${confidenceLevels}" th:value="${c}" th:text="${c}"
+                            th:selected="${selectedConfidence != null and selectedConfidence == c.name()}"></option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Segment</label>
+                <select name="selectedSegment" class="border border-gray-300 rounded px-2 py-1.5 text-sm">
+                    <option value="">All</option>
+                    <option th:each="s : ${segments}" th:value="${s}" th:text="${s}"
+                            th:selected="${selectedSegment != null and selectedSegment == s}"></option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Use Case</label>
+                <select name="selectedUseCase" class="border border-gray-300 rounded px-2 py-1.5 text-sm">
+                    <option value="">All</option>
+                    <option th:each="u : ${useCases}" th:value="${u}" th:text="${u}"
+                            th:selected="${selectedUseCase != null and selectedUseCase == u}"></option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Evidence Type</label>
+                <select name="selectedEvidenceType" class="border border-gray-300 rounded px-2 py-1.5 text-sm">
+                    <option value="">All</option>
+                    <option th:each="e : ${evidenceTypes}" th:value="${e}" th:text="${e}"
+                            th:selected="${selectedEvidenceType != null and selectedEvidenceType == e.name()}"></option>
+                </select>
+            </div>
+            <button type="submit"
+                    class="bg-gray-600 hover:bg-gray-700 text-white text-sm px-4 py-1.5 rounded">
+                Filter
+            </button>
+            <a th:href="@{/admin/roi-evidence}" class="text-sm text-blue-600 hover:underline self-center">Clear</a>
+        </form>
+
+        <div th:if="${claims.isEmpty()}" class="text-sm text-gray-500 mb-4">
+            No claims match the current filters. Use the form below to add a claim.
+        </div>
+
+        <div th:unless="${claims.isEmpty()}" class="overflow-x-auto mb-4">
+            <table class="w-full text-sm border border-gray-200 rounded">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">ID</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Source</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Statement</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Metric</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Value</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Unit</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Measurement</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Confidence</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Evidence</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600">Status</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-600"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="claim : ${claims}" class="border-t border-gray-100 hover:bg-gray-50">
+                        <td class="px-3 py-2 font-mono text-xs" th:text="${claim.claimId()}"></td>
+                        <td class="px-3 py-2 text-xs" th:text="${claim.sourceId()}"></td>
+                        <td class="px-3 py-2 text-xs max-w-xs truncate" th:title="${claim.statement()}"
+                            th:text="${#strings.abbreviate(claim.statement(), 80)}"></td>
+                        <td class="px-3 py-2 text-xs" th:text="${claim.metric()}"></td>
+                        <td class="px-3 py-2 text-xs font-medium" th:text="${claim.value()}"></td>
+                        <td class="px-3 py-2 text-xs" th:text="${claim.unit()}"></td>
+                        <td class="px-3 py-2">
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-800"
+                                  th:text="${claim.measurementType()}"></span>
+                        </td>
+                        <td class="px-3 py-2">
+                            <span class="text-xs px-2 py-0.5 rounded-full font-medium"
+                                  th:classappend="${claim.confidence().name() == 'HIGH'} ? 'bg-green-100 text-green-800'
+                                      : (${claim.confidence().name() == 'MED'} ? 'bg-yellow-100 text-yellow-800'
+                                      : 'bg-red-100 text-red-800')"
+                                  th:text="${claim.confidence()}"></span>
+                        </td>
+                        <td class="px-3 py-2">
+                            <span th:if="${claim.evidenceType()}"
+                                  class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700"
+                                  th:text="${claim.evidenceType()}"></span>
+                        </td>
+                        <td class="px-3 py-2">
+                            <span class="text-xs px-2 py-0.5 rounded-full font-medium"
+                                  th:classappend="${claim.reviewStatus().name() == 'APPROVED'} ? 'bg-green-100 text-green-800'
+                                      : (${claim.reviewStatus().name() == 'PENDING'} ? 'bg-orange-100 text-orange-800'
+                                      : 'bg-red-100 text-red-800')"
+                                  th:text="${claim.reviewStatus()}"></span>
+                        </td>
+                        <td class="px-3 py-2">
+                            <form th:action="@{/admin/roi-evidence/claims/{id}/delete(id=${claim.claimId()})}"
+                                  method="post" class="inline"
+                                  onsubmit="return confirm('Delete this claim?')">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="text-xs text-red-600 hover:underline">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Add Claim Form (collapsible) -->
+        <details class="bg-white border border-gray-200 rounded-lg">
+            <summary class="px-4 py-3 cursor-pointer text-sm font-medium text-gray-700 hover:bg-gray-50">
+                + Add Claim
+            </summary>
+            <div class="px-6 py-4 border-t border-gray-200">
+                <form th:action="@{/admin/roi-evidence/claims/add}" method="post"
+                      class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Source ID <span class="text-red-500">*</span></label>
+                        <select name="sourceId" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                            <option value="" disabled selected>Select source...</option>
+                            <option th:each="s : ${sources}" th:value="${s.id()}"
+                                    th:text="${s.id() + ' — ' + s.name()}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Measurement Type <span class="text-red-500">*</span></label>
+                        <select name="measurementType" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                            <option th:each="m : ${measurementTypes}" th:value="${m}" th:text="${m}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Confidence <span class="text-red-500">*</span></label>
+                        <select name="confidence" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                            <option th:each="c : ${confidenceLevels}" th:value="${c}" th:text="${c}"></option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <label class="block text-sm font-medium mb-1">Statement <span class="text-red-500">*</span></label>
+                        <textarea name="statement" required rows="2"
+                                  placeholder="The specific ROI claim being tracked"
+                                  class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Metric</label>
+                        <input type="text" name="metric" maxlength="200"
+                               placeholder="e.g. ROI multiple, Time saved"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Value</label>
+                        <input type="number" name="value" step="any"
+                               placeholder="e.g. 3.5"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Unit</label>
+                        <input type="text" name="unit" maxlength="100"
+                               placeholder="e.g. x, %, hours, USD"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Segment</label>
+                        <input type="text" name="segment" maxlength="200"
+                               placeholder="e.g. Health systems, Payers"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Use Case</label>
+                        <input type="text" name="useCase" maxlength="200"
+                               placeholder="e.g. Clinical documentation, Revenue cycle"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Evidence Type</label>
+                        <select name="evidenceType" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                            <option value="">--</option>
+                            <option th:each="e : ${evidenceTypes}" th:value="${e}" th:text="${e}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Sample Size</label>
+                        <input type="number" name="sampleSize" min="0"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Period</label>
+                        <input type="text" name="period" maxlength="100"
+                               placeholder="e.g. 2025, Q1 2026"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-end pb-2">
+                        <input type="checkbox" name="selfReported" value="true" id="selfReported"
+                               class="rounded border-gray-300"/>
+                        <label for="selfReported" class="text-sm">Self-Reported</label>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">CI 95% Lower</label>
+                        <input type="number" name="ci95Lower" step="any"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">CI 95% Upper</label>
+                        <input type="number" name="ci95Upper" step="any"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-1">p-Value</label>
+                        <input type="number" name="pValue" step="any" min="0" max="1"
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm"/>
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <button type="submit"
+                                class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded">
+                            Add Claim (Pending Review)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

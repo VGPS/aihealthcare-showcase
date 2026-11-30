@@ -19,7 +19,7 @@
  *                    clinical-trials | companies | company-directory | risk | frameworks | watchlist | notes |
  *                    relationships | search | pricing | about | profile | developer | webhooks | admin | admin-pipelines |
  *                    intelligence | deals | market | market-history | admin-documents | enterprise-data | social | social-drafts |
- *                    claims | roi | admin-outreach | admin-wiki-gaps | admin-sso
+ *                    claims | roi | roi-evidence | admin-outreach | admin-wiki-gaps | admin-sso
  *
  * Nav groups: Enterprise | Dashboard | Content | Research | Legal | Reference | Admin | Account
  *
@@ -199,7 +199,7 @@
          sec:authorize="hasRole('ADMIN')">
         <button @click="open = !open" class="nav-link nav-group-btn"
                 title="Platform operations — pipelines, outreach CRM, users, newsletter, SSO"
-                th:classappend="${activePage == 'admin-outreach' || activePage == 'admin-pipelines' || activePage == 'admin' || activePage == 'newsletter' || activePage == 'admin-documents' || activePage == 'admin-wiki-gaps' || activePage == 'admin-sso' || activePage == 'admin-liability'} ? ' active'">
+                th:classappend="${activePage == 'admin-outreach' || activePage == 'admin-pipelines' || activePage == 'admin' || activePage == 'newsletter' || activePage == 'admin-documents' || activePage == 'admin-wiki-gaps' || activePage == 'admin-sso' || activePage == 'admin-liability' || activePage == 'roi-evidence'} ? ' active'">
             Admin ▾
         </button>
         <div x-show="open" x-cloak class="nav-dropdown nav-dropdown-right">
@@ -219,6 +219,8 @@
                th:classappend="${activePage == 'admin-sso'} ? ' active'">SSO Providers</a>
             <a th:href="@{/admin/liability}" title="AI liability case tracker — lawsuits, FDA flags, wrongful death cases"
                th:classappend="${activePage == 'admin-liability'} ? ' active'">Liability Tracker</a>
+            <a th:href="@{/admin/roi-evidence}" title="Curated ROI evidence store — primary research sources, claims with confidence/evidence tags"
+               th:classappend="${activePage == 'roi-evidence'} ? ' active'">ROI Evidence</a>
         </div>
     </div>
 
