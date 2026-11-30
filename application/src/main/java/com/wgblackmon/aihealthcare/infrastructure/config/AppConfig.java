@@ -1738,4 +1738,16 @@ public class AppConfig {
         log.debug("roiClaimService() | return={}", result.getClass().getSimpleName());
         return result;
     }
+
+    @Bean
+    public com.wgblackmon.aihealthcare.domain.service.RoiEvidenceService roiEvidenceService(
+            com.wgblackmon.aihealthcare.domain.port.outbound.RoiSourcePort sourcePort,
+            com.wgblackmon.aihealthcare.domain.port.outbound.RoiClaimPort claimPort) {
+        log.debug("roiEvidenceService() | sourcePort={}, claimPort={}",
+                  sourcePort.getClass().getSimpleName(), claimPort.getClass().getSimpleName());
+        com.wgblackmon.aihealthcare.domain.service.RoiEvidenceService result =
+                new com.wgblackmon.aihealthcare.domain.service.RoiEvidenceService(sourcePort, claimPort);
+        log.debug("roiEvidenceService() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
 }
