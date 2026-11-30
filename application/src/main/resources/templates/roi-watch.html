@@ -10,7 +10,7 @@
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-11-29
- * @updated 2026-11-29
+ * @updated 2026-11-30
  */
 -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
@@ -27,6 +27,17 @@
 <nav th:replace="~{fragments/nav :: nav('roi')}"></nav>
 
 <main class="max-w-7xl mx-auto px-4 py-6">
+
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold">ROI Watch</h1>
+        <p class="text-sm text-on-surface-muted mt-1">
+            Tracks how healthcare AI vendors' return-on-investment claims evolve over time.
+            Claims are extracted automatically from harvested articles and classified as
+            Evidence-Backed, Marketing Hype, or Contradicted. An Escalation flag appears when
+            a company's numeric claims grow significantly without new supporting evidence.
+            Click a company card to see its full chronological claim history.
+        </p>
+    </div>
 
     <!-- Summary pills -->
     <div class="flex flex-wrap gap-3 mb-6">
