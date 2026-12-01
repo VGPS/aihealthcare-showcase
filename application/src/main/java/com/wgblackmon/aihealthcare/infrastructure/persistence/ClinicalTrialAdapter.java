@@ -161,7 +161,7 @@ public class ClinicalTrialAdapter implements ClinicalTrialPort {
         if (value == null || value.length() <= maxLength) {
             return value;
         }
-        log.warn("truncate() | trial {} field '{}' is {} chars, exceeding column limit of {} — clipping",
+        log.error("truncate() | trial {} field '{}' is {} chars, exceeding column limit of {} — clipping",
                 trialId, fieldName, value.length(), maxLength);
         return value.substring(0, maxLength);
     }

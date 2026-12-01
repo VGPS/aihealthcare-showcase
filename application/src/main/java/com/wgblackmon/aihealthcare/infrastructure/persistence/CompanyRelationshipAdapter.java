@@ -22,7 +22,7 @@ import java.util.List;
 public class CompanyRelationshipAdapter implements CompanyRelationshipPort {
 
     private static final int COMPANY_NAME_MAX_LENGTH = 500;
-    private static final int EVIDENCE_ARTICLE_ID_MAX_LENGTH = 500;
+    private static final int EVIDENCE_ARTICLE_ID_MAX_LENGTH = 2048;
 
     private final CompanyRelationshipRepository repository;
 
@@ -113,7 +113,7 @@ public class CompanyRelationshipAdapter implements CompanyRelationshipPort {
         if (value == null || value.length() <= maxLength) {
             return value;
         }
-        log.warn("truncate() | relationship {} field '{}' is {} chars, exceeding column limit of {} — clipping",
+        log.error("truncate() | relationship {} field '{}' is {} chars, exceeding column limit of {} — clipping",
                 relationshipId, fieldName, value.length(), maxLength);
         return value.substring(0, maxLength);
     }

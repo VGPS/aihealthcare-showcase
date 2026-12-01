@@ -29,7 +29,7 @@ public class CompanyEventEntity {
 
     private String eventType;
 
-    @Column(length = 1024)
+    @Column(length = 2048)
     private String title;
 
     @Column(columnDefinition = "TEXT")

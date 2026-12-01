@@ -51,7 +51,7 @@ public class RegulatoryEventEntity {
     @Column(name = "source_url", nullable = false, length = 2048)
     private String sourceUrl;
 
-    @Column(name = "linked_article_id", length = 255)
+    @Column(name = "linked_article_id", length = 2048)
     private String linkedArticleId;
 
     @Column(name = "published_at")

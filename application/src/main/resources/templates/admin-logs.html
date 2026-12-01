@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!--
+/**
+ * Admin log viewer — surfaces recent ERROR and WARN lines from the
+ * application log file without requiring SSH access.
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-12-01
+ * @updated 2026-12-01
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Error Log')}"></head>
+<body class="bg-surface font-sans text-on-surface min-h-screen flex flex-col">
+
+<nav th:replace="~{fragments/nav :: nav('admin-logs')}"></nav>
+
+<main class="flex-1 px-6 py-8 max-w-7xl mx-auto w-full">
+
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="font-display text-2xl font-bold text-on-surface">Error Log</h1>
+        <p class="text-sm text-on-surface-muted mt-1">Recent ERROR and WARN entries from the application log. Most recent first.</p>
+    </div>
+
+    <!-- Filter bar -->
+    <form method="get" th:action="@{/admin/logs}" class="flex flex-wrap items-center gap-3 mb-6">
+        <div class="flex items-center gap-2">
+            <label class="text-sm font-medium text-gray-700">Level</label>
+            <select name="level" th:value="${level}"
+                    class="px-3 py-1.5 border border-outline-variant rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-600">
+                <option value="ERROR" th:selected="${level == 'ERROR'}">ERROR only</option>
+                <option value="WARN"  th:selected="${level == 'WARN'}">WARN only</option>
+                <option value="ALL"   th:selected="${level == 'ALL'}">ERROR + WARN</option>
+            </select>
+        </div>
+        <div class="flex items-center gap-2">
+            <label class="text-sm font-medium text-gray-700">Scan last</label>
+            <select name="lines" th:value="${lines}"
+                    class="px-3 py-1.5 border border-outline-variant rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-600">
+                <option value="200"  th:selected="${lines == 200}">200 lines</option>
+                <option value="500"  th:selected="${lines == 500}">500 lines</option>
+                <option value="1000" th:selected="${lines == 1000}">1000 lines</option>
+            </select>
+        </div>
+        <button type="submit"
+                class="px-4 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-md transition-colors">
+            Refresh
+        </button>
+        <span class="text-sm text-on-surface-muted ml-2"
+              th:text="${totalFound} + ' entries found'"></span>
+    </form>
+
+    <!-- Log file path note -->
+    <p class="text-xs text-on-surface-muted mb-4"
+       th:text="'Log file: ' + ${logFilePath}"></p>
+
+    <!-- Empty state -->
+    <div th:if="${entries.isEmpty()}"
+         class="bg-green-50 border border-green-200 rounded-lg p-6 text-center text-green-800 text-sm">
+        No ERROR or WARN entries found in the last <span th:text="${lines}"></span> lines. All clear.
+    </div>
+
+    <!-- Log table -->
+    <div th:if="${!entries.isEmpty()}" class="bg-white rounded-lg shadow-sm border border-outline-variant overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 border-b border-outline-variant">
+                <tr>
+                    <th class="px-4 py-2.5 text-left font-medium text-gray-600 w-48">Timestamp</th>
+                    <th class="px-4 py-2.5 text-left font-medium text-gray-600 w-20">Level</th>
+                    <th class="px-4 py-2.5 text-left font-medium text-gray-600 w-56">Logger</th>
+                    <th class="px-4 py-2.5 text-left font-medium text-gray-600">Message</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                <tr th:each="entry : ${entries}"
+                    th:classappend="${entry.level() == 'ERROR'} ? 'bg-red-50' : 'bg-amber-50'">
+                    <td class="px-4 py-2 font-mono text-xs text-gray-500 align-top whitespace-nowrap"
+                        th:text="${entry.timestamp()}"></td>
+                    <td class="px-4 py-2 align-top">
+                        <span th:if="${entry.level() == 'ERROR'}"
+                              class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-800">ERROR</span>
+                        <span th:if="${entry.level() == 'WARN'}"
+                              class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">WARN</span>
+                    </td>
+                    <td class="px-4 py-2 font-mono text-xs text-gray-600 align-top"
+                        th:text="${entry.logger()}"></td>
+                    <td class="px-4 py-2 text-xs text-gray-800 align-top break-all"
+                        th:text="${entry.message()}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

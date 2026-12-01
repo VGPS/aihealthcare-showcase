@@ -23,7 +23,7 @@ public class DealSignalEntity {
     @Column(name = "signal_id", nullable = false, length = 36)
     private String signalId;
 
-    @Column(name = "article_id", nullable = false, length = 500)
+    @Column(name = "article_id", nullable = false, length = 2048)
     private String articleId;
 
     @Column(name = "title", nullable = false, length = 1000)

@@ -34,7 +34,7 @@ public class RegulatoryEventAdapter implements RegulatoryEventPort {
     private static final int APPLICANT_NAME_MAX_LENGTH = 500;
     private static final int DEVICE_NAME_MAX_LENGTH = 500;
     private static final int SOURCE_URL_MAX_LENGTH = 2048;
-    private static final int LINKED_ARTICLE_ID_MAX_LENGTH = 255;
+    private static final int LINKED_ARTICLE_ID_MAX_LENGTH = 2048;
     private static final int CLEARANCE_TYPE_MAX_LENGTH = 50;
     private static final int PREDICATE_DEVICE_NUMBER_MAX_LENGTH = 50;
 
@@ -187,7 +187,7 @@ public class RegulatoryEventAdapter implements RegulatoryEventPort {
         if (value == null || value.length() <= maxLength) {
             return value;
         }
-        log.warn("truncate() | event {} field '{}' is {} chars, exceeding column limit of {} — clipping",
+        log.error("truncate() | event {} field '{}' is {} chars, exceeding column limit of {} — clipping",
                 eventId, fieldName, value.length(), maxLength);
         return value.substring(0, maxLength);
     }
