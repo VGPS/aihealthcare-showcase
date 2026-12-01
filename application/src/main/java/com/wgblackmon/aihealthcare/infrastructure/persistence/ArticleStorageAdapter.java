@@ -126,7 +126,7 @@ public class ArticleStorageAdapter implements ArticleStoragePort {
         if (value == null || value.length() <= maxLength) {
             return value;
         }
-        log.warn("truncate() | article {} field '{}' is {} chars, exceeding column limit of {} — clipping",
+        log.error("truncate() | article {} field '{}' is {} chars, exceeding column limit of {} — clipping",
                 articleId, fieldName, value.length(), maxLength);
         return value.substring(0, maxLength);
     }

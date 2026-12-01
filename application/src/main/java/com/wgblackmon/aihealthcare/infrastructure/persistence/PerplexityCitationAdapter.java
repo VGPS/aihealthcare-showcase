@@ -96,7 +96,7 @@ public class PerplexityCitationAdapter implements PerplexityCitationPort {
         if (value == null || value.length() <= maxLength) {
             return value;
         }
-        log.warn("truncate() | citation {} field '{}' is {} chars, exceeding column limit of {} — clipping",
+        log.error("truncate() | citation {} field '{}' is {} chars, exceeding column limit of {} — clipping",
                 citationId, fieldName, value.length(), maxLength);
         return value.substring(0, maxLength);
     }

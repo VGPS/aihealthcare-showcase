@@ -32,7 +32,7 @@ public class CompanyRelationshipEntity {
     @Column(name = "relationship_type", nullable = false, length = 30)
     private String relationshipType;
 
-    @Column(name = "evidence_article_id", length = 500)
+    @Column(name = "evidence_article_id", length = 2048)
     private String evidenceArticleId;
 
     @Column(name = "summary", columnDefinition = "TEXT")

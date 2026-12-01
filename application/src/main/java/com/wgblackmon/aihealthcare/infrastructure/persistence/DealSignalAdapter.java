@@ -35,7 +35,7 @@ import java.util.Map;
 @Component
 public class DealSignalAdapter implements DealSignalPort {
 
-    private static final int ARTICLE_ID_MAX_LENGTH = 500;
+    private static final int ARTICLE_ID_MAX_LENGTH = 2048;
     private static final int TITLE_MAX_LENGTH = 1000;
     private static final int COMPANY_NAME_MAX_LENGTH = 500;
     private static final int DEAL_AMOUNT_MAX_LENGTH = 100;
@@ -157,7 +157,7 @@ public class DealSignalAdapter implements DealSignalPort {
         if (value == null || value.length() <= maxLength) {
             return value;
         }
-        log.warn("truncate() | signal {} field '{}' is {} chars, exceeding column limit of {} — clipping",
+        log.error("truncate() | signal {} field '{}' is {} chars, exceeding column limit of {} — clipping",
                 signalId, fieldName, value.length(), maxLength);
         return value.substring(0, maxLength);
     }
