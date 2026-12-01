@@ -25,7 +25,7 @@ import java.util.List;
 public class CompanyEventAdapter implements CompanyEventPort {
 
     private static final int TITLE_MAX_LENGTH = 1024;
-    private static final int SOURCE_ARTICLE_ID_MAX_LENGTH = 255;
+    private static final int SOURCE_ARTICLE_ID_MAX_LENGTH = 2048;
 
     private final CompanyEventRepository repository;
 
@@ -104,7 +104,7 @@ public class CompanyEventAdapter implements CompanyEventPort {
         if (value == null || value.length() <= maxLength) {
             return value;
         }
-        log.warn("truncate() | event {} field '{}' is {} chars, exceeding column limit of {} — clipping",
+        log.error("truncate() | event {} field '{}' is {} chars, exceeding column limit of {} — clipping",
                 eventId, fieldName, value.length(), maxLength);
         return value.substring(0, maxLength);
     }

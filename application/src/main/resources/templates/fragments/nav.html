@@ -221,6 +221,8 @@
                th:classappend="${activePage == 'admin-liability'} ? ' active'">Liability Tracker</a>
             <a th:href="@{/admin/roi-evidence}" title="Curated ROI evidence store — primary research sources, claims with confidence/evidence tags"
                th:classappend="${activePage == 'roi-evidence'} ? ' active'">ROI Evidence</a>
+            <a th:href="@{/admin/logs}" title="Application error and warning log viewer — surfaces ERROR/WARN entries without SSH"
+               th:classappend="${activePage == 'admin-logs'} ? ' active'">Error Log</a>
         </div>
     </div>
 

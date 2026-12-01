@@ -227,7 +227,7 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
         if (value == null || value.length() <= maxLength) {
             return value;
         }
-        log.warn("truncate() | company {} field '{}' is {} chars, exceeding column limit of {} — clipping",
+        log.error("truncate() | company {} field '{}' is {} chars, exceeding column limit of {} — clipping",
                 companyId, fieldName, value.length(), maxLength);
         return value.substring(0, maxLength);
     }
