@@ -2,6 +2,7 @@ package com.wgblackmon.aihealthcare.infrastructure.ai;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.HarmType;
 import com.wgblackmon.aihealthcare.domain.model.IncidentStatus;
 import com.wgblackmon.aihealthcare.domain.model.IncidentType;
@@ -33,9 +34,9 @@ import java.util.UUID;
  * sending to keep per-call token cost low.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-11-15
- * @updated 2026-11-15
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -117,6 +118,16 @@ public class LiabilityClassificationAdapter implements LiabilityClassificationPo
         String sourceUrl = article.url() != null ? article.url().toString() : null;
         Instant now = Instant.now();
 
+        DefendantType defendantType = null;
+        try {
+            if (response.defendantType != null && !"null".equalsIgnoreCase(response.defendantType)) {
+                defendantType = DefendantType.valueOf(response.defendantType);
+            }
+        } catch (IllegalArgumentException e) {
+            log.debug("classify() | unknown defendantType '{}' for articleId={}, leaving null",
+                      response.defendantType, article.articleId());
+        }
+
         LiabilityIncident incident = new LiabilityIncident(
                 UUID.randomUUID().toString(),
                 incidentType,
@@ -134,7 +145,9 @@ public class LiabilityClassificationAdapter implements LiabilityClassificationPo
                 truncate(sourceUrl, 2000),
                 "Auto-proposed by LLM classifier (confidence=" + response.confidence + ")",
                 now,
-                now
+                now,
+                defendantType,
+                truncate(response.authorizedScope, 1000)
         );
 
         log.debug("classify() | return=incident title={}, type={}, confidence={}",
@@ -186,5 +199,7 @@ public class LiabilityClassificationAdapter implements LiabilityClassificationPo
         public String  caseNumber;
         public String  harmDate;
         public String  filingDate;
+        public String  defendantType;
+        public String  authorizedScope;
     }
 }

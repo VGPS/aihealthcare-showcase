@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.web.controller;
 
+import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.HarmType;
 import com.wgblackmon.aihealthcare.domain.model.IncidentStatus;
 import com.wgblackmon.aihealthcare.domain.model.IncidentType;
@@ -37,9 +38,9 @@ import java.util.UUID;
  * via {@link LiabilityIncidentPort#findRelatedArticles} at zero LLM cost.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-11-15
- * @updated 2026-11-15
+ * @updated 2026-12-03
  */
 @Slf4j
 @Controller
@@ -79,6 +80,7 @@ public class LiabilityTrackerController {
         model.addAttribute("incidentTypes",      IncidentType.values());
         model.addAttribute("harmTypes",          HarmType.values());
         model.addAttribute("statuses",           IncidentStatus.values());
+        model.addAttribute("defendantTypes",     DefendantType.values());
         log.debug("list() | return=liability-admin, incidents={}, pending={}", incidents.size(), pending.size());
         return "liability-admin";
     }
@@ -104,6 +106,8 @@ public class LiabilityTrackerController {
             @RequestParam(required = false) String outcome,
             @RequestParam(required = false) String sourceUrl,
             @RequestParam(required = false) String notes,
+            @RequestParam(required = false) String defendantType,
+            @RequestParam(required = false) String authorizedScope,
             RedirectAttributes redirectAttributes) {
 
         log.debug("add() | title={}, incidentType={}, defendant={}", title, incidentType, defendant);
@@ -126,7 +130,9 @@ public class LiabilityTrackerController {
                     blankToNull(sourceUrl),
                     blankToNull(notes),
                     now,
-                    now
+                    now,
+                    blankToNull(defendantType) != null ? DefendantType.valueOf(defendantType) : null,
+                    blankToNull(authorizedScope)
             );
             port.save(incident);
             redirectAttributes.addFlashAttribute("successMsg", "Incident added: " + title);
@@ -153,6 +159,7 @@ public class LiabilityTrackerController {
         model.addAttribute("incidentTypes", IncidentType.values());
         model.addAttribute("harmTypes",     HarmType.values());
         model.addAttribute("statuses",      IncidentStatus.values());
+        model.addAttribute("defendantTypes", DefendantType.values());
         log.debug("editForm() | return=liability-edit");
         return "liability-edit";
     }
@@ -179,6 +186,8 @@ public class LiabilityTrackerController {
             @RequestParam(required = false) String outcome,
             @RequestParam(required = false) String sourceUrl,
             @RequestParam(required = false) String notes,
+            @RequestParam(required = false) String defendantType,
+            @RequestParam(required = false) String authorizedScope,
             RedirectAttributes redirectAttributes) {
 
         log.debug("update() | incidentId={}, title={}", incidentId, title);
@@ -206,7 +215,9 @@ public class LiabilityTrackerController {
                     blankToNull(sourceUrl),
                     blankToNull(notes),
                     existing.createdAt(),
-                    Instant.now()
+                    Instant.now(),
+                    blankToNull(defendantType) != null ? DefendantType.valueOf(defendantType) : null,
+                    blankToNull(authorizedScope)
             );
             port.save(updated);
             redirectAttributes.addFlashAttribute("successMsg", "Incident updated: " + title);
@@ -249,7 +260,8 @@ public class LiabilityTrackerController {
                 incident.legalTheory(), incident.court(), incident.caseNumber(),
                 incident.harmDate(), incident.filingDate(), incident.outcome(),
                 incident.sourceUrl(), incident.notes(),
-                incident.createdAt(), Instant.now()
+                incident.createdAt(), Instant.now(),
+                incident.defendantType(), incident.authorizedScope()
         );
         port.save(approved);
         redirectAttributes.addFlashAttribute("successMsg", "Incident approved: " + incident.title());

@@ -52,7 +52,7 @@ class LiabilityControllerTest {
         Instant now = Instant.now();
         return new LiabilityIncident(id, IncidentType.LAWSUIT, HarmType.MISDIAGNOSIS, status,
                 "Test incident " + id, null, "OpenAI", null, null, null,
-                null, null, null, "https://example.com/" + id, null, now, now);
+                null, null, null, "https://example.com/" + id, null, now, now, null, null);
     }
 
     @Test
@@ -69,6 +69,7 @@ class LiabilityControllerTest {
                .andExpect(model().attributeExists("incidentTypes"))
                .andExpect(model().attributeExists("harmTypes"))
                .andExpect(model().attributeExists("statuses"))
+               .andExpect(model().attributeExists("defendantTypes"))
                .andExpect(model().attribute("sort", "dateDesc"));
     }
 
@@ -98,5 +99,14 @@ class LiabilityControllerTest {
 
         mockMvc.perform(get("/liability"))
                .andExpect(status().isOk());
+    }
+
+    @Test
+    void get_registry_withDefendantTypeFilter_passesFilterToModel() throws Exception {
+        when(port.findAll()).thenReturn(List.of(incident("pub-001", IncidentStatus.ACTIVE)));
+
+        mockMvc.perform(get("/liability").param("defendantType", "INDIVIDUAL_CLINICIAN"))
+               .andExpect(status().isOk())
+               .andExpect(model().attribute("activeDefendantType", "INDIVIDUAL_CLINICIAN"));
     }
 }

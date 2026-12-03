@@ -17,17 +17,26 @@
         </p>
     </div>
 
+    <!-- Disclaimer -->
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-xs text-amber-800 leading-relaxed">
+        <strong>What this registry is:</strong> an index of public filings, FDA notices, and regulatory
+        actions naming an AI system in a healthcare harm case. It is a journalism/archive record, not a
+        legal determination of liability — inclusion here does not mean a court or regulator has found
+        fault. <strong>What it is not:</strong> many malpractice settlements are confidential and never
+        reach a public filing, so this registry reflects a floor on actual incident volume, not a ceiling.
+    </div>
+
     <!-- Filters -->
     <div class="space-y-2 mb-6">
 
         <!-- Incident Type -->
         <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-medium text-on-surface-muted w-20 shrink-0">Type:</span>
-            <a th:href="@{/liability(harmType=${activeHarmType},status=${activeStatus},sort=${sort})}"
+            <a th:href="@{/liability(harmType=${activeHarmType},status=${activeStatus},defendantType=${activeDefendantType},sort=${sort})}"
                th:classappend="${activeType == null} ? ' bg-primary-600 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
                class="text-xs px-3 py-1 rounded-full font-medium">All</a>
             <a th:each="t : ${incidentTypes}"
-               th:href="@{/liability(type=${t.name()},harmType=${activeHarmType},status=${activeStatus},sort=${sort})}"
+               th:href="@{/liability(type=${t.name()},harmType=${activeHarmType},status=${activeStatus},defendantType=${activeDefendantType},sort=${sort})}"
                th:text="${t.displayName()}"
                th:classappend="${activeType == t.name()} ? ' bg-primary-600 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
                class="text-xs px-3 py-1 rounded-full font-medium"></a>
@@ -36,11 +45,11 @@
         <!-- Harm Type -->
         <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-medium text-on-surface-muted w-20 shrink-0">Harm:</span>
-            <a th:href="@{/liability(type=${activeType},status=${activeStatus},sort=${sort})}"
+            <a th:href="@{/liability(type=${activeType},status=${activeStatus},defendantType=${activeDefendantType},sort=${sort})}"
                th:classappend="${activeHarmType == null} ? ' bg-orange-500 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
                class="text-xs px-3 py-1 rounded-full font-medium">All</a>
             <a th:each="h : ${harmTypes}"
-               th:href="@{/liability(type=${activeType},harmType=${h.name()},status=${activeStatus},sort=${sort})}"
+               th:href="@{/liability(type=${activeType},harmType=${h.name()},status=${activeStatus},defendantType=${activeDefendantType},sort=${sort})}"
                th:text="${h.displayName()}"
                th:classappend="${activeHarmType == h.name()} ? ' bg-orange-500 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
                class="text-xs px-3 py-1 rounded-full font-medium"></a>
@@ -49,13 +58,26 @@
         <!-- Status -->
         <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-medium text-on-surface-muted w-20 shrink-0">Status:</span>
-            <a th:href="@{/liability(type=${activeType},harmType=${activeHarmType},sort=${sort})}"
+            <a th:href="@{/liability(type=${activeType},harmType=${activeHarmType},defendantType=${activeDefendantType},sort=${sort})}"
                th:classappend="${activeStatus == null} ? ' bg-gray-700 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
                class="text-xs px-3 py-1 rounded-full font-medium">All</a>
             <a th:each="s : ${statuses}"
-               th:href="@{/liability(type=${activeType},harmType=${activeHarmType},status=${s.name()},sort=${sort})}"
+               th:href="@{/liability(type=${activeType},harmType=${activeHarmType},status=${s.name()},defendantType=${activeDefendantType},sort=${sort})}"
                th:text="${s.displayName()}"
                th:classappend="${activeStatus == s.name()} ? ' bg-gray-700 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
+               class="text-xs px-3 py-1 rounded-full font-medium"></a>
+        </div>
+
+        <!-- Defendant Type -->
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-medium text-on-surface-muted w-20 shrink-0">Defendant:</span>
+            <a th:href="@{/liability(type=${activeType},harmType=${activeHarmType},status=${activeStatus},sort=${sort})}"
+               th:classappend="${activeDefendantType == null} ? ' bg-teal-600 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
+               class="text-xs px-3 py-1 rounded-full font-medium">All</a>
+            <a th:each="d : ${defendantTypes}"
+               th:href="@{/liability(type=${activeType},harmType=${activeHarmType},status=${activeStatus},defendantType=${d.name()},sort=${sort})}"
+               th:text="${d.displayName()}"
+               th:classappend="${activeDefendantType == d.name()} ? ' bg-teal-600 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
                class="text-xs px-3 py-1 rounded-full font-medium"></a>
         </div>
     </div>
@@ -63,10 +85,10 @@
     <!-- Sort control -->
     <div class="flex items-center gap-3 mb-4 text-xs text-on-surface-muted border-b border-border pb-3">
         <span class="font-medium">Sort by filing date:</span>
-        <a th:href="@{/liability(type=${activeType},harmType=${activeHarmType},status=${activeStatus},sort='dateDesc')}"
+        <a th:href="@{/liability(type=${activeType},harmType=${activeHarmType},status=${activeStatus},defendantType=${activeDefendantType},sort='dateDesc')}"
            th:classappend="${sort == 'dateDesc'} ? ' text-primary-700 font-semibold' : ' hover:text-primary-600'"
            class="flex items-center gap-0.5">Newest first ↓</a>
-        <a th:href="@{/liability(type=${activeType},harmType=${activeHarmType},status=${activeStatus},sort='dateAsc')}"
+        <a th:href="@{/liability(type=${activeType},harmType=${activeHarmType},status=${activeStatus},defendantType=${activeDefendantType},sort='dateAsc')}"
            th:classappend="${sort == 'dateAsc'} ? ' text-primary-700 font-semibold' : ' hover:text-primary-600'"
            class="flex items-center gap-0.5">Oldest first ↑</a>
     </div>
@@ -128,6 +150,9 @@
                 <span th:if="${incident.defendant}">
                     <strong>Defendant:</strong>
                     <span th:text="${incident.defendant}"></span>
+                    <span th:if="${incident.defendantType}"
+                          th:text="'(' + ${incident.defendantType.displayName()} + ')'"
+                          class="text-on-surface-muted"></span>
                 </span>
                 <span th:if="${incident.plaintiff}">
                     <strong>Plaintiff:</strong>
@@ -148,6 +173,10 @@
                 <span th:if="${incident.outcome}">
                     <strong>Outcome:</strong>
                     <span th:text="${incident.outcome}"></span>
+                </span>
+                <span th:if="${incident.authorizedScope}" class="col-span-2 md:col-span-4">
+                    <strong>Authorized scope:</strong>
+                    <span th:text="${incident.authorizedScope}"></span>
                 </span>
             </div>
 

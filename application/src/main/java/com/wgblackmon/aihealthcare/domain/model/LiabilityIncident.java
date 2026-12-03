@@ -29,11 +29,16 @@ import java.time.LocalDate;
  * @param notes        free-text context for archival purposes; nullable
  * @param createdAt    record creation timestamp
  * @param updatedAt    record last-modified timestamp
+ * @param defendantType classification of who is named as defendant (vendor, health
+ *                      system, individual clinician); nullable — unknown until reviewed
+ * @param authorizedScope what the deploying organization claimed the AI was authorized
+ *                        to do, in its own words; nullable — "unknown" is itself a
+ *                        meaningful signal when this was never documented
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-11-16
- * @updated 2026-11-16
+ * @updated 2026-12-03
  */
 public record LiabilityIncident(
         String incidentId,
@@ -52,7 +57,9 @@ public record LiabilityIncident(
         String sourceUrl,
         String notes,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        DefendantType defendantType,
+        String authorizedScope
 ) {
 
     public LiabilityIncident {

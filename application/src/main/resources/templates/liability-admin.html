@@ -71,6 +71,8 @@
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1 text-xs text-on-surface-muted mt-2">
                     <span th:if="${incident.defendant}"><strong>Defendant:</strong>
                         <span th:text="${incident.defendant}"></span></span>
+                    <span th:if="${incident.defendantType}"><strong>Defendant type:</strong>
+                        <span th:text="${incident.defendantType.displayName()}"></span></span>
                     <span th:if="${incident.plaintiff}"><strong>Plaintiff:</strong>
                         <span th:text="${incident.plaintiff}"></span></span>
                     <span th:if="${incident.legalTheory}"><strong>Theory:</strong>
@@ -79,6 +81,8 @@
                         <span th:text="${incident.court}"></span></span>
                     <span th:if="${incident.filingDate}"><strong>Filed:</strong>
                         <span th:text="${incident.filingDate}"></span></span>
+                    <span th:if="${incident.authorizedScope}"><strong>Authorized scope:</strong>
+                        <span th:text="${incident.authorizedScope}"></span></span>
                 </div>
                 <div th:if="${incident.sourceUrl}" class="text-xs mt-1">
                     <a th:href="${incident.sourceUrl}" target="_blank" rel="noopener"
@@ -138,6 +142,15 @@
                 <input type="text" name="defendant" required maxlength="500"
                        placeholder="Company or vendor name"
                        class="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"/>
+            </div>
+
+            <!-- Defendant Type -->
+            <div>
+                <label class="block text-sm font-medium mb-1">Defendant Type</label>
+                <select name="defendantType" class="w-full border border-border rounded px-3 py-2 text-sm">
+                    <option value="">— Unknown —</option>
+                    <option th:each="d : ${defendantTypes}" th:value="${d}" th:text="${d}"></option>
+                </select>
             </div>
 
             <!-- Plaintiff -->
@@ -201,6 +214,16 @@
                        class="w-full border border-border rounded px-3 py-2 text-sm"/>
             </div>
 
+            <!-- Authorized Scope -->
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1">Authorized Scope
+                    <span class="text-xs text-on-surface-muted font-normal">(what the deploying org said the AI was authorized to do — leave blank if undocumented)</span>
+                </label>
+                <input type="text" name="authorizedScope" maxlength="1000"
+                       placeholder="e.g. Authorized only to draft notes for physician review"
+                       class="w-full border border-border rounded px-3 py-2 text-sm"/>
+            </div>
+
             <!-- Notes -->
             <div class="md:col-span-2">
                 <label class="block text-sm font-medium mb-1">Notes</label>
@@ -261,6 +284,8 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-1 text-xs text-on-surface-muted mb-2">
                     <span><strong>Defendant:</strong>
                         <span th:text="${incident.defendant}"></span></span>
+                    <span th:if="${incident.defendantType}"><strong>Defendant type:</strong>
+                        <span th:text="${incident.defendantType.displayName()}"></span></span>
                     <span th:if="${incident.plaintiff}"><strong>Plaintiff:</strong>
                         <span th:text="${incident.plaintiff}"></span></span>
                     <span th:if="${incident.court}"><strong>Court:</strong>
@@ -273,6 +298,8 @@
                         <span th:text="${incident.filingDate}"></span></span>
                     <span th:if="${incident.harmDate}"><strong>Harm date:</strong>
                         <span th:text="${incident.harmDate}"></span></span>
+                    <span th:if="${incident.authorizedScope}" class="col-span-2 md:col-span-4"><strong>Authorized scope:</strong>
+                        <span th:text="${incident.authorizedScope}"></span></span>
                 </div>
 
                 <!-- Notes -->
