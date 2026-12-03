@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.infrastructure.persistence;
 
+import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.HarmType;
 import com.wgblackmon.aihealthcare.domain.model.IncidentStatus;
 import com.wgblackmon.aihealthcare.domain.model.IncidentType;
@@ -38,6 +39,7 @@ public class LiabilityIncidentAdapter implements LiabilityIncidentPort {
     private static final int CASE_NUM_MAX    = 100;
     private static final int OUTCOME_MAX     = 1000;
     private static final int SOURCE_URL_MAX  = 2000;
+    private static final int AUTH_SCOPE_MAX  = 1000;
 
     private final LiabilityIncidentRepository repository;
     private final NewsArticleRepository       articleRepository;
@@ -143,6 +145,8 @@ public class LiabilityIncidentAdapter implements LiabilityIncidentPort {
         e.setNotes(i.notes());
         e.setCreatedAt(i.createdAt());
         e.setUpdatedAt(i.updatedAt());
+        e.setDefendantType(i.defendantType() != null ? i.defendantType().name() : null);
+        e.setAuthorizedScope(truncate(i.authorizedScope(), AUTH_SCOPE_MAX));
         return e;
     }
 
@@ -164,7 +168,9 @@ public class LiabilityIncidentAdapter implements LiabilityIncidentPort {
                 e.getSourceUrl(),
                 e.getNotes(),
                 e.getCreatedAt(),
-                e.getUpdatedAt()
+                e.getUpdatedAt(),
+                e.getDefendantType() != null ? DefendantType.valueOf(e.getDefendantType()) : null,
+                e.getAuthorizedScope()
         );
     }
 

@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.infrastructure.persistence;
 
+import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.HarmType;
 import com.wgblackmon.aihealthcare.domain.model.IncidentStatus;
 import com.wgblackmon.aihealthcare.domain.model.IncidentType;
@@ -56,7 +57,8 @@ class LiabilityIncidentAdapterTest {
                 "24-CV-001",
                 LocalDate.of(2026, 1, 15),
                 filingDate,
-                null, null, null, now, now
+                null, null, null, now, now,
+                null, null
         );
     }
 
@@ -122,6 +124,26 @@ class LiabilityIncidentAdapterTest {
     }
 
     @Test
+    void save_withDefendantTypeAndAuthorizedScope_roundTripsCleanly() {
+        Instant now = Instant.now();
+        String id = UUID.randomUUID().toString();
+        LiabilityIncident original = new LiabilityIncident(
+                id, IncidentType.LAWSUIT, HarmType.DOCUMENTATION_TRAP, IncidentStatus.ACTIVE,
+                "Clinician-named incident", "Plaintiff A", "Dr. Jane Smith",
+                "Negligence", "USDC Northern CA", "24-CV-002",
+                null, null, null, null, null, now, now,
+                DefendantType.INDIVIDUAL_CLINICIAN,
+                "Authorized only to draft notes for physician review"
+        );
+
+        adapter.save(original);
+        LiabilityIncident loaded = adapter.findById(id);
+
+        assertThat(loaded.defendantType()).isEqualTo(DefendantType.INDIVIDUAL_CLINICIAN);
+        assertThat(loaded.authorizedScope()).isEqualTo("Authorized only to draft notes for physician review");
+    }
+
+    @Test
     void findById_returnsNull_whenNotFound() {
         LiabilityIncident result = adapter.findById("nonexistent-id");
         assertThat(result).isNull();
@@ -148,7 +170,8 @@ class LiabilityIncidentAdapterTest {
                 IncidentStatus.DECIDED,
                 "Minimal incident",
                 null, "Defendant Co", null, null, null,
-                null, null, null, null, null, now, now
+                null, null, null, null, null, now, now,
+                null, null
         );
         adapter.save(minimal);
         LiabilityIncident loaded = adapter.findById(minimal.incidentId());

@@ -1,6 +1,7 @@
 package com.wgblackmon.aihealthcare.infrastructure.ai;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.IncidentStatus;
 import com.wgblackmon.aihealthcare.domain.model.LiabilityIncident;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
@@ -99,6 +100,62 @@ class LiabilityClassificationAdapterTest {
         assertThat(result.get().defendant()).isEqualTo("OpenAI");
         assertThat(result.get().status()).isEqualTo(IncidentStatus.PENDING_REVIEW);
         assertThat(result.get().notes()).startsWith("Auto-proposed by LLM classifier");
+    }
+
+    @Test
+    void classify_withDefendantTypeAndAuthorizedScope_returnsProposalWithBothFields() {
+        when(callSpec.content()).thenReturn("""
+                {
+                  "isIncident": true,
+                  "confidence": "HIGH",
+                  "incidentType": "LAWSUIT",
+                  "harmType": "DOCUMENTATION_TRAP",
+                  "title": "Clinician named in documentation failure suit",
+                  "defendant": "Dr. Jane Smith",
+                  "plaintiff": "Smith Family",
+                  "legalTheory": "Negligence",
+                  "court": "N.D. Cal.",
+                  "caseNumber": "26-cv-5678",
+                  "harmDate": "2026-10-15",
+                  "filingDate": "2026-11-01",
+                  "defendantType": "INDIVIDUAL_CLINICIAN",
+                  "authorizedScope": "Authorized only to draft notes for physician review"
+                }
+                """);
+
+        Optional<LiabilityIncident> result = adapter.classify(
+                buildArticle("lt1-006", "Clinician named in AI documentation suit", "Full body text."));
+
+        assertThat(result).isPresent();
+        assertThat(result.get().defendantType()).isEqualTo(DefendantType.INDIVIDUAL_CLINICIAN);
+        assertThat(result.get().authorizedScope()).isEqualTo("Authorized only to draft notes for physician review");
+    }
+
+    @Test
+    void classify_withoutDefendantTypeOrAuthorizedScope_leavesBothNull() {
+        when(callSpec.content()).thenReturn("""
+                {
+                  "isIncident": true,
+                  "confidence": "HIGH",
+                  "incidentType": "LAWSUIT",
+                  "harmType": "MEDICATION_ERROR",
+                  "title": "Family sues OpenAI over wrongful death",
+                  "defendant": "OpenAI",
+                  "plaintiff": "Smith Family",
+                  "legalTheory": "Negligence",
+                  "court": "N.D. Cal.",
+                  "caseNumber": "26-cv-1234",
+                  "harmDate": "2026-10-15",
+                  "filingDate": "2026-11-01"
+                }
+                """);
+
+        Optional<LiabilityIncident> result = adapter.classify(
+                buildArticle("lt1-007", "Wrongful death lawsuit against OpenAI", "Full body text."));
+
+        assertThat(result).isPresent();
+        assertThat(result.get().defendantType()).isNull();
+        assertThat(result.get().authorizedScope()).isNull();
     }
 
     @Test
