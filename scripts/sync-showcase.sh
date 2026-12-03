@@ -33,6 +33,7 @@ EXCLUDE_PATHS=(
   "docs/Acquire_notes.md"
   "acquire"
   "linkedin-posts/misc/MessageToAcquireInterests.txt"
+  "docs/AIGovernance_Legal_tie_in.txt"
 )
 
 cd "$SHOWCASE_DIR"
