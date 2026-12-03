@@ -69,7 +69,8 @@ class LiabilityTrackerControllerTest {
                 "USDC CA", "24-CV-999",
                 null, null, null,
                 "https://example.com", "Notes here",
-                now, now
+                now, now,
+                null, null
         );
     }
 
@@ -97,6 +98,23 @@ class LiabilityTrackerControllerTest {
                 .param("harmType", "MISDIAGNOSIS")
                 .param("status", "FILED")
                 .param("defendant", "Some Vendor"))
+               .andExpect(status().is3xxRedirection())
+               .andExpect(redirectedUrl("/admin/liability"))
+               .andExpect(flash().attributeExists("successMsg"));
+
+        verify(port).save(any(LiabilityIncident.class));
+    }
+
+    @Test
+    void post_add_withDefendantTypeAndAuthorizedScope_savesIncident() throws Exception {
+        mockMvc.perform(post("/admin/liability/add").with(csrf())
+                .param("title", "New incident")
+                .param("incidentType", "LAWSUIT")
+                .param("harmType", "DOCUMENTATION_TRAP")
+                .param("status", "FILED")
+                .param("defendant", "Dr. Jane Smith")
+                .param("defendantType", "INDIVIDUAL_CLINICIAN")
+                .param("authorizedScope", "Authorized only to draft notes for physician review"))
                .andExpect(status().is3xxRedirection())
                .andExpect(redirectedUrl("/admin/liability"))
                .andExpect(flash().attributeExists("successMsg"));
@@ -155,7 +173,7 @@ class LiabilityTrackerControllerTest {
                 IncidentStatus.PENDING_REVIEW, "Proposed incident",
                 null, "VendorCo", null, null, null,
                 null, null, null, "https://example.com", null,
-                Instant.now(), Instant.now());
+                Instant.now(), Instant.now(), null, null);
         when(port.findById("pending-001")).thenReturn(pending);
 
         mockMvc.perform(post("/admin/liability/pending-001/approve").with(csrf()))
@@ -173,7 +191,7 @@ class LiabilityTrackerControllerTest {
                 IncidentStatus.PENDING_REVIEW, "Proposed FDA flag",
                 null, "MedDevCo", null, null, null,
                 null, null, null, null, null,
-                Instant.now(), Instant.now());
+                Instant.now(), Instant.now(), null, null);
         when(port.findById("pending-002")).thenReturn(pending);
 
         mockMvc.perform(post("/admin/liability/pending-002/reject").with(csrf()))

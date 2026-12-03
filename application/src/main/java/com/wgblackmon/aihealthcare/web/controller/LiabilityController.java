@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.web.controller;
 
+import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.HarmType;
 import com.wgblackmon.aihealthcare.domain.model.IncidentStatus;
 import com.wgblackmon.aihealthcare.domain.model.IncidentType;
@@ -28,9 +29,9 @@ import java.util.stream.Collectors;
  * {@code type}, {@code harmType}, {@code status}, and {@code sort} query-param filters.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-11-15
- * @updated 2026-11-15
+ * @updated 2026-12-03
  */
 @Slf4j
 @Controller
@@ -57,19 +58,22 @@ public class LiabilityController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String harmType,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) String defendantType,
             @RequestParam(required = false, defaultValue = "dateDesc") String sort,
             Model model) {
-        log.debug("registry() | type={}, harmType={}, status={}, sort={}",
-                  type, harmType, status, sort);
+        log.debug("registry() | type={}, harmType={}, status={}, defendantType={}, sort={}",
+                  type, harmType, status, defendantType, sort);
 
         List<LiabilityIncident> all = port.findAll().stream()
                 .filter(i -> i.status() != IncidentStatus.PENDING_REVIEW)
                 .collect(Collectors.toList());
 
         List<LiabilityIncident> filtered = all.stream()
-                .filter(i -> type     == null || type.isBlank()     || i.incidentType().name().equals(type))
-                .filter(i -> harmType == null || harmType.isBlank() || i.harmType().name().equals(harmType))
-                .filter(i -> status   == null || status.isBlank()   || i.status().name().equals(status))
+                .filter(i -> type          == null || type.isBlank()          || i.incidentType().name().equals(type))
+                .filter(i -> harmType      == null || harmType.isBlank()      || i.harmType().name().equals(harmType))
+                .filter(i -> status        == null || status.isBlank()        || i.status().name().equals(status))
+                .filter(i -> defendantType == null || defendantType.isBlank()
+                             || (i.defendantType() != null && i.defendantType().name().equals(defendantType)))
                 .sorted(sortComparator(sort))
                 .collect(Collectors.toList());
 
@@ -83,9 +87,11 @@ public class LiabilityController {
                 Arrays.stream(IncidentStatus.values())
                       .filter(s -> s != IncidentStatus.PENDING_REVIEW)
                       .collect(Collectors.toList()));
+        model.addAttribute("defendantTypes",    DefendantType.values());
         model.addAttribute("activeType",        type);
         model.addAttribute("activeHarmType",    harmType);
         model.addAttribute("activeStatus",      status);
+        model.addAttribute("activeDefendantType", defendantType);
         model.addAttribute("sort",              sort);
         model.addAttribute("baseUrl",           baseUrl);
         model.addAttribute("canonicalUrl",      baseUrl + "/liability");

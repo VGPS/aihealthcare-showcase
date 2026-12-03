@@ -78,6 +78,12 @@ public class LiabilityIncidentEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "defendant_type", length = 30)
+    private String defendantType;
+
+    @Column(name = "authorized_scope", length = 1000)
+    private String authorizedScope;
+
     public LiabilityIncidentEntity() {}
 
     public String getIncidentId()               { return incidentId; }
@@ -130,4 +136,10 @@ public class LiabilityIncidentEntity {
 
     public Instant getUpdatedAt()               { return updatedAt; }
     public void    setUpdatedAt(Instant v)      { this.updatedAt = v; }
+
+    public String getDefendantType()            { return defendantType; }
+    public void   setDefendantType(String v)    { this.defendantType = v; }
+
+    public String getAuthorizedScope()          { return authorizedScope; }
+    public void   setAuthorizedScope(String v)  { this.authorizedScope = v; }
 }

@@ -61,6 +61,16 @@
                        class="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"/>
             </div>
 
+            <!-- Defendant Type -->
+            <div>
+                <label class="block text-sm font-medium mb-1">Defendant Type</label>
+                <select name="defendantType" class="w-full border border-border rounded px-3 py-2 text-sm">
+                    <option value="">— Unknown —</option>
+                    <option th:each="d : ${defendantTypes}" th:value="${d}" th:text="${d}"
+                            th:selected="${d == incident.defendantType()}"></option>
+                </select>
+            </div>
+
             <!-- Plaintiff -->
             <div>
                 <label class="block text-sm font-medium mb-1">Plaintiff</label>
@@ -122,6 +132,16 @@
                 <label class="block text-sm font-medium mb-1">Outcome</label>
                 <input type="text" name="outcome" maxlength="1000"
                        th:value="${incident.outcome()}"
+                       class="w-full border border-border rounded px-3 py-2 text-sm"/>
+            </div>
+
+            <!-- Authorized Scope -->
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1">Authorized Scope
+                    <span class="text-xs text-on-surface-muted font-normal">(what the deploying org said the AI was authorized to do)</span>
+                </label>
+                <input type="text" name="authorizedScope" maxlength="1000"
+                       th:value="${incident.authorizedScope()}"
                        class="w-full border border-border rounded px-3 py-2 text-sm"/>
             </div>
 

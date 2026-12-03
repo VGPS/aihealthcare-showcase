@@ -27,10 +27,16 @@ Respond ONLY with a JSON object matching this exact schema — no preamble, no e
   "court": "Court name and jurisdiction, or null",
   "caseNumber": "Docket or case number if mentioned, or null",
   "harmDate": "Date harm occurred as YYYY-MM-DD, or null",
-  "filingDate": "Date lawsuit or enforcement action was filed as YYYY-MM-DD, or null"
+  "filingDate": "Date lawsuit or enforcement action was filed as YYYY-MM-DD, or null",
+  "defendantType": "VENDOR" or "HEALTH_SYSTEM" or "INDIVIDUAL_CLINICIAN" or "OTHER", or null if unclear,
+  "authorizedScope": "What the deploying organization (vendor or health system) publicly stated the AI was authorized to do, in their own words or a close paraphrase, or null if the article does not say"
 }
 
 If isIncident is false, all other fields may be null. Set confidence HIGH only if the article explicitly confirms a legal filing or regulatory enforcement action. Set MEDIUM if the article reports a claim or action that appears credible but lacks court confirmation. Set LOW if uncertain.
+
+For defendantType: VENDOR means the AI company or software maker is named. HEALTH_SYSTEM means the hospital, clinic, or health system that deployed the tool is named. INDIVIDUAL_CLINICIAN means a specific named clinician (the one who signed the note or acted on the AI's output) is named, distinct from their employer. Use OTHER only if none of these fit. Use null if the article does not make this distinction clear — do not guess.
+
+For authorizedScope: only populate this if the article itself quotes or describes what the AI was authorized/intended to do (e.g. "authorized only to draft notes for physician review," "approved for triage suggestions, not diagnosis"). Leave null if the article does not address this — a null value here is itself meaningful and should not be invented.
 
 <examples>
   <example label="QUALIFYING — lawsuit with docket number">
