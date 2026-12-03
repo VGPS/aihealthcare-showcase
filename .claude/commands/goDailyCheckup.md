@@ -1,8 +1,8 @@
 # Daily LinkedIn Post Checkup
 
 Run the daily morning data check across all 5 BigSkyLabs data sources. Identify the strongest
-narrative hook, generate a LinkedIn-ready infographic HTML + post text, and open the result
-for SnagIt screenshot.
+narrative hook, generate a LinkedIn-ready infographic HTML + a Post text file + a Newsletter
+text file, and open the result for SnagIt screenshot.
 
 ## Step 1 — Pull data from all 5 sources
 
@@ -150,14 +150,7 @@ Post immediately after publishing. Contains:
 in the first comment. Those pages require login — a new visitor hits a login wall. Always
 link to `/pricing` instead and name the features in the link text.
 
-### Section 3: FACEBOOK POST
-
-Same image attachment. Facebook allows multiple links in the body, so include:
-- Slightly adapted post text (can be shorter/punchier than LinkedIn)
-- The insights page link with explanatory text
-- The free directory link and wiki link directly in the body
-
-### Section 4: POSTING INSTRUCTIONS
+### Section 3: POSTING INSTRUCTIONS
 
 Always include these instructions at the bottom of the file:
 
@@ -174,11 +167,25 @@ POSTING INSTRUCTIONS:
    - Newsletter subscribe link is first, then /directory (free) and /pricing (signup).
    - No dashboard links — those pages require login.
 
-4. FACEBOOK: Use the "FACEBOOK POST" section. Same image attachment.
-
-5. REPLACE existing posts: Delete any earlier versions of this post on both
-   platforms and repost with this updated text. The image is unchanged.
+4. REPLACE existing posts: Delete any earlier version of this post and repost
+   with this updated text. The image is unchanged.
 ```
+
+## Step 5b — Generate the newsletter text file
+
+Save to `linkedin-posts/text/YYYY-MM-DD-{topic-slug}-newsletter.txt` — a single pasteable
+LinkedIn Newsletter edition (long-form article), not a sequence of alternative options.
+Follow the **Newsletter (Long-Form Article) Rules** in `docs/linkedInRules.md` exactly:
+
+- Plain text, max 8,000 characters (verify with `wc -c`), links go directly in the body
+  (no First Comment section for newsletters).
+- Must include: Data Provenance (`Source description — Anchor text (URL)`), a deep link to
+  the relevant public app page, the positioning statement, body hashtags (3-5, `#AIHealthcare`
+  always included), and an `EDITING NOTES (NOT FOR PASTING)` block at the end naming the
+  3 structured hashtag-field tags and the Group Relevance audience note.
+- End with the app register link and LinkedIn Newsletter subscribe link on their own lines
+  after the hashtags and a `---` footer separator.
+- Run the SlopLinter (`lintWiki()` mode) before writing the file — score >= 80, zero BLOCK.
 
 ### Link rules summary (NEVER violate)
 
@@ -186,9 +193,9 @@ POSTING INSTRUCTIONS:
 |-------------|-----------------|-----|
 | `/insights/YYYY-MM-DD-{slug}.html` | LinkedIn post body (only link) | Public page, no login |
 | LinkedIn Newsletter (`linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377`) | First comment, every post (page + groups) | Grow newsletter subscribers |
-| `/directory` | First comment + Facebook body + CTA bottom row | Public, free, no signup |
-| `/wiki` | First comment + Facebook body + CTA card + CTA bottom row | Public, free, no signup |
-| `/pricing` | First comment + Facebook body + 3 gated CTA cards + CTA bottom row | Signup funnel |
+| `/directory` | First comment + CTA bottom row | Public, free, no signup |
+| `/wiki` | First comment + CTA card + CTA bottom row | Public, free, no signup |
+| `/pricing` | First comment + 3 gated CTA cards + CTA bottom row | Signup funnel |
 | `/dashboard/*` | **NOWHERE** | Requires login — dead end for new visitors |
 
 ## Step 6 — Screenshot with Playwright
@@ -215,14 +222,16 @@ After the screenshot:
 
 ## Step 7 — Present all copy-paste content to user
 
-Display each section of the post text file as separate, clearly labeled code blocks
-the user can copy-paste directly into LinkedIn and Facebook. Format:
+Display each section of the post and newsletter text files as separate, clearly labeled
+code blocks the user can copy-paste directly into LinkedIn. Format:
 
 1. **IMAGE** — state the file path
 2. **LINKEDIN POST BODY** — in a code block (everything above the first `---`)
 3. **LINKEDIN FIRST COMMENT** — in a code block
-4. **FACEBOOK POST** — in a code block
-5. **POSTING INSTRUCTIONS** — the numbered checklist
+4. **POSTING INSTRUCTIONS** — the numbered checklist
+5. **LINKEDIN NEWSLETTER** — the full pasteable newsletter body, in a code block
+6. **EDITING NOTES** — structured hashtag field tags + Group Relevance, from the
+   newsletter file's `EDITING NOTES` block
 
 The user should be able to copy each block without editing. No placeholder text — every
 link and number must be final.

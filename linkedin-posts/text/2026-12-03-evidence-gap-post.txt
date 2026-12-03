@@ -1,0 +1,47 @@
+LINKEDIN POST BODY
+---
+81 tracked healthcare claims from frontier AI companies. Zero have cleared an independent evidence bar.
+
+OpenAI, Anthropic, Google, Amazon, Meta, Microsoft, NVIDIA, and others have made 81 first-party claims about their healthcare AI products since our Frontier Claim Tracker started rating them in October. 60 are alleged/unverified — company-stated, no independent citation. 18 are rated Marketing Hype. 3 have already been contradicted by independent evidence.
+
+None — zero — have cleared the evidence-backed bar: a peer-reviewed study, an independently audited benchmark, or a regulatory approval matching the claim's actual scope.
+
+The most recent Marketing Hype flag: an Amazon outcome claim that its tool "reduces administrative burden and accelerates access to care" — no quantification, no study, no citation.
+
+"AI in healthcare is history being written right now. I'm building the archive."
+
+👉 See the live verdict breakdown, the five-verdict rating methodology, and the claim-type distribution — updated as the detection pipeline runs:
+https://app.bigskylabs.ai/insights/2026-12-03-evidence-gap.html
+
+👉 Links in the first comment — including my newsletter, the free company directory, and the AI-compiled wiki.
+---
+
+LINKEDIN FIRST COMMENT
+---
+This data is pulled daily from BigSkyLabs AI in Healthcare — an intelligence platform tracking 103 companies across 57+ data sources.
+
+📰 Subscribe to my LinkedIn Newsletter — AI in Healthcare Intel:
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+Free resources — no login required:
+🗂 Company Directory (103 AI healthcare companies with live signals): https://app.bigskylabs.ai/directory
+📚 AI Healthcare Wiki (LLM-compiled, source-cited knowledge base): https://app.bigskylabs.ai/wiki
+📊 Claims Methodology (live verdict counts, rating system): https://app.bigskylabs.ai/claims/methodology
+
+🔐 Full platform access (searchable claim registry, regulatory alerts, liability registry, deal signals): https://app.bigskylabs.ai/pricing
+---
+
+POSTING INSTRUCTIONS:
+
+1. IMAGE: Attach linkedin-posts/shots/2026-12-03-evidence-gap.png
+
+2. LINKEDIN POST BODY: Copy everything above the first "---" line.
+   - The insights page link is the ONLY link in the post body.
+   - Do NOT put any other links in the post body.
+
+3. LINKEDIN FIRST COMMENT: Post the "FIRST COMMENT" section immediately after publishing.
+   - Newsletter subscribe link is first, then /directory (free), /wiki (free), /claims/methodology (free), /pricing (signup).
+   - No dashboard links — those pages require login.
+
+4. REPLACE existing posts: Delete any earlier version of this post and repost
+   with this updated text. The image is unchanged.

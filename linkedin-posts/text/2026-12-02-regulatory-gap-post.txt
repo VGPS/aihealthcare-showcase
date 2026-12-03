@@ -1,0 +1,71 @@
+LINKEDIN POST BODY
+---
+33 state healthcare AI laws enacted since 2025. Zero specifically target imaging AI, ambient scribing, or clinical decision support.
+
+That's the pattern nobody is talking about.
+
+The 2025–2026 state law surge divided cleanly into three battlegrounds: payer/insurance AI (13 states — AI alone can't deny claims), mental health AI (7 states), and chatbot/companion disclosure (13 states). Every single law landed where AI touches money or patients directly.
+
+What's untouched: the highest-funded categories. Medical imaging AI. Ambient scribing. Diagnostic LLMs. Predictive risk scoring. The tools raising billions in VC — no enacted state law specifically restricts their clinical use.
+
+That gap will not hold forever. The question for vendors operating in that space today is whether they're building toward the regulation that's coming, or just operating in the window before it arrives.
+
+"AI in healthcare is history being written right now. I'm building the archive."
+
+👉 See the full 3-battleground breakdown with state-by-state data and the unregulated gap analysis — from our live 58-law legislative tracker:
+https://app.bigskylabs.ai/insights/2026-12-02-regulatory-gap.html
+
+👉 Links in the first comment — including my newsletter, the free company directory, and the AI-compiled wiki.
+---
+
+LINKEDIN FIRST COMMENT
+---
+This data is pulled daily from BigSkyLabs AI in Healthcare — an intelligence platform tracking 103 companies across 57+ data sources.
+
+📰 Subscribe to my LinkedIn Newsletter — AI in Healthcare Intel:
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+Free resources — no login required:
+🗂 Company Directory (103 AI healthcare companies with live signals): https://app.bigskylabs.ai/directory
+📚 AI Healthcare Wiki (LLM-compiled, source-cited knowledge base): https://app.bigskylabs.ai/wiki
+🏛 State Legislation Registry (58 laws, searchable): https://app.bigskylabs.ai/legislation
+
+🔐 Full platform access (regulatory alerts, liability registry, deal signals, trend detection): https://app.bigskylabs.ai/pricing
+---
+
+FACEBOOK POST
+---
+33 state healthcare AI laws enacted. Zero target imaging AI, ambient scribing, or clinical decision support.
+
+The 2025–2026 state law surge hit three specific battlegrounds:
+— 13 states: AI alone can't deny insurance claims
+— 7 states: mental health AI restrictions and disclosures
+— 13 states: chatbots must tell patients they're AI
+
+What's untouched: the highest-funded tools. Medical imaging. Ambient scribing. Diagnostic LLMs. These categories raised the most VC money in 2026 — and not one enacted state law specifically restricts their clinical use.
+
+That regulatory gap will not hold forever.
+
+👉 Full 3-battleground breakdown with state-by-state data:
+https://app.bigskylabs.ai/insights/2026-12-02-regulatory-gap.html
+
+🗂 Free company directory (103 companies, no login): https://app.bigskylabs.ai/directory
+📚 Free AI healthcare wiki: https://app.bigskylabs.ai/wiki
+---
+
+POSTING INSTRUCTIONS:
+
+1. IMAGE: Attach linkedin-posts/shots/2026-12-02-regulatory-gap.png
+
+2. LINKEDIN POST BODY: Copy everything above the first "---" line.
+   - The insights page link is the ONLY link in the post body.
+   - Do NOT put any other links in the post body.
+
+3. LINKEDIN FIRST COMMENT: Post the "FIRST COMMENT" section immediately after publishing.
+   - Newsletter subscribe link is first, then /directory (free), /wiki (free), /legislation (free), /pricing (signup).
+   - No dashboard links — those pages require login.
+
+4. FACEBOOK: Use the "FACEBOOK POST" section. Same image attachment.
+
+5. REPLACE existing posts: Delete any earlier versions of this post on both
+   platforms and repost with this updated text. The image is unchanged.

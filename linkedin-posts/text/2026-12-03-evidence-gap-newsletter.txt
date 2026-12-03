@@ -1,0 +1,70 @@
+===== NEWSLETTER BODY =====
+
+Title: 81 Healthcare Claims From Frontier AI Companies. Zero Are Evidence-Backed.
+
+THE NUMBER
+
+BigSkyLabs' Frontier AI Claim Tracker has rated 81 first-party healthcare claims made by frontier AI companies — OpenAI, Anthropic, Google, Amazon, Meta, Microsoft, NVIDIA, and others — since tracking began on October 5, 2026.
+
+Zero of the 81 have cleared the tracker's evidence-backed bar.
+
+HOW THE BAR WORKS
+
+The tracker runs as part of a weekly intelligence pipeline that processes 600+ articles from RSS feeds, research APIs, academic databases, and regulatory sources. For each article, a large language model extracts first-party assertions — statements a company made about its own product, not what analysts or journalists concluded. Each claim is assigned one of five verdicts, and the verdict updates as new evidence enters the record.
+
+Evidence-Backed is the highest bar: a peer-reviewed study, an independently audited benchmark, or a regulatory approval whose scope actually matches the claim's language. A press release announcing a capability, with no link to underlying data, does not qualify — the evidence has to be present at time of detection, not promised for later.
+
+THE BREAKDOWN
+
+60 claims are Alleged/Unverified — company-stated, no independent citation attached. This is not a finding that the claims are false. It is a finding that no independent verification exists yet for the majority of what frontier AI companies say about their healthcare products.
+
+18 claims are rated Marketing Hype — superlative or absolute language implying a scope, authorization, or performance level the available evidence doesn't support.
+
+3 claims are Contradicted — independent evidence has already reversed what the company said. Zero have been formally retracted.
+
+By claim type, Capability claims dominate the record: 62 of 81. Partnership claims account for 12. Outcome, Safety, Benchmark, Timeline, and Regulatory claims make up the remaining 7 combined. Cost claims: zero so far.
+
+THE MOST RECENT FLAG
+
+The most recent Marketing Hype verdict went to Amazon, for a claim that its healthcare tool "reduces administrative burden and accelerates access to care for patients." The claim uses outcome language — "reduces," "accelerates" — with no quantification, no cited study, and no independently verifiable benchmark attached.
+
+WHY ZERO MATTERS
+
+Zero evidence-backed claims out of 81 is not, by itself, an accusation against any specific company. Most Alleged/Unverified claims may well be accurate — they simply haven't been checked against an independent standard yet. But the number describes the current state of the healthcare AI claims market plainly: every first-party capability, partnership, and outcome statement a frontier AI company is currently making about its healthcare products is operating on trust, not verification.
+
+That changes as the tracker grows. At 50 claims, per-company patterns become visible — which companies issue the most unverifiable claims, which claim types generate the most Marketing Hype flags. At 100 claims, the tracker will publish a credibility ranking: an ordered list of frontier AI companies by the share of their healthcare claims that have cleared an evidence bar. That ranking will be citable, and it will be uncomfortable for some companies.
+
+THE ARCHIVE CONTEXT
+
+This tracker exists because the regulatory and legal infrastructure to hold healthcare AI claims accountable is being built in parallel, not after the fact. The FDA's Digital Health Center of Excellence is actively reviewing AI-generated clinical recommendations. The FTC issued AI claim enforcement guidance in 2024. The record this tracker keeps — what was claimed, when, and what evidence did or didn't support it — is independent of what any company's website or press archive currently shows.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+Browse the live Claims Methodology page (no login required):
+https://app.bigskylabs.ai/claims/methodology
+
+Data Provenance:
+
+BigSkyLabs Frontier AI Claim Tracker — Claims Methodology, live verdict and claim-type counts as of December 3, 2026 (https://app.bigskylabs.ai/claims/methodology)
+
+#AIHealthcare #FrontierAI #HealthcareAI #AILiability #VendorAccountability
+
+---
+
+https://app.bigskylabs.ai/register
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink the Data Provenance anchor text to its URL in the LinkedIn Newsletter editor
+after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #FrontierAI #HealthcareAI
+
+Group Relevance: Health system AI procurement and compliance officers, health tech journalists,
+investors evaluating frontier AI vendors' healthcare claims, and clinicians assessing vendor
+marketing language before adoption decisions.
+
+Lint: SlopLinter lintWiki() mode — no banned phrases from Rule 1 present; Rule 8 (em-dash)
+WARN expected and accepted per the Data Provenance format convention.
+Char count (pasteable body only, through the LinkedIn subscribe link): 4,443 (verified via
+`wc -c`) — under the 8,000 limit.
