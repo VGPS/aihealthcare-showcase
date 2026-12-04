@@ -1,0 +1,63 @@
+LINKEDIN POST BODY
+---
+A healthcare AI voice platform is investigating its second security breach in months. The FBI just flagged the framework criminals are using to break in — and some intrusions reach privileged access in under three hours.
+
+While the industry argues about diagnostic accuracy and malpractice liability, a third risk is getting almost no attention: every AI vendor sitting inside a clinical workflow is also a new attack surface holding patient data.
+
+ARTEX, an open-source multi-agent penetration-testing framework, is being actively misused by criminal operators across many sectors — healthcare included. The FBI's FLASH alert this week describes intrusions moving from initial access to privileged access faster than most security teams can detect them.
+
+Accuracy audits get headlines. Liability lawsuits get headlines. A security breach at a clinical AI vendor gets a quiet press release and an "investigation ongoing" statement — until it doesn't.
+
+"AI in healthcare is history being written right now. I'm building the archive."
+
+👉 Links in the first comment — including my newsletter, the free company directory, and the AI-compiled wiki.
+---
+
+LINKEDIN FIRST COMMENT
+---
+This data is pulled daily from BigSkyLabs AI in Healthcare — an intelligence platform tracking 103 companies across 57+ data sources.
+
+📰 Subscribe to my LinkedIn Newsletter — AI in Healthcare Intel:
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+Free resources — no login required:
+🗂 Company Directory (103 AI healthcare companies with live signals): https://app.bigskylabs.ai/directory
+📚 AI Healthcare Wiki (LLM-compiled, source-cited knowledge base): https://app.bigskylabs.ai/wiki
+🏛 AI Liability Registry (lawsuits, FDA flags, regulatory sanctions): https://app.bigskylabs.ai/liability
+
+🔐 Full platform access (claim tracker, regulatory alerts, deal signals, trend detection): https://app.bigskylabs.ai/pricing
+---
+
+POSTING INSTRUCTIONS:
+
+1. IMAGE: Attach linkedin-posts/text/2026-12-04-ai-security-risk-post.png
+
+2. LINKEDIN POST BODY: Copy everything above the first "---" line.
+   - No links appear in the post body by design (LinkedIn suppresses reach for body URLs).
+
+3. LINKEDIN FIRST COMMENT: Post the "FIRST COMMENT" section immediately after publishing.
+   - Newsletter subscribe link is first, then /directory, /wiki, /liability (all free), /pricing (signup).
+   - No dashboard links — those pages require login.
+
+4. REPLACE existing posts: Delete any earlier version of this post and repost
+   with this updated text. The image is unchanged.
+
+===== STRATEGY NOTES =====
+
+Data Provenance:
+- Healthcare AI voice platform second security incident — Bloomberg Law reporting (via WebSearch, Dec 2026)
+- FBI FLASH alert on ARTEX multi-agent pentesting framework misuse (via WebSearch, Dec 2026)
+No API tokens used — WebSearch only.
+
+Group Relevance: Health IT security officers, CISOs at health systems, hospital procurement/
+vendor-risk teams, and healthcare AI vendor founders who need to think about attack surface,
+not just clinical accuracy, before and after deployment.
+
+App data check: No current app page (Company Directory, Wiki, Liability Registry) surfaces
+this specific vendor or incident — checked directly before writing. No in-app deep link
+included in this post for that reason; evergreen links (directory/wiki/liability/pricing)
+used instead per standing First Comment rules.
+
+Viral potential: Strong — security angle is distinct from the accuracy/liability stories
+already saturating healthcare AI discourse this month, and "2nd breach in months" + "<3 hours
+to privileged access" are both concrete, alarming, shareable numbers.
