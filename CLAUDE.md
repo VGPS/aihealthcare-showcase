@@ -4,7 +4,10 @@
 A Spring Boot application that scrapes AI-in-Healthcare articles from the web weekly,
 summarizes them with Spring AI, and produces a formatted newsletter draft with attributed sources.
 
-See @docs/architecture.md for full module layout and design decisions.
+See @docs/architecture.md for full package layout and design decisions. Note: this is a
+single-module Maven project (one `pom.xml`, no `<modules>` block) — `domain`/`application`/
+`infrastructure`/`web`/`api` are Java packages, not Maven modules. Don't pass `-pl <name>`
+to `mvn`; run plain `mvn <goal>` from the repo root.
 See @docs/CONVENTIONS.md for all coding rules (logging, loops, records, class headers).
 
 ---

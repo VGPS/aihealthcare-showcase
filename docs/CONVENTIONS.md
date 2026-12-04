@@ -192,13 +192,17 @@ public class NewsletterService {
 
 ---
 
-## 6. Domain Module Purity
+## 6. Domain Package Purity
 
-The `domain` module must have **zero** dependencies on Spring, Spring AI, Lombok,
+> Note: `domain`, `application`, `infrastructure`, `web` are Java packages within this
+> single-module Maven project, not separate Maven modules — see `docs/architecture.md`.
+> "Module" below is used loosely to mean "package"; do not pass `-pl <name>` to `mvn`.
+
+The `domain` package must have **zero** dependencies on Spring, Spring AI, Lombok,
 or any infrastructure library. It may only use the JDK.
 
 Lombok's `@Slf4j` is therefore only available in `application`, `infrastructure/*`,
-and `web` modules. Domain records may include validation in their compact constructors
+and `web` packages. Domain records may include validation in their compact constructors
 but must use `System.Logger` (JDK built-in) if logging is needed — or omit logging
 entirely (preferred for pure domain records).
 

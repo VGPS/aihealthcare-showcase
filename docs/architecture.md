@@ -10,7 +10,14 @@ requires no domain changes.
 
 ---
 
-## Dependency Rules (enforced by Maven module boundaries)
+## Dependency Rules (enforced by code convention + the `arch-guard` review check)
+
+**Note:** `domain`, `application`, `infrastructure`, `web`, and `api` are Java *packages*,
+not separate Maven modules — this is a single-module Maven project (one `pom.xml` at the
+repo root, no `<modules>` block; `application/` is a plain source folder, not a reactor
+module). The boundaries below are enforced by convention and the `arch-guard` agent's
+grep-based checks, not by Maven. Do not pass `-pl <name>` to `mvn` for any of these names —
+there is no reactor to select from; just run plain `mvn <goal>` from the repo root.
 
 ```
 web  ──▶  application  ──▶  domain
