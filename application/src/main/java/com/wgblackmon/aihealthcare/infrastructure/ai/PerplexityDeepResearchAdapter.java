@@ -38,7 +38,7 @@ import java.util.regex.Pattern;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-28
- * @updated 2026-09-30
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -55,20 +55,25 @@ public class PerplexityDeepResearchAdapter implements TrendSummaryPort {
     private final long pollTimeoutMs;
 
     /**
-     * Spring-managed constructor — builds a {@link RestClient} targeting the
-     * Perplexity base URL. API key resolved from {@code PERPLEXITY_API_KEY}
-     * env var via {@code aihealthcare.perplexity.api-key}.
+     * Spring-managed constructor — builds a {@link RestClient} from the
+     * Boot-managed {@link RestClient.Builder}, targeting the Perplexity base
+     * URL and carrying the global {@code spring.http.clients.*} timeouts
+     * (applies per-request to each submit/poll call; {@code pollTimeoutMs}
+     * separately bounds the overall polling loop). API key resolved from
+     * {@code PERPLEXITY_API_KEY} env var via {@code aihealthcare.perplexity.api-key}.
      *
-     * @param apiKey          Perplexity API key; blank when env var is not set
-     * @param pollIntervalMs  interval between poll requests in ms (default 5000)
-     * @param pollTimeoutMs   max time to wait for job completion in ms (default 300000 = 5 min)
+     * @param apiKey             Perplexity API key; blank when env var is not set
+     * @param pollIntervalMs     interval between poll requests in ms (default 5000)
+     * @param pollTimeoutMs      max time to wait for job completion in ms (default 300000 = 5 min)
+     * @param restClientBuilder  Boot-autoconfigured builder, injected fresh per injection point
      */
     @Autowired
     public PerplexityDeepResearchAdapter(
             @Value("${aihealthcare.perplexity.api-key:}") String apiKey,
             @Value("${aihealthcare.deep-research.poll-interval-ms:5000}") long pollIntervalMs,
-            @Value("${aihealthcare.deep-research.poll-timeout-ms:300000}") long pollTimeoutMs) {
-        this(apiKey, pollIntervalMs, pollTimeoutMs, RestClient.builder().baseUrl(BASE_URL).build());
+            @Value("${aihealthcare.deep-research.poll-timeout-ms:300000}") long pollTimeoutMs,
+            RestClient.Builder restClientBuilder) {
+        this(apiKey, pollIntervalMs, pollTimeoutMs, restClientBuilder.baseUrl(BASE_URL).build());
     }
 
     /**

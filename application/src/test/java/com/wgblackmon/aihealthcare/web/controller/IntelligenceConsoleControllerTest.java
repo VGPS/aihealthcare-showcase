@@ -7,6 +7,8 @@ import com.wgblackmon.aihealthcare.domain.service.TierGatingService;
 import com.wgblackmon.aihealthcare.infrastructure.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.web.client.RestClientAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
@@ -39,10 +41,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author  Bill Blackmon
  * @version 3.0
  * @since   2026-08-08
- * @updated 2026-08-14
+ * @updated 2026-12-03
  */
 @Import(SecurityConfig.class)
 @WebMvcTest(IntelligenceConsoleController.class)
+@ImportAutoConfiguration(RestClientAutoConfiguration.class)
 @TestPropertySource(properties = "claude.intelligence.base-url=http://localhost:19999")
 class IntelligenceConsoleControllerTest {
 

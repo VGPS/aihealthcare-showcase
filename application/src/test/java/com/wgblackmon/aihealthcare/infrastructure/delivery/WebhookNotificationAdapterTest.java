@@ -6,6 +6,7 @@ import com.wgblackmon.aihealthcare.domain.model.WebhookEventType;
 import com.wgblackmon.aihealthcare.domain.model.WebhookPayload;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
 
 import java.time.Instant;
 import java.util.Set;
@@ -31,7 +32,7 @@ class WebhookNotificationAdapterTest {
 
     @BeforeEach
     void setUp() {
-        adapter = new WebhookNotificationAdapter();
+        adapter = new WebhookNotificationAdapter(RestClient.builder().build());
     }
 
     private WebhookChannel channel(String id, WebhookChannelType type, String url) {

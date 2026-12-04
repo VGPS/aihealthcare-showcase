@@ -36,7 +36,7 @@ import java.util.Map;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-06-02
- * @updated 2026-09-18
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -51,21 +51,24 @@ public class PerplexityAiSearchAdapter implements AiSearchPort {
     private final RestClient          restClient;
 
     /**
-     * Spring-managed constructor — builds a {@link RestClient} targeting the
-     * Perplexity base URL.  API key injected from
-     * {@code aihealthcare.perplexity.api-key} (resolved from
-     * {@code PERPLEXITY_API_KEY} env var; defaults to blank string when absent).
+     * Spring-managed constructor — builds a {@link RestClient} from the
+     * Boot-managed {@link RestClient.Builder}, targeting the Perplexity base
+     * URL and carrying the global {@code spring.http.clients.*} timeouts.
+     * API key injected from {@code aihealthcare.perplexity.api-key} (resolved
+     * from {@code PERPLEXITY_API_KEY} env var; defaults to blank string when absent).
      *
-     * @param responseParser shared parser for prompt building and response extraction
-     * @param apiKey         Perplexity API key; blank when env var is not set
-     * @param modelId        the configured Perplexity model ID
+     * @param responseParser     shared parser for prompt building and response extraction
+     * @param apiKey             Perplexity API key; blank when env var is not set
+     * @param modelId            the configured Perplexity model ID
+     * @param restClientBuilder  Boot-autoconfigured builder, injected fresh per injection point
      */
     @Autowired
     public PerplexityAiSearchAdapter(
             AiSearchResponseParser responseParser,
             @Value("${aihealthcare.perplexity.api-key:}") String apiKey,
-            @Value("${aihealthcare.perplexity.model:perplexity/sonar}") String modelId) {
-        this(responseParser, apiKey, modelId, RestClient.builder().baseUrl(BASE_URL).build());
+            @Value("${aihealthcare.perplexity.model:perplexity/sonar}") String modelId,
+            RestClient.Builder restClientBuilder) {
+        this(responseParser, apiKey, modelId, restClientBuilder.baseUrl(BASE_URL).build());
     }
 
     /**

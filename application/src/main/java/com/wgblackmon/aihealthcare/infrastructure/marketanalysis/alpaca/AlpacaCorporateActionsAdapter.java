@@ -40,7 +40,7 @@ import java.util.UUID;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-19
- * @updated 2026-08-19
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -54,13 +54,15 @@ public class AlpacaCorporateActionsAdapter implements CorporateActionPort {
     private final RestClient                        restClient;
     private final CorporateActionConfirmationAdapter confirmationAdapter;
 
+    /** Spring-managed constructor — builds a {@link RestClient} from the Boot-managed {@link RestClient.Builder}. */
     @Autowired
     public AlpacaCorporateActionsAdapter(
             @Value("${aihealthcare.alpaca.api-key:}") String apiKey,
             @Value("${aihealthcare.alpaca.secret-key:}") String secretKey,
-            CorporateActionConfirmationAdapter confirmationAdapter) {
+            CorporateActionConfirmationAdapter confirmationAdapter,
+            RestClient.Builder restClientBuilder) {
         this(apiKey, secretKey, confirmationAdapter,
-                RestClient.builder().baseUrl(BASE_URL).build());
+                restClientBuilder.baseUrl(BASE_URL).build());
     }
 
     /** Package-private for testing — accepts a pre-built RestClient. */

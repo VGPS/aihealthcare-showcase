@@ -40,7 +40,7 @@ import java.util.Map;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-10-02
- * @updated 2026-10-04
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -56,19 +56,26 @@ public class PerplexityDeepResearchAiSearchAdapter implements AiSearchPort {
     private final RestClient             restClient;
 
     /**
-     * Spring-managed constructor — builds a {@link RestClient} with a 90-second
-     * read timeout targeting the Perplexity base URL.
+     * Spring-managed constructor — builds a {@link RestClient} from the
+     * Boot-managed {@link RestClient.Builder} with a 90-second read timeout
+     * override (deep research takes 30-60s), targeting the Perplexity base
+     * URL. The override is set on the injected builder via
+     * {@code requestFactory(...)} so the client still carries every other
+     * Boot-applied default (message converters, any future customizer) —
+     * only the timeout differs from the global {@code spring.http.clients.*} value.
      *
-     * @param responseParser shared parser for prompt building and response extraction
-     * @param apiKey         Perplexity API key; blank when {@code PERPLEXITY_API_KEY} is unset
-     * @param modelId        deep research model ID (default: {@code sonar-deep-research})
+     * @param responseParser     shared parser for prompt building and response extraction
+     * @param apiKey             Perplexity API key; blank when {@code PERPLEXITY_API_KEY} is unset
+     * @param modelId            deep research model ID (default: {@code sonar-deep-research})
+     * @param restClientBuilder  Boot-autoconfigured builder, injected fresh per injection point
      */
     @Autowired
     public PerplexityDeepResearchAiSearchAdapter(
             AiSearchResponseParser responseParser,
             @Value("${aihealthcare.perplexity.api-key:}") String apiKey,
-            @Value("${aihealthcare.perplexity.deep-research-model:sonar-deep-research}") String modelId) {
-        this(responseParser, apiKey, modelId, buildRestClient());
+            @Value("${aihealthcare.perplexity.deep-research-model:sonar-deep-research}") String modelId,
+            RestClient.Builder restClientBuilder) {
+        this(responseParser, apiKey, modelId, buildRestClient(restClientBuilder));
     }
 
     /**
@@ -178,10 +185,10 @@ public class PerplexityDeepResearchAiSearchAdapter implements AiSearchPort {
         return content;
     }
 
-    private static RestClient buildRestClient() {
+    private static RestClient buildRestClient(RestClient.Builder restClientBuilder) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setReadTimeout(READ_TIMEOUT);
-        return RestClient.builder()
+        return restClientBuilder
                 .baseUrl(BASE_URL)
                 .requestFactory(factory)
                 .build();

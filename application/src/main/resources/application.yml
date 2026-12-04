@@ -16,6 +16,18 @@ spring:
     active: demo
 
   # ---------------------------------------------------------------------------
+  # Global HTTP client timeouts — applies to every RestClient built from the
+  # Boot-managed RestClient.Builder (Perplexity, Gemini, Alpaca adapters, the
+  # webhook notifier, IndexNow, and the Intelligence Console proxy). Adapters
+  # that need a different value (e.g. the 90s deep-research read timeout)
+  # override it on their own builder via requestFactory(...).
+  # ---------------------------------------------------------------------------
+  http:
+    clients:
+      connect-timeout: 10s
+      read-timeout: 30s
+
+  # ---------------------------------------------------------------------------
   # Spring AI — provider keys
   # Set ANTHROPIC_API_KEY / OPENAI_API_KEY as environment variables (or .env).
   # The application starts with placeholder values; AI calls fail until real
