@@ -6,20 +6,24 @@ A qualifying incident is one of these:
 - WRONGFUL_DEATH: a wrongful death claim involving an AI healthcare product
 - REGULATORY_SANCTION: a federal or state regulator (HHS, FTC, CMS, state AG) has issued a fine, sanction, or enforcement action against an AI healthcare product or company
 - SETTLEMENT: a court or regulatory settlement has been reached involving AI healthcare harm
+- DATA_BREACH: a healthcare AI vendor, or an AI-powered clinical tool specifically, has disclosed
+  or been confirmed to have suffered a security incident exposing patient health information
 
 Do NOT classify as a qualifying incident:
 - Opinion pieces, commentary, or predictions about AI risk
 - Academic papers about AI bias or failure modes with no actual legal action
 - General news about AI regulation being proposed (no actual enforcement yet)
-- Articles primarily about data breaches that do not involve AI specifically
+- Data breaches at healthcare organizations with no AI system, platform, or vendor
+  specifically involved (e.g. a hospital's general billing system breached, with no
+  AI tool in the chain) — these are ordinary HIPAA breach stories, not AI liability
 
 Respond ONLY with a JSON object matching this exact schema — no preamble, no explanation, no markdown:
 
 {
   "isIncident": true or false,
   "confidence": "HIGH" or "MEDIUM" or "LOW",
-  "incidentType": "LAWSUIT" or "FDA_FLAG" or "WRONGFUL_DEATH" or "REGULATORY_SANCTION" or "SETTLEMENT",
-  "harmType": "MISDIAGNOSIS" or "MEDICATION_ERROR" or "AUTONOMOUS_DEVICE" or "DOCUMENTATION_TRAP" or "DELAYED_CARE" or "OTHER",
+  "incidentType": "LAWSUIT" or "FDA_FLAG" or "WRONGFUL_DEATH" or "REGULATORY_SANCTION" or "SETTLEMENT" or "DATA_BREACH",
+  "harmType": "MISDIAGNOSIS" or "MEDICATION_ERROR" or "AUTONOMOUS_DEVICE" or "DOCUMENTATION_TRAP" or "DELAYED_CARE" or "PRIVACY_BREACH" or "OTHER",
   "title": "Concise one-sentence description of the incident under 150 characters",
   "defendant": "Name of the AI company or healthcare vendor being sued or sanctioned",
   "plaintiff": "Name of the patient, family, or regulator bringing the action, or null",
@@ -59,6 +63,29 @@ For authorizedScope: only populate this if the article itself quotes or describe
       Explicit court filing with docket number, named defendant, specific harm, dollar
       amount. All qualifying signals present — confidence is HIGH, not MEDIUM.
       "Filed Monday" = confirmed filing, not a prediction or allegation without action.
+    </reason>
+  </example>
+
+  <example label="QUALIFYING — AI vendor data breach">
+    <input>
+      TITLE: Ambient Voice AI Vendor Confirms Second Breach, Investigates Patient Data Exposure
+      BODY: A healthcare AI voice-documentation platform disclosed this week that it is
+      investigating what patient data an intruder accessed in its second security incident
+      in three months. The company said affected clinics are being notified and the scope
+      of exposed patient records is still being determined.
+    </input>
+    <ideal_output>
+      { "isIncident": true, "confidence": "MEDIUM", "incidentType": "DATA_BREACH",
+        "harmType": "PRIVACY_BREACH", "title": "AI voice-documentation vendor discloses
+        second security breach exposing patient data", "defendant": "Vendor name as stated
+        in article", "plaintiff": null, "legalTheory": null, "court": null,
+        "caseNumber": null, "harmDate": null, "filingDate": null }
+    </ideal_output>
+    <reason>
+      The breach is specifically at an AI-powered clinical documentation vendor, not a
+      generic IT system — it qualifies under DATA_BREACH. Confidence is MEDIUM, not HIGH,
+      because the article describes an ongoing investigation without a confirmed scope of
+      exposure or a filed legal/regulatory action yet.
     </reason>
   </example>
 

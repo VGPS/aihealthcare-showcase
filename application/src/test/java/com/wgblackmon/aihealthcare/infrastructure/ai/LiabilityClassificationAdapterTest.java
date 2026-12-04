@@ -2,7 +2,9 @@ package com.wgblackmon.aihealthcare.infrastructure.ai;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wgblackmon.aihealthcare.domain.model.DefendantType;
+import com.wgblackmon.aihealthcare.domain.model.HarmType;
 import com.wgblackmon.aihealthcare.domain.model.IncidentStatus;
+import com.wgblackmon.aihealthcare.domain.model.IncidentType;
 import com.wgblackmon.aihealthcare.domain.model.LiabilityIncident;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import org.junit.jupiter.api.BeforeEach;
@@ -156,6 +158,34 @@ class LiabilityClassificationAdapterTest {
         assertThat(result).isPresent();
         assertThat(result.get().defendantType()).isNull();
         assertThat(result.get().authorizedScope()).isNull();
+    }
+
+    @Test
+    void classify_dataBreach_returnsProposalWithPrivacyBreachHarmType() {
+        when(callSpec.content()).thenReturn("""
+                {
+                  "isIncident": true,
+                  "confidence": "MEDIUM",
+                  "incidentType": "DATA_BREACH",
+                  "harmType": "PRIVACY_BREACH",
+                  "title": "AI voice-documentation vendor discloses second security breach",
+                  "defendant": "VoiceDoc AI",
+                  "plaintiff": null,
+                  "legalTheory": null,
+                  "court": null,
+                  "caseNumber": null,
+                  "harmDate": null,
+                  "filingDate": null
+                }
+                """);
+
+        Optional<LiabilityIncident> result = adapter.classify(
+                buildArticle("lt1-008", "AI voice vendor confirms second breach", "Full body text."));
+
+        assertThat(result).isPresent();
+        assertThat(result.get().incidentType()).isEqualTo(IncidentType.DATA_BREACH);
+        assertThat(result.get().harmType()).isEqualTo(HarmType.PRIVACY_BREACH);
+        assertThat(result.get().defendant()).isEqualTo("VoiceDoc AI");
     }
 
     @Test

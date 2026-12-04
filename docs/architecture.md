@@ -1,6 +1,6 @@
 # AIHealthcare — Architecture Reference
 
-> Last updated: 2026-12-03 | Reflects CT-2, LT-1, LT-2, SSO-1, Market Analysis, Enterprise Data, Social Posts
+> Last updated: 2026-12-04 | Reflects CT-2, LT-1, LT-2, LT-3, SSO-1, Market Analysis, Enterprise Data, Social Posts
 
 ## Design Philosophy
 Spec-Driven Development + Hexagonal Architecture. The OpenAPI spec is the single source of
@@ -125,6 +125,7 @@ api  ──▶  web   (generated DTOs imported here only)
 | ROI-1 | Longitudinal ROI Claim Tracking — 3 structured fields (`claimedMetric`, `claimedValue`, `claimedUnit`) on `FrontierClaim`/`FrontierClaimEntity`; `claim-classifier.txt` prompt METRIC/VALUE/UNIT extraction for COST_CLAIM/OUTCOME_CLAIM; `RoiCompanyTimeline` domain record with verdict ratios + escalation detection; `RoiClaimService` domain service (groups by company, chronological sort, numeric escalation); `RoiWatchController` at `/dashboard/roi` with Chart.js grouped bar chart, company cards, verdict distribution bars, tier-gated company limit; `/dashboard/roi/{company}` detail page with chronological claim cards + structured ROI pills; `findByTypeIn()` port/repository query; 20 new selective tests | 3,496 |
 | ROI-2 | Curated ROI Evidence Store — separate `RoiSource` (9 fields) + `RoiClaim` (20 fields) domain records with `BigDecimal` precision, CI intervals, p-values, sample sizes; 6 domain enums (`RoiSourceType`/`ReliabilityTier`/`RoiMeasurementType`/`EvidenceType`/`ConfidenceLevel`/`ReviewStatus`); `RoiEvidenceService` with approve/reject workflow; `RoiSourcePort`/`RoiClaimPort` outbound ports (12+5 methods); JPA adapters + repositories; admin CRUD at `/admin/roi-evidence` with pending-review queue, filterable claims table, source registry; 44 sources + 41 claims seeded from primary research (NEJM, Bain, HFMA, SEC EDGAR); 57 selective tests | 3,553 |
 | LT-2 | Liability Registry hardening (from external AI-governance reviewer feedback) — `DefendantType` enum (VENDOR/HEALTH_SYSTEM/INDIVIDUAL_CLINICIAN/OTHER) as a new nullable, filterable field on `LiabilityIncident` surfacing clinician-level accountability distinct from vendor liability; `authorizedScope` nullable field capturing what the deploying org claimed the AI was authorized to do (LLM-extracted where the source article states it); public `/liability` disclaimer block — registry is a journalism/archive index of public filings, not a legal determination, and reflects a floor (not a ceiling) on actual incidents given confidential settlements; `LiabilityClassificationAdapter`/`liability-classify.txt` extended to extract both new fields; 8 new tests | 3,561 |
+| LT-3 | Liability Registry — `DATA_BREACH` added to `IncidentType` and `PRIVACY_BREACH` added to `HarmType`, covering a disclosed security incident at an AI healthcare vendor or AI-powered clinical tool that exposed patient health information (scoped to exclude generic non-AI organizational breaches); `liability-classify.txt` extended with the new qualifying category and a teaching example; 1 new test | 3,562 |
 
 ---
 

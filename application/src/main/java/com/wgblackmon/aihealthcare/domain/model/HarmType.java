@@ -9,12 +9,14 @@ package com.wgblackmon.aihealthcare.domain.model;
  * intervention (robotic surgery, autonomous infusion pumps). DOCUMENTATION_TRAP
  * covers cases where AI-generated clinical notes misled subsequent care.
  * DELAYED_CARE covers harm from AI reassurance that caused a patient to defer care.
- * OTHER is a catch-all for incidents that do not fit the above categories.
+ * PRIVACY_BREACH covers harm from unauthorized exposure or disclosure of patient
+ * health information via an AI system or AI vendor's systems. OTHER is a catch-all
+ * for incidents that do not fit the above categories.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-11-16
- * @updated 2026-11-15
+ * @updated 2026-12-04
  */
 public enum HarmType {
     MISDIAGNOSIS("Misdiagnosis"),
@@ -22,6 +24,7 @@ public enum HarmType {
     AUTONOMOUS_DEVICE("Autonomous Device"),
     DOCUMENTATION_TRAP("Documentation Trap"),
     DELAYED_CARE("Delayed Care"),
+    PRIVACY_BREACH("Privacy Breach"),
     OTHER("Other");
 
     private final String displayName;
