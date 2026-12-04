@@ -34,7 +34,7 @@ import java.util.Map;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-03
- * @updated 2026-09-11
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -49,21 +49,24 @@ public class GeminiAiSearchAdapter implements AiSearchPort {
     private final RestClient          restClient;
 
     /**
-     * Spring-managed constructor — builds a {@link RestClient} targeting the
-     * Google Generative AI base URL.  API key injected from
-     * {@code aihealthcare.gemini.api-key} (resolved from
+     * Spring-managed constructor — builds a {@link RestClient} from the
+     * Boot-managed {@link RestClient.Builder}, targeting the Google Generative
+     * AI base URL and carrying the global {@code spring.http.clients.*} timeouts.
+     * API key injected from {@code aihealthcare.gemini.api-key} (resolved from
      * {@code GEMINI_API_KEY} env var; defaults to blank string when absent).
      *
-     * @param responseParser shared parser for prompt building and response extraction
-     * @param apiKey         Gemini API key; blank when env var is not set
-     * @param modelId        the configured Gemini model ID
+     * @param responseParser     shared parser for prompt building and response extraction
+     * @param apiKey             Gemini API key; blank when env var is not set
+     * @param modelId            the configured Gemini model ID
+     * @param restClientBuilder  Boot-autoconfigured builder, injected fresh per injection point
      */
     @Autowired
     public GeminiAiSearchAdapter(
             AiSearchResponseParser responseParser,
             @Value("${aihealthcare.gemini.api-key:}") String apiKey,
-            @Value("${aihealthcare.gemini.model:gemini-3.5-flash}") String modelId) {
-        this(responseParser, apiKey, modelId, RestClient.builder().baseUrl(BASE_URL).build());
+            @Value("${aihealthcare.gemini.model:gemini-3.5-flash}") String modelId,
+            RestClient.Builder restClientBuilder) {
+        this(responseParser, apiKey, modelId, restClientBuilder.baseUrl(BASE_URL).build());
     }
 
     /**

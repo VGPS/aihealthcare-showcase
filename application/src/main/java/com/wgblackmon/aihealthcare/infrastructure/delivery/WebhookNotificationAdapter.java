@@ -22,10 +22,14 @@ import org.springframework.web.client.RestClient;
  * <p>Delivery failures are logged but never propagated — webhook
  * notification is best-effort.
  *
+ * <p>The {@link RestClient} is built from the Boot-managed {@link RestClient.Builder}
+ * rather than {@code RestClient.create()}, so the global {@code spring.http.clients.*}
+ * timeouts reach this client — webhook endpoints are third-party and can hang.
+ *
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-04
- * @updated 2026-08-04
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -33,9 +37,29 @@ public class WebhookNotificationAdapter implements WebhookNotificationPort {
 
     private final RestClient restClient;
 
-    public WebhookNotificationAdapter() {
+    /**
+     * Spring-managed constructor — builds a {@link RestClient} from the
+     * Boot-managed {@link RestClient.Builder}, carrying the global
+     * {@code spring.http.clients.*} timeouts.
+     *
+     * @param restClientBuilder Boot-autoconfigured builder, injected fresh per injection point
+     */
+    public WebhookNotificationAdapter(RestClient.Builder restClientBuilder) {
         log.debug("WebhookNotificationAdapter()");
-        this.restClient = RestClient.create();
+        this.restClient = restClientBuilder.build();
+        log.debug("WebhookNotificationAdapter() | return=void");
+    }
+
+    /**
+     * Package-private constructor for unit testing — accepts a pre-built
+     * {@link RestClient} so tests can exercise real network behavior or a mock.
+     *
+     * @param restClient pre-configured RestClient (injected by tests)
+     */
+    WebhookNotificationAdapter(RestClient restClient) {
+        log.debug("WebhookNotificationAdapter() | restClient injected");
+        this.restClient = restClient;
+        log.debug("WebhookNotificationAdapter() | return=void");
     }
 
     @Override

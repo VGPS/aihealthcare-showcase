@@ -57,7 +57,7 @@ import java.util.Optional;
  * @author  Bill Blackmon
  * @version 3.0
  * @since   2026-04-28
- * @updated 2026-09-18
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -71,20 +71,23 @@ public class PerplexityHarvester {
     private final RestClient       restClient;
 
     /**
-     * Spring-managed constructor — builds a {@link RestClient} targeting the
-     * Perplexity base URL.  API key injected from
-     * {@code aihealthcare.perplexity.api-key} (resolved from
-     * {@code PERPLEXITY_API_KEY} env var; defaults to blank string when absent).
+     * Spring-managed constructor — builds a {@link RestClient} from the
+     * Boot-managed {@link RestClient.Builder}, targeting the Perplexity base
+     * URL and carrying the global {@code spring.http.clients.*} timeouts.
+     * API key injected from {@code aihealthcare.perplexity.api-key} (resolved
+     * from {@code PERPLEXITY_API_KEY} env var; defaults to blank string when absent).
      *
-     * @param searchPromptPort Port used to retrieve the active PERPLEXITY prompt.
-     * @param apiKey           Perplexity API key; blank when env var is not set.
+     * @param searchPromptPort   Port used to retrieve the active PERPLEXITY prompt.
+     * @param apiKey             Perplexity API key; blank when env var is not set.
+     * @param restClientBuilder  Boot-autoconfigured builder, injected fresh per injection point
      */
     @Autowired
     public PerplexityHarvester(
             SearchPromptPort searchPromptPort,
             @Value("${aihealthcare.perplexity.api-key:}") String apiKey,
-            @Value("${aihealthcare.perplexity.model:perplexity/sonar}") String modelId) {
-        this(searchPromptPort, apiKey, modelId, RestClient.builder().baseUrl(BASE_URL).build());
+            @Value("${aihealthcare.perplexity.model:perplexity/sonar}") String modelId,
+            RestClient.Builder restClientBuilder) {
+        this(searchPromptPort, apiKey, modelId, restClientBuilder.baseUrl(BASE_URL).build());
     }
 
     /**

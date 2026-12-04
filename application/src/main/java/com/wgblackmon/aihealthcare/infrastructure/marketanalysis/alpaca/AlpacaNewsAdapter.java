@@ -43,7 +43,7 @@ import java.util.List;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-19
- * @updated 2026-08-19
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -57,12 +57,14 @@ public class AlpacaNewsAdapter implements SecondaryNewsCheckPort {
     private final List<String> trackedTickers;
     private final RestClient   restClient;
 
+    /** Spring-managed constructor — builds a {@link RestClient} from the Boot-managed {@link RestClient.Builder}. */
     @Autowired
     public AlpacaNewsAdapter(
             @Value("${aihealthcare.alpaca.api-key:}") String apiKey,
             @Value("${aihealthcare.alpaca.secret-key:}") String secretKey,
-            @Value("${aihealthcare.alpaca.tracked-tickers:DOCS,AMWL,EVH,NVCR,ASTH}") String tickersStr) {
-        this(apiKey, secretKey, tickersStr, RestClient.builder().baseUrl(BASE_URL).build());
+            @Value("${aihealthcare.alpaca.tracked-tickers:DOCS,AMWL,EVH,NVCR,ASTH}") String tickersStr,
+            RestClient.Builder restClientBuilder) {
+        this(apiKey, secretKey, tickersStr, restClientBuilder.baseUrl(BASE_URL).build());
     }
 
     /** Package-private for testing — accepts a pre-built RestClient. */

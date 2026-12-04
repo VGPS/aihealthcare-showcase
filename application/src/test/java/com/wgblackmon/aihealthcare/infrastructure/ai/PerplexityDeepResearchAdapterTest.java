@@ -3,6 +3,7 @@ package com.wgblackmon.aihealthcare.infrastructure.ai;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.perplexity.PerplexityAgentResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
 
 import java.net.URI;
 import java.time.Instant;
@@ -30,35 +31,35 @@ class PerplexityDeepResearchAdapterTest {
     @Test
     void isAvailable_returnsFalse_whenApiKeyBlank() {
         PerplexityDeepResearchAdapter adapter = new PerplexityDeepResearchAdapter(
-                "", 1000, 5000, null);
+                "", 1000, 5000, (RestClient) null);
         assertThat(adapter.isAvailable()).isFalse();
     }
 
     @Test
     void isAvailable_returnsFalse_whenApiKeyNull() {
         PerplexityDeepResearchAdapter adapter = new PerplexityDeepResearchAdapter(
-                null, 1000, 5000, null);
+                null, 1000, 5000, (RestClient) null);
         assertThat(adapter.isAvailable()).isFalse();
     }
 
     @Test
     void isAvailable_returnsFalse_whenPlaceholder() {
         PerplexityDeepResearchAdapter adapter = new PerplexityDeepResearchAdapter(
-                "placeholder-set-PERPLEXITY_API_KEY", 1000, 5000, null);
+                "placeholder-set-PERPLEXITY_API_KEY", 1000, 5000, (RestClient) null);
         assertThat(adapter.isAvailable()).isFalse();
     }
 
     @Test
     void isAvailable_returnsTrue_whenApiKeySet() {
         PerplexityDeepResearchAdapter adapter = new PerplexityDeepResearchAdapter(
-                "pplx-abc123", 1000, 5000, null);
+                "pplx-abc123", 1000, 5000, (RestClient) null);
         assertThat(adapter.isAvailable()).isTrue();
     }
 
     @Test
     void generateSummary_returnsNull_whenNotAvailable() {
         PerplexityDeepResearchAdapter adapter = new PerplexityDeepResearchAdapter(
-                "", 1000, 5000, null);
+                "", 1000, 5000, (RestClient) null);
 
         NewsArticle article = new NewsArticle("a1", "Test", URI.create("https://example.com"),
                 "body", "Topic", null, null, "Source", "INDUSTRY", 0.5, Instant.now());
@@ -107,7 +108,7 @@ class PerplexityDeepResearchAdapterTest {
     @Test
     void buildPrompt_includesKeywordAndArticles() {
         PerplexityDeepResearchAdapter adapter = new PerplexityDeepResearchAdapter(
-                "pplx-abc123", 1000, 5000, null);
+                "pplx-abc123", 1000, 5000, (RestClient) null);
 
         NewsArticle article = new NewsArticle("a1", "FDA clears AI radiology tool",
                 URI.create("https://example.com"), "body", "Topic",
@@ -157,7 +158,7 @@ class PerplexityDeepResearchAdapterTest {
     @Test
     void buildPrompt_handlesEmptyArticles() {
         PerplexityDeepResearchAdapter adapter = new PerplexityDeepResearchAdapter(
-                "pplx-abc123", 1000, 5000, null);
+                "pplx-abc123", 1000, 5000, (RestClient) null);
 
         String prompt = adapter.buildPrompt("genomics", List.of());
 

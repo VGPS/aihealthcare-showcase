@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-02
- * @updated 2026-09-18
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -61,14 +61,17 @@ public class PerplexityCompanyResearchAdapter implements CompanyResearchPort {
     private final RestClient restClient;
 
     /**
-     * Spring-managed constructor.
+     * Spring-managed constructor — builds a {@link RestClient} from the
+     * Boot-managed {@link RestClient.Builder}, carrying the global
+     * {@code spring.http.clients.*} timeouts.
      */
     @Autowired
     public PerplexityCompanyResearchAdapter(
             @Value("${aihealthcare.perplexity.api-key:}") String apiKey,
             @Value("${aihealthcare.company-discovery.discovery-model:perplexity/sonar}") String discoveryModel,
-            @Value("${aihealthcare.company-discovery.extraction-model:perplexity/sonar}") String extractionModel) {
-        this(apiKey, discoveryModel, extractionModel, RestClient.builder().baseUrl(BASE_URL).build());
+            @Value("${aihealthcare.company-discovery.extraction-model:perplexity/sonar}") String extractionModel,
+            RestClient.Builder restClientBuilder) {
+        this(apiKey, discoveryModel, extractionModel, restClientBuilder.baseUrl(BASE_URL).build());
     }
 
     /**
