@@ -4,6 +4,7 @@ import com.wgblackmon.aihealthcare.domain.model.WebhookChannel;
 import com.wgblackmon.aihealthcare.domain.model.WebhookPayload;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WebhookNotificationPort;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -44,6 +45,7 @@ public class WebhookNotificationAdapter implements WebhookNotificationPort {
      *
      * @param restClientBuilder Boot-autoconfigured builder, injected fresh per injection point
      */
+    @Autowired
     public WebhookNotificationAdapter(RestClient.Builder restClientBuilder) {
         log.debug("WebhookNotificationAdapter()");
         this.restClient = restClientBuilder.build();
