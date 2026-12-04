@@ -2,6 +2,7 @@ package com.wgblackmon.aihealthcare.infrastructure.ai;
 
 import com.wgblackmon.aihealthcare.domain.port.outbound.CompanyResearchPort;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.Map;
@@ -201,6 +202,6 @@ class PerplexityCompanyResearchAdapterTest {
     }
 
     private PerplexityCompanyResearchAdapter adapterWithKey(String key) {
-        return new PerplexityCompanyResearchAdapter(key, "sonar-pro", "sonar-pro", null);
+        return new PerplexityCompanyResearchAdapter(key, "sonar-pro", "sonar-pro", (RestClient) null);
     }
 }

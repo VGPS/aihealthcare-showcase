@@ -34,7 +34,7 @@ import java.util.concurrent.Executors;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-09-30
- * @updated 2026-09-30
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -49,11 +49,13 @@ public class IndexNowAdapter implements SearchEngineNotificationPort {
     private final String keyLocation;
     private final boolean enabled;
 
+    /** Spring-managed constructor — builds a {@link RestClient} from the Boot-managed {@link RestClient.Builder}. */
     @Autowired
     public IndexNowAdapter(@Value("${aihealthcare.base-url}") String baseUrl,
                             @Value("${aihealthcare.indexnow.key}") String key,
-                            @Value("${aihealthcare.indexnow.enabled:false}") boolean enabled) {
-        this(RestClient.builder().build(), Executors.newSingleThreadExecutor(), baseUrl, key, enabled);
+                            @Value("${aihealthcare.indexnow.enabled:false}") boolean enabled,
+                            RestClient.Builder restClientBuilder) {
+        this(restClientBuilder.build(), Executors.newSingleThreadExecutor(), baseUrl, key, enabled);
     }
 
     /** Package-private constructor for unit testing — accepts injectable collaborators (e.g. a same-thread Executor). */

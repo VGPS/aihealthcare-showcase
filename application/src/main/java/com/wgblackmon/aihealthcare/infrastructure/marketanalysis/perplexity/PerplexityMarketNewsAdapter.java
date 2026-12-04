@@ -36,7 +36,7 @@ import java.util.Map;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-19
- * @updated 2026-09-18
+ * @updated 2026-12-03
  */
 @Slf4j
 @Component
@@ -50,12 +50,14 @@ public class PerplexityMarketNewsAdapter implements MarketNewsResearchPort {
     private final String              modelId;
     private final RestClient          restClient;
 
+    /** Spring-managed constructor — builds a {@link RestClient} from the Boot-managed {@link RestClient.Builder}. */
     @Autowired
     public PerplexityMarketNewsAdapter(
             PromptLoaderService promptLoader,
             @Value("${aihealthcare.perplexity.api-key:}") String apiKey,
-            @Value("${aihealthcare.perplexity.market-news.model:perplexity/sonar}") String modelId) {
-        this(promptLoader, apiKey, modelId, RestClient.builder().baseUrl(BASE_URL).build());
+            @Value("${aihealthcare.perplexity.market-news.model:perplexity/sonar}") String modelId,
+            RestClient.Builder restClientBuilder) {
+        this(promptLoader, apiKey, modelId, restClientBuilder.baseUrl(BASE_URL).build());
     }
 
     /** Package-private for testing — accepts a pre-built RestClient. */

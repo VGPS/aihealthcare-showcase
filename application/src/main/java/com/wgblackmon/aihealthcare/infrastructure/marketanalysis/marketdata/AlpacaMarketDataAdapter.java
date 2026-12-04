@@ -40,7 +40,9 @@ import java.util.Optional;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-19
- * @updated 2026-08-19 — fix feed=iex (paper keys don't have SIP access); fix javadoc env var name
+ * @updated 2026-12-03 — build RestClient from the injected Boot RestClient.Builder
+ *          instead of the static RestClient.builder(), so global
+ *          spring.http.clients.* timeouts reach this client
  */
 @Slf4j
 @Component
@@ -52,11 +54,13 @@ public class AlpacaMarketDataAdapter implements MarketDataPort {
     private final String     secretKey;
     private final RestClient restClient;
 
+    /** Spring-managed constructor — builds a {@link RestClient} from the Boot-managed {@link RestClient.Builder}. */
     @Autowired
     public AlpacaMarketDataAdapter(
             @Value("${aihealthcare.alpaca.api-key:}") String apiKey,
-            @Value("${aihealthcare.alpaca.secret-key:}") String secretKey) {
-        this(apiKey, secretKey, RestClient.builder().baseUrl(BASE_URL).build());
+            @Value("${aihealthcare.alpaca.secret-key:}") String secretKey,
+            RestClient.Builder restClientBuilder) {
+        this(apiKey, secretKey, restClientBuilder.baseUrl(BASE_URL).build());
     }
 
     /** Package-private for testing — accepts a pre-built RestClient. */

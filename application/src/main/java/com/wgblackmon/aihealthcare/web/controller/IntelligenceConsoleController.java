@@ -41,7 +41,7 @@ import java.util.Set;
  * @author  Bill Blackmon
  * @version 3.0
  * @since   2026-08-08
- * @updated 2026-09-11
+ * @updated 2026-12-03
  */
 @Slf4j
 @Controller
@@ -76,18 +76,19 @@ public class IntelligenceConsoleController {
             @Value("${intelligence.api-key:}") String apiKey,
             TierResolver tierResolver,
             TierGatingService tierGatingService,
-            UsageTrackingPort usageTrackingPort) {
+            UsageTrackingPort usageTrackingPort,
+            RestClient.Builder restClientBuilder) {
         log.debug("IntelligenceConsoleController() | baseUrl={}", baseUrl);
         this.baseUrl = baseUrl;
         this.apiKey = apiKey;
         this.tierResolver = tierResolver;
         this.tierGatingService = tierGatingService;
         this.usageTrackingPort = usageTrackingPort;
-        RestClient.Builder builder = RestClient.builder().baseUrl(baseUrl);
+        restClientBuilder.baseUrl(baseUrl);
         if (apiKey != null && !apiKey.isBlank()) {
-            builder.defaultHeader("X-API-Key", apiKey);
+            restClientBuilder.defaultHeader("X-API-Key", apiKey);
         }
-        this.restClient = builder.build();
+        this.restClient = restClientBuilder.build();
     }
 
     /**
