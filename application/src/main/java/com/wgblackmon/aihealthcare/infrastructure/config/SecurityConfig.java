@@ -95,6 +95,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/sso/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/v1/subscribers").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/subscribers/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/documents/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .requestMatchers("/monitoring/**").hasRole("ADMIN")
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
