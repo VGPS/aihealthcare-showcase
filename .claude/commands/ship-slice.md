@@ -1,44 +1,26 @@
 # Ship Slice
 
-Walk the feature-branch workflow end to end: branch, commit, test, push, PR.
+Walk the direct-to-master workflow end to end: commit, test, push. No feature
+branches — this is a solo project and branching only adds overhead.
 
 ## Steps — execute in order, stop on any failure
 
-### 1. Ensure clean master
+### 1. Confirm clean state
 
-Confirm the working tree has no uncommitted changes that belong to the feature.
-Checkout `master` and pull latest:
+Run `git status`. If there are uncommitted changes unrelated to this slice, ask
+the user what to do before proceeding. Confirm the current branch is `master`.
 
-```bash
-git checkout master
-git pull AIHealthcare_Origin master
-```
+### 2. Stage the slice
 
-If there are uncommitted changes, ask the user what to do before proceeding.
-
-### 2. Create the feature branch
-
-Ask the user for:
-- **Branch name** (use convention: `feat/`, `fix/`, `slice/`, `chore/`, `docs/`)
-- **One-sentence description** of the single feature
-
-Then create and switch to the branch:
+Show `git status` and list the changed files. Ask the user to confirm which
+files belong to this slice before staging. Do NOT stage `.env`, `*.key`,
+`*.pem`, dump files, logs, or IDE files.
 
 ```bash
-git checkout -b <branch-name>
+git add <only the slice's files>
 ```
 
-### 3. Stage the feature
-
-After the user has made their changes, show `git status` and list the changed files.
-Ask the user to confirm which files belong to this feature before staging.
-Do NOT stage `.env`, `*.key`, `*.pem`, dump files, logs, or IDE files.
-
-```bash
-git add <only the feature files>
-```
-
-### 4. Commit
+### 3. Commit
 
 Write an imperative commit message under 72 chars describing the one thing this
 commit does. Add a body only when the "why" isn't obvious.
@@ -47,7 +29,7 @@ commit does. Add a body only when the "why" isn't obvious.
 git commit -m "<message>"
 ```
 
-### 5. Run CI-equivalent tests
+### 4. Run CI-equivalent tests
 
 ```bash
 mvn -B -ntp -Pci verify
@@ -55,19 +37,11 @@ mvn -B -ntp -Pci verify
 
 If tests fail, **STOP** and report the failures. Do not push a red build.
 
-### 6. Push and print PR URL
-
-Push to BOTH remotes:
+### 5. Push to master
 
 ```bash
-git push AIHealthcare_Origin <branch-name>
-git push showcase <branch-name>
+git push AIHealthcare_Origin master
 ```
 
-Print the GitHub URL for opening the pull request on the primary repo.
-
-### 7. Remind
-
-Tell the user:
-- Do not merge until the "Compile + Unit Tests" check is green
-- After merge: `git checkout master && git pull AIHealthcare_Origin master && git branch -d <branch-name>`
+Do not push feature work to the `showcase` remote — that remote is a mirror,
+synced separately (see the `commit` skill / dual-repo push rule).
