@@ -46,6 +46,10 @@
        th:classappend="${activePage == 'liability'} ? ' active'"
        class="nav-link">Liability Registry</a>
 
+    <a th:href="@{/payer-litigation}"
+       th:classappend="${activePage == 'payer-litigation'} ? ' active'"
+       class="nav-link">Payer AI Litigation</a>
+
     <a th:href="@{/about}"
        th:classappend="${activePage == 'about'} ? ' active'"
        class="nav-link">About</a>

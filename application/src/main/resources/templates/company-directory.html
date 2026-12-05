@@ -77,7 +77,7 @@
     <!-- Sort tabs -->
     <div class="mb-4 flex flex-wrap gap-2">
         <!-- Relevance — always available -->
-        <a th:href="@{/directory(sector=${selectedSector})}"
+        <a th:href="@{/directory(sector=${selectedSector}, defendantType=${selectedDefendantType})}"
            th:classappend="${selectedSort == null} ? ' bg-primary-600 text-white shadow-sm' : ' bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'"
            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-colors">
             Relevance
@@ -85,7 +85,7 @@
 
         <!-- Trending — FREE+ -->
         <a th:if="${canTrending}"
-           th:href="@{/directory(sector=${selectedSector}, sort='trending')}"
+           th:href="@{/directory(sector=${selectedSector}, defendantType=${selectedDefendantType}, sort='trending')}"
            th:classappend="${selectedSort == 'trending'} ? ' bg-orange-500 text-white shadow-sm' : ' bg-white text-gray-700 border border-gray-300 hover:bg-orange-50'"
            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-colors">
             🔥 Trending
@@ -101,7 +101,7 @@
 
         <!-- Recently Funded — SUBSCRIBER+ -->
         <a th:if="${canAdvancedSort}"
-           th:href="@{/directory(sector=${selectedSector}, sort='funded')}"
+           th:href="@{/directory(sector=${selectedSector}, defendantType=${selectedDefendantType}, sort='funded')}"
            th:classappend="${selectedSort == 'funded'} ? ' bg-green-600 text-white shadow-sm' : ' bg-white text-gray-700 border border-gray-300 hover:bg-green-50'"
            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-colors">
             💰 Recently Funded
@@ -117,7 +117,7 @@
 
         <!-- Watch List — SUBSCRIBER+ -->
         <a th:if="${canAdvancedSort}"
-           th:href="@{/directory(sector=${selectedSector}, sort='watchlist')}"
+           th:href="@{/directory(sector=${selectedSector}, defendantType=${selectedDefendantType}, sort='watchlist')}"
            th:classappend="${selectedSort == 'watchlist'} ? ' bg-red-600 text-white shadow-sm' : ' bg-white text-gray-700 border border-gray-300 hover:bg-red-50'"
            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-colors">
             ⚠ Watch List
@@ -134,15 +134,30 @@
 
     <!-- Sector filter pills -->
     <div th:if="${sectors != null and !sectors.isEmpty()}" class="mb-6 flex flex-wrap gap-2">
-        <a th:href="@{/directory(sort=${selectedSort})}"
+        <a th:href="@{/directory(defendantType=${selectedDefendantType}, sort=${selectedSort})}"
            th:classappend="${selectedSector == null} ? ' bg-primary-600 text-white' : ' bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'"
            class="inline-block px-3 py-1 rounded-full text-sm font-medium transition-colors">
             All sectors
         </a>
         <a th:each="s : ${sectors}"
-           th:href="@{/directory(sector=${s}, sort=${selectedSort})}"
+           th:href="@{/directory(sector=${s}, defendantType=${selectedDefendantType}, sort=${selectedSort})}"
            th:text="${s}"
            th:classappend="${s == selectedSector} ? ' bg-primary-600 text-white' : ' bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'"
+           class="inline-block px-3 py-1 rounded-full text-sm font-medium transition-colors">
+        </a>
+    </div>
+
+    <!-- Payer/vendor attribution filter pills -->
+    <div th:if="${defendantTypes != null and !defendantTypes.isEmpty()}" class="mb-6 flex flex-wrap gap-2">
+        <a th:href="@{/directory(sector=${selectedSector}, sort=${selectedSort})}"
+           th:classappend="${selectedDefendantType == null} ? ' bg-primary-600 text-white' : ' bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'"
+           class="inline-block px-3 py-1 rounded-full text-sm font-medium transition-colors">
+            All companies
+        </a>
+        <a th:each="dt : ${defendantTypes}"
+           th:href="@{/directory(sector=${selectedSector}, defendantType=${dt.name()}, sort=${selectedSort})}"
+           th:text="${dt.displayName()}"
+           th:classappend="${dt.name() == selectedDefendantType} ? ' bg-primary-600 text-white' : ' bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'"
            class="inline-block px-3 py-1 rounded-full text-sm font-medium transition-colors">
         </a>
     </div>

@@ -111,6 +111,7 @@ public class SecurityConfig {
                 .requestMatchers("/wiki", "/wiki/**").permitAll()
                 .requestMatchers("/legislation", "/legislation/**").permitAll()
                 .requestMatchers("/liability", "/liability/**").permitAll()
+                .requestMatchers("/payer-litigation", "/payer-litigation/**").permitAll()
                 .requestMatchers("/trends", "/trends/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/research/ai-search").permitAll()
                 .requestMatchers("/stripe/**").permitAll()

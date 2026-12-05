@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Payer AI Litigation Registry')}"></head>
+<body class="bg-surface text-on-surface">
+
+<nav th:replace="~{fragments/public-nav :: public-nav('payer-litigation')}"></nav>
+
+<main class="max-w-7xl mx-auto px-4 py-8">
+
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold">Payer AI Litigation Registry</h1>
+        <p class="text-sm text-on-surface-muted mt-1">
+            A longitudinal record of lawsuits and class actions against health insurers and
+            prior-authorization AI vendors over algorithmic coverage and denial decisions —
+            including Lokken v. UnitedHealth (nH Predict) and Kisting-Leung v. Cigna (PxDx).
+            Updated as new cases emerge.
+            <span class="font-medium" th:text="'(' + ${totalCount} + ' cases on record)'"></span>
+        </p>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-xs text-amber-800 leading-relaxed">
+        <strong>What this registry is:</strong> an index of public court filings naming an AI-driven
+        utilization-management or prior-authorization system in a coverage/denial dispute. It is a
+        journalism/archive record, not a legal determination — inclusion here does not mean a court
+        has found fault. <strong>What it is not:</strong> many disputes are resolved through internal
+        appeal or settled confidentially and never reach a public filing, so this registry reflects a
+        floor on actual dispute volume, not a ceiling.
+    </div>
+
+    <!-- Filters -->
+    <div class="space-y-2 mb-6">
+
+        <!-- Status -->
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-medium text-on-surface-muted w-20 shrink-0">Status:</span>
+            <a th:href="@{/payer-litigation(defendantType=${activeDefendantType},sort=${sort})}"
+               th:classappend="${activeStatus == null} ? ' bg-gray-700 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
+               class="text-xs px-3 py-1 rounded-full font-medium">All</a>
+            <a th:each="s : ${caseStatuses}"
+               th:href="@{/payer-litigation(status=${s.name()},defendantType=${activeDefendantType},sort=${sort})}"
+               th:text="${s.displayName()}"
+               th:classappend="${activeStatus == s.name()} ? ' bg-gray-700 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
+               class="text-xs px-3 py-1 rounded-full font-medium"></a>
+        </div>
+
+        <!-- Defendant Type -->
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-medium text-on-surface-muted w-20 shrink-0">Defendant:</span>
+            <a th:href="@{/payer-litigation(status=${activeStatus},sort=${sort})}"
+               th:classappend="${activeDefendantType == null} ? ' bg-teal-600 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
+               class="text-xs px-3 py-1 rounded-full font-medium">All</a>
+            <a th:each="d : ${defendantTypes}"
+               th:href="@{/payer-litigation(status=${activeStatus},defendantType=${d.name()},sort=${sort})}"
+               th:text="${d.displayName()}"
+               th:classappend="${activeDefendantType == d.name()} ? ' bg-teal-600 text-white' : ' bg-white border border-border text-on-surface hover:bg-gray-50'"
+               class="text-xs px-3 py-1 rounded-full font-medium"></a>
+        </div>
+    </div>
+
+    <!-- Sort control -->
+    <div class="flex items-center gap-3 mb-4 text-xs text-on-surface-muted border-b border-border pb-3">
+        <span class="font-medium">Sort by filing date:</span>
+        <a th:href="@{/payer-litigation(status=${activeStatus},defendantType=${activeDefendantType},sort='dateDesc')}"
+           th:classappend="${sort == 'dateDesc'} ? ' text-primary-700 font-semibold' : ' hover:text-primary-600'"
+           class="flex items-center gap-0.5">Newest first ↓</a>
+        <a th:href="@{/payer-litigation(status=${activeStatus},defendantType=${activeDefendantType},sort='dateAsc')}"
+           th:classappend="${sort == 'dateAsc'} ? ' text-primary-700 font-semibold' : ' hover:text-primary-600'"
+           class="flex items-center gap-0.5">Oldest first ↑</a>
+    </div>
+
+    <!-- Empty state -->
+    <div th:if="${cases.empty}" class="text-sm text-on-surface-muted py-12 text-center">
+        No cases match the current filter.
+    </div>
+
+    <!-- Cases list -->
+    <div th:unless="${cases.empty}" class="space-y-3">
+        <div th:each="c : ${cases}"
+             class="bg-white dark:bg-surface-raised border border-border rounded-lg p-4 hover:border-primary-300 transition-colors">
+
+            <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="flex-1 min-w-0">
+                    <!-- Title -->
+                    <a th:if="${c.sourceUrl}"
+                       th:href="${c.sourceUrl}" target="_blank" rel="noopener"
+                       class="font-medium text-sm text-primary-700 hover:underline"
+                       th:text="${c.caseCaption}"></a>
+                    <span th:unless="${c.sourceUrl}"
+                          class="font-medium text-sm"
+                          th:text="${c.caseCaption}"></span>
+
+                    <!-- Badges -->
+                    <div class="mt-1 flex flex-wrap gap-1">
+                        <span th:if="${c.aiSystemName}" class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"
+                              th:text="${c.aiSystemName}"></span>
+                        <span th:switch="${c.caseStatus.name()}">
+                            <span th:case="'CERTIFICATION_SOUGHT'"
+                                  class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700"
+                                  th:text="${c.caseStatus.displayName()}"></span>
+                            <span th:case="'SETTLED'"
+                                  class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700"
+                                  th:text="${c.caseStatus.displayName()}"></span>
+                            <span th:case="'DECIDED'"
+                                  class="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700"
+                                  th:text="${c.caseStatus.displayName()}"></span>
+                            <span th:case="*"
+                                  class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700"
+                                  th:text="${c.caseStatus.displayName()}"></span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Filing date column -->
+                <div class="text-right shrink-0 min-w-[80px]">
+                    <div class="text-xs font-medium text-on-surface-muted">Filed</div>
+                    <div class="text-xs text-on-surface"
+                         th:text="${c.filingDate != null} ? ${c.filingDate} : '—'"></div>
+                </div>
+            </div>
+
+            <!-- Detail row -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-0.5 text-xs text-on-surface-muted mt-2">
+                <span th:if="${c.defendant}">
+                    <strong>Defendant:</strong>
+                    <span th:text="${c.defendant}"></span>
+                    <span th:if="${c.defendantType}"
+                          th:text="'(' + ${c.defendantType.displayName()} + ')'"
+                          class="text-on-surface-muted"></span>
+                </span>
+                <span th:if="${c.plaintiff}">
+                    <strong>Plaintiff:</strong>
+                    <span th:text="${c.plaintiff}"></span>
+                </span>
+                <span th:if="${c.court}">
+                    <strong>Court:</strong>
+                    <span th:text="${c.court}"></span>
+                </span>
+                <span th:if="${c.caseNumber}">
+                    <strong>Case #:</strong>
+                    <span th:text="${c.caseNumber}"></span>
+                </span>
+                <span th:if="${c.allegedErrorRate}">
+                    <strong>Alleged error rate:</strong>
+                    <span th:text="${c.allegedErrorRate} + '%'"></span>
+                </span>
+                <span th:if="${c.claimsAtIssue}" class="col-span-2 md:col-span-4">
+                    <strong>Claims at issue:</strong>
+                    <span th:text="${c.claimsAtIssue}"></span>
+                </span>
+            </div>
+
+            <!-- Notes -->
+            <div th:if="${c.notes != null and !#strings.startsWith(c.notes, 'Auto-proposed')}"
+                 class="text-xs text-on-surface-muted border-l-2 border-border pl-2 mt-2 italic"
+                 th:text="${c.notes}"></div>
+
+        </div>
+    </div>
+
+    <!-- Footer note -->
+    <p class="text-xs text-on-surface-muted mt-8 border-t border-border pt-4">
+        AI in healthcare is history being written right now. I'm building the archive.
+        Sources are linked directly from each case title.
+        <a href="/register" class="text-primary-600 hover:underline ml-1">Get the weekly digest →</a>
+    </p>
+
+</main>
+</body>
+</html>

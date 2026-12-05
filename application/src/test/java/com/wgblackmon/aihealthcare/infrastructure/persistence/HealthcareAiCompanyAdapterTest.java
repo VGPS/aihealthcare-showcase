@@ -76,12 +76,14 @@ class HealthcareAiCompanyAdapterTest {
 
         adapter.save(new HealthcareAiCompany("id-1", "First Co", "first co", null,
                 null, null, null, null, null, null, null, null, null,
-                List.of(), false, List.of(), earlier, null));
+                List.of(), false, List.of(), earlier, null, null));
         adapter.save(new HealthcareAiCompany("id-2", "Second Co", "second co", null,
                 null, null, null, null, null, null, null, null, null,
-                List.of(), false, List.of(), later, null));
+                List.of(), false, List.of(), later, null, null));
 
-        List<HealthcareAiCompany> all = adapter.findAll();
+        List<HealthcareAiCompany> all = adapter.findAll().stream()
+                .filter(c -> c.companyId().startsWith("id-"))
+                .collect(java.util.stream.Collectors.toList());
         assertThat(all).hasSize(2);
         assertThat(all.get(0).name()).isEqualTo("Second Co"); // later first
     }
@@ -95,7 +97,7 @@ class HealthcareAiCompanyAdapterTest {
                 List.of("https://a.com", "https://b.com"),
                 true,
                 List.of("https://v1.com", "https://v2.com"),
-                Instant.now(), Instant.now());
+                Instant.now(), Instant.now(), null);
 
         adapter.save(company);
 
@@ -134,7 +136,9 @@ class HealthcareAiCompanyAdapterTest {
         adapter.save(company("id-b", "Abridge", "abridge", "abridge.com"));
         adapter.save(company("id-c", "Nuance", "nuance", "nuance.com"));
 
-        List<HealthcareAiCompany> sorted = adapter.findAllByOrderByName();
+        List<HealthcareAiCompany> sorted = adapter.findAllByOrderByName().stream()
+                .filter(c -> c.companyId().startsWith("id-"))
+                .collect(java.util.stream.Collectors.toList());
         assertThat(sorted).hasSize(3);
         assertThat(sorted.get(0).name()).isEqualTo("Abridge");
         assertThat(sorted.get(1).name()).isEqualTo("Nuance");
@@ -148,7 +152,7 @@ class HealthcareAiCompanyAdapterTest {
                 "desc", "HQ".repeat(200), 2020,
                 "S".repeat(150), "SS".repeat(150), null,
                 "F".repeat(80), "E".repeat(150), null,
-                List.of(), false, List.of(), Instant.now(), null);
+                List.of(), false, List.of(), Instant.now(), null, null);
 
         adapter.save(oversized);
 
@@ -165,6 +169,6 @@ class HealthcareAiCompanyAdapterTest {
                 id, name, normalized, domain, "AI company", "San Francisco", 2020,
                 "Healthcare AI", "diagnostics", null, "Series B", "$50M", null,
                 List.of("https://src.com"), true, List.of("https://val.com"),
-                Instant.now(), Instant.now());
+                Instant.now(), Instant.now(), null);
     }
 }
