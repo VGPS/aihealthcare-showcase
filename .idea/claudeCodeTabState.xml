@@ -8,7 +8,7 @@
             <TabSessionState>
               <option name="projectPath" value="C:\workspaces\SpringAIClaude\AIHealthcare" />
               <option name="provider" value="claude" />
-              <option name="sessionId" value="5c4cc6e1-169b-4df7-977b-68638612c315" />
+              <option name="sessionId" value="58149ef3-33f2-43ad-8992-ac510127e67b" />
               <option name="cwd" value="C:\workspaces\SpringAIClaude\AIHealthcare" />
               <option name="model" value="claude-sonnet-5[1m]" />
               <option name="permissionMode" value="acceptEdits" />
@@ -16,7 +16,7 @@
               <option name="claudeSupplierId" value="__cli_login__" />
               <option name="codexSupplierId" value="__session_supplier_unavailable__" />
               <option name="ompApprovalMode" value="" />
-              <option name="reviewTargetId" value="c5045d73-d743-4503-9607-9f10753806fa" />
+              <option name="reviewTargetId" value="02d8bf94-be50-434d-a61a-2daefd741915" />
             </TabSessionState>
           </value>
         </entry>
