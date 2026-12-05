@@ -304,7 +304,7 @@ class PublicCompanyControllerTest {
                 "Healthcare AI", "clinical analytics", null, "Seed", "$5M", null,
                 List.of("https://perplexity.ai/sources/grelin"),
                 false, List.of(),
-                Instant.parse("2026-08-01T00:00:00Z"), null);
+                Instant.parse("2026-08-01T00:00:00Z"), null, null);
     }
 
     private Subscriber sampleSubscriber(SubscriptionTier tier) {

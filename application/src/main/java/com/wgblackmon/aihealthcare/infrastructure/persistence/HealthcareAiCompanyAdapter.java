@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.infrastructure.persistence;
 
+import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
 import com.wgblackmon.aihealthcare.domain.port.outbound.HealthcareAiCompanyPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SearchEngineNotificationPort;
@@ -157,10 +158,21 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
         List<HealthcareAiCompanyEntity> all = repository.findAll();
         List<HealthcareAiCompanyEntity> toSave = new ArrayList<>();
         for (HealthcareAiCompanyEntity entity : all) {
+            boolean changed = false;
             if (entity.getCategory() == null || entity.getCategory().isBlank()) {
                 String category = classifier.classify(entity.getName(),
                         entity.getDescription(), entity.getSubSector());
                 entity.setCategory(category);
+                changed = true;
+            }
+            if (entity.getDefendantType() == null || entity.getDefendantType().isBlank()) {
+                DefendantType defendantType = classifier.classifyDefendantType(entity.getName());
+                if (defendantType != null) {
+                    entity.setDefendantType(defendantType.name());
+                    changed = true;
+                }
+            }
+            if (changed) {
                 toSave.add(entity);
             }
         }
@@ -184,6 +196,8 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
         HealthcareAiCompanyEntity entity = new HealthcareAiCompanyEntity();
         String category = company.category() != null ? company.category()
                 : classifier.classify(company.name(), company.description(), company.subSector());
+        DefendantType defendantType = company.defendantType() != null ? company.defendantType()
+                : classifier.classifyDefendantType(company.name());
 
         entity.setCompanyId(company.companyId());
         entity.setSlug(truncate(company.companyId(), computeSlug(company.name()), "slug", SLUG_MAX_LENGTH));
@@ -196,6 +210,7 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
         entity.setSector(truncate(company.companyId(), company.sector(), "sector", SECTOR_MAX_LENGTH));
         entity.setSubSector(truncate(company.companyId(), company.subSector(), "subSector", SUB_SECTOR_MAX_LENGTH));
         entity.setCategory(truncate(company.companyId(), category, "category", CATEGORY_MAX_LENGTH));
+        entity.setDefendantType(defendantType != null ? defendantType.name() : null);
         entity.setFundingStage(truncate(company.companyId(), company.fundingStage(), "fundingStage", FUNDING_STAGE_MAX_LENGTH));
         entity.setEstimatedFunding(truncate(company.companyId(), company.estimatedFunding(), "estimatedFunding", ESTIMATED_FUNDING_MAX_LENGTH));
         entity.setFoundersJson(company.foundersJson());
@@ -251,7 +266,8 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
                 entity.isValidated(),
                 PipeDelimitedUtils.split(entity.getValidationSourcesPipe()),
                 entity.getDiscoveredAt(),
-                entity.getLastValidatedAt()
+                entity.getLastValidatedAt(),
+                entity.getDefendantType() != null ? DefendantType.valueOf(entity.getDefendantType()) : null
         );
     }
 

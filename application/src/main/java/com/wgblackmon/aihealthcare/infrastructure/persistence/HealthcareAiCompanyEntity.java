@@ -53,6 +53,10 @@ public class HealthcareAiCompanyEntity {
     @Column(length = 100)
     private String category;
 
+    /** PAYER/PAYER_SUBSIDIARY/VENDOR/etc. attribution, nullable — see {@code DefendantType}. */
+    @Column(name = "defendant_type", length = 30)
+    private String defendantType;
+
     @Column(length = 50)
     private String fundingStage;
 
@@ -109,6 +113,9 @@ public class HealthcareAiCompanyEntity {
 
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
+
+    public String getDefendantType() { return defendantType; }
+    public void setDefendantType(String defendantType) { this.defendantType = defendantType; }
 
     public String getFundingStage() { return fundingStage; }
     public void setFundingStage(String fundingStage) { this.fundingStage = fundingStage; }

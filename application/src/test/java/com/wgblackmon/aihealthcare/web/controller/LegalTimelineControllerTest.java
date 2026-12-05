@@ -6,6 +6,7 @@ import com.wgblackmon.aihealthcare.domain.port.inbound.MonitorRegulatoryEventsUs
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.web.MetaDescriptionFetcher;
+import com.wgblackmon.aihealthcare.infrastructure.persistence.PayerLitigationEventRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.RegulatoryEventEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.RegulatoryEventRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,6 +60,9 @@ class LegalTimelineControllerTest {
 
     @MockitoBean
     private RegulatoryEventRepository regulatoryEventRepository;
+
+    @MockitoBean
+    private PayerLitigationEventRepository payerLitigationEventRepository;
 
     @MockitoBean
     private SubscriberPort subscriberPort;
