@@ -553,11 +553,15 @@ public class AppConfig {
      * @param parsers             All registered file-parser adapters (PDF, DOCX, plain-text).
      * @param vectorStoreProvider Lazily-resolved {@link VectorStore}; absent when pgvector
      *                            is not configured (e.g. the {@code h2} profile).
+     * @param uploadDir           Allowed root for {@code ingest(directory, ...)} — any directory
+     *                            path outside this root is rejected (P0-2 hardening).
      * @return The wired {@link IngestDocumentsUseCase} — real or no-op.
      */
     @Bean
-    public IngestDocumentsUseCase ingestDocumentsUseCase(List<FileParserPort> parsers,
-                                                          ObjectProvider<VectorStore> vectorStoreProvider) {
+    public IngestDocumentsUseCase ingestDocumentsUseCase(
+            List<FileParserPort> parsers,
+            ObjectProvider<VectorStore> vectorStoreProvider,
+            @Value("${aihealthcare.documents.upload-dir:/tmp/aihealthcare-documents}") String uploadDir) {
         VectorStore vectorStore = vectorStoreProvider.getIfAvailable();
         log.debug("ingestDocumentsUseCase() | parserCount={}, vectorStoreAvailable={}",
                   parsers.size(), vectorStore != null);
@@ -581,7 +585,7 @@ public class AppConfig {
         }
 
         DocumentVectorPort vectorPort = new DocumentIngestionAdapter(vectorStore);
-        DocumentIngestionService result = new DocumentIngestionService(parsers, vectorPort);
+        DocumentIngestionService result = new DocumentIngestionService(parsers, vectorPort, uploadDir);
         log.debug("ingestDocumentsUseCase() | return={}", result.getClass().getSimpleName());
         return result;
     }
