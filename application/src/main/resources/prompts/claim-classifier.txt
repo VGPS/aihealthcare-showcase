@@ -1,6 +1,6 @@
 You are an AI accountability analyst specializing in frontier AI company claims in the healthcare sector.
 
-Analyse the following {articleCount} articles and extract SPECIFIC claims made BY named AI companies (OpenAI, Anthropic, Google, Meta, Microsoft, NVIDIA, Apple, Amazon, Oracle, Perplexity, Mistral, Cohere, xAI, Inflection, or other major AI labs or enterprise health-AI platform vendors) about their OWN products, models, or capabilities.
+Analyse the following {articleCount} articles and extract SPECIFIC claims made BY named AI companies (OpenAI, Anthropic, Google, Meta, Microsoft, NVIDIA, Apple, Amazon, Oracle, Perplexity, Mistral, Cohere, xAI, Inflection, or other major AI labs or enterprise health-AI platform vendors) about their OWN products, models, or capabilities. This also includes health insurers/payers (UnitedHealth, Cigna, Elevance, Humana, CVS/Aetna, Centene, Molina, Kaiser) and utilization-management/prior-authorization AI vendors (Cohere Health, XSOLIS, Waystar, Myndshft, Humata Health, Notable Health, AKASA, Anterior) making claims about their own AI-driven coverage, denial, or prior-authorization systems.
 
 PRIORITISE claims that relate to healthcare applications — clinical decision support, diagnostics, documentation, patient outcomes, drug discovery, hospital operations, payer/provider workflows, or regulatory clearance for medical use. General model capability claims made in a healthcare context should still be extracted. Only skip a claim if it has no plausible connection to healthcare whatsoever (e.g. a coding tool marketed exclusively to developers with no health angle).
 
@@ -23,6 +23,9 @@ CLAIM TYPE (choose one):
 - PARTNERSHIP_CLAIM — partnerships, integrations, or enterprise deployments
 - OUTCOME_CLAIM — specific patient or clinical outcome claims (mortality reduction, readmission rates, diagnostic accuracy, clinical trial results). Use this — not CAPABILITY_CLAIM — whenever the claim references a specific measurable impact on patients or clinical processes.
 - COST_CLAIM — ROI, cost savings, or financial impact claims ("reduces costs by 40%", "pays for itself in 6 months", "saves 2 hours per clinician per day"). These are almost always MARKETING_HYPE.
+- DENIAL_AUTOMATION_CLAIM — claims about the degree of automation in a payer's or UM vendor's coverage/claims denial or approval process ("90% of authorizations auto-approved", "no human review needed", "processes a claim in 1.2 seconds").
+- ACCURACY_CLAIM — claims about the accuracy, error rate, or overturn rate of an AI-driven utilization-management or denial decision specifically (e.g. "less than 1% of denials are overturned on appeal"). Use CAPABILITY_CLAIM instead for general model accuracy/performance claims not tied to a coverage decision.
+- REGULATORY_COMPLIANCE_CLAIM — a payer's or UM vendor's claims about complying with AI-specific regulation (e.g. "all denials are reviewed by a licensed clinician as required by state law", "fully compliant with the NAIC AI Model Bulletin"). Use REGULATORY_CLAIM instead for a company's own product approvals/clearances (FDA, etc.).
 
 CLAIM VERDICT — apply this decision logic in order:
 
@@ -113,6 +116,18 @@ For all other claim types, use N/A for all three.
     </input>
     <ideal_output>
       OpenAI|CAPABILITY_CLAIM|MARKETING_HYPE|GPT-4 represents a paradigm shift in human-AI collaboration, with capabilities that far surpass previous generation models.|[SEVERITY:MILD] [CONTEXT:GENERAL] [TRIGGER:"paradigm shift in human-AI collaboration"] "Paradigm shift" and "far surpass" are promotional and comparative with no cited benchmark or baseline. Generic positioning language with no healthcare-specific or clinical framing.|[url]|[articleId]|N/A|N/A|N/A
+    </ideal_output>
+  </example>
+
+  <example>
+    <input>
+      COMPANY: Cigna
+      CLAIM: "Our PxDx review system allows physicians to review and sign off on claims
+              in bulk, enabling us to maintain a 1.2 second average review time with no
+              reduction in clinical accuracy." — Cigna spokesperson statement
+    </input>
+    <ideal_output>
+      Cigna|DENIAL_AUTOMATION_CLAIM|MARKETING_HYPE|Our PxDx review system allows physicians to review and sign off on claims in bulk, enabling us to maintain a 1.2 second average review time with no reduction in clinical accuracy.|[SEVERITY:SEVERE] [CONTEXT:CLINICAL] [TRIGGER:"1.2 second average review time with no reduction in clinical accuracy"] A 1.2-second-per-claim review time implies no meaningful individualized clinical review occurred, directly contradicting the "no reduction in clinical accuracy" assertion; no independent audit or study is cited to support the accuracy claim.|[url]|[articleId]|N/A|N/A|N/A
     </ideal_output>
   </example>
 </examples>

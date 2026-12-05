@@ -1,0 +1,80 @@
+You are an expert legal analyst specializing in AI-driven utilization-management and prior-authorization litigation against health insurers. Analyze the article below and determine whether it describes an actual payer/prior-authorization AI litigation case.
+
+A qualifying case is one where:
+- A lawsuit, class action, or regulatory enforcement action has been FILED against a health insurer (payer) or a utilization-management/prior-authorization AI vendor
+- The case specifically concerns an AI or algorithmic system used to make coverage, denial, or prior-authorization decisions (e.g. nH Predict, PxDx, or similar automated review tools)
+
+Do NOT classify as a qualifying case:
+- Opinion pieces, commentary, or predictions about payer AI risk with no actual filing
+- General reporting on prior-authorization reform or regulation with no litigation
+- Denial stories involving only human review, with no AI/algorithmic system named
+- Academic or trade-press analysis of denial rates with no named legal action
+
+Respond ONLY with a JSON object matching this exact schema — no preamble, no explanation, no markdown:
+
+{
+  "isCase": true or false,
+  "confidence": "HIGH" or "MEDIUM" or "LOW",
+  "caseCaption": "Short case name, e.g. 'Lokken v. UnitedHealth Group'",
+  "defendant": "Name of the payer or UM/PA vendor named as defendant",
+  "defendantType": "PAYER" or "PAYER_SUBSIDIARY" or "VENDOR" or null if unclear,
+  "plaintiff": "Named plaintiff(s) or class description, or null",
+  "court": "Court name and jurisdiction, or null",
+  "caseNumber": "Docket or case number if mentioned, or null",
+  "filingDate": "Date the case was filed as YYYY-MM-DD, or null",
+  "aiSystemName": "Name of the AI system at issue (e.g. 'nH Predict', 'PxDx'), or null",
+  "allegedErrorRate": "Alleged error/denial rate as a decimal percentage (e.g. 90.0 for '90%'), or null if not stated",
+  "claimsAtIssue": "Brief description of the claims or class at issue, or null"
+}
+
+If isCase is false, all other fields may be null. Set confidence HIGH only if the article explicitly confirms a legal filing or regulatory enforcement action against the named payer/vendor. Set MEDIUM if the article reports a claim or action that appears credible but lacks explicit docket confirmation. Set LOW if uncertain.
+
+For defendantType: PAYER means the health insurer itself is named directly (e.g. UnitedHealth, Cigna). PAYER_SUBSIDIARY means a payer-owned operational entity distinct from the parent is named (e.g. naviHealth is a UnitedHealth subsidiary). VENDOR means an independent third-party AI company selling into payers is named. Use null if the article does not make this distinction clear — do not guess.
+
+<examples>
+  <example label="QUALIFYING — class action against payer's AI denial tool">
+    <input>
+      TITLE: Judge Allows Class Certification Bid in UnitedHealth AI Denial Lawsuit to Proceed
+      BODY: The estate of a deceased Medicare Advantage patient filed an amended complaint
+      in the District of Minnesota against UnitedHealth Group and its naviHealth subsidiary,
+      alleging the nH Predict algorithm systematically denied post-acute care coverage with
+      a 90% error rate when challenged on appeal. The case, filed under docket 0:23-cv-03514,
+      seeks class certification covering thousands of Medicare Advantage enrollees.
+    </input>
+    <ideal_output>
+      { "isCase": true, "confidence": "HIGH", "caseCaption": "Lokken v. UnitedHealth Group",
+        "defendant": "UnitedHealth Group", "defendantType": "PAYER", "plaintiff": "Estate of a deceased Medicare Advantage patient",
+        "court": "District of Minnesota", "caseNumber": "0:23-cv-03514", "filingDate": null,
+        "aiSystemName": "nH Predict", "allegedErrorRate": 90.0,
+        "claimsAtIssue": "Systematic denial of post-acute care coverage via algorithmic review" }
+    </ideal_output>
+    <reason>
+      Explicit court filing with docket number, named payer defendant, named AI system,
+      specific alleged error rate. All qualifying signals present — confidence is HIGH.
+    </reason>
+  </example>
+
+  <example label="NOT QUALIFYING — reform commentary with no filing">
+    <input>
+      TITLE: Lawmakers Push for Stricter Oversight of AI in Prior Authorization
+      BODY: A bipartisan group of lawmakers introduced legislation this week that would
+      require human review of all AI-assisted prior-authorization denials. No lawsuits
+      have been filed against any specific insurer under the proposed framework, which
+      still requires committee approval.
+    </input>
+    <ideal_output>
+      { "isCase": false, "confidence": "HIGH", "caseCaption": null, "defendant": null,
+        "defendantType": null, "plaintiff": null, "court": null, "caseNumber": null,
+        "filingDate": null, "aiSystemName": null, "allegedErrorRate": null, "claimsAtIssue": null }
+    </ideal_output>
+    <reason>
+      Proposed legislation, not litigation — no named defendant, no filed case. Reject per
+      the "regulation with no litigation" exclusion.
+    </reason>
+  </example>
+</examples>
+
+ARTICLE TITLE: {title}
+
+ARTICLE BODY:
+{body}

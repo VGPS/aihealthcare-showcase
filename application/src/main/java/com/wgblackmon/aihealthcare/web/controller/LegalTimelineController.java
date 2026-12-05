@@ -1,10 +1,13 @@
 package com.wgblackmon.aihealthcare.web.controller;
 
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import com.wgblackmon.aihealthcare.domain.model.PayerCaseStatus;
 import com.wgblackmon.aihealthcare.domain.model.RegulatoryEvent;
 import com.wgblackmon.aihealthcare.domain.port.inbound.MonitorRegulatoryEventsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.web.MetaDescriptionFetcher;
+import com.wgblackmon.aihealthcare.infrastructure.persistence.PayerLitigationEventEntity;
+import com.wgblackmon.aihealthcare.infrastructure.persistence.PayerLitigationEventRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.RegulatoryEventEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.RegulatoryEventRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -63,21 +66,24 @@ public class LegalTimelineController {
     private final ArticleIngestionPort articleIngestionPort;
     private final MonitorRegulatoryEventsUseCase regulatoryUseCase;
     private final RegulatoryEventRepository regulatoryEventRepository;
+    private final PayerLitigationEventRepository payerLitigationEventRepository;
     private final TierResolver tierResolver;
     private final MetaDescriptionFetcher metaDescriptionFetcher;
 
     public LegalTimelineController(ArticleIngestionPort articleIngestionPort,
                                     MonitorRegulatoryEventsUseCase regulatoryUseCase,
                                     RegulatoryEventRepository regulatoryEventRepository,
+                                    PayerLitigationEventRepository payerLitigationEventRepository,
                                     TierResolver tierResolver,
                                     MetaDescriptionFetcher metaDescriptionFetcher) {
         log.debug("LegalTimelineController() | articleIngestionPort={}, regulatoryUseCase={}, " +
-                  "regulatoryEventRepository={}, tierResolver={}, metaDescriptionFetcher={}",
+                  "regulatoryEventRepository={}, payerLitigationEventRepository={}, tierResolver={}, metaDescriptionFetcher={}",
                   articleIngestionPort, regulatoryUseCase, regulatoryEventRepository,
-                  tierResolver, metaDescriptionFetcher);
+                  payerLitigationEventRepository, tierResolver, metaDescriptionFetcher);
         this.articleIngestionPort = articleIngestionPort;
         this.regulatoryUseCase = regulatoryUseCase;
         this.regulatoryEventRepository = regulatoryEventRepository;
+        this.payerLitigationEventRepository = payerLitigationEventRepository;
         this.tierResolver = tierResolver;
         this.metaDescriptionFetcher = metaDescriptionFetcher;
     }
@@ -157,6 +163,23 @@ public class LegalTimelineController {
             }
         }
 
+        // Load payer/prior-authorization AI litigation cases (published, not PENDING_REVIEW)
+        if (filter == null || "payer-litigation".equalsIgnoreCase(filter)) {
+            List<PayerLitigationEventEntity> payerCases;
+            if (days > 0) {
+                Instant cutoff = Instant.now().minus(days, ChronoUnit.DAYS);
+                payerCases = payerLitigationEventRepository.findAllByCreatedAtAfterOrderByCreatedAtDesc(cutoff);
+            } else {
+                payerCases = payerLitigationEventRepository.findAllByOrderByFilingDateDescCreatedAtDesc();
+            }
+            for (PayerLitigationEventEntity entity : payerCases) {
+                if (PayerCaseStatus.PENDING_REVIEW.name().equals(entity.getCaseStatus())) {
+                    continue;
+                }
+                combined.add(toEntry(entity));
+            }
+        }
+
         // Deduplicate: same title on same day keeps only the latest timestamp
         combined = deduplicateTimelineByTitleAndDay(combined);
 
@@ -167,6 +190,7 @@ public class LegalTimelineController {
         int litigationCount = 0;
         int regulationCount = 0;
         int policyCount = 0;
+        int payerLitigationCount = 0;
         for (TimelineEntry entry : combined) {
             if ("Litigation".equals(entry.category())) {
                 litigationCount++;
@@ -174,6 +198,8 @@ public class LegalTimelineController {
                 regulationCount++;
             } else if ("Policy".equals(entry.category())) {
                 policyCount++;
+            } else if ("Payer Litigation".equals(entry.category())) {
+                payerLitigationCount++;
             }
         }
 
@@ -182,6 +208,7 @@ public class LegalTimelineController {
         model.addAttribute("litigationCount", litigationCount);
         model.addAttribute("regulationCount", regulationCount);
         model.addAttribute("policyCount", policyCount);
+        model.addAttribute("payerLitigationCount", payerLitigationCount);
         model.addAttribute("filter", filter);
         model.addAttribute("days", days);
         model.addAttribute("fullAccess", fullAccess);
@@ -232,6 +259,20 @@ public class LegalTimelineController {
         return new TimelineEntry(
                 entity.getEventId(), sortInstant, formattedDate, entity.getTitle(),
                 entity.getSourceUrl(), "Regulation", "bg-blue-100 text-blue-800",
+                sourceLabel, snippet);
+    }
+
+    private TimelineEntry toEntry(PayerLitigationEventEntity entity) {
+        Instant sortInstant = entity.getFilingDate() != null
+                ? entity.getFilingDate().atStartOfDay(ZoneId.of("UTC")).toInstant()
+                : entity.getCreatedAt();
+        String formattedDate = DISPLAY_FMT.format(sortInstant);
+        String sourceLabel = entity.getDefendant() != null ? entity.getDefendant() : "Payer Litigation";
+        String snippet = buildSnippet(entity.getClaimsAtIssue(), 200);
+
+        return new TimelineEntry(
+                entity.getCaseId(), sortInstant, formattedDate, entity.getCaseCaption(),
+                entity.getSourceUrl(), "Payer Litigation", "bg-purple-100 text-purple-800",
                 sourceLabel, snippet);
     }
 

@@ -327,6 +327,17 @@ aihealthcare:
     max-articles-per-run: 20
 
   # ---------------------------------------------------------------------------
+  # Payer/Prior-Authorization AI Litigation Classification — daily LLM scan of
+  # LEGAL + INDUSTRY tier articles (trade-press payer feeds land as INDUSTRY).
+  # Runs at 06:50 UTC, right after the liability scan.
+  # ---------------------------------------------------------------------------
+  payer-litigation:
+    classification-cron: "0 50 6 * * *"
+    classification-model: "claude-haiku-4-5-20251001"
+    lookback-days: 7
+    max-articles-per-run: 20
+
+  # ---------------------------------------------------------------------------
   # Market Analysis — weekly AI-healthcare market digest pipeline.
   # Changed from daily to weekly (Saturday 07:00 America/Chicago) to reduce
   # Perplexity + Claude API spend while no paying subscribers are active.
@@ -412,6 +423,15 @@ aihealthcare:
       - "automated detection"
       - "predictive"
       - "diagnostic software"
+      # Payer/prior-authorization AI terms (added 2026-12-05) — lets the
+      # existing CmsRuleHarvester (Federal Register API, scoped to CMS)
+      # pick up Medicare Advantage AI/utilization-management rules with
+      # zero new harvester code.
+      - "prior authorization"
+      - "utilization management"
+      - "coverage determination"
+      - "Medicare Advantage"
+      - "algorithm-based denial"
 
   # ---------------------------------------------------------------------------
   # Clinical Trial Integration — ClinicalTrials.gov v2 API harvesting.
@@ -1613,6 +1633,54 @@ aihealthcare:
           - FDA
           - FTC
           - AI
+      # -----------------------------------------------------------------
+      # Payer/Prior-Authorization AI trade press (added 2026-12-05)
+      # tier: INDUSTRY — scanned by PayerLitigationClassificationScheduler
+      # alongside LEGAL-tier feeds.
+      # -----------------------------------------------------------------
+      - topic-id: 1
+        name: Fierce Healthcare Payers
+        topic: AI Healthcare Legal
+        url: https://www.fiercehealthcare.com/rss/payers/xml
+        tier: INDUSTRY
+        base-weight: 0.85
+        max-items: 20
+        keywords:
+          - prior authorization
+          - utilization management
+          - denial
+          - AI
+          - algorithm
+      - topic-id: 1
+        name: Becker's Payer Issues
+        topic: AI Healthcare Legal
+        url: https://www.beckerspayer.com/feed/
+        tier: INDUSTRY
+        base-weight: 0.85
+        max-items: 20
+        keywords:
+          - prior authorization
+          - utilization management
+          - denial
+          - AI
+          - algorithm
+      # Health Payer Intelligence returns a Cloudflare bot challenge to
+      # plain HTTP clients as of 2026-12-05 — kept here for when/if that's
+      # resolved; RomeFeedHarvester logs and skips failures, same as the
+      # existing FierceHealthcare-sitewide 403-on-EC2 issue.
+      - topic-id: 1
+        name: Health Payer Intelligence
+        topic: AI Healthcare Legal
+        url: https://healthpayerintelligence.com/feed
+        tier: INDUSTRY
+        base-weight: 0.8
+        max-items: 20
+        keywords:
+          - prior authorization
+          - utilization management
+          - denial
+          - AI
+          - algorithm
       # REMOVED Sep 2026: 14 COMPETITOR-tier static policy pages
       # (AMA, KFF, NCSL, EFF, etc.) — these are reference pages, not news
       # feeds. They produced garbage articles (e.g. single-word titles like

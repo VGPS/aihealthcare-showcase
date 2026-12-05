@@ -34,7 +34,7 @@
     </div>
 
     <!-- Summary badges -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
         <div class="bg-gray-50 rounded-lg px-5 py-3 text-center">
             <div class="text-2xl font-bold text-gray-700" th:text="${entryCount}">0</div>
             <div class="text-xs text-gray-500">Total</div>
@@ -50,6 +50,10 @@
         <div class="bg-amber-50 rounded-lg px-5 py-3 text-center">
             <div class="text-2xl font-bold text-amber-800" th:text="${policyCount}">0</div>
             <div class="text-xs text-amber-800">Policy</div>
+        </div>
+        <div class="bg-purple-50 rounded-lg px-5 py-3 text-center">
+            <div class="text-2xl font-bold text-purple-800" th:text="${payerLitigationCount}">0</div>
+            <div class="text-xs text-purple-800">Payer Litigation</div>
         </div>
     </div>
 
@@ -69,8 +73,12 @@
             <a th:href="@{/dashboard/legal(filter='policy', days=${days})}"
                th:classappend="${filter == 'policy'} ? ' font-bold underline' : ''"
                class="text-amber-700 hover:text-amber-900">Policy</a>
+            <a th:href="@{/dashboard/legal(filter='payer-litigation', days=${days})}"
+               th:classappend="${filter == 'payer-litigation'} ? ' font-bold underline' : ''"
+               class="text-purple-700 hover:text-purple-900">Payer Litigation</a>
             <span class="text-gray-300">|</span>
             <a th:href="@{/liability}" class="text-red-700 hover:text-red-900 font-medium">Liability Registry &#8594;</a>
+            <a th:href="@{/payer-litigation}" class="text-purple-700 hover:text-purple-900 font-medium">Payer Litigation Registry &#8594;</a>
         </div>
 
         <!-- Days dropdown -->

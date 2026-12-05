@@ -32,11 +32,12 @@ import java.util.List;
  * @param validationSources  URLs from validation calls (CB Insights, Rock Health)
  * @param discoveredAt       when first discovered by the pipeline
  * @param lastValidatedAt    most recent validation timestamp
+ * @param defendantType      nullable attribution — PAYER/PAYER_SUBSIDIARY/VENDOR/etc. (see {@link DefendantType}), set by {@link com.wgblackmon.aihealthcare.domain.service.HealthcareAiCompanyClassifier}; null until classified
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-02
- * @updated 2026-08-27
+ * @updated 2026-12-05
  */
 public record HealthcareAiCompany(
         String companyId,
@@ -56,7 +57,8 @@ public record HealthcareAiCompany(
         boolean validated,
         List<String> validationSources,
         Instant discoveredAt,
-        Instant lastValidatedAt
+        Instant lastValidatedAt,
+        DefendantType defendantType
 ) {
 
     /**

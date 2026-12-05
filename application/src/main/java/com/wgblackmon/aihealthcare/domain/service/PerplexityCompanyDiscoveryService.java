@@ -184,7 +184,8 @@ public class PerplexityCompanyDiscoveryService {
                 validation.validated(),
                 validation.validationSources(),
                 now,
-                now
+                now,
+                classifier.classifyDefendantType(name)
         );
     }
 

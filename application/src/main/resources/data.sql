@@ -1033,3 +1033,83 @@ SELECT 'C62', 'N02',
        'NEJM AI editorial: AI scribes are not productivity tools yet; implementing them is a large investment raising ROI questions',
        'editorial_assessment_note', NULL, NULL, 'REALIZED', 'provider', 'clinical_documentation', NULL, NULL, false, 'MED', 'EDITORIAL', NULL, NULL, NULL, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 WHERE NOT EXISTS (SELECT 1 FROM roi_claim WHERE claim_id = 'C62');
+
+-- Payer/prior-authorization AI vertical: seed known payers (deploy their own
+-- AI-driven utilization-management systems) and the UM/PA vendors that sell
+-- into them, so /directory has real content immediately rather than waiting
+-- on the next Perplexity discovery pipeline run.
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-unitedhealth', 'unitedhealth-group', 'UnitedHealth Group', 'unitedhealth group', 'unitedhealthgroup.com', 'Largest US health insurer; deploys the nH Predict AI system (via subsidiary naviHealth) for post-acute care coverage determinations, the subject of active litigation over alleged high denial error rates.', 'Minnetonka, MN', 1977, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Public', NULL, NULL, 'https://www.classaction.org/news/lawsuit-unitedhealth-ai-algorithm-nh-predict', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-unitedhealth');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-optum', 'optum', 'Optum', 'optum', 'optum.com', 'UnitedHealth Group''s health services arm; builds and operates AI-driven utilization-management and claims tooling used across UnitedHealth''s insurance business.', 'Eden Prairie, MN', 2011, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Subsidiary', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER_SUBSIDIARY'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-optum');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-navihealth', 'navihealth', 'naviHealth', 'navihealth', 'navihealth.com', 'UnitedHealth/Optum-owned post-acute care management subsidiary; operator of the nH Predict AI tool named in the Lokken v. UnitedHealth litigation over alleged ~90% error rates in coverage denials.', 'Brentwood, TN', 2012, 'Health Insurance', 'post-acute care AI', 'Revenue Cycle Management', 'Subsidiary', NULL, NULL, 'https://www.classaction.org/news/lawsuit-unitedhealth-ai-algorithm-nh-predict', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER_SUBSIDIARY'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-navihealth');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-cigna', 'cigna', 'Cigna', 'cigna', 'cigna.com', 'National health insurer; its PxDx claims-review system is the subject of active litigation (Kisting-Leung v. Cigna, Snyder v. Cigna) alleging bulk algorithmic denial of claims at an average 1.2-second review time.', 'Bloomfield, CT', 1982, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Public', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-cigna');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-evernorth', 'evernorth', 'Evernorth', 'evernorth', 'evernorth.com', 'Cigna''s health services division, encompassing pharmacy benefit management and claims operations tooling.', 'Bloomfield, CT', 2020, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Subsidiary', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER_SUBSIDIARY'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-evernorth');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-elevance', 'elevance-health', 'Elevance Health', 'elevance health', 'elevancehealth.com', 'National health insurer (formerly Anthem); deploys AI-assisted claims and prior-authorization review across its Blue Cross Blue Shield affiliate plans.', 'Indianapolis, IN', 1944, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Public', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-elevance');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-humana', 'humana', 'Humana', 'humana', 'humana.com', 'Medicare Advantage-focused health insurer; subject of Senate subcommittee scrutiny alongside UnitedHealth and CVS/Aetna over AI-driven post-acute care denial rates.', 'Louisville, KY', 1961, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Public', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-humana');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-cvs-aetna', 'cvs-health-aetna', 'CVS Health / Aetna', 'cvs health aetna', 'cvshealth.com', 'CVS Health''s health insurance arm (Aetna); deploys algorithmic prior-authorization and claims review across its Medicare Advantage and commercial plans.', 'Woonsocket, RI', 1853, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Public', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-cvs-aetna');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-centene', 'centene', 'Centene', 'centene', 'centene.com', 'Medicaid-managed-care-focused health insurer deploying AI-assisted utilization management across its state plans.', 'St. Louis, MO', 1984, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Public', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-centene');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-molina', 'molina-healthcare', 'Molina Healthcare', 'molina healthcare', 'molinahealthcare.com', 'Medicaid/Medicare-managed-care insurer using algorithmic review tools in its utilization-management workflow.', 'Long Beach, CA', 1980, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Public', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-molina');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'payer-kaiser', 'kaiser-permanente', 'Kaiser Permanente', 'kaiser permanente', 'kaiserpermanente.org', 'Integrated managed-care insurer and provider; evaluating AI-assisted utilization-management tooling within its combined payer-provider model.', 'Oakland, CA', 1945, 'Health Insurance', 'utilization management', 'Revenue Cycle Management', 'Nonprofit', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'PAYER'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'payer-kaiser');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'vendor-cohere-health', 'cohere-health', 'Cohere Health', 'cohere health', 'coherehealth.com', 'Prior-authorization AI vendor selling "Cohere Unify" utilization-management automation into health plans; markets high auto-approval-rate claims for its denial/approval decisioning.', 'Boston, MA', 2019, 'Health Insurance', 'prior authorization AI', 'Revenue Cycle Management', 'Series C', '$106M', NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'VENDOR'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'vendor-cohere-health');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'vendor-xsolis', 'xsolis', 'XSOLIS', 'xsolis', 'xsolis.com', 'Utilization-review AI vendor (Dragonfly platform) selling predictive medical-necessity and care-level determination tooling to payers and health systems.', 'Franklin, TN', 2008, 'Health Insurance', 'prior authorization AI', 'Revenue Cycle Management', 'Private', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'VENDOR'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'vendor-xsolis');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'vendor-waystar', 'waystar', 'Waystar', 'waystar', 'waystar.com', 'Revenue-cycle-management software vendor with AI-assisted claims, denial-management, and prior-authorization automation sold to health systems and payers.', 'Louisville, KY', 2017, 'Health Insurance', 'claims automation AI', 'Revenue Cycle Management', 'Public', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'VENDOR'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'vendor-waystar');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'vendor-myndshft', 'myndshft', 'Myndshft', 'myndshft', 'myndshft.com', 'Prior-authorization automation vendor selling real-time eligibility and PA-decisioning AI to providers and payers.', 'Scottsdale, AZ', 2016, 'Health Insurance', 'prior authorization AI', 'Revenue Cycle Management', 'Series B', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'VENDOR'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'vendor-myndshft');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'vendor-humata-health', 'humata-health', 'Humata Health', 'humata health', 'humatahealth.com', 'Prior-authorization automation vendor that grew out of Olive AI''s former PA business line, selling AI-driven PA submission and tracking to health systems.', 'Columbus, OH', 2023, 'Health Insurance', 'prior authorization AI', 'Revenue Cycle Management', 'Series A', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'VENDOR'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'vendor-humata-health');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'vendor-notable-health', 'notable-health', 'Notable Health', 'notable health', 'notablehealth.com', 'Healthcare AI agent platform automating prior-authorization, intake, and administrative workflows for health systems and payers.', 'San Mateo, CA', 2017, 'Health Insurance', 'prior authorization AI', 'Revenue Cycle Management', 'Series C', '$100M', NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'VENDOR'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'vendor-notable-health');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'vendor-akasa', 'akasa', 'AKASA', 'akasa', 'akasa.com', 'Revenue-cycle AI vendor selling automated coding, denial-management, and prior-authorization tooling to health systems.', 'South San Francisco, CA', 2018, 'Health Insurance', 'claims automation AI', 'Revenue Cycle Management', 'Series B', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'VENDOR'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'vendor-akasa');
+
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'vendor-anterior', 'anterior', 'Anterior', 'anterior', 'anterior.com', 'Clinical-AI vendor selling automated medical-necessity review and prior-authorization decisioning to payers.', 'New York, NY', 2023, 'Health Insurance', 'prior authorization AI', 'Revenue Cycle Management', 'Series A', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'VENDOR'
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'vendor-anterior');

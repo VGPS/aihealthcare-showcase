@@ -51,7 +51,7 @@ class OutreachSyncServiceTest {
 
     private static HealthcareAiCompany company(String id, String name) {
         return new HealthcareAiCompany(id, name, id, null, null, null, null,
-                null, null, null, null, null, null, List.of(), false, List.of(), NOW, NOW);
+                null, null, null, null, null, null, List.of(), false, List.of(), NOW, NOW, null);
     }
 
     private static CompanyOutreach row(String slug, OutreachPurpose purpose) {

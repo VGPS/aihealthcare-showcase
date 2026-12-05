@@ -1,6 +1,6 @@
 # AIHealthcare — Architecture Reference
 
-> Last updated: 2026-12-04 | Reflects CT-2, LT-1, LT-2, LT-3, SSO-1, Market Analysis, Enterprise Data, Social Posts
+> Last updated: 2026-12-05 | Reflects CT-2, LT-1, LT-2, LT-3, PAY-1, SSO-1, Market Analysis, Enterprise Data, Social Posts
 
 ## Design Philosophy
 Spec-Driven Development + Hexagonal Architecture. The OpenAPI spec is the single source of
@@ -126,6 +126,7 @@ api  ──▶  web   (generated DTOs imported here only)
 | ROI-2 | Curated ROI Evidence Store — separate `RoiSource` (9 fields) + `RoiClaim` (20 fields) domain records with `BigDecimal` precision, CI intervals, p-values, sample sizes; 6 domain enums (`RoiSourceType`/`ReliabilityTier`/`RoiMeasurementType`/`EvidenceType`/`ConfidenceLevel`/`ReviewStatus`); `RoiEvidenceService` with approve/reject workflow; `RoiSourcePort`/`RoiClaimPort` outbound ports (12+5 methods); JPA adapters + repositories; admin CRUD at `/admin/roi-evidence` with pending-review queue, filterable claims table, source registry; 44 sources + 41 claims seeded from primary research (NEJM, Bain, HFMA, SEC EDGAR); 57 selective tests | 3,553 |
 | LT-2 | Liability Registry hardening (from external AI-governance reviewer feedback) — `DefendantType` enum (VENDOR/HEALTH_SYSTEM/INDIVIDUAL_CLINICIAN/OTHER) as a new nullable, filterable field on `LiabilityIncident` surfacing clinician-level accountability distinct from vendor liability; `authorizedScope` nullable field capturing what the deploying org claimed the AI was authorized to do (LLM-extracted where the source article states it); public `/liability` disclaimer block — registry is a journalism/archive index of public filings, not a legal determination, and reflects a floor (not a ceiling) on actual incidents given confidential settlements; `LiabilityClassificationAdapter`/`liability-classify.txt` extended to extract both new fields; 8 new tests | 3,561 |
 | LT-3 | Liability Registry — `DATA_BREACH` added to `IncidentType` and `PRIVACY_BREACH` added to `HarmType`, covering a disclosed security incident at an AI healthcare vendor or AI-powered clinical tool that exposed patient health information (scoped to exclude generic non-AI organizational breaches); `liability-classify.txt` extended with the new qualifying category and a teaching example; 1 new test | 3,562 |
+| PAY-1 | Payer/Prior-Authorization AI vertical — `ClaimType` extended with `DENIAL_AUTOMATION_CLAIM`/`ACCURACY_CLAIM`/`REGULATORY_COMPLIANCE_CLAIM` (reuses existing `ClaimClassifierAdapter`); `DefendantType` extended with `PAYER`/`PAYER_SUBSIDIARY`, reused as a new nullable `defendantType` column on `HealthcareAiCompany` (classifier-driven, LT-2-safe nullable-column pattern) with a new filter pill on `/directory`; full `PayerLitigationEvent` vertical slice mirroring LT-1 1:1 — domain record, `PayerCaseStatus` enum, `PayerLitigationPort`, JPA adapter, `PayerLitigationClassificationAdapter` (LLM auto-propose from LEGAL+INDUSTRY tier articles) + `PayerLitigationClassificationScheduler`, admin CRUD at `/admin/payer-litigation`, public registry at `/payer-litigation`; cases also surface in the existing Legal Timeline (`/dashboard/legal`) as a new "Payer Litigation" category; 3 new `INDUSTRY`-tier trade-press RSS feeds (Fierce Healthcare Payers, Becker's Payer Issues, Health Payer Intelligence) + extended CMS regulatory `ai-keywords` (reuses existing `CmsRuleHarvester`/Federal Register API, zero new harvester code); seeded with 19 real payer/vendor companies and the 2 active litigation cases (Lokken v. UnitedHealth, Kisting-Leung/Snyder v. Cigna); 34 new tests | 3,596 |
 
 ---
 
@@ -172,6 +173,8 @@ Spring AI `ChatClient` is wrapped by AI adapters, all in `infrastructure.ai`:
 | `WikiCompilationAdapter` | `KnowledgeCompilationPort` | LLM wiki compilation — articles → pages/contradictions |
 | `DealClassificationAdapter` | `DealClassificationPort` | LLM deal classification — batch articles → confirmed DealSignals with extracted fields |
 | `ClaimClassifierAdapter` | `ClaimClassifierPort` | LLM claim extraction + contradiction detection — batch articles → `FrontierClaim` records with `ClaimType`/`ClaimVerdict`/`HypeSeverity`/`DeploymentContext`; `parseEvidenceNotes()` extracts structured prefix from LLM output |
+| `LiabilityClassificationAdapter` | `LiabilityClassificationPort` | LLM auto-propose `LiabilityIncident` records (PENDING_REVIEW) from harvested LEGAL-tier articles |
+| `PayerLitigationClassificationAdapter` | `PayerLitigationClassificationPort` | LLM auto-propose `PayerLitigationEvent` records (PENDING_REVIEW) from harvested LEGAL+INDUSTRY-tier articles — mirrors `LiabilityClassificationAdapter` |
 
 Unit tests inject mock ports — no real AI calls outside `@Profile("ai-integration")`.
 
@@ -189,6 +192,8 @@ Prompt templates (`application/src/main/resources/prompts/`):
 - `deal-classification.txt` — batch deal classification (TYPE/AMOUNT/COMPANY/COUNTERPARTY/CONFIDENCE/SUMMARY/ANALYSIS)
 - `claim-classifier.txt` — batch claim extraction (COMPANY/TYPE/VERDICT/CLAIM_TEXT/EVIDENCE_NOTES with structured `[SEVERITY:x][CONTEXT:x][TRIGGER:x]` prefix)
 - `claim-contradiction.txt` — contradiction detection between new and prior claim sets
+- `liability-classify.txt` — LLM auto-propose liability incidents from harvested articles
+- `payer-litigation-classify.txt` — LLM auto-propose payer/UM-vendor litigation cases from harvested articles
 
 ---
 
@@ -276,6 +281,8 @@ and persisting results so the DB is pre-warmed for subsequent queries.
 | `GET /legislation/{id}` | `StateLawController` | `legislation-detail.html` — law detail with sources |
 | `GET /liability` | `LiabilityController` | `liability-public.html` — public AI liability incident registry with type/harm/status filter pills + filing-date sort |
 | `GET /admin/liability` | `LiabilityTrackerController` | `liability-admin.html` — admin CRUD: add/edit/delete incidents, approve/reject LLM proposals |
+| `GET /payer-litigation` | `PayerLitigationPublicController` | `payer-litigation-public.html` — public payer/UM-vendor AI litigation registry with status/defendantType filter pills + filing-date sort |
+| `GET /admin/payer-litigation` | `PayerLitigationController` | `payer-litigation-admin.html` — admin CRUD: add/edit/delete cases, approve/reject LLM proposals |
 | `GET /admin/sso` | `SsoAdminController` | `sso-providers.html` — SSO IdP list with status badges |
 | `GET /admin/sso/new` | `SsoAdminController` | `sso-provider-form.html` — create new IdP configuration |
 | `GET /admin/sso/{id}/edit` | `SsoAdminController` | `sso-provider-form.html` — edit IdP configuration |
@@ -390,6 +397,7 @@ and persisting results so the DB is pre-warmed for subsequent queries.
 | `frontier_claims` | `FrontierClaimEntity` | claimId VARCHAR PK, company, claimText TEXT, claimDate, sourceUrl, sourceTitle, claimType, verdict, evidenceNotes TEXT, hype_severity (nullable), triggering_phrase TEXT (nullable), deployment_context (nullable), articleId, detectedAt, lastReviewedAt; deduped by company+text hash |
 | `roi_source` | `RoiSourceEntity` | id VARCHAR PK, name, url, sourceType, reliabilityTier INT (1-5), cadence, expectedPublishMonth, lastCheckedAt, lastSeenVersion |
 | `roi_claim` | `RoiClaimEntity` | claimId VARCHAR PK, sourceId FK, statement TEXT, metric, value DECIMAL(20,6), unit, measurementType, segment, useCase, sampleSize, period, selfReported, confidence, evidenceType (nullable), ci95Lower DECIMAL(20,6), ci95Upper DECIMAL(20,6), pValue DECIMAL(10,6), reviewStatus, createdAt, updatedAt |
+| `payer_litigation_events` | `PayerLitigationEventEntity` | case_id VARCHAR PK, caseCaption, court, filingDate, caseNumber, plaintiff, defendant, defendant_type (nullable), aiSystemName, allegedErrorRate, claimsAtIssue, caseStatus, sourceUrl, sourceTitle, notes TEXT, articleId, createdAt, updatedAt; deduped by sourceUrl |
 
 ---
 
@@ -414,6 +422,7 @@ All cron expressions are externalized to `application.yml` — no hardcoded sche
 | `MarketAnalysisScheduler` (price) | Hourly | `aihealthcare.market-analysis.price-reaction-cron` | Multi-horizon price-reaction scoring |
 | `LegislationMonitorScheduler` | Monday 10:30 + 11:00 | `aihealthcare.legislation.source-check-schedule`, `discovery-schedule` | Source freshness check + Perplexity bill discovery |
 | `DealSignalScheduler` | Every 6 hours | `aihealthcare.deals.detection-cron` | Standalone deal signal detection scan |
+| `PayerLitigationClassificationScheduler` | 06:50 daily | `aihealthcare.payer-litigation.classification-cron` | Scan LEGAL+INDUSTRY tier articles → LLM-propose `PayerLitigationEvent` records (PENDING_REVIEW) |
 
 ---
 
@@ -436,7 +445,7 @@ All cron expressions are externalized to `application.yml` — no hardcoded sche
 | infrastructure/persistence | `@DataJpaTest` | No | none |
 | infrastructure/ai | Smoke test | Yes | `ai-integration` |
 
-**2,964 tests** across 357 test classes — all pass with `mvn test` (no live AI or network calls).
+**3,596 tests** across 362 test classes — all pass with `mvn test` (no live AI or network calls).
 
 ---
 

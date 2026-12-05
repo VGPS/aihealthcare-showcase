@@ -265,7 +265,7 @@ public class OutreachController {
                     (description != null && !description.isBlank()) ? description.trim() : null,
                     null, null, null, null, null, null, null, null,
                     java.util.List.of(), false, java.util.List.of(),
-                    Instant.now(), null);
+                    Instant.now(), null, null);
             companyPort.save(company);
             flash.addFlashAttribute("successMsg", name + " added to the company directory");
         } catch (Exception ex) {

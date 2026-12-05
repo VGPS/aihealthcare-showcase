@@ -94,6 +94,6 @@ class CompanyDirectoryControllerTest {
                 "An AI healthcare company", "San Francisco, CA", 2019,
                 "Healthcare AI", subSector, null, "Series B", "$50M", null,
                 List.of("https://src.com"), validated, List.of("https://val.com"),
-                Instant.now(), Instant.now());
+                Instant.now(), Instant.now(), null);
     }
 }

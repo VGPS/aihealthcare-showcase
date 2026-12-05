@@ -1,5 +1,7 @@
 package com.wgblackmon.aihealthcare.domain.service;
 
+import com.wgblackmon.aihealthcare.domain.model.DefendantType;
+
 /**
  * Pure-domain classifier that maps an AI healthcare company's name, description,
  * and sub-sector text to one of seven canonical category labels.
@@ -82,6 +84,16 @@ public class HealthcareAiCompanyClassifier {
             "healthcare data", "population health", "real-world data"
     };
 
+    private static final String[] PAYER_KEYWORDS = {
+            "unitedhealth", "unitedhealthcare", "optum", "cigna", "evernorth",
+            "elevance", "anthem", "humana", "cvs health", "aetna", "centene",
+            "molina healthcare", "kaiser permanente"
+    };
+
+    private static final String[] PAYER_SUBSIDIARY_KEYWORDS = {
+            "navihealth"
+    };
+
     /**
      * Returns the canonical category for a company based on its name,
      * description, and sub-sector text. Null inputs are treated as empty strings.
@@ -101,6 +113,25 @@ public class HealthcareAiCompanyClassifier {
         if (matchesAny(text, VIRTUAL_CARE_KEYWORDS))   return VIRTUAL_CARE;
         if (matchesAny(text, INFRA_KEYWORDS))          return DATA_INFRASTRUCTURE;
         return OTHER;
+    }
+
+    /**
+     * Returns the payer/vendor attribution for a company based on its name,
+     * matching known payers (UnitedHealth, Cigna, etc.) and known payer-owned
+     * subsidiaries (naviHealth). Returns null — not a VENDOR default — for
+     * every other company, since most companies in the directory have no
+     * payer-vertical role at all; UM/PA vendor attribution is set explicitly
+     * via seed data rather than guessed from keywords.
+     *
+     * @param name company display name
+     * @return PAYER, PAYER_SUBSIDIARY, or null
+     */
+    public DefendantType classifyDefendantType(String name) {
+        String text = " " + (name == null ? "" : name).toLowerCase() + " ";
+
+        if (matchesAny(text, PAYER_SUBSIDIARY_KEYWORDS)) return DefendantType.PAYER_SUBSIDIARY;
+        if (matchesAny(text, PAYER_KEYWORDS))            return DefendantType.PAYER;
+        return null;
     }
 
     private static String concat(String... parts) {

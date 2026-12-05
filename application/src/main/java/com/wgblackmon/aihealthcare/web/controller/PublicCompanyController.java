@@ -1,6 +1,7 @@
 package com.wgblackmon.aihealthcare.web.controller;
 
 import com.wgblackmon.aihealthcare.domain.model.CompanySignal;
+import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.LawCategory;
 import com.wgblackmon.aihealthcare.domain.service.PipeDelimitedUtils;
 import com.wgblackmon.aihealthcare.domain.service.SlugUtils;
@@ -125,10 +126,11 @@ public class PublicCompanyController {
     @GetMapping
     public String directory(
             @RequestParam(required = false) String sector,
+            @RequestParam(required = false) String defendantType,
             @RequestParam(required = false) String sort,
             Principal principal,
             Model model) {
-        log.debug("directory() | sector={}, sort={}, user={}", sector, sort,
+        log.debug("directory() | sector={}, defendantType={}, sort={}, user={}", sector, defendantType, sort,
                   principal != null ? principal.getName() : "anonymous");
 
         boolean canTrending     = canUseTrending(principal);
@@ -162,6 +164,17 @@ public class PublicCompanyController {
             filtered = new ArrayList<>(all);
         }
 
+        // Apply defendantType filter (payer/vendor attribution)
+        if (defendantType != null && !defendantType.isBlank()) {
+            List<HealthcareAiCompany> byDefendantType = new ArrayList<>();
+            for (HealthcareAiCompany c : filtered) {
+                if (c.defendantType() != null && defendantType.equalsIgnoreCase(c.defendantType().name())) {
+                    byDefendantType.add(c);
+                }
+            }
+            filtered = byDefendantType;
+        }
+
         List<HealthcareAiCompany> companies = applySortAndFilter(filtered, signals, effectiveSort);
 
         Map<String, String> slugs = new HashMap<>();
@@ -175,6 +188,13 @@ public class PublicCompanyController {
         for (HealthcareAiCompany c : all) {
             if (c.category() != null && !c.category().isBlank() && !sectors.contains(c.category())) {
                 sectors.add(c.category());
+            }
+        }
+
+        List<DefendantType> defendantTypes = new ArrayList<>();
+        for (HealthcareAiCompany c : all) {
+            if (c.defendantType() != null && !defendantTypes.contains(c.defendantType())) {
+                defendantTypes.add(c.defendantType());
             }
         }
 
@@ -195,6 +215,8 @@ public class PublicCompanyController {
         model.addAttribute("descriptionTexts", descriptionTexts);
         model.addAttribute("sectors", sectors);
         model.addAttribute("selectedSector", sector);
+        model.addAttribute("defendantTypes", defendantTypes);
+        model.addAttribute("selectedDefendantType", defendantType);
         model.addAttribute("selectedSort", effectiveSort);
         model.addAttribute("totalCount", all.size());
         model.addAttribute("trendingCount", trendingCount);
