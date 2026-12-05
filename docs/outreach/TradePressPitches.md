@@ -209,44 +209,8 @@ centers on patient harm, insurance AI denials, and regulatory gaps.
 - Recent: "Patients Wary of AI as Rural Healthcare Solution" (Aug 2026, co-authored with Tahir)
 
 **Recommended first contact: Darius Tahir.** He is the single best-matched reporter across
-all publications for the liability registry. His beat is literally "AI harming patients +
+all 8 publications for the liability registry. His beat is literally "AI harming patients +
 inadequate regulation." The registry is exactly the data source his reporting needs.
-
----
-
-### 9. Forbes — Mainstream reach, AI healthcare contributors
-
-Forbes uses a contributor model — most AI healthcare articles are written by independent
-experts with Forbes contributor accounts, not staff reporters. Two contributors are strong
-matches:
-
-**Dr. Jesse M. Pines, MD, MBA** — Forbes Contributor
-- Twitter/X: @DrJessePines | LinkedIn: linkedin.com/in/jessepines
-- Covers: AI errors + automation bias, AI de-skilling doctors, ChatGPT medical liability
-- Recent: "Doctors Are Supposed To Catch AI's Errors. They Often Don't" (Nov 12, 2026),
-  "ChatGPT Medical Advice Lawsuit" (Jul 2026), "Will AI De-Skill Doctors?" (Feb 2026)
-- **Best template: A (Liability)** — his entire angle is AI clinical errors + patient harm.
-  The liability registry gives him a structured dataset to cite.
-- **Contact method:** LinkedIn DM or X DM — Forbes contributors don't publish work emails.
-
-**Dr. Sai Balasubramanian, M.D., J.D.** — Forbes Contributor
-- Twitter/X: @saibalamdjd | LinkedIn: linkedin.com/in/saibalamdjd
-- Covers: Healthcare AI adoption, "cognitive spoofing" (AI faking expertise), insurance AI
-- Recent: "79% of Consumers Believe AI Can Improve Healthcare" (Nov 27, 2026 — today),
-  "Cognitive Spoofing — How AI Fakes Expertise" (Jul 2026)
-- **Best template: B (Vendor Hype / Claims)** — the claim tracker's Marketing Hype verdicts
-  map directly to his "cognitive spoofing" framing. His M.D./J.D. dual background makes
-  the liability angle a secondary fit too.
-- **Contact method:** LinkedIn DM or X DM.
-
-**Why Forbes matters:** A Forbes backlink carries massive domain authority for SEO. Even
-a contributor-written piece citing the app's data pages would significantly boost search
-visibility. The tradeoff: contributors choose their own topics, so the pitch is "here's
-data for a piece you'd want to write" rather than "would you cover this."
-
-**Recommended first contact: Jesse Pines.** His November 12 piece on AI error + automation
-bias is the perfect setup for "here's a registry that tracks what happens when those errors
-cause real harm." The liability registry is a natural extension of his existing argument.
 
 ---
 
@@ -254,14 +218,11 @@ cause real harm." The liability registry is a natural extension of his existing 
 
 ### Template A — Liability / Patient Harm Angle
 
-**Primary target:** Darius Tahir (DariusT@kff.org)
-**Also send to:** Casey Ross (casey.ross@statnews.com), Jesse Pines (via LinkedIn DM or X @DrJessePines)
-
 **Subject:** Data source: [X] AI healthcare liability incidents logged — sortable public registry
 
 **Body:**
 
-> Dear Darius —
+> Hi [Name] —
 >
 > I noticed your recent piece on [reference their specific article]. I wanted to flag a
 > data source that might be useful for your coverage.
@@ -288,16 +249,11 @@ cause real harm." The liability registry is a natural extension of his existing 
 
 ### Template B — Vendor Hype / Claims Angle
 
-**Primary target:** Brittany Trang (brittany.trang@statnews.com)
-**Also send to:** Heather Landi (hlandi@questex.com), Emily Olsen (eolsen@industrydive.com),
-Katie Adams (kadams@medcitynews.com), Naomi Diaz (ndiaz@beckershealthcare.com),
-Sai Balasubramanian (via LinkedIn or X @saibalamdjd)
-
 **Subject:** Data: We track whether AI healthcare vendor claims are backed by evidence
 
 **Body:**
 
-> Dear Brittany —
+> Hi [Name] —
 >
 > Your piece on [reference their article] caught my attention. I built something that
 > might be useful for your reporting.
@@ -325,14 +281,11 @@ Sai Balasubramanian (via LinkedIn or X @saibalamdjd)
 
 ### Template C — State Legislation Angle
 
-**Primary target:** Joyce Famakinwa (joyce.famakinwa@modernhealthcare.com)
-**Also send to:** Katie Palmer (katie.palmer@statnews.com)
-
 **Subject:** Data: [X] state AI health laws tracked across [Y] states — public index
 
 **Body:**
 
-> Dear Joyce —
+> Hi [Name] —
 >
 > Following your coverage of [reference their article on AI regulation/policy]. I maintain
 > a searchable index of state-level AI healthcare legislation — bill numbers, status,
@@ -373,31 +326,27 @@ Prioritized by likelihood of pickup and backlink value:
 
 1. **Darius Tahir** (KFF) — Template A — liability registry is exactly his beat
 2. **Brittany Trang** (STAT) — Template B — claim tracker matches "does it actually work?" framing
-3. **Jesse Pines** (Forbes) — Template A — AI errors + automation bias, massive domain authority
-4. **Heather Landi** (Fierce) — Template B — executive editor, high backlink value
-5. **Emily Olsen** (Healthcare Dive) — Template B — most prolific AI byline
-6. **Sai Balasubramanian** (Forbes) — Template B — "cognitive spoofing" angle, M.D./J.D.
-7. **Joyce Famakinwa** (Modern Healthcare) — Template C — regulation/policy angle
-8. **Katie Adams** (MedCity) — Template B — vendor claims + scaling reality
-9. **Naomi Diaz** (Becker's) — Template B — high-volume pub, easy pickup
-10. **Health Affairs Forefront** — Bylined essay submission (separate effort, highest authority)
+3. **Heather Landi** (Fierce) — Template B — executive editor, high backlink value
+4. **Emily Olsen** (Healthcare Dive) — Template B — most prolific AI byline
+5. **Joyce Famakinwa** (Modern Healthcare) — Template C — regulation/policy angle
+6. **Katie Adams** (MedCity) — Template B — vendor claims + scaling reality
+7. **Naomi Diaz** (Becker's) — Template B — high-volume pub, easy pickup
+8. **Health Affairs Forefront** — Bylined essay submission (separate effort, highest authority)
 
 ---
 
 ## Outreach Status
 
-| # | Publication | Reporter | Email / Contact | Template | Pitch sent | Follow-up | Response |
-|---|-------------|----------|-----------------|----------|-----------|-----------|---------|
+| # | Publication | Reporter | Email | Template | Pitch sent | Follow-up | Response |
+|---|-------------|----------|-------|----------|-----------|-----------|---------|
 | 1 | KFF Health News | Darius Tahir | DariusT@kff.org | A (Liability) | | | |
 | 2 | STAT News | Brittany Trang | brittany.trang@statnews.com | B (Claims) | | | |
-| 3 | Forbes | Jesse Pines | X DM @DrJessePines or LinkedIn | A (Liability) | | | |
-| 4 | Fierce Healthcare | Heather Landi | hlandi@questex.com | B (Claims) | | | |
-| 5 | Healthcare Dive | Emily Olsen | eolsen@industrydive.com | B (Claims) | | | |
-| 6 | Forbes | Sai Balasubramanian | X DM @saibalamdjd or LinkedIn | B (Claims) | | | |
-| 7 | Modern Healthcare | Joyce Famakinwa | joyce.famakinwa@modernhealthcare.com | C (Legislation) | | | |
-| 8 | MedCity News | Katie Adams | kadams@medcitynews.com | B (Claims) | | | |
-| 9 | Becker's Health IT | Naomi Diaz | ndiaz@beckershealthcare.com | B (Claims) | | | |
-| 10 | Health Affairs | Forefront editors | HAForefront@healthaffairs.org | Bylined essay | | | |
+| 3 | Fierce Healthcare | Heather Landi | hlandi@questex.com | B (Claims) | | | |
+| 4 | Healthcare Dive | Emily Olsen | eolsen@industrydive.com | B (Claims) | | | |
+| 5 | Modern Healthcare | Joyce Famakinwa | joyce.famakinwa@modernhealthcare.com | C (Legislation) | | | |
+| 6 | MedCity News | Katie Adams | kadams@medcitynews.com | B (Claims) | | | |
+| 7 | Becker's Health IT | Naomi Diaz | ndiaz@beckershealthcare.com | B (Claims) | | | |
+| 8 | Health Affairs | Forefront editors | HAForefront@healthaffairs.org | Bylined essay | | | |
 
 ---
 
