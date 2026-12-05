@@ -44,13 +44,18 @@ just doesn't merge" — is one checkbox on GitHub's website that says *"this sta
 check must be green before the merge button turns on."* Files can't do that part;
 only a human clicking in Settings can. That's Part 2 below.
 
-### The new loop, in five lines
+### The new loop, in four lines
 
-1. Start a branch for one feature.
-2. Build the feature. Commit it. One feature, one commit (or a few tidy ones).
-3. Push the branch.
-4. Open a pull request. The robot builds and tests it.
-5. Green → merge into `master`. Red → fix it on the branch. `master` is never broken.
+> **2026-12-05 update:** this project is solo-developer and will stay on a
+> direct-to-master workflow permanently — see the note after Landmine 4 below.
+> The loop here reflects that; branches and pull requests are not part of it.
+
+1. Build the feature. Commit it. One feature, one commit (or a few tidy ones).
+2. Run `mvn -Pci verify` locally.
+3. Push to `master`.
+4. CI runs on the push itself and reports green/red after the fact. Red → fix it
+   with a follow-up commit, pushed the same way. `master` is the only branch;
+   there's nothing to merge.
 
 ---
 
@@ -106,11 +111,20 @@ Every tutorial (and every AI, including Claude Code on a bad day) will type
 **Always `git push AIHealthcare_Origin <branch>`.** Prompt 3 below writes this into
 `CLAUDE.md` so Claude Code stops guessing.
 
-### 🧨 Landmine 4 — You commit straight to `master`, and there are no other branches
+### Landmine 4 — superseded: direct-to-master is the permanent workflow, not a landmine
 
-`git branch -a` shows only `master`. Pull requests are the thing the robot doorman
-inspects, and you can't open a pull request from `master` into `master`. So the
-habit change is: **never commit on `master` again.** Always branch first.
+`git branch -a` shows only `master`. Earlier drafts of this doc treated that as
+a problem to fix with feature branches + PR gating. As of 2026-12-05 that's been
+explicitly rejected: this is a solo-developer project, branching adds confusion
+with no corresponding benefit, and the standing rule is **push directly to
+`master`, no feature branches** — even for security fixes. If branch protection
+ever blocks a direct push, stop and ask the user to adjust the protection
+rule rather than routing around it with a branch.
+
+CI (Part 2, Prompt 2 below) already triggers on `push: branches: [master]` as
+well as on pull requests, so this workflow was never actually blocked on
+branching — the PR-gating machinery in Part 3 is optional and was never turned
+on in this repo.
 
 ### Two small notes, not blockers
 
@@ -191,75 +205,47 @@ what I'm committing.
 
 ### Prompt 3 — Write the rules down so you (and Claude) stop guessing
 
-```text
-Add a "Git and CI discipline" section to CLAUDE.md so every future session follows
-these rules. Content:
+**Superseded 2026-12-05.** This originally asked for a "never commit directly
+to master, always branch" rule. That's reversed now — see the note after
+Landmine 4. If you want a discipline section in `CLAUDE.md`, the content would
+instead be:
 
-- NEVER commit directly to master. Always create a feature branch first.
-- Branch naming: feat/<short-name>, fix/<short-name>, slice/<slice-id>,
-  chore/<short-name>, docs/<short-name>
+- Push directly to `master`, no feature branches. This is a solo project.
 - One feature per commit. If a change does two things, make two commits.
 - Commit message format: imperative subject under 72 chars, describing the one
   thing this commit does. Body only when the "why" isn't obvious.
 - The git remote is named AIHealthcare_Origin, NOT origin.
-  Push with: git push AIHealthcare_Origin <branch>
-  (The "showcase" remote is a different repository — never push feature work there.)
-- master is protected. Work reaches it only through a pull request whose
-  "Compile + Unit Tests" check is green.
+  Push with: git push AIHealthcare_Origin master
+  (The "showcase" remote is a different repository, synced as a pure mirror —
+  see the `commit` skill. Never push feature work there directly.)
 - Before pushing, run: mvn -Pci verify  (or the /test-run command)
 - Never commit .env, *.key, *.pem, dump files, or logs.
 
-Also create a pull request template at .github/pull_request_template.md with:
-- What this changes (one sentence)
-- Which slice / feature it belongs to
-- How I verified it (test names or manual steps)
-- A checklist: [ ] one feature only  [ ] tests pass locally  [ ] no secrets added
-
-Keep both files concise. Show me the diff.
-```
+The `.github/pull_request_template.md` file from an earlier draft of this plan
+still exists but is unused — no pull requests are opened in this workflow.
+Leave it or delete it; it's harmless either way.
 
 ### Prompt 4 — A slash command so the loop is one keystroke
 
-```text
-Create a Claude Code slash command at .claude/commands/ship-slice.md that walks
-the feature-branch workflow end to end. It should:
-
-1. Confirm the working tree is clean and I'm on master, then pull the latest
-   master from AIHealthcare_Origin.
-2. Ask me for a branch name and the one-sentence description of the single
-   feature, then create the branch.
-3. After I've made the change, stage only the files belonging to that feature
-   (show me the list and ask before staging anything unexpected), and commit with
-   a message in our house format.
-4. Run `mvn -Pci verify` and refuse to continue if it fails.
-5. Push the branch to AIHealthcare_Origin and print the GitHub URL for opening
-   the pull request.
-6. Remind me not to merge until the "Compile + Unit Tests" check is green.
-
-Follow the style of the existing commands in .claude/commands/.
-```
+**Superseded 2026-12-05.** `.claude/commands/ship-slice.md` was rewritten to
+commit and push straight to `master` (no branch creation, no PR step).
 
 ### Prompt 5 — First real commit, using the new rules on itself
 
-```text
-Commit the CI setup work using the discipline we just wrote down.
-
-Create a branch chore/add-ci-pipeline, then make SEPARATE commits:
-  1. pom.xml — add ci profile that skips the Windows Tailwind binary
-  2. .github/workflows/ci.yml — add CI: compile and test on pull requests
-  3. .github/pull_request_template.md + CLAUDE.md — document git and CI discipline
-  4. .claude/commands/ship-slice.md — add /ship-slice command
-
-Then push to AIHealthcare_Origin and give me the pull request URL.
-
-This first pull request is also the test of the pipeline itself: I expect the
-workflow to run and I expect it might fail on the first try. If it does, we fix it
-on this branch before merging.
-```
+**Superseded 2026-12-05.** No branch — the CI setup work was/would be
+committed as separate commits directly to `master`, then pushed with
+`git push AIHealthcare_Origin master`.
 
 ---
 
 ## Part 3 — The GitHub website part (only you can do this)
+
+**Superseded 2026-12-05 — skip this entire part.** It describes turning on
+branch-protection rules that require a pull request and a green status check
+before merging to `master`. Those rules were never enabled in this repo, and
+per the 2026-12-05 decision they shouldn't be: this is a direct-to-master
+workflow, there's nothing to "merge," and a required-PR rule would actively
+block the normal push. Left below only for historical context.
 
 Claude Code can write files. It cannot click "require this check." Three minutes of
 clicking, once.
@@ -309,6 +295,10 @@ branches**. Keeps your branch list from turning into a graveyard.
 ---
 
 ## Part 4 — IntelliJ setup and the daily loop
+
+**Note (2026-12-05):** skip steps 2, 7, and 9 below (new branch, open PR,
+merge) — there's no branch to create and nothing to merge. Everything else
+(update method, test-before-push, commit panel settings) still applies.
 
 ### 4a. One-time settings
 
@@ -377,10 +367,9 @@ the test, and that is exactly the vibe discipline you're replacing.
 Your slices (ED-1, ED-2, the LLM Wiki work) are bigger than one commit. That's
 fine — the rule isn't "one commit per slice," it's **one idea per commit**.
 
-A good ED-1 branch might look like:
+A good ED-1 sequence, committed straight to `master`, might look like:
 
 ```
-slice/ed-1-enterprise-pull
 ├─ Add DataExportRequest and DataJobStatus domain records
 ├─ Add EnterpriseDataPullPort and PullEnterpriseDataUseCase
 ├─ Implement AsyncDataPullService with job status transitions
@@ -389,9 +378,10 @@ slice/ed-1-enterprise-pull
 └─ Add 14 unit tests for pull job lifecycle
 ```
 
-Six commits, one pull request, one green check, one merge. Each line is a sentence
-someone could revert on its own. Compare that to `git commit -am "ED-1 work"` and
-ask yourself which one you'd rather debug in November.
+Six commits, each pushed to `master`, CI reporting green/red after each push.
+Each line is a sentence someone could revert on its own. Compare that to
+`git commit -am "ED-1 work"` and ask yourself which one you'd rather debug in
+November.
 
 **Rule of thumb:** if your commit message needs the word "and," it's two commits.
 
@@ -535,10 +525,9 @@ repository config:
 ## Appendix C — Commands you'll actually type
 
 ```bash
-# start a feature
+# make sure you're current
 git checkout master
 git pull AIHealthcare_Origin master
-git checkout -b feat/reversal-watch-ui
 
 # ... build one feature ...
 
@@ -549,14 +538,9 @@ mvn -B -ntp -Pci verify
 git add <only the files for this feature>
 git commit -m "Add Reversal Watch panel to newsletter preview"
 
-# push and open the pull request
-git push AIHealthcare_Origin feat/reversal-watch-ui
-# -> GitHub prints the pull request URL in the push output
-
-# after the check is green and you've merged
-git checkout master
-git pull AIHealthcare_Origin master
-git branch -d feat/reversal-watch-ui
+# push straight to master
+git push AIHealthcare_Origin master
+# -> CI runs on this push; check GitHub Actions for green/red
 ```
 
 ---
