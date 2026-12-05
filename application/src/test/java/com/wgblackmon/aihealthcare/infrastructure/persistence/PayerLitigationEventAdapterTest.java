@@ -154,6 +154,34 @@ class PayerLitigationEventAdapterTest {
         assertThat(adapter.existsBySourceUrl("https://nonexistent.example.com")).isFalse();
     }
 
+    /**
+     * Regression test for a real gap found 2026-12-05: the PAY-1 plan called
+     * for seeding the 2 real, well-documented active litigation cases
+     * (Lokken v. UnitedHealth, Kisting-Leung/Snyder v. Cigna) directly in
+     * {@code data.sql}, but the INSERT statements were never actually
+     * written — {@code /payer-litigation} rendered empty on prod as a
+     * result. This asserts both seed rows are present and correctly
+     * populated, so a future accidental removal of the seed data fails
+     * this test instead of silently shipping an empty public page.
+     */
+    @Test
+    void seedData_includesTheTwoRealLitigationCases() {
+        PayerLitigationEvent lokken = adapter.findById("case-lokken-unitedhealth");
+        assertThat(lokken).isNotNull();
+        assertThat(lokken.caseCaption()).isEqualTo("Lokken v. UnitedHealth Group");
+        assertThat(lokken.defendant()).isEqualTo("UnitedHealth Group");
+        assertThat(lokken.defendantType()).isEqualTo(DefendantType.PAYER);
+        assertThat(lokken.aiSystemName()).isEqualTo("nH Predict");
+        assertThat(lokken.caseStatus()).isEqualTo(PayerCaseStatus.CERTIFICATION_SOUGHT);
+
+        PayerLitigationEvent cigna = adapter.findById("case-kistingleung-cigna");
+        assertThat(cigna).isNotNull();
+        assertThat(cigna.caseCaption()).isEqualTo("Kisting-Leung v. Cigna / Snyder v. Cigna");
+        assertThat(cigna.defendant()).isEqualTo("Cigna");
+        assertThat(cigna.defendantType()).isEqualTo(DefendantType.PAYER);
+        assertThat(cigna.aiSystemName()).isEqualTo("PxDx");
+    }
+
     @Test
     void save_withAllNullableFieldsNull_doesNotThrow() {
         Instant now = Instant.now();
