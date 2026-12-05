@@ -45,7 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @updated 2026-09-08
  */
 @Import(SecurityConfig.class)
-@WithMockUser
+@WithMockUser(roles = "ADMIN")
 @WebMvcTest(DocumentIngestionController.class)
 class DocumentIngestionControllerTest {
 
@@ -168,5 +168,21 @@ class DocumentIngestionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isBadRequest());
+    }
+
+    // -------------------------------------------------------------------------
+    // Access control (P0-2 hardening) — ADMIN only
+    // -------------------------------------------------------------------------
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void postIngest_nonAdminUser_returns403() throws Exception {
+        DocumentIngestRequest req = new DocumentIngestRequest(
+                "/some/dir", "Clinical Guidelines", null);
+
+        mockMvc.perform(post(INGEST_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isForbidden());
     }
 }

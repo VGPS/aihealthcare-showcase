@@ -36,13 +36,21 @@ import java.util.UUID;
  * aborting the entire run, so a single corrupt file does not prevent the rest
  * of the directory from being ingested.
  *
+ * <p>{@code ingest(directory, ...)} takes a caller-supplied directory path (from the
+ * REST request body), so it confines that path to {@code allowedRoot} via
+ * {@link #resolveWithinAllowedRoot}: the path is normalized, rejected if it falls
+ * outside the root, and then re-checked with {@code toRealPath()} so a symlink
+ * inside the root cannot be used to escape it. {@code ingestFile(Path, ...)} is not
+ * subject to this check — its {@code Path} is constructed internally by trusted
+ * code (the document-upload controller), never from caller-supplied text.
+ *
  * <p>This class carries no Spring annotations; {@code AppConfig} wires it as
  * a {@code @Bean} so the application layer remains framework-free.
  *
  * @author  Bill Blackmon
- * @version 1.4
+ * @version 1.5
  * @since   2026-04-27
- * @updated 2026-11-23
+ * @updated 2026-12-05
  */
 public class DocumentIngestionService implements IngestDocumentsUseCase {
 
@@ -53,13 +61,22 @@ public class DocumentIngestionService implements IngestDocumentsUseCase {
 
     private final List<FileParserPort> parsers;
     private final DocumentVectorPort   vectorPort;
+    private final Path                 allowedRoot;
 
     public DocumentIngestionService(List<FileParserPort> parsers,
-                                     DocumentVectorPort vectorPort) {
-        log.debug("DocumentIngestionService() | parserCount={}, vectorPort={}",
-                  parsers.size(), vectorPort);
-        this.parsers    = parsers;
-        this.vectorPort = vectorPort;
+                                     DocumentVectorPort vectorPort,
+                                     String allowedRoot) {
+        log.debug("DocumentIngestionService() | parserCount={}, vectorPort={}, allowedRoot={}",
+                  parsers.size(), vectorPort, allowedRoot);
+        this.parsers     = parsers;
+        this.vectorPort  = vectorPort;
+        this.allowedRoot = Paths.get(allowedRoot).normalize();
+        try {
+            Files.createDirectories(this.allowedRoot);
+        } catch (IOException e) {
+            log.warn("DocumentIngestionService() | Could not create allowedRoot={}: {}",
+                      this.allowedRoot, e.getMessage());
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -71,11 +88,7 @@ public class DocumentIngestionService implements IngestDocumentsUseCase {
         log.debug("ingest() | directory={}, sourceLabel={}, chunkSize={}",
                   directory, sourceLabel, chunkSize);
 
-        Path dirPath = Paths.get(directory);
-        if (!Files.exists(dirPath) || !Files.isDirectory(dirPath)) {
-            throw new IllegalArgumentException(
-                    "Directory does not exist or is not a directory: " + directory);
-        }
+        Path dirPath = resolveWithinAllowedRoot(directory);
 
         List<Path> files = listSupportedFiles(dirPath);
         log.info("ingest() | Found {} supported file(s) in {}", files.size(), directory);
@@ -165,6 +178,51 @@ public class DocumentIngestionService implements IngestDocumentsUseCase {
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Confines a caller-supplied directory path to {@link #allowedRoot}.
+     *
+     * <p>Relative paths are resolved against {@code allowedRoot}; absolute paths are
+     * normalized and must already fall inside it. After confirming the directory
+     * exists, {@code toRealPath()} is used to re-check containment so a symlink that
+     * lexically appears inside the root but actually points outside it is also
+     * rejected.
+     *
+     * @throws IllegalArgumentException if the path escapes {@code allowedRoot}, does
+     *         not exist, or is not a directory
+     */
+    private Path resolveWithinAllowedRoot(String directory) {
+        log.debug("resolveWithinAllowedRoot() | directory={}, allowedRoot={}", directory, allowedRoot);
+
+        Path requested = Paths.get(directory).normalize();
+        // getRoot() != null also catches Windows root-relative paths like "\foo" or "/foo"
+        // (isAbsolute() alone is false for those on Windows, which would otherwise make
+        // this method resolve them against allowedRoot instead of rejecting them).
+        if (!requested.isAbsolute() && requested.getRoot() == null) {
+            requested = allowedRoot.resolve(requested).normalize();
+        }
+        if (!requested.startsWith(allowedRoot)) {
+            throw new IllegalArgumentException(
+                    "Directory is outside the allowed ingest root: " + directory);
+        }
+        if (!Files.exists(requested) || !Files.isDirectory(requested)) {
+            throw new IllegalArgumentException(
+                    "Directory does not exist or is not a directory: " + directory);
+        }
+
+        try {
+            Path realRequested = requested.toRealPath();
+            Path realRoot = allowedRoot.toRealPath();
+            if (!realRequested.startsWith(realRoot)) {
+                throw new IllegalArgumentException(
+                        "Directory resolves outside the allowed ingest root: " + directory);
+            }
+            log.debug("resolveWithinAllowedRoot() | return={}", realRequested);
+            return realRequested;
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Unable to resolve directory: " + directory, e);
+        }
+    }
 
     /**
      * Scans {@code dir} for files with supported extensions (.pdf, .docx, .txt, .md).

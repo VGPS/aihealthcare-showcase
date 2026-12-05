@@ -55,7 +55,7 @@ class DocumentIngestionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new DocumentIngestionService(List.of(parserPort), vectorPort);
+        service = new DocumentIngestionService(List.of(parserPort), vectorPort, tempDir.toString());
     }
 
     // -------------------------------------------------------------------------
@@ -173,11 +173,48 @@ class DocumentIngestionServiceTest {
     // -------------------------------------------------------------------------
 
     @Test
-    @DisplayName("ingest() throws IllegalArgumentException for a non-existent directory")
+    @DisplayName("ingest() throws IllegalArgumentException for a non-existent directory inside the allowed root")
     void ingest_nonExistentDirectory_throwsIllegalArgument() {
-        assertThatThrownBy(() -> service.ingest("/no/such/path", "label", 1000))
+        String missing = tempDir.resolve("no-such-subdir").toString();
+        assertThatThrownBy(() -> service.ingest(missing, "label", 1000))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("does not exist");
+    }
+
+    // -------------------------------------------------------------------------
+    // Directory-traversal / allowed-root containment (P0-2 hardening)
+    // -------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("ingest() rejects an absolute path outside the allowed root")
+    void ingest_absolutePathOutsideRoot_throwsIllegalArgument() {
+        assertThatThrownBy(() -> service.ingest("/no/such/path", "label", 1000))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("outside the allowed ingest root");
+    }
+
+    @Test
+    @DisplayName("ingest() rejects a path that escapes the allowed root via '..'")
+    void ingest_dotDotTraversal_throwsIllegalArgument() {
+        String traversal = tempDir.resolve("../../etc").toString();
+        assertThatThrownBy(() -> service.ingest(traversal, "label", 1000))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("outside the allowed ingest root");
+    }
+
+    @Test
+    @DisplayName("ingest() accepts a valid subfolder of the allowed root")
+    void ingest_validSubfolderOfRoot_succeeds() throws IOException {
+        Path subDir = Files.createDirectory(tempDir.resolve("subfolder"));
+        Files.createFile(subDir.resolve("guide.txt"));
+
+        when(parserPort.supports(any(Path.class))).thenReturn(true);
+        when(parserPort.parse(any(Path.class))).thenReturn(List.of("Some content."));
+
+        DocumentIngestionResult result = service.ingest(subDir.toString(), "Subfolder", 1000);
+
+        assertThat(result.filesProcessed()).isEqualTo(1);
+        verify(vectorPort).store(anyList());
     }
 
     @Test
