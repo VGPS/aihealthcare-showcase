@@ -5,6 +5,7 @@ import com.wgblackmon.aihealthcare.domain.model.CompanyOutreach;
 import com.wgblackmon.aihealthcare.domain.model.ContactSource;
 import com.wgblackmon.aihealthcare.domain.model.ContactStatus;
 import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
+import com.wgblackmon.aihealthcare.domain.service.KnownTickerLookup;
 import com.wgblackmon.aihealthcare.domain.model.OutreachPurpose;
 import com.wgblackmon.aihealthcare.domain.model.OutreachStatus;
 import com.wgblackmon.aihealthcare.domain.port.inbound.ManageOutreachUseCase;
@@ -265,7 +266,8 @@ public class OutreachController {
                     (description != null && !description.isBlank()) ? description.trim() : null,
                     null, null, null, null, null, null, null, null,
                     java.util.List.of(), false, java.util.List.of(),
-                    Instant.now(), null, null);
+                    Instant.now(), null, null,
+                    KnownTickerLookup.resolve(name.trim()));
             companyPort.save(company);
             flash.addFlashAttribute("successMsg", name + " added to the company directory");
         } catch (Exception ex) {

@@ -30,6 +30,9 @@ class HealthcareAiCompanyAdapterTest {
     @Autowired
     private HealthcareAiCompanyAdapter adapter;
 
+    @Autowired
+    private HealthcareAiCompanyRepository repository;
+
     @MockitoBean
     private SearchEngineNotificationPort searchEngineNotificationPort;
 
@@ -82,16 +85,55 @@ class HealthcareAiCompanyAdapterTest {
     }
 
     @Test
+    void save_resolvesTickerSymbolForKnownPublicCompany() {
+        // "Cigna" alone collides with PAY-1's seeded Cigna row — use a distinct
+        // normalized name that still substring-matches KnownTickerLookup's "cigna" key.
+        adapter.save(company("id-ticker-1", "Cigna Test Co", "cigna test co", "cignatestco.example"));
+
+        Optional<HealthcareAiCompany> found = adapter.findByNameNormalized("cigna test co");
+        assertThat(found).isPresent();
+        assertThat(found.get().tickerSymbol()).isEqualTo("CI");
+    }
+
+    @Test
+    void save_leavesTickerSymbolNullForUnknownCompany() {
+        adapter.save(company("id-ticker-2", "Totally Private Co", "totally private co", "tpc.example"));
+
+        Optional<HealthcareAiCompany> found = adapter.findByNameNormalized("totally private co");
+        assertThat(found).isPresent();
+        assertThat(found.get().tickerSymbol()).isNull();
+    }
+
+    @Test
+    void backfillCategories_alsoBackfillsTickerSymbolForExistingNullRows() {
+        // Simulate a pre-existing row saved before the ticker_symbol column existed —
+        // insert directly via the repository so toEntity()'s save-time resolution is bypassed.
+        HealthcareAiCompanyEntity entity = new HealthcareAiCompanyEntity();
+        entity.setCompanyId("id-backfill-ticker-1");
+        entity.setName("Humana");
+        entity.setNameNormalized("humana");
+        entity.setCategory("Healthcare AI"); // already categorized, so only ticker should change
+        entity.setValidated(true);
+        entity.setDiscoveredAt(Instant.now());
+        repository.save(entity);
+
+        adapter.backfillCategories();
+
+        HealthcareAiCompanyEntity reloaded = repository.findById("id-backfill-ticker-1").orElseThrow();
+        assertThat(reloaded.getTickerSymbol()).isEqualTo("HUM");
+    }
+
+    @Test
     void findAll_orderedByDiscoveredAtDesc() {
         Instant earlier = Instant.parse("2026-01-01T00:00:00Z");
         Instant later = Instant.parse("2026-06-01T00:00:00Z");
 
         adapter.save(new HealthcareAiCompany("id-1", "First Co", "first co", null,
                 null, null, null, null, null, null, null, null, null,
-                List.of(), false, List.of(), earlier, null, null));
+                List.of(), false, List.of(), earlier, null, null, null));
         adapter.save(new HealthcareAiCompany("id-2", "Second Co", "second co", null,
                 null, null, null, null, null, null, null, null, null,
-                List.of(), false, List.of(), later, null, null));
+                List.of(), false, List.of(), later, null, null, null));
 
         List<HealthcareAiCompany> all = adapter.findAll().stream()
                 .filter(c -> c.companyId().startsWith("id-"))
@@ -109,7 +151,7 @@ class HealthcareAiCompanyAdapterTest {
                 List.of("https://a.com", "https://b.com"),
                 true,
                 List.of("https://v1.com", "https://v2.com"),
-                Instant.now(), Instant.now(), null);
+                Instant.now(), Instant.now(), null, null);
 
         adapter.save(company);
 
@@ -164,7 +206,7 @@ class HealthcareAiCompanyAdapterTest {
                 "desc", "HQ".repeat(200), 2020,
                 "S".repeat(150), "SS".repeat(150), null,
                 "F".repeat(80), "E".repeat(150), null,
-                List.of(), false, List.of(), Instant.now(), null, null);
+                List.of(), false, List.of(), Instant.now(), null, null, null);
 
         adapter.save(oversized);
 
@@ -181,6 +223,6 @@ class HealthcareAiCompanyAdapterTest {
                 id, name, normalized, domain, "AI company", "San Francisco", 2020,
                 "Healthcare AI", "diagnostics", null, "Series B", "$50M", null,
                 List.of("https://src.com"), true, List.of("https://val.com"),
-                Instant.now(), Instant.now(), null);
+                Instant.now(), Instant.now(), null, null);
     }
 }

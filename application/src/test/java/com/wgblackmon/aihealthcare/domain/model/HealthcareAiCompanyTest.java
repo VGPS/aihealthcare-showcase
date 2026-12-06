@@ -51,7 +51,7 @@ class HealthcareAiCompanyTest {
     void nullDiscoveredAt_throws() {
         assertThatThrownBy(() -> new HealthcareAiCompany(
                 "id", "Name", "name", null, null, null, null,
-                null, null, null, null, null, null, null, false, null, null, null, null))
+                null, null, null, null, null, null, null, false, null, null, null, null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("discoveredAt");
     }
@@ -61,7 +61,7 @@ class HealthcareAiCompanyTest {
         HealthcareAiCompany company = new HealthcareAiCompany(
                 "id", "Name", "name", null, null, null, null,
                 null, null, null, null, null, null, null, false, null,
-                Instant.now(), null, null);
+                Instant.now(), null, null, null);
         assertThat(company.sourceUrls()).isEmpty();
         assertThat(company.validationSources()).isEmpty();
     }
@@ -73,7 +73,7 @@ class HealthcareAiCompanyTest {
         HealthcareAiCompany company = new HealthcareAiCompany(
                 "id", "Name", "name", null, null, null, null,
                 null, null, null, null, null, null, urls, false, null,
-                Instant.now(), null, null);
+                Instant.now(), null, null, null);
         assertThat(company.sourceUrls()).hasSize(1);
         assertThatThrownBy(() -> company.sourceUrls().add("new"))
                 .isInstanceOf(UnsupportedOperationException.class);
@@ -84,6 +84,6 @@ class HealthcareAiCompanyTest {
                 id, name, normalized, "example.com", "A company",
                 "San Francisco, CA", 2020, "Healthcare AI", "diagnostics",
                 null, "Series B", "$50M", null, List.of("https://src.com"),
-                true, List.of("https://val.com"), Instant.now(), Instant.now(), null);
+                true, List.of("https://val.com"), Instant.now(), Instant.now(), null, null);
     }
 }

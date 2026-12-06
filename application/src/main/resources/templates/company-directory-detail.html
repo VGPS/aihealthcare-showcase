@@ -183,6 +183,15 @@
         </p>
     </div>
 
+    <!-- Market Snapshot — only for companies resolved to a known public ticker, authenticated users only -->
+    <div th:if="${company.tickerSymbol() != null}" sec:authorize="isAuthenticated()"
+         class="bg-white rounded-lg border border-outline-variant shadow-sm p-5 mb-6">
+        <h3 class="font-display font-semibold text-base text-on-surface mb-3">Market Snapshot</h3>
+        <div th:id="'market-snapshot-' + ${slug}">
+            <p class="text-sm text-gray-400">Loading…</p>
+        </div>
+    </div>
+
     <!-- Related content (T9 internal linking) -->
     <div th:if="${not #lists.isEmpty(relevantLaws)} or ${not #lists.isEmpty(relatedWikiPages)}" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div th:if="${not #lists.isEmpty(relevantLaws)}">
@@ -214,6 +223,18 @@
 
 <!-- JSON-LD Organization schema for SEO (pre-built in controller) -->
 <script type="application/ld+json" th:utext="${jsonLd}"></script>
+
+<th:block th:if="${company.tickerSymbol() != null}" sec:authorize="isAuthenticated()">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/market-quote-widget.js}"></script>
+    <script th:inline="javascript">
+        MarketQuoteWidget.renderStatTile(
+            /*[[${'market-snapshot-' + slug}]]*/ 'market-snapshot',
+            /*[[${company.tickerSymbol()}]]*/ 'TICK',
+            { withChart: true }
+        );
+    </script>
+</th:block>
 
 </body>
 </html>

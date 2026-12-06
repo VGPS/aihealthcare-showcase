@@ -59,7 +59,7 @@ class CompanyRelationshipServiceTest {
 
     private HealthcareAiCompany knownCompany(String name, String nameNormalized) {
         return new HealthcareAiCompany("c-" + nameNormalized, name, nameNormalized, null, null, null,
-                null, null, null, null, null, null, null, null, false, null, Instant.now(), null, null);
+                null, null, null, null, null, null, null, null, false, null, Instant.now(), null, null, null);
     }
 
     private NewsArticle article(String id, String title, String body) {

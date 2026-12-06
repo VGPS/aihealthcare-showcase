@@ -86,7 +86,7 @@ class OutreachControllerTest {
                 "microsoft", "Microsoft Health", "microsoft-health",
                 "microsoft.com", "Microsoft healthcare AI", null, null,
                 null, null, null, null, null, null,
-                List.of(), false, List.of(), NOW, NOW, null);
+                List.of(), false, List.of(), NOW, NOW, null, null);
     }
 
     @Test

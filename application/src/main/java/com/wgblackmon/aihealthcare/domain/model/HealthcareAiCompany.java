@@ -33,11 +33,15 @@ import java.util.List;
  * @param discoveredAt       when first discovered by the pipeline
  * @param lastValidatedAt    most recent validation timestamp
  * @param defendantType      nullable attribution — PAYER/PAYER_SUBSIDIARY/VENDOR/etc. (see {@link DefendantType}), set by {@link com.wgblackmon.aihealthcare.domain.service.HealthcareAiCompanyClassifier}; null until classified
+ * @param tickerSymbol       nullable exchange ticker symbol (e.g. "UNH") for publicly traded
+ *                           companies — backfilled via {@link com.wgblackmon.aihealthcare.domain.service.KnownTickerLookup}
+ *                           on a best-effort, hand-maintained basis; null for private companies
+ *                           and any public company not yet in that list
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-02
- * @updated 2026-12-05
+ * @updated 2026-12-06
  */
 public record HealthcareAiCompany(
         String companyId,
@@ -58,7 +62,8 @@ public record HealthcareAiCompany(
         List<String> validationSources,
         Instant discoveredAt,
         Instant lastValidatedAt,
-        DefendantType defendantType
+        DefendantType defendantType,
+        String tickerSymbol
 ) {
 
     /**
