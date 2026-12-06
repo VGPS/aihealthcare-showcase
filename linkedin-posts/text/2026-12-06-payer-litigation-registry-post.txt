@@ -1,0 +1,80 @@
+LINKEDIN POST BODY
+---
+On October 30, 2026, a plaintiff asked a federal judge to certify a nationwide class of more than 3 million people against Cigna over an algorithm called PxDx — the same system ProPublica found denying over 300,000 payment requests in two months, with doctors spending 1.2 seconds per review.
+
+Across the country, UnitedHealth is fighting a different battle over nH Predict, the tool a 91-year-old Medicare patient's family says denied his post-acute care with a 90% error rate. In March 2026, a federal magistrate ordered UnitedHealth to hand over internal records back to 2017, after a Senate subcommittee found the company's post-acute denial rate rose from 10.9% to 22.7% in the years after it adopted the tool.
+
+Two payers. Two algorithms. Two different stages in court — one headed toward a certification hearing next spring, one still producing internal records through discovery. Same underlying question: when software denies care at scale, who answers for it?
+
+I started tracking both cases the day they were filed. There's a second payer-AI case moving now, and a third looks likely.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+👉 Links in the first comment — including my newsletter and the registry tracking both cases.
+---
+
+This data is pulled daily from BigSkyLabs AI in Healthcare — an intelligence platform tracking 103 companies across 57+ data sources.
+
+📰 Subscribe to my LinkedIn Newsletter — AI in Healthcare Intel:
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+Get Started — Free Trial: https://app.bigskylabs.ai/register
+Reversal Watch: https://app.bigskylabs.ai/wiki/contradictions
+AI Liability Registry: https://app.bigskylabs.ai/liability
+Payer Litigation Registry: https://app.bigskylabs.ai/payer-litigation
+Trend Dashboard: https://app.bigskylabs.ai/trends
+---
+
+Data Provenance:
+- Kisting-Leung v. Cigna class certification motion filed October 30, 2026, seeking a 3M+-member nationwide class plus a separate California class; Cigna's response due January 11, 2027; certification hearing set April 5, 2027 — Litigation Sentinel (https://www.litigationsentinel.com/article/cigna-pxdx-automated-denials-class-bid) and AI Lawsuit Tracker (https://ailawsuittracker.com/cases/kisting-leung-v-cigna-2-23-cv-01477/)
+- ProPublica's original PxDx reporting: 300,000+ denials in two months, 1.2 seconds average review time per claim (2023 investigation, cited in ongoing litigation coverage above)
+- UnitedHealth nH Predict: March 9, 2026 discovery order compelling records back to January 2017 — Alston & Bird client alert (https://www.afslaw.com/perspectives/alerts/federal-court-orders-broad-discovery-against-uhc-ai-coverage-denial-lawsuit)
+- UnitedHealth post-acute denial rate rose 10.9% (2020) to 22.7% (2022), per the Senate Permanent Subcommittee on Investigations' October 2024 "Refusal of Recovery" report — reported via Yahoo News (https://www.yahoo.com/news/us/articles/lawsuit-says-unitedhealth-used-ai-173017952.html)
+No API tokens used — WebSearch only, per the NO API CHARGES rule.
+
+Lint: SlopLinter lintWiki() mode — Post Body score 98/PASS, First Comment score
+98/PASS, both zero BLOCK (one WARN each: 3 em-dashes, Rule 8 WARN expected and
+accepted per the Data Provenance format convention).
+Char count: Post Body 1,295 chars, First Comment 583 chars (verified via node
+string length).
+
+Group Relevance: Health plan compliance and legal teams, utilization-management and
+prior-authorization vendors, healthcare litigators, and health policy journalists
+tracking how courts are treating algorithmic claims-denial systems across payers.
+
+App data check: Both cases are seeded, live entries on the app's own Payer AI
+Litigation Registry (/payer-litigation) — screenshot captured from the locally
+running app on 2026-12-06 shows both case cards. NOTE for review: the registry's
+Lokken card currently shows a "Certification Sought" status badge; the sourced
+reporting above places Lokken in active discovery (March 2026 order), with the
+certification motion filed in the Cigna case instead. Flagging as a possible seed-
+data mismatch worth checking separately — did not change it as part of this task.
+
+Viral potential: Strong — two concurrent, well-documented payer AI lawsuits at
+different procedural stages is a genuine "state of the field" story, and the
+3-million-member class size plus the 90% error rate figure are both concrete,
+shareable numbers.
+
+FOOTER LINKS — FOR REVIEW: the First Comment above uses the new 5-link "Quick
+Links" set (Get Started, Reversal Watch, AI Liability Registry, Payer Litigation
+Registry, Trend Dashboard) adopted in the web app footer on 2026-12-06, placed
+after the required LinkedIn Newsletter subscribe link per the First Comment ORDER
+rule. This replaces the single topic-matched deep link previously used in this
+slot. Confirm whether this should become the new standard for every post's First
+Comment, or stay reserved for posts where multiple footer topics are genuinely
+relevant (as this one is).
+
+===== POSTING INSTRUCTIONS =====
+
+1. IMAGE: Attach linkedin-posts/shots/2026-12-06-payer-litigation-registry.png
+
+2. LINKEDIN POST BODY: Copy everything above the first "---" line.
+   - No links appear in the post body by design (LinkedIn suppresses reach for body URLs).
+
+3. LINKEDIN FIRST COMMENT: Post the "FIRST COMMENT" section immediately after publishing.
+   - Newsletter subscribe link first, then the register link, then the 4 remaining
+     footer links (Reversal Watch / AI Liability / Payer Litigation / Trend Dashboard).
+   - No dashboard links — those pages require login.
+
+4. REPLACE existing posts: Delete any earlier version of this post and repost
+   with this updated text. The image is unchanged.

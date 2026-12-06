@@ -88,6 +88,8 @@ import com.wgblackmon.aihealthcare.domain.service.DailyBriefingService;
 import com.wgblackmon.aihealthcare.domain.port.outbound.FrameworkLlmPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SentimentAnalysisPort;
 import com.wgblackmon.aihealthcare.domain.service.BrowseCompaniesService;
+import com.wgblackmon.aihealthcare.domain.service.PlatformStatsService;
+import com.wgblackmon.aihealthcare.domain.port.outbound.DataSourceCountPort;
 import com.wgblackmon.aihealthcare.domain.service.CompanySignalService;
 import com.wgblackmon.aihealthcare.domain.service.HealthcareAiCompanyClassifier;
 import com.wgblackmon.aihealthcare.domain.service.PerplexityCompanyDiscoveryService;
@@ -1260,6 +1262,28 @@ public class AppConfig {
         log.debug("browseCompaniesService() | companyPort={}", companyPort.getClass().getSimpleName());
         BrowseCompaniesService result = new BrowseCompaniesService(companyPort, signalService);
         log.debug("browseCompaniesService() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
+
+    /**
+     * Creates the {@link PlatformStatsService} bean — powers the live
+     * "# companies / # saved articles / # data sources" row shown in the
+     * shared footer fragment on every page.
+     *
+     * @param companyPort         Company persistence adapter (auto-detected).
+     * @param articlePort         Article persistence adapter (auto-detected).
+     * @param dataSourceCountPort Pipeline data-source count adapter (auto-detected).
+     * @return The wired {@link PlatformStatsService} instance.
+     */
+    @Bean
+    public PlatformStatsService platformStatsService(HealthcareAiCompanyPort companyPort,
+                                                       ArticleStoragePort articlePort,
+                                                       DataSourceCountPort dataSourceCountPort) {
+        log.debug("platformStatsService() | companyPort={}, articlePort={}, dataSourceCountPort={}",
+                companyPort.getClass().getSimpleName(), articlePort.getClass().getSimpleName(),
+                dataSourceCountPort.getClass().getSimpleName());
+        PlatformStatsService result = new PlatformStatsService(companyPort, articlePort, dataSourceCountPort);
+        log.debug("platformStatsService() | return={}", result.getClass().getSimpleName());
         return result;
     }
 

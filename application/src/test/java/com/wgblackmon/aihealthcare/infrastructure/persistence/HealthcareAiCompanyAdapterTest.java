@@ -70,6 +70,18 @@ class HealthcareAiCompanyAdapterTest {
     }
 
     @Test
+    void countAll_increasesByOnePerSavedCompany() {
+        // Seed data (data.sql) already populates this table, so assert the delta
+        // rather than an absolute count — see [[project_test_suite_postgres]].
+        long before = adapter.countAll();
+
+        adapter.save(company("id-count-1", "CountCo AI", "countco ai", "countco.example"));
+
+        long after = adapter.countAll();
+        assertThat(after).isEqualTo(before + 1);
+    }
+
+    @Test
     void findAll_orderedByDiscoveredAtDesc() {
         Instant earlier = Instant.parse("2026-01-01T00:00:00Z");
         Instant later = Instant.parse("2026-06-01T00:00:00Z");

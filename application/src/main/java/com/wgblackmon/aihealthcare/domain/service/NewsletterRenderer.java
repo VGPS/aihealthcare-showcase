@@ -35,13 +35,38 @@ import java.util.regex.Pattern;
  * Java Streams — per project conventions.
  *
  * @author  Bill Blackmon
- * @version 1.4
+ * @version 1.5
  * @since   2026-04-11
- * @updated 2026-09-11
+ * @updated 2026-12-06
  */
 public class NewsletterRenderer {
 
     private static final DomainLogger log = new DomainLogger(NewsletterRenderer.class);
+
+    /**
+     * Top-5 highest-public-interest link block for the main "AI in Healthcare Weekly"
+     * newsletter's CTA footer — ordered to lead with the strongest reader hooks
+     * (incident/litigation/trend tracking) before the signup CTA, matching the
+     * ordering used in the web app's {@code fragments/footer.html} Quick Links.
+     * Intentionally local to this renderer — {@link PromotionalFooter} remains
+     * unchanged for the digest, teaser, and transactional emails.
+     */
+    private static final String EXPLORE_PLATFORM_HTML =
+            "<a href=\"https://app.bigskylabs.ai/register\" style=\"display:inline-block; background:#0066cc; color:white; "
+            + "padding:10px 24px; border-radius:6px; text-decoration:none; font-weight:600; font-size:0.9em;\">Get Started &mdash; Free Trial</a>"
+            + "<div style=\"margin-top:10px; font-size:0.85em; line-height:1.8;\">"
+            + "<a href=\"https://app.bigskylabs.ai/wiki/contradictions\" style=\"color:#0066cc; text-decoration:underline;\">Reversal Watch</a> &middot; "
+            + "<a href=\"https://app.bigskylabs.ai/liability\" style=\"color:#0066cc; text-decoration:underline;\">AI Liability Registry</a> &middot; "
+            + "<a href=\"https://app.bigskylabs.ai/payer-litigation\" style=\"color:#0066cc; text-decoration:underline;\">Payer Litigation Registry</a> &middot; "
+            + "<a href=\"https://app.bigskylabs.ai/trends\" style=\"color:#0066cc; text-decoration:underline;\">Trend Dashboard</a>"
+            + "</div>";
+
+    private static final String EXPLORE_PLATFORM_PLAIN_TEXT =
+            "Get Started — Free Trial: https://app.bigskylabs.ai/register\n"
+            + "Reversal Watch: https://app.bigskylabs.ai/wiki/contradictions\n"
+            + "AI Liability Registry: https://app.bigskylabs.ai/liability\n"
+            + "Payer Litigation Registry: https://app.bigskylabs.ai/payer-litigation\n"
+            + "Trend Dashboard: https://app.bigskylabs.ai/trends";
 
     /**
      * Renders the draft as an inline-styled HTML document.
@@ -279,7 +304,7 @@ public class NewsletterRenderer {
             .append("<h3 style=\"margin: 0 0 8px; color: #1a1a2e; font-size: 16px;\">Want deeper AI analysis?</h3>")
             .append("<p style=\"margin: 0 0 12px; font-size: 14px; color: #555;\">")
             .append("Subscribe for full AI-powered newsletters with expert synthesis, vendor comparisons, and research insights.</p>")
-            .append(PromotionalFooter.BUTTONS_HTML)
+            .append(EXPLORE_PLATFORM_HTML)
             .append("</td></tr>");
 
         // Close inner content table
@@ -420,7 +445,7 @@ public class NewsletterRenderer {
         text.append("\n---\n");
         text.append("WANT DEEPER AI ANALYSIS?\n\n");
         text.append("Subscribe for full AI-powered newsletters with expert synthesis, vendor comparisons, and research insights.\n");
-        text.append(PromotionalFooter.BUTTONS_PLAIN_TEXT).append("\n\n");
+        text.append(EXPLORE_PLATFORM_PLAIN_TEXT).append("\n\n");
         text.append("---\n");
         text.append("AIHealthcare - AI-in-Healthcare Intelligence Platform\n");
         text.append("Unsubscribe: {{unsubscribe_url}}\n");

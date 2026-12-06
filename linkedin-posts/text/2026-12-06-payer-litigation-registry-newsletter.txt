@@ -1,0 +1,81 @@
+===== NEWSLETTER BODY =====
+
+Title: Two Payer AI Lawsuits Are Moving at Different Speeds Toward the Same Question
+
+THE MOTION FILED LAST MONTH
+
+On October 30, 2026, a plaintiff in Kisting-Leung v. Cigna asked a federal judge in the Eastern District of California to certify a nationwide class of more than 3 million people, plus a separate California class, over Cigna's PxDx claims-review algorithm. Cigna's response is due January 11, 2027. A certification hearing is set for April 5, 2027.
+
+The underlying allegation, first reported by ProPublica in 2023: Cigna doctors spent an average of 1.2 seconds reviewing each of more than 300,000 payment denials issued over a two-month span, with PxDx flagging claims for batch denial instead of individualized review. Cigna disputes the characterization and says 94% of reviewed claims are approved automatically, with no algorithm, AI, or machine learning involved in the disputed step.
+
+THE DISCOVERY ORDER FROM MARCH
+
+A different payer, a different tool, a different stage of litigation. In Lokken v. UnitedHealth Group, filed in the District of Minnesota, the estate of Gene Lokken — who fractured his leg and ankle at 91 and whose family paid roughly $150,000 out of pocket after UnitedHealth allegedly cut off his post-acute care at 19 days — is suing over nH Predict, an AI tool the complaint says carries a 90% error rate.
+
+On March 9, 2026, a federal magistrate ordered UnitedHealth to produce internal records dating back to January 2017: documents on nH Predict's development, employee training and incentives, the NaviHealth acquisition, and government investigations into the tool. The court leaned on a U.S. Senate Permanent Subcommittee on Investigations report from October 2024, which found UnitedHealth's post-acute care denial rate rose from 10.9% in 2020 to 22.7% in 2022, the years it was rolling out nH Predict.
+
+THE PATTERN ACROSS BOTH CASES
+
+Different payers, different algorithms, different procedural postures: one heading toward a certification hearing, one still compelling internal records. The structural question underneath both is the same. When a denial comes from a model instead of an individualized clinical review, who is accountable for it, and how much of the record becomes public before a settlement makes it disappear.
+
+Neither case has reached a verdict. Neither payer has been found liable. What both have in common is that the underlying question is now compelling judges to order the kind of internal records that normally never surface in a dispute over a single denied claim.
+
+I track both cases, and every other public filing naming an AI utilization-management or prior-authorization system, in the Payer AI Litigation Registry, filterable by case status and defendant type and updated as new filings emerge.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+Browse the registry (no login required): https://app.bigskylabs.ai/payer-litigation
+
+Data Provenance:
+
+Kisting-Leung v. Cigna class certification motion filed October 30, 2026 — Litigation Sentinel (https://www.litigationsentinel.com/article/cigna-pxdx-automated-denials-class-bid)
+
+Cigna PxDx case status and procedural history — AI Lawsuit Tracker (https://ailawsuittracker.com/cases/kisting-leung-v-cigna-2-23-cv-01477/)
+
+UnitedHealth nH Predict March 2026 discovery order — Alston & Bird client alert (https://www.afslaw.com/perspectives/alerts/federal-court-orders-broad-discovery-against-uhc-ai-coverage-denial-lawsuit)
+
+UnitedHealth post-acute denial rate 10.9% to 22.7%, Senate PSI "Refusal of Recovery" report — reported via Yahoo News (https://www.yahoo.com/news/us/articles/lawsuit-says-unitedhealth-used-ai-173017952.html)
+
+#AIHealthcare #HealthcareLaw #PayerAI #PatientSafety #HealthTech
+
+---
+
+Get Started — Free Trial: https://app.bigskylabs.ai/register
+📰 Subscribe to my LinkedIn Newsletter — AI in Healthcare Intel: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+Reversal Watch: https://app.bigskylabs.ai/wiki/contradictions
+AI Liability Registry: https://app.bigskylabs.ai/liability
+Payer Litigation Registry: https://app.bigskylabs.ai/payer-litigation
+Trend Dashboard: https://app.bigskylabs.ai/trends
+
+===== STRATEGY NOTES =====
+
+Group Relevance: Health plan compliance and legal teams, utilization-management vendors,
+healthcare litigators, and health policy reporters tracking how courts are treating
+algorithmic claims-denial systems differently across payers and procedural stages.
+
+Lint: SlopLinter lintWiki() mode — score 85/PASS, zero BLOCK findings. Two WARN:
+2 reflexive comma-triplets, 8 em-dashes (Rule 8 WARN expected and accepted per the
+Data Provenance format convention — see linkedInRules.md).
+Char count (pasteable body only, Title through the Trend Dashboard link): 4,256
+(verified via `wc -c`) — under the 8,000 limit.
+
+FOOTER LINKS — FOR REVIEW: the bottom link block above replaces the prior standard
+(register link + LinkedIn Newsletter subscribe link only, two lines) with the new
+5-link "Quick Links" set adopted in the web app footer and the automated post
+templates on 2026-12-06 — the register link and LinkedIn Newsletter subscribe link
+are both still present (unchanged, still required per the Newsletter link rules),
+with the three new links (Reversal Watch, AI Liability Registry, Trend Dashboard)
+and the topic-matched Payer Litigation Registry link appended. Included here for
+side-by-side comparison before adopting this as the permanent newsletter closing
+block going forward.
+
+App data emphasis: Built directly from two public-filing trackers and a law-firm
+client alert rather than a general news summary, with the Payer AI Litigation
+Registry as the live app page readers can cross-check both cases against.
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter editor
+after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #HealthcareLaw #PayerAI
