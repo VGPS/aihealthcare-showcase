@@ -101,15 +101,15 @@ An automated AI-powered newsletter, research, and competitive intelligence platf
 | **ROI Watch + Curated Evidence Store** | Two complementary ROI tracking systems: (1) **ROI Watch** at `/dashboard/roi` — automated longitudinal tracking of vendor ROI claims extracted from news via the LLM claim classifier, with structured METRIC/VALUE/UNIT fields, per-company Chart.js timelines, escalation detection, and tier-gated company limits; (2) **ROI Evidence Store** at `/admin/roi-evidence` — curated primary-research database (44 sources, 41 claims from NEJM, Bain, HFMA, SEC EDGAR, Vizient) with BigDecimal precision, 95% confidence intervals, p-values, sample sizes, 6 domain enums (`RoiSourceType`/`ReliabilityTier`/`RoiMeasurementType`/`EvidenceType`/`ConfidenceLevel`/`ReviewStatus`), and an approve/reject review workflow. The gap between vendor claims (Tier 4-5) and independent evidence (Tier 1-2) is the core value proposition. |
 | **Admin Error Log Viewer** | `/admin/logs` surfaces application ERROR/WARN entries directly in the browser — no SSH required. Filter by level (ERROR/WARN/ALL) and line count (200/500/1000). Reads the app log file server-side via `@Value`-injected path, parses timestamp/level/logger/message into color-coded rows (red=ERROR, amber=WARN), with an "all clear" empty state when no matches are found. All 9 persistence adapters upgraded from `log.warn` to `log.error` for data-type column-overflow events; 4 article-reference DB columns widened to `VARCHAR(2048)` to match RFC-maximum URL length. |
 | **Live Platform Stats Footer** | Shared footer on every page now shows a real-time "# companies / # saved articles / # data sources" row computed on demand — `PlatformStatsService` composes validated-company count, persisted-article count, and configured pipeline data-source count (RSS/competitor feeds + named external APIs) via dedicated outbound ports, replacing hand-typed marketing figures that had drifted stale across templates. 5-minute cache in `FooterModelAdvice` avoids recomputing on every page view. |
-| **On-Demand Market Quote + UI** | `MarketQuoteController` exposes `GET /api/market-digest/quote/{ticker}` and `/price-history/{ticker}` — on-request Alpaca lookups independent of the scheduled news-classification pipeline. Reusable `market-quote-widget.js` (stat tile + Chart.js 30-day line chart, or a compact inline badge) surfaces it in four places: a standalone Stock Lookup page (`/dashboard/market/quote`), a "My Watchlist" quotes row on the Market Digest dashboard (reusing the previously-unused `ticker_watchlist` table), inline quote badges on the Deal Signals list, and a 5th "Market Snapshot" card on the Deal Signal detail page. `KnownTickerLookup` resolves a deal signal's free-text company name to a ticker for the latter two (best-effort, 18 known US-listed public companies). |
-| **3,614 Automated Tests** | Comprehensive test suite across 438 test classes spanning domain, web, persistence, and infrastructure layers — no live AI calls |
+| **On-Demand Market Quote + UI** | `MarketQuoteController` exposes `GET /api/market-digest/quote/{ticker}` and `/price-history/{ticker}` — on-request Alpaca lookups independent of the scheduled news-classification pipeline. Reusable `market-quote-widget.js` (stat tile + Chart.js 30-day line chart, or a compact inline badge) surfaces it in five places: a standalone Stock Lookup page (`/dashboard/market/quote`), a "My Watchlist" quotes row on the Market Digest dashboard (reusing the previously-unused `ticker_watchlist` table), inline quote badges on the Deal Signals list, a 5th "Market Snapshot" card on the Deal Signal detail page, and a Market Snapshot card on the public Company Directory detail page (`/directory/{slug}`) gated behind a new nullable `tickerSymbol` column on `HealthcareAiCompany` (LT-2-style safe migration). `KnownTickerLookup` (domain.service, shared by both the directory backfill and deal signals) resolves a free-text company name to a ticker on a best-effort basis (18 known US-listed public companies), auto-backfilled on startup for existing rows via the existing `backfillCategories()` sweep. |
+| **3,618 Automated Tests** | Comprehensive test suite across 438 test classes spanning domain, web, persistence, and infrastructure layers — no live AI calls |
 
 ### Resume / LinkedIn Feature Bullets
 
 **Platform & Architecture**
 - Designed and built a full-stack AI intelligence platform using **Spring Boot 3.4.5, Java 21, Spring AI 1.1.6**, and **hexagonal architecture** (ports-and-adapters) with 107 domain model records, 119 port interfaces, and 104 controllers across 899 Java classes — framework-free domain layer enables swapping AI providers with zero business logic changes
 - Implemented a **Model Context Protocol (MCP) server** exposing 6 read-only intelligence tools (`search_legislation`, `search_companies`, `search_wiki`, `get_market_digest`, `get_regulatory_events`, `get_ai_trends`) via HTTP/SSE transport — enabling any MCP-compatible AI agent or IDE to query the platform's data without a browser session
-- Wrote **3,614 automated tests** across 438 test classes (JUnit 5, AssertJ, Mockito, MockMvc, @DataJpaTest) achieving comprehensive coverage across domain, web, persistence, and infrastructure layers with no live AI calls in CI
+- Wrote **3,618 automated tests** across 438 test classes (JUnit 5, AssertJ, Mockito, MockMvc, @DataJpaTest) achieving comprehensive coverage across domain, web, persistence, and infrastructure layers with no live AI calls in CI
 
 **Multi-Model AI Integration**
 - Integrated **5 LLM providers** (Anthropic Claude, OpenAI GPT, Google Gemini, Perplexity Sonar, AWS Bedrock) via Spring AI ChatClient and RestClient adapters, with fan-out multi-model search returning synthesized answers with numbered `[N]` citation references
@@ -380,7 +380,7 @@ POST /api/v1/research  (or ResearchHarvestScheduler daily at 04:00 UTC)
 | Security Testing | spring-security-test (@WithMockUser) | — |
 | Web Testing | MockMvc (@WebMvcTest slices) | — |
 | Persistence Testing | @DataJpaTest (H2 in-memory) | — |
-| Coverage | 3,614 tests across 438 test classes | — |
+| Coverage | 3,618 tests across 438 test classes | — |
 
 ### Infrastructure & DevOps
 | Component | Technology | Version |
@@ -772,7 +772,7 @@ aihealthcare:
 
 ## Testing
 
-3,614 tests across 438 test classes — all pass with no live AI or network calls.
+3,618 tests across 438 test classes — all pass with no live AI or network calls.
 
 ```bash
 # Run all unit tests (no AI calls, uses H2 in-memory DB for @DataJpaTest)
@@ -822,7 +822,7 @@ AIHealthcare/
 ├── application/src/main/resources/
 │   ├── prompts/             # 23 AI prompt templates
 │   └── templates/           # 88 Thymeleaf HTML templates + fragments
-├── application/src/test/    # 438 test classes (3,614 tests)
+├── application/src/test/    # 438 test classes (3,618 tests)
 ├── docs/                    # Architecture, conventions, QA plan documentation
 ├── pom.xml
 └── CLAUDE.md                # AI assistant project context
