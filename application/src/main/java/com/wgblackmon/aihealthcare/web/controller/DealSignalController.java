@@ -109,6 +109,7 @@ public class DealSignalController {
             entry.put("dealAmount", signal.dealAmount());
             entry.put("counterpartyName", signal.counterpartyName());
             entry.put("sourceUrl", signal.sourceUrl());
+            entry.put("resolvedTicker", KnownTickerLookup.resolve(signal.companyName()));
             signalList.add(entry);
         }
 
@@ -177,6 +178,7 @@ public class DealSignalController {
         signalMap.put("sourceUrl", signal.sourceUrl());
         signalMap.put("llmAnalysis", signal.llmAnalysis());
         signalMap.put("articleId", signal.articleId());
+        model.addAttribute("resolvedTicker", KnownTickerLookup.resolve(signal.companyName()));
 
         model.addAttribute("signal", signalMap);
         model.addAttribute("sentiment", context.sentiment());

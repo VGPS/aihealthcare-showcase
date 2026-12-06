@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+/**
+ * Stock Lookup — on-demand ticker search. Calls MarketQuoteController's REST
+ * endpoints client-side via market-quote-widget.js; no server-side market
+ * data fetch on page load (the ?ticker= query param only pre-fills the form
+ * and triggers the same client-side call, so the URL is shareable).
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-12-06
+ * @updated 2026-12-06
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Stock Lookup')}">
+</head>
+
+<body class="bg-surface font-sans text-on-surface">
+
+<header class="bg-primary-600 text-white px-6 py-4 shadow-md">
+    <h1 class="font-display text-2xl font-bold tracking-tight">Stock Lookup</h1>
+    <p class="text-primary-200 text-sm mt-0.5">Look up any ticker's current quote and 30-day price history</p>
+</header>
+
+<nav th:replace="~{fragments/nav :: nav('market')}"></nav>
+
+<main class="max-w-3xl mx-auto px-4 py-6">
+
+    <p class="text-sm text-gray-500 leading-relaxed mb-6">Enter any publicly traded ticker symbol. Data is pulled live on request — not every ticker will have data (untracked or unknown symbols return no result).</p>
+
+    <form id="quote-lookup-form" class="bg-white rounded-lg shadow-card p-4 mb-6 flex gap-3 items-end">
+        <div class="flex-1">
+            <label for="ticker-input" class="block text-xs font-medium text-gray-500 mb-1">Ticker symbol</label>
+            <input id="ticker-input" type="text" placeholder="e.g. TEM"
+                   th:value="${ticker}"
+                   class="w-full border border-gray-300 rounded px-3 py-2 text-sm uppercase"/>
+        </div>
+        <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded">
+            Look Up
+        </button>
+    </form>
+
+    <div id="quote-result" class="bg-white rounded-lg shadow-card p-5">
+        <p class="text-sm text-gray-400">Enter a ticker above to see its current price and 30-day history.</p>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/market-quote-widget.js}"></script>
+<script th:inline="javascript">
+    const initialTicker = /*[[${ticker}]]*/ null;
+
+    function lookupTicker(ticker) {
+        if (!ticker) return;
+        ticker = ticker.trim().toUpperCase();
+        history.replaceState(null, '', '/dashboard/market/quote?ticker=' + encodeURIComponent(ticker));
+        MarketQuoteWidget.renderStatTile('quote-result', ticker, { withChart: true });
+    }
+
+    document.getElementById('quote-lookup-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        lookupTicker(document.getElementById('ticker-input').value);
+    });
+
+    if (initialTicker) {
+        lookupTicker(initialTicker);
+    }
+</script>
+
+</body>
+</html>
