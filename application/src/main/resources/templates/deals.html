@@ -195,7 +195,13 @@
                             </div>
                             <div class="text-xs text-gray-500 mt-0.5 truncate" th:text="${signal.summary}">Summary</div>
                         </td>
-                        <td class="py-3 pr-4 text-gray-600" th:text="${signal.companyName}">Company</td>
+                        <td class="py-3 pr-4 text-gray-600">
+                            <span th:text="${signal.companyName}">Company</span>
+                            <span th:if="${signal.resolvedTicker != null}"
+                                  th:id="'deal-ticker-badge-' + ${signal.signalId}"
+                                  th:attr="data-ticker=${signal.resolvedTicker}"
+                                  class="deal-ticker-badge ml-1 text-xs"></span>
+                        </td>
                         <td class="py-3 pr-4 text-gray-500 text-xs" th:text="${signal.counterpartyName ?: '—'}">—</td>
                         <td class="py-3 pr-4">
                             <span th:if="${signal.dealAmount != null}" class="text-sm font-semibold text-green-700" th:text="${signal.dealAmount}">$200M</span>
@@ -255,6 +261,31 @@ function sortTable(arrow, colIndex, direction) {
     for (var k = 0; k < arrows.length; k++) { arrows[k].classList.remove('active'); }
     arrow.classList.add('active');
 }
+</script>
+<script>
+    // Best-effort market quote badges for deal signals resolved to a known public ticker.
+    // Dedup by ticker so N deal rows for the same company fire one request, not N.
+    (function () {
+        var badges = document.querySelectorAll('.deal-ticker-badge');
+        var byTicker = {};
+        badges.forEach(function (el) {
+            var t = el.getAttribute('data-ticker');
+            (byTicker[t] = byTicker[t] || []).push(el);
+        });
+        Object.keys(byTicker).forEach(function (ticker) {
+            fetch('/api/market-digest/quote/' + encodeURIComponent(ticker), { credentials: 'same-origin' })
+                .then(function (res) { return res.status === 404 ? null : res.json(); })
+                .then(function (quote) {
+                    if (!quote) return;
+                    var up = Number(quote.changePercent) >= 0;
+                    var html = '(' + ticker + ' <span style="color:' +
+                        (up ? 'rgb(34,197,94)' : 'rgb(239,68,68)') + '">' +
+                        (up ? '▲' : '▼') + ' ' + Number(quote.changePercent).toFixed(2) + '%</span>)';
+                    byTicker[ticker].forEach(function (el) { el.innerHTML = html; });
+                })
+                .catch(function () {});
+        });
+    })();
 </script>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 

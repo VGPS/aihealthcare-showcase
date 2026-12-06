@@ -17,6 +17,7 @@ import com.wgblackmon.aihealthcare.domain.marketanalysis.ReactionHorizon;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.RollupEntry;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.WeeklyRollup;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.WeeklyRollupService;
+import com.wgblackmon.aihealthcare.domain.marketanalysis.port.TickerWatchlistRepository;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ApiKeyPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.AppUserPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
@@ -80,6 +81,9 @@ class MarketDashboardControllerTest {
 
     @MockitoBean
     private PriceReactionQueryService priceReactionQueryService;
+
+    @MockitoBean
+    private TickerWatchlistRepository tickerWatchlistRepository;
 
     // ─── helpers ────────────────────────────────────────────────────────────
 
@@ -322,5 +326,49 @@ class MarketDashboardControllerTest {
 
         assertThat(reactions).hasSize(1);
         assertThat(reactions.get(0).get("label")).isEqualTo("ACME 1d +8.00%");
+    }
+
+    @Test
+    @WithMockUser
+    @DisplayName("GET /dashboard/market/quote returns the lookup page")
+    void quoteLookup_returnsView() throws Exception {
+        mockMvc.perform(get("/dashboard/market/quote"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("market-quote-lookup"))
+                .andExpect(model().attribute("ticker", (Object) null));
+    }
+
+    @Test
+    @WithMockUser
+    @DisplayName("GET /dashboard/market/quote?ticker= passes the ticker through to the model")
+    void quoteLookup_withTicker_populatesModel() throws Exception {
+        mockMvc.perform(get("/dashboard/market/quote").param("ticker", "TEM"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("market-quote-lookup"))
+                .andExpect(model().attribute("ticker", "TEM"));
+    }
+
+    @Test
+    @WithMockUser(username = "sub@example.com")
+    @DisplayName("GET /dashboard/market includes the caller's watchlist tickers")
+    void marketDigestLatest_includesWatchlistTickers() throws Exception {
+        when(marketDigestService.findLatest()).thenReturn(Optional.empty());
+        when(tickerWatchlistRepository.findWatchedTickers("sub@example.com"))
+                .thenReturn(List.of("TEM", "HIMS"));
+
+        mockMvc.perform(get("/dashboard/market"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("watchlistTickers", List.of("TEM", "HIMS")));
+    }
+
+    @Test
+    @WithMockUser(username = "nowatchlist@example.com")
+    @DisplayName("GET /dashboard/market defaults to an empty watchlist when none is configured")
+    void marketDigestLatest_noWatchlist_emptyList() throws Exception {
+        when(marketDigestService.findLatest()).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/dashboard/market"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("watchlistTickers", List.of()));
     }
 }

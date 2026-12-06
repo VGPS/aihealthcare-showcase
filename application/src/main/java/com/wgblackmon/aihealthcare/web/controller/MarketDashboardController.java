@@ -13,6 +13,7 @@ import com.wgblackmon.aihealthcare.domain.marketanalysis.ReactionHorizon;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.RollupEntry;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.WeeklyRollup;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.WeeklyRollupService;
+import com.wgblackmon.aihealthcare.domain.marketanalysis.port.TickerWatchlistRepository;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -68,23 +69,43 @@ public class MarketDashboardController {
     private final WeeklyRollupService        weeklyRollupService;
     private final SubscriberPort             subscriberPort;
     private final PriceReactionQueryService  priceReactionQueryService;
+    private final TickerWatchlistRepository  tickerWatchlistRepository;
     private final TierResolver               tierResolver;
 
     public MarketDashboardController(ProduceMarketDigestUseCase marketDigestService,
                                      WeeklyRollupService weeklyRollupService,
                                      SubscriberPort subscriberPort,
                                      PriceReactionQueryService priceReactionQueryService,
+                                     TickerWatchlistRepository tickerWatchlistRepository,
                                      @Nullable TierResolver tierResolver) {
         log.debug("MarketDashboardController() | marketDigestService={}, weeklyRollupService={}, "
-                        + "subscriberPort={}, priceReactionQueryService={}, tierResolver={}",
+                        + "subscriberPort={}, priceReactionQueryService={}, tickerWatchlistRepository={}, tierResolver={}",
                 marketDigestService, weeklyRollupService, subscriberPort,
-                priceReactionQueryService, tierResolver);
+                priceReactionQueryService, tickerWatchlistRepository, tierResolver);
         this.marketDigestService = marketDigestService;
         this.weeklyRollupService = weeklyRollupService;
         this.subscriberPort      = subscriberPort;
         this.priceReactionQueryService = priceReactionQueryService;
+        this.tickerWatchlistRepository = tickerWatchlistRepository;
         this.tierResolver = tierResolver;
         log.debug("MarketDashboardController() | return=void");
+    }
+
+    /**
+     * Returns the on-demand "Stock Lookup" page — a ticker search box with a
+     * stat tile + 30-day price chart, calling {@code MarketQuoteController}'s
+     * REST endpoints client-side. Optional {@code ticker} query param
+     * pre-populates and auto-loads a quote (makes the URL shareable).
+     */
+    @GetMapping("/dashboard/market/quote")
+    public String quoteLookup(@RequestParam(required = false) String ticker, Model model) {
+        log.debug("quoteLookup() | ticker={}", ticker);
+
+        model.addAttribute("ticker", ticker);
+        model.addAttribute("activePage", "market");
+
+        log.debug("quoteLookup() | return=market-quote-lookup");
+        return "market-quote-lookup";
     }
 
     @GetMapping("/dashboard/market")
@@ -226,11 +247,21 @@ public class MarketDashboardController {
 
     // ─── helpers ────────────────────────────────────────────────────────────
 
+    /** Returns the current principal's watched tickers, or an empty list if anonymous. */
+    private List<String> watchedTickers(Principal principal) {
+        if (principal == null) {
+            return List.of();
+        }
+        return tickerWatchlistRepository.findWatchedTickers(principal.getName());
+    }
+
     private String populateModel(Optional<MarketDigest> digestOpt,
                                  String category,
                                  Principal principal,
                                  Model model) {
         boolean fullAccess = tierResolver != null && tierResolver.hasFullAccess(principal);
+
+        model.addAttribute("watchlistTickers", watchedTickers(principal));
 
         if (digestOpt.isEmpty()) {
             model.addAttribute("digest", null);

@@ -33,6 +33,33 @@
 
     <p class="text-sm text-gray-500 leading-relaxed mb-6">Daily AI-healthcare market intelligence. Qualifying events are ranked by market impact (1 = highest) and classified as CONFIRMED or SPECULATIVE by LLM analysis. Filter by news category below.</p>
 
+    <!-- My Watchlist Quotes -->
+    <div class="bg-white rounded-lg shadow-card p-4 mb-6">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-gray-700">My Watchlist</h3>
+            <form id="watchlist-add-form" class="flex gap-2">
+                <input id="watchlist-ticker-input" type="text" placeholder="Add ticker (e.g. TEM)"
+                       class="border border-gray-300 rounded px-2 py-1 text-xs uppercase w-40"/>
+                <button type="submit" class="px-3 py-1 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded">
+                    Add
+                </button>
+            </form>
+        </div>
+        <div id="watchlist-quotes-row" class="flex flex-wrap gap-4">
+            <p th:if="${#lists.isEmpty(watchlistTickers)}" class="text-sm text-gray-400">
+                No tickers on your watchlist yet — add one above, or
+                <a th:href="@{/dashboard/market/quote}" class="text-primary-600 hover:underline">look one up</a>.
+            </p>
+            <a th:each="t : ${watchlistTickers}"
+               th:href="@{/dashboard/market/quote(ticker=${t})}"
+               class="block border border-gray-200 rounded-lg px-3 py-2 min-w-[120px] hover:border-primary-400 transition-colors watchlist-tile"
+               th:attr="data-ticker=${t}">
+                <span class="text-xs font-semibold text-gray-500" th:text="${t}">TICK</span>
+                <p class="text-sm text-gray-400 mt-1 watchlist-tile-info">Loading…</p>
+            </a>
+        </div>
+    </div>
+
     <!-- Category Filter Bar -->
     <div class="bg-white rounded-lg shadow-card p-4 mb-6 flex flex-wrap items-center gap-3">
         <span class="text-sm text-gray-500 font-medium">Filter by category:</span>
@@ -236,6 +263,50 @@
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script th:src="@{/js/market-quote-widget.js}"></script>
+<script>
+    document.querySelectorAll('.watchlist-tile').forEach(function (tile) {
+        const ticker = tile.getAttribute('data-ticker');
+        const info = tile.querySelector('.watchlist-tile-info');
+        fetch('/api/market-digest/quote/' + encodeURIComponent(ticker), { credentials: 'same-origin' })
+            .then(function (res) { return res.status === 404 ? null : res.json(); })
+            .then(function (quote) {
+                if (!quote) {
+                    info.textContent = 'No data';
+                    return;
+                }
+                const up = Number(quote.changePercent) >= 0;
+                info.innerHTML = '<span class="font-bold text-gray-900">$' + Number(quote.price).toFixed(2) + '</span> ' +
+                    '<span style="color:' + (up ? 'rgb(34,197,94)' : 'rgb(239,68,68)') + '">' +
+                    (up ? '▲' : '▼') + ' ' + Number(quote.changePercent).toFixed(2) + '%</span>';
+            })
+            .catch(function () { info.textContent = 'Unavailable'; });
+    });
+
+    document.getElementById('watchlist-add-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const input = document.getElementById('watchlist-ticker-input');
+        const ticker = input.value.trim().toUpperCase();
+        if (!ticker) return;
+
+        fetch('/api/market-digest/watchlist', { credentials: 'same-origin' })
+            .then(function (res) { return res.json(); })
+            .then(function (current) {
+                const tickers = current.tickers || [];
+                if (tickers.indexOf(ticker) === -1) {
+                    tickers.push(ticker);
+                }
+                return fetch('/api/market-digest/watchlist', {
+                    method: 'PUT',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tickers: tickers })
+                });
+            })
+            .then(function () { window.location.reload(); });
+    });
+</script>
 
 </body>
 </html>
