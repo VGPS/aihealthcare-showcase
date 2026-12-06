@@ -45,7 +45,7 @@ import java.util.Map;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-29
- * @updated 2026-09-12
+ * @updated 2026-12-06
  */
 @Slf4j
 @Controller
@@ -165,15 +165,19 @@ public class LegalTimelineController {
 
         // Load payer/prior-authorization AI litigation cases (published, not PENDING_REVIEW)
         if (filter == null || "payer-litigation".equalsIgnoreCase(filter)) {
-            List<PayerLitigationEventEntity> payerCases;
-            if (days > 0) {
-                Instant cutoff = Instant.now().minus(days, ChronoUnit.DAYS);
-                payerCases = payerLitigationEventRepository.findAllByCreatedAtAfterOrderByCreatedAtDesc(cutoff);
-            } else {
-                payerCases = payerLitigationEventRepository.findAllByOrderByFilingDateDescCreatedAtDesc();
-            }
+            List<PayerLitigationEventEntity> payerCases =
+                    payerLitigationEventRepository.findAllByOrderByFilingDateDescCreatedAtDesc();
+            Instant cutoff = days > 0 ? Instant.now().minus(days, ChronoUnit.DAYS) : null;
             for (PayerLitigationEventEntity entity : payerCases) {
                 if (PayerCaseStatus.PENDING_REVIEW.name().equals(entity.getCaseStatus())) {
+                    continue;
+                }
+                // Filter on the same filingDate-falls-back-to-createdAt instant used for display/sort in toEntry(),
+                // so the lookback window matches what the page shows as the case's date.
+                Instant filingInstant = entity.getFilingDate() != null
+                        ? entity.getFilingDate().atStartOfDay(ZoneId.of("UTC")).toInstant()
+                        : entity.getCreatedAt();
+                if (cutoff != null && filingInstant.isBefore(cutoff)) {
                     continue;
                 }
                 combined.add(toEntry(entity));
