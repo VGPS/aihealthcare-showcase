@@ -237,6 +237,21 @@ class PublicCompanyControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "admin@test.com", roles = {"ADMIN"})
+    void detail_asAdmin_rendersWithoutThrowing() throws Exception {
+        // Regression test: the "Track Outreach" admin-only link previously referenced
+        // company.slug() — a method that doesn't exist on the HealthcareAiCompany record
+        // (slug is a separate model attribute) — which threw a TemplateProcessingException
+        // for any ADMIN viewing this page. Anonymous-user tests never caught this because
+        // sec:authorize="hasRole('ADMIN')" removes the link before th:href evaluates.
+        when(browseCompaniesUseCase.getCompany("grelin-health")).thenReturn(Optional.of(sampleCompany()));
+
+        mockMvc.perform(get("/directory/grelin-health"))
+               .andExpect(status().isOk())
+               .andExpect(view().name("company-directory-detail"));
+    }
+
+    @Test
     void detail_notFound_returns404() throws Exception {
         when(browseCompaniesUseCase.getCompany("no-such-co")).thenReturn(Optional.empty());
 
