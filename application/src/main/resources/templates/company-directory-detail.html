@@ -138,7 +138,7 @@
                     Deal Signals
                 </a>
                 <a sec:authorize="hasRole('ADMIN')"
-                   th:href="@{/admin/outreach/{slug}(slug=${company.slug()})}"
+                   th:href="@{/admin/outreach/{slug}(slug=${slug})}"
                    class="inline-block border border-gray-400 text-gray-600 px-4 py-2 rounded text-sm font-medium hover:bg-gray-50 transition-colors">
                     Track Outreach
                 </a>
