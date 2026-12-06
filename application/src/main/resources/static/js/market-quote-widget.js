@@ -82,7 +82,7 @@
                     formatChange(quote.changePercent) + '</span>' +
                     '</div>' +
                     (options.withChart
-                        ? '<div class="mt-3" style="height:120px"><canvas id="' + containerId + '-chart"></canvas></div>'
+                        ? '<div class="mt-3" style="position:relative; height:120px; width:100%"><canvas id="' + containerId + '-chart"></canvas></div>'
                         : '');
 
                 if (options.withChart) {
