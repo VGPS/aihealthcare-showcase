@@ -2,7 +2,6 @@ package com.wgblackmon.aihealthcare.infrastructure.persistence;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.time.Instant;
 import java.util.List;
 
 /**
@@ -11,7 +10,7 @@ import java.util.List;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-12-05
- * @updated 2026-12-05
+ * @updated 2026-12-06
  */
 public interface PayerLitigationEventRepository extends JpaRepository<PayerLitigationEventEntity, String> {
 
@@ -20,6 +19,4 @@ public interface PayerLitigationEventRepository extends JpaRepository<PayerLitig
     List<PayerLitigationEventEntity> findAllByCaseStatusOrderByCreatedAtDesc(String caseStatus);
 
     boolean existsBySourceUrl(String sourceUrl);
-
-    List<PayerLitigationEventEntity> findAllByCreatedAtAfterOrderByCreatedAtDesc(Instant cutoff);
 }
