@@ -1,7 +1,9 @@
 package com.wgblackmon.aihealthcare.web.controller;
 
 import com.wgblackmon.aihealthcare.domain.model.AppUser;
+import com.wgblackmon.aihealthcare.domain.model.PlatformStats;
 import com.wgblackmon.aihealthcare.domain.model.SubscriptionTier;
+import com.wgblackmon.aihealthcare.domain.port.inbound.PlatformStatsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.AppUserPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +20,8 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 /**
@@ -35,11 +39,23 @@ class FooterModelAdviceTest {
     @Mock
     private AppUserPort appUserPort;
 
+    @Mock
+    private PlatformStatsUseCase platformStatsUseCase;
+
     private FooterModelAdvice createAdvice(AppUserPort port) {
+        return createAdvice(port, platformStatsUseCase);
+    }
+
+    private FooterModelAdvice createAdvice(AppUserPort port, PlatformStatsUseCase statsUseCase) {
         @SuppressWarnings("unchecked")
-        ObjectProvider<AppUserPort> provider = mock(ObjectProvider.class);
-        when(provider.getIfAvailable()).thenReturn(port);
-        return new FooterModelAdvice(provider);
+        ObjectProvider<AppUserPort> appUserProvider = mock(ObjectProvider.class);
+        when(appUserProvider.getIfAvailable()).thenReturn(port);
+
+        @SuppressWarnings("unchecked")
+        ObjectProvider<PlatformStatsUseCase> statsProvider = mock(ObjectProvider.class);
+        when(statsProvider.getIfAvailable()).thenReturn(statsUseCase);
+
+        return new FooterModelAdvice(appUserProvider, statsProvider);
     }
 
     @Test
@@ -155,5 +171,36 @@ class FooterModelAdviceTest {
 
         assertThat(result).isEqualTo("FREE");
         SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void platformStats_noPlatformStatsUseCaseBean_returnsEmptyStats() {
+        FooterModelAdvice advice = createAdvice(appUserPort, null);
+
+        PlatformStats result = advice.platformStats();
+
+        assertThat(result).isEqualTo(new PlatformStats(0, 0, 0));
+    }
+
+    @Test
+    void platformStats_returnsValuesFromUseCase() {
+        when(platformStatsUseCase.currentStats()).thenReturn(new PlatformStats(70, 12_345, 115));
+        FooterModelAdvice advice = createAdvice(appUserPort, platformStatsUseCase);
+
+        PlatformStats result = advice.platformStats();
+
+        assertThat(result).isEqualTo(new PlatformStats(70, 12_345, 115));
+    }
+
+    @Test
+    void platformStats_cachesWithinTtl_doesNotRecomputeOnEveryCall() {
+        when(platformStatsUseCase.currentStats()).thenReturn(new PlatformStats(70, 12_345, 115));
+        FooterModelAdvice advice = createAdvice(appUserPort, platformStatsUseCase);
+
+        advice.platformStats();
+        advice.platformStats();
+        advice.platformStats();
+
+        verify(platformStatsUseCase, times(1)).currentStats();
     }
 }

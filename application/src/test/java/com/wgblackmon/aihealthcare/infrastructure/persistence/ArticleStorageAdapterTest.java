@@ -66,6 +66,17 @@ class ArticleStorageAdapterTest {
     }
 
     @Test
+    @DisplayName("countAll() increases by one per saved article")
+    void countAll_increasesByOnePerSavedArticle() {
+        long before = adapter.countAll();
+
+        adapter.save(List.of(ARTICLE));
+
+        long after = adapter.countAll();
+        assertThat(after).isEqualTo(before + 1);
+    }
+
+    @Test
     @DisplayName("save() silently skips duplicate URLs")
     void save_duplicateUrl_silentlySkips() {
         adapter.save(List.of(ARTICLE));

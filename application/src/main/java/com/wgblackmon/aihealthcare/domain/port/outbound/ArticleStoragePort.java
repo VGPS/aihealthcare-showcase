@@ -16,9 +16,9 @@ import java.util.List;
  * internally and persists only new articles.  An empty input list is a no-op.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-04-11
- * @updated 2026-04-11
+ * @updated 2026-12-06
  */
 public interface ArticleStoragePort {
 
@@ -28,4 +28,10 @@ public interface ArticleStoragePort {
      * @param articles articles to persist; must not be {@code null}; may be empty
      */
     void save(List<NewsArticle> articles);
+
+    /**
+     * Returns the total count of articles currently persisted, computed live
+     * (never cached or hardcoded).
+     */
+    long countAll();
 }
