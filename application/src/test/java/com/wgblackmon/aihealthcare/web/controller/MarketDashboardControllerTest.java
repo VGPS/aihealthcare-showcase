@@ -132,6 +132,17 @@ class MarketDashboardControllerTest {
     }
 
     @Test
+    @WithMockUser
+    @DisplayName("GET /dashboard/market/ (trailing slash) also returns 200 with market-digest view")
+    void marketLatest_trailingSlash_returnsView() throws Exception {
+        when(marketDigestService.findLatest()).thenReturn(Optional.of(digestWithEntries(NewsCategory.EARNINGS)));
+
+        mockMvc.perform(get("/dashboard/market/"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("market-digest"));
+    }
+
+    @Test
     @DisplayName("GET /dashboard/market unauthenticated redirects to login")
     void marketLatest_unauthenticated_redirects() throws Exception {
         mockMvc.perform(get("/dashboard/market"))

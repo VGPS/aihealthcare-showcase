@@ -108,7 +108,7 @@ public class MarketDashboardController {
         return "market-quote-lookup";
     }
 
-    @GetMapping("/dashboard/market")
+    @GetMapping({"/dashboard/market", "/dashboard/market/"})
     public String marketDigestLatest(@RequestParam(required = false) String category,
                                      Principal principal,
                                      Model model) {
