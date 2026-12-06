@@ -81,7 +81,9 @@
                     '<span class="text-sm font-semibold" style="color:' + (up ? UP_COLOR : DOWN_COLOR) + '">' +
                     formatChange(quote.changePercent) + '</span>' +
                     '</div>' +
-                    (options.withChart ? '<canvas class="mt-3" id="' + containerId + '-chart" height="80"></canvas>' : '');
+                    (options.withChart
+                        ? '<div class="mt-3" style="height:120px"><canvas id="' + containerId + '-chart"></canvas></div>'
+                        : '');
 
                 if (options.withChart) {
                     loadChart(containerId + '-chart', ticker);
