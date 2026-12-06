@@ -13,9 +13,9 @@ import java.util.Optional;
  * this port provides the lookup methods to support it.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-02
- * @updated 2026-08-26
+ * @updated 2026-12-06
  */
 public interface HealthcareAiCompanyPort {
 
@@ -59,4 +59,11 @@ public interface HealthcareAiCompanyPort {
      * the result. Safe to call repeatedly — only rows missing a category are touched.
      */
     void backfillCategories();
+
+    /**
+     * Returns the count of validated companies — the same set shown on the
+     * public company directory — computed live (never cached or hardcoded).
+     * Excludes unvalidated/pending rows still in the discovery pipeline.
+     */
+    long countAll();
 }

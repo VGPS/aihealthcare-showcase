@@ -22,9 +22,9 @@ import java.util.List;
  * (the {@code java.net.URI} is converted via {@code toString()}).
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-04-11
- * @updated 2026-09-05
+ * @updated 2026-12-06
  */
 @Slf4j
 @Component
@@ -86,6 +86,14 @@ public class ArticleStorageAdapter implements ArticleStoragePort {
 
         log.info("save() | Persisted {} new articles, skipped {} duplicates", saved, skipped);
         log.debug("save() | return=void");
+    }
+
+    @Override
+    public long countAll() {
+        log.debug("countAll() |");
+        long result = repository.count();
+        log.debug("countAll() | return={}", result);
+        return result;
     }
 
     private NewsArticleEntity toEntity(NewsArticle article) {

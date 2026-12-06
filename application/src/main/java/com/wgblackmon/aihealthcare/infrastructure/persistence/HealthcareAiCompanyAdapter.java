@@ -24,9 +24,9 @@ import java.util.Optional;
  * in the database and converted to/from {@code List<String>} on the domain side.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-02
- * @updated 2026-11-01
+ * @updated 2026-12-06
  */
 @Slf4j
 @Component
@@ -181,6 +181,14 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
             log.info("backfillCategories() | backfilled {} companies", toSave.size());
         }
         log.debug("backfillCategories() | return=void");
+    }
+
+    @Override
+    public long countAll() {
+        log.debug("countAll() |");
+        long result = repository.countByValidatedTrue();
+        log.debug("countAll() | return={}", result);
+        return result;
     }
 
     // -------------------------------------------------------------------------

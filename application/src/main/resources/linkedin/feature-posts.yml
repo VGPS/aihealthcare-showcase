@@ -27,9 +27,26 @@ meta:
   pricing_url: "https://app.bigskylabs.ai/pricing"
   directory_url: "https://app.bigskylabs.ai/directory"
   about_url: "https://app.bigskylabs.ai/about"
+  wiki_contradictions_url: "https://app.bigskylabs.ai/wiki/contradictions"
+  liability_url: "https://app.bigskylabs.ai/liability"
+  payer_litigation_url: "https://app.bigskylabs.ai/payer-litigation"
+  trends_url: "https://app.bigskylabs.ai/trends"
   trial_cta: "7-day free trial — no card."
   max_body_chars: 3000
   screenshot_dir: "sShots-LinkedIn"
+
+# Standard closing block appended as `first_comment` on every post — the same
+# top-5 highest-public-interest link set used in the web app footer
+# (fragments/footer.html) and the automated social-post-agent prompt, so every
+# channel points to the same five pages in the same order. Supersedes each
+# post's former bespoke feature-specific link; the `screenshot.page` field
+# still drives which page gets captured for the post's image.
+standard_closing: &standard_closing |
+  Get Started — Free Trial: {{trial_url}}
+  Reversal Watch: {{wiki_contradictions_url}}
+  AI Liability Registry: {{liability_url}}
+  Payer Litigation Registry: {{payer_litigation_url}}
+  Trend Dashboard: {{trends_url}}
 
 # Weekday themes keep the feed varied so six weeks of posts don't read as one
 # long product tour.
@@ -80,9 +97,7 @@ posts:
     live_variant: |
       {{N}} new AI-related FDA clearances landed this week. Here's the one
       worth your attention: {{CLEARANCE_ONE_LINER}}
-    first_comment: |
-      Regulatory alerts: {{site_base_url}}/dashboard/regulatory
-      Try the whole platform free for 7 days: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#FDA", "#RegulatoryAffairs", "#DigitalHealth"]
     screenshot:
       page: "/dashboard/regulatory"
@@ -128,9 +143,7 @@ posts:
     live_variant: |
       I asked it: "{{QUESTION}}" — {{N}} models, {{M}} citations, one answer
       you can actually check.
-    first_comment: |
-      Multi-model AI search: {{site_base_url}}/research/ai-search
-      Try it free for 7 days: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#LLM", "#AIResearch", "#ClinicalAI"]
     screenshot:
       page: "/research/ai-search"
@@ -174,10 +187,7 @@ posts:
       Link in the comments. Tell me who's missing.
     live_variant: |
       Top of the Trending tab this week: {{COMPANY}} — {{WHY}}.
-    first_comment: |
-      Public company directory (no login): {{directory_url}}
-      CSV export: {{site_base_url}}/directory/export.csv
-      Full platform, free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#HealthTech", "#DigitalHealth", "#StartupIntel"]
     screenshot:
       page: "/directory"
@@ -224,9 +234,7 @@ posts:
       Link in the comments.
     live_variant: |
       Newest entry on Reversal Watch: {{CLAIM_THEN}} → {{CLAIM_NOW}}.
-    first_comment: |
-      Reversal Watch: {{site_base_url}}/wiki/contradictions
-      Free 7-day trial of the full platform: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#EvidenceBasedMedicine", "#ClinicalAI", "#Research"]
     screenshot:
       page: "/wiki/contradictions"
@@ -272,9 +280,7 @@ posts:
     live_variant: |
       Today's draft: {{N}} sections, {{M}} attributed sources, {{T}} minutes
       of editing before it went out.
-    first_comment: |
-      Newsletter runs and the editor: {{site_base_url}}/newsletter/runs
-      Subscribe or start a 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#SpringAI", "#LLM", "#HealthcareAI", "#BuildInPublic"]
     screenshot:
       page: "/newsletter/runs"
@@ -326,9 +332,7 @@ posts:
     live_variant: |
       Biggest disclosed deal in the feed this week: {{COMPANY}}, {{AMOUNT}},
       {{TYPE}}.
-    first_comment: |
-      Deal signal feed: {{site_base_url}}/dashboard/deals
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthTech", "#VentureCapital", "#HealthcareAI", "#MarketIntelligence"]
     screenshot:
       page: "/dashboard/deals"
@@ -374,9 +378,7 @@ posts:
     live_variant: |
       Asked: "{{QUESTION}}". Answer came back grounded in {{N}} wiki pages,
       each one openable.
-    first_comment: |
-      Wiki Q&A: {{site_base_url}}/wiki/ask
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#RAG", "#HealthcareAI", "#LLM", "#KnowledgeManagement"]
     screenshot:
       page: "/wiki/ask"
@@ -421,9 +423,7 @@ posts:
       Link in the comments.
     live_variant: |
       {{COMPANY}}'s sentiment mix shifted this month: {{SHIFT}}.
-    first_comment: |
-      Sentiment & risk overview: {{site_base_url}}/dashboard/risk
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#RiskManagement", "#NLP", "#VendorSelection"]
     screenshot:
       page: "/dashboard/risk/{slug}"
@@ -472,9 +472,7 @@ posts:
     live_variant: |
       The wiki is at {{N}} compiled pages now. Most-revised this month:
       {{PAGE}}.
-    first_comment: |
-      Knowledge wiki: {{site_base_url}}/wiki
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#KnowledgeManagement", "#HealthcareAI", "#LLM", "#BuildInPublic"]
     screenshot:
       page: "/wiki"
@@ -522,9 +520,7 @@ posts:
     live_variant: |
       Last night's run: {{N}} of 11 steps clean, {{M}} degraded, zero manual
       intervention.
-    first_comment: |
-      More on how it's built: {{about_url}}
-      See the platform itself — free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#SpringBoot", "#SoftwareArchitecture", "#BuildInPublic", "#SpringAI"]
     screenshot:
       page: "/admin/pipelines"
@@ -575,9 +571,7 @@ posts:
     live_variant: |
       Fastest-rising term in healthcare AI this window: {{TERM}}. Fastest
       fading: {{TERM_2}}.
-    first_comment: |
-      Trend analysis: {{site_base_url}}/dashboard/trends
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#TrendAnalysis", "#DigitalHealth", "#DataScience"]
     screenshot:
       page: "/dashboard/trends"
@@ -623,9 +617,7 @@ posts:
     live_variant: |
       Ran the comparison across {{N}} vendors in {{CATEGORY}}. The relevance
       bars told a different story than the pitch decks did.
-    first_comment: |
-      Vendor comparison: {{site_base_url}}/research/vendors
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthTech", "#VendorSelection", "#HealthcareAI", "#Procurement"]
     screenshot:
       page: "/research/vendors"
@@ -674,9 +666,7 @@ posts:
     live_variant: |
       Most-connected company on the graph right now: {{COMPANY}}, with
       {{N}} mapped relationships.
-    first_comment: |
-      Company relationship graphs: {{site_base_url}}/companies
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthTech", "#GraphVisualization", "#HealthcareAI", "#MarketMap"]
     screenshot:
       page: "/companies/{slug}/relationships"
@@ -722,9 +712,7 @@ posts:
     live_variant: |
       This page: {{N}} claims, {{N}} linked sources, zero unattributed
       sentences.
-    first_comment: |
-      A wiki page with its provenance table: {{site_base_url}}/wiki
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#Provenance", "#EvidenceBasedMedicine", "#RAG"]
     screenshot:
       page: "/wiki/{slug}"
@@ -769,9 +757,7 @@ posts:
       Link in the comments.
     live_variant: |
       {{N}} endpoints live, all spec-first against OpenAPI 3.0.
-    first_comment: |
-      Developer portal: {{site_base_url}}/developer
-      Free 7-day trial (API access included): {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#API", "#OpenAPI", "#SpringBoot", "#HealthTech"]
     screenshot:
       page: "/developer"
@@ -824,9 +810,7 @@ posts:
     live_variant: |
       Three events on the timeline this month that are clearly the same story:
       {{SUMMARY}}.
-    first_comment: |
-      Legal timeline: {{site_base_url}}/dashboard/legal
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#HealthLaw", "#Compliance", "#Policy"]
     screenshot:
       page: "/dashboard/legal"
@@ -872,9 +856,7 @@ posts:
     live_variant: |
       Searched "{{QUERY}}" — {{N}} results, and the best one didn't contain
       the phrase I typed.
-    first_comment: |
-      Article search: {{site_base_url}}/dashboard/search
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#SemanticSearch", "#pgvector", "#HealthcareAI", "#RAG"]
     screenshot:
       page: "/dashboard/search"
@@ -920,9 +902,7 @@ posts:
     live_variant: |
       {{COMPANY}}'s timeline: first seen {{DATE}}, {{N}} linked articles
       since, velocity {{DIRECTION}}.
-    first_comment: |
-      Company intelligence: {{site_base_url}}/companies
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthTech", "#CompetitiveIntelligence", "#HealthcareAI", "#StartupIntel"]
     screenshot:
       page: "/companies/{slug}"
@@ -968,9 +948,7 @@ posts:
     live_variant: |
       Last 7 days: {{N}} new pages, {{M}} updated, {{K}} contradictions
       surfaced.
-    first_comment: |
-      What Changed digest: {{site_base_url}}/wiki/digest
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#KnowledgeManagement", "#HealthcareAI", "#ProductDesign", "#LLM"]
     screenshot:
       page: "/wiki/digest"
@@ -1016,9 +994,7 @@ posts:
     live_variant: |
       My own config: {{N}} channels, {{M}} triggers, and one rule — if it
       fires more than twice a day it's too broad.
-    first_comment: |
-      Webhook configuration: {{site_base_url}}/dashboard/webhooks
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#Webhooks", "#Slack", "#HealthTech", "#Automation"]
     screenshot:
       page: "/dashboard/webhooks"
@@ -1071,9 +1047,7 @@ posts:
     live_variant: |
       Pulled up the snapshot from {{DATE}}. Of the top five rising terms then,
       {{N}} are still rising now.
-    first_comment: |
-      Trend history archive: {{site_base_url}}/dashboard/trends/history
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#DataScience", "#TrendAnalysis", "#DigitalHealth"]
     screenshot:
       page: "/dashboard/trends/history"
@@ -1120,9 +1094,7 @@ posts:
     live_variant: |
       Latest run: "{{QUESTION}}" decomposed into {{N}} sub-queries,
       {{M}} citations assembled.
-    first_comment: |
-      Research run history: {{site_base_url}}/research/runs
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#AIResearch", "#LLM", "#HealthcareAI", "#PromptEngineering"]
     screenshot:
       page: "/research/runs/{runId}"
@@ -1170,10 +1142,7 @@ posts:
     live_variant: |
       My watchlist caught {{N}} matches this week. {{M}} of them I'd have
       missed.
-    first_comment: |
-      Watchlists (subscriber tier): {{site_base_url}}/watchlist
-      Pricing and tiers: {{pricing_url}}
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#CompetitiveIntelligence", "#Personalization", "#HealthTech"]
     screenshot:
       page: "/watchlist"
@@ -1221,9 +1190,7 @@ posts:
     live_variant: |
       This morning across {{N}} topic sections, the one worth your time was
       {{TOPIC}}: {{SUMMARY}}.
-    first_comment: |
-      Topic-grouped news: {{site_base_url}}/dashboard/news
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthcareAI", "#ProductDesign", "#InformationArchitecture", "#DigitalHealth"]
     screenshot:
       page: "/dashboard/news"
@@ -1272,9 +1239,7 @@ posts:
     live_variant: |
       Four tiers, feature-level gating, usage metering. The trial is 7 days
       and takes no card.
-    first_comment: |
-      Tiers and pricing: {{pricing_url}}
-      Start the free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#SaaS", "#Stripe", "#BuildInPublic", "#ProductStrategy"]
     screenshot:
       page: "/pricing"
@@ -1322,9 +1287,7 @@ posts:
     live_variant: |
       Opened {{COMPANY}}'s round: strong on {{DIMENSION}}, notably weak on
       {{DIMENSION_2}}. Worth a second look.
-    first_comment: |
-      Deal signals with full context: {{site_base_url}}/dashboard/deals
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#VentureCapital", "#HealthTech", "#DueDiligence", "#HealthcareAI"]
     screenshot:
       page: "/dashboard/deals/{signalId}"
@@ -1372,9 +1335,7 @@ posts:
     live_variant: |
       Most jagged profile in the set right now: {{COMPANY}} — top decile on
       {{DIMENSION}}, bottom on {{DIMENSION_2}}.
-    first_comment: |
-      Framework analysis: {{site_base_url}}/dashboard/frameworks
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#CompetitiveIntelligence", "#HealthcareAI", "#DataViz", "#HealthTech"]
     screenshot:
       page: "/dashboard/frameworks"
@@ -1422,10 +1383,7 @@ posts:
     live_variant: |
       Discovery added {{N}} companies this run, {{M}} after dedupe. New
       subcategory that showed up: {{CATEGORY}}.
-    first_comment: |
-      Tracked companies: {{site_base_url}}/companies
-      Public directory (no login): {{directory_url}}
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#HealthTech", "#StartupIntel", "#DataEngineering", "#HealthcareAI"]
     screenshot:
       page: "/companies"
@@ -1470,9 +1428,7 @@ posts:
     live_variant: |
       Current mix of tracked AI trials: {{N}} recruiting, {{M}} completed,
       {{K}} with results posted.
-    first_comment: |
-      Clinical trial monitoring: {{site_base_url}}/dashboard/clinical-trials
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#ClinicalTrials", "#HealthcareAI", "#EvidenceBasedMedicine", "#DigitalHealth"]
     screenshot:
       page: "/dashboard/clinical-trials"
@@ -1518,9 +1474,7 @@ posts:
     live_variant: |
       Latest A/B: variant B won on {{N}} of 5 dimensions, lost on
       {{DIMENSION}}. Shipped anyway, and here's why: {{REASON}}.
-    first_comment: |
-      More on how it's built: {{about_url}}
-      Free 7-day trial: {{trial_url}}
+    first_comment: *standard_closing
     hashtags: ["#PromptEngineering", "#LLMOps", "#SpringAI", "#BuildInPublic"]
     screenshot:
       page: "/dashboard"

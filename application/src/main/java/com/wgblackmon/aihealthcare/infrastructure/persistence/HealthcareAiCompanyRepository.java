@@ -36,4 +36,6 @@ public interface HealthcareAiCompanyRepository
     List<HealthcareAiCompanyEntity> findAllByValidatedTrueOrderByNameAsc();
 
     List<HealthcareAiCompanyEntity> findTop5ByOrderByDiscoveredAtDesc();
+
+    long countByValidatedTrue();
 }
