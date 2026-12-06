@@ -188,6 +188,14 @@
             </a>
         </div>
 
+        <!-- Market Snapshot Card — only when the company resolves to a known public ticker -->
+        <div th:if="${resolvedTicker != null}" class="bg-white rounded-lg shadow-card p-5">
+            <h4 class="text-sm font-semibold text-gray-500 uppercase mb-3">Market Snapshot</h4>
+            <div th:id="'market-snapshot-' + ${signal.signalId}">
+                <p class="text-sm text-gray-400">Loading…</p>
+            </div>
+        </div>
+
     </div>
 
     </div><!-- end th:unless upgradeRequired -->
@@ -195,6 +203,18 @@
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<th:block th:if="${resolvedTicker != null}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/market-quote-widget.js}"></script>
+    <script th:inline="javascript">
+        MarketQuoteWidget.renderStatTile(
+            /*[[${'market-snapshot-' + signal.signalId}]]*/ 'market-snapshot',
+            /*[[${resolvedTicker}]]*/ 'TICK',
+            { withChart: true }
+        );
+    </script>
+</th:block>
 
 </body>
 </html>

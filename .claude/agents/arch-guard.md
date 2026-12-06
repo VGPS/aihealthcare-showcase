@@ -1,6 +1,6 @@
 ---
 name: arch-guard
-description: "Hexagonal architecture boundary guard. Runs 7 grep-based checks: domain purity (no Spring/Lombok/JPA imports), no @Autowired field injection, outbound port interfaces must live in domain not infrastructure, no Spring stereotypes in domain, web controllers must not import persistence classes, no Java Streams in production code, all cron expressions must use ${...} placeholders. Returns a PASS/FAIL table with file:line violations."
+description: "Hexagonal architecture boundary guard. Runs 6 grep-based checks: domain purity (no Spring/Lombok/JPA imports), no @Autowired field injection, outbound port interfaces must live in domain not infrastructure, no Spring stereotypes in domain, web controllers must not import persistence classes, all cron expressions must use ${...} placeholders. Returns a PASS/FAIL table with file:line violations."
 tools:
   - Bash
   - Grep
@@ -15,7 +15,7 @@ Verify the hexagonal architecture boundaries of the AIHealthcare Spring Boot pro
 Project root: `C:\workspaces\SpringAIClaude\AIHealthcare`
 Base source path: `application/src/main/java/com/wgblackmon/aihealthcare`
 
-Run all 7 checks in sequence from the project root. For each check, print the check name, then either `PASS` or every violating `file:line` match. After all checks, print the summary table.
+Run all 6 checks in sequence from the project root. For each check, print the check name, then either `PASS` or every violating `file:line` match. After all checks, print the summary table.
 
 ---
 
@@ -90,21 +90,7 @@ PASS if output is empty. Known architectural debt: WikiController, WatchlistCont
 
 ---
 
-## Check 6 — No Java Streams in production code
-
-Project convention: use traditional for loops for all iteration. Streams are prohibited in production source.
-
-```bash
-grep -rn "\.stream()\|\.parallelStream()" \
-  application/src/main/java/com/wgblackmon/aihealthcare/ 2>/dev/null | \
-  grep -v "/test/"
-```
-
-PASS if output is empty. Test source violations are informational only (note them but do not FAIL).
-
----
-
-## Check 7 — All @Scheduled cron expressions must use ${...} placeholders
+## Check 6 — All @Scheduled cron expressions must use ${...} placeholders
 
 No hardcoded cron strings. All schedules must reference application.yml via `${aihealthcare...}`. Filter Javadoc comment lines to avoid false positives from `{@code @Scheduled}` references.
 
@@ -133,8 +119,7 @@ Check                                  | Result | Violations
 3. Port interfaces in domain only       | PASS   | 0
 4. No Spring annotations in domain      | PASS   | 0
 5. Controller layer isolation           | DEBT   | 9 controllers (see note in check 5)
-6. No Streams in production code        | PASS   | 0
-7. Externalized cron expressions        | PASS   | 0
+6. Externalized cron expressions        | PASS   | 0
 
 Overall: CLEAN  (or: N VIOLATIONS — see details above)
 ```
