@@ -5,6 +5,7 @@ import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
 import com.wgblackmon.aihealthcare.domain.port.outbound.HealthcareAiCompanyPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SearchEngineNotificationPort;
 import com.wgblackmon.aihealthcare.domain.service.HealthcareAiCompanyClassifier;
+import com.wgblackmon.aihealthcare.domain.service.KnownTickerLookup;
 import com.wgblackmon.aihealthcare.domain.service.PipeDelimitedUtils;
 import com.wgblackmon.aihealthcare.domain.service.SlugUtils;
 import jakarta.annotation.PostConstruct;
@@ -172,6 +173,13 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
                     changed = true;
                 }
             }
+            if (entity.getTickerSymbol() == null || entity.getTickerSymbol().isBlank()) {
+                String tickerSymbol = KnownTickerLookup.resolve(entity.getName());
+                if (tickerSymbol != null) {
+                    entity.setTickerSymbol(tickerSymbol);
+                    changed = true;
+                }
+            }
             if (changed) {
                 toSave.add(entity);
             }
@@ -219,6 +227,8 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
         entity.setSubSector(truncate(company.companyId(), company.subSector(), "subSector", SUB_SECTOR_MAX_LENGTH));
         entity.setCategory(truncate(company.companyId(), category, "category", CATEGORY_MAX_LENGTH));
         entity.setDefendantType(defendantType != null ? defendantType.name() : null);
+        entity.setTickerSymbol(company.tickerSymbol() != null ? company.tickerSymbol()
+                : KnownTickerLookup.resolve(company.name()));
         entity.setFundingStage(truncate(company.companyId(), company.fundingStage(), "fundingStage", FUNDING_STAGE_MAX_LENGTH));
         entity.setEstimatedFunding(truncate(company.companyId(), company.estimatedFunding(), "estimatedFunding", ESTIMATED_FUNDING_MAX_LENGTH));
         entity.setFoundersJson(company.foundersJson());
@@ -275,7 +285,8 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
                 PipeDelimitedUtils.split(entity.getValidationSourcesPipe()),
                 entity.getDiscoveredAt(),
                 entity.getLastValidatedAt(),
-                entity.getDefendantType() != null ? DefendantType.valueOf(entity.getDefendantType()) : null
+                entity.getDefendantType() != null ? DefendantType.valueOf(entity.getDefendantType()) : null,
+                cleanStr(entity.getTickerSymbol())
         );
     }
 

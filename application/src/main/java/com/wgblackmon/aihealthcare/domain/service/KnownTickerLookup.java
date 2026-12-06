@@ -1,22 +1,21 @@
-package com.wgblackmon.aihealthcare.web.controller;
+package com.wgblackmon.aihealthcare.domain.service;
 
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * Best-effort company-name-to-ticker lookup for UI display only.
+ * Best-effort company-name-to-ticker lookup for UI display and backfill use only.
  *
- * <p>{@link com.wgblackmon.aihealthcare.domain.model.DealSignal} carries only a free-text
- * {@code companyName} — no ticker, and no reliable cross-reference exists between it and
- * the separate {@code market_digest_affected_company} ticker extraction pipeline (which
- * only covers companies mentioned in a classified market-digest news story, not deal
- * signals). This is a small, explicitly incomplete, hand-maintained map of the
- * publicly-traded AI-healthcare companies most likely to appear in deal signals — not a
- * general name-resolution service. Returns {@code null} (not found) for anything else,
- * including every non-US-listed public company (Alpaca's IEX feed only covers US equities).
+ * <p>Several callers need a ticker for a free-text company name with no reliable
+ * cross-reference: {@code DealSignal} carries only {@code companyName} (no ticker), and
+ * {@code HealthcareAiCompany.tickerSymbol()} is backfilled from this same list rather than
+ * a dedicated data source. This is a small, explicitly incomplete, hand-maintained map of
+ * the publicly-traded AI-healthcare companies most likely to come up — not a general
+ * name-resolution service. Returns {@code null} (not found) for anything else, including
+ * every non-US-listed public company (Alpaca's IEX feed only covers US equities).
  *
- * <p>Update this map when a deal signal for a known-public company isn't getting a Market
- * Snapshot card — don't expand it speculatively for companies that haven't come up.
+ * <p>Update this map when a known-public company isn't resolving — don't expand it
+ * speculatively for companies that haven't come up.
  *
  * @author  Bill Blackmon
  * @version 1.0

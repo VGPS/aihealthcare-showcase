@@ -185,7 +185,8 @@ public class PerplexityCompanyDiscoveryService {
                 validation.validationSources(),
                 now,
                 now,
-                classifier.classifyDefendantType(name)
+                classifier.classifyDefendantType(name),
+                KnownTickerLookup.resolve(name)
         );
     }
 

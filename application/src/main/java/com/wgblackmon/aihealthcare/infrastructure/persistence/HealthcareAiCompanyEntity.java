@@ -15,9 +15,9 @@ import java.time.Instant;
  * as pipe-delimited strings.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-02
- * @updated 2026-08-26
+ * @updated 2026-12-06
  */
 @Entity
 @Table(name = "healthcare_ai_companies")
@@ -56,6 +56,10 @@ public class HealthcareAiCompanyEntity {
     /** PAYER/PAYER_SUBSIDIARY/VENDOR/etc. attribution, nullable — see {@code DefendantType}. */
     @Column(name = "defendant_type", length = 30)
     private String defendantType;
+
+    /** Exchange ticker symbol, nullable — backfilled from {@code KnownTickerLookup} for known-public companies only. */
+    @Column(name = "ticker_symbol", length = 10)
+    private String tickerSymbol;
 
     @Column(length = 50)
     private String fundingStage;
@@ -116,6 +120,9 @@ public class HealthcareAiCompanyEntity {
 
     public String getDefendantType() { return defendantType; }
     public void setDefendantType(String defendantType) { this.defendantType = defendantType; }
+
+    public String getTickerSymbol() { return tickerSymbol; }
+    public void setTickerSymbol(String tickerSymbol) { this.tickerSymbol = tickerSymbol; }
 
     public String getFundingStage() { return fundingStage; }
     public void setFundingStage(String fundingStage) { this.fundingStage = fundingStage; }
