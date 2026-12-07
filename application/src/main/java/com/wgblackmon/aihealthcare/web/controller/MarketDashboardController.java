@@ -14,7 +14,10 @@ import com.wgblackmon.aihealthcare.domain.marketanalysis.RollupEntry;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.WeeklyRollup;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.WeeklyRollupService;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.port.TickerWatchlistRepository;
+import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
+import com.wgblackmon.aihealthcare.domain.port.inbound.BrowseCompaniesUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
+import com.wgblackmon.aihealthcare.domain.service.SlugUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.lang.Nullable;
@@ -70,6 +73,7 @@ public class MarketDashboardController {
     private final SubscriberPort             subscriberPort;
     private final PriceReactionQueryService  priceReactionQueryService;
     private final TickerWatchlistRepository  tickerWatchlistRepository;
+    private final BrowseCompaniesUseCase     browseCompaniesUseCase;
     private final TierResolver               tierResolver;
 
     public MarketDashboardController(ProduceMarketDigestUseCase marketDigestService,
@@ -77,18 +81,53 @@ public class MarketDashboardController {
                                      SubscriberPort subscriberPort,
                                      PriceReactionQueryService priceReactionQueryService,
                                      TickerWatchlistRepository tickerWatchlistRepository,
+                                     BrowseCompaniesUseCase browseCompaniesUseCase,
                                      @Nullable TierResolver tierResolver) {
         log.debug("MarketDashboardController() | marketDigestService={}, weeklyRollupService={}, "
-                        + "subscriberPort={}, priceReactionQueryService={}, tickerWatchlistRepository={}, tierResolver={}",
+                        + "subscriberPort={}, priceReactionQueryService={}, tickerWatchlistRepository={}, "
+                        + "browseCompaniesUseCase={}, tierResolver={}",
                 marketDigestService, weeklyRollupService, subscriberPort,
-                priceReactionQueryService, tickerWatchlistRepository, tierResolver);
+                priceReactionQueryService, tickerWatchlistRepository, browseCompaniesUseCase, tierResolver);
         this.marketDigestService = marketDigestService;
         this.weeklyRollupService = weeklyRollupService;
         this.subscriberPort      = subscriberPort;
         this.priceReactionQueryService = priceReactionQueryService;
         this.tickerWatchlistRepository = tickerWatchlistRepository;
+        this.browseCompaniesUseCase = browseCompaniesUseCase;
         this.tierResolver = tierResolver;
         log.debug("MarketDashboardController() | return=void");
+    }
+
+    /**
+     * Returns a dedicated page listing every publicly traded company in the
+     * directory with a live stat tile — so a visitor doesn't have to open each
+     * company's individual detail page just to see its ticker and price.
+     *
+     * <p>Only companies with a resolved {@code tickerSymbol} are included
+     * (currently the 18 known-public companies in {@code KnownTickerLookup}).
+     */
+    @GetMapping("/dashboard/market/companies")
+    public String publicCompanies(Model model) {
+        log.debug("publicCompanies() |");
+
+        List<HealthcareAiCompany> all = browseCompaniesUseCase.listCompanies();
+        List<Map<String, String>> rows = new ArrayList<>();
+        for (HealthcareAiCompany c : all) {
+            if (c.tickerSymbol() == null || c.tickerSymbol().isBlank()) {
+                continue;
+            }
+            Map<String, String> row = new LinkedHashMap<>();
+            row.put("name", c.name());
+            row.put("tickerSymbol", c.tickerSymbol());
+            row.put("slug", SlugUtils.toSlug(c.name()));
+            rows.add(row);
+        }
+
+        model.addAttribute("publicCompanies", rows);
+        model.addAttribute("activePage", "market");
+
+        log.debug("publicCompanies() | return=market-public-companies ({} companies)", rows.size());
+        return "market-public-companies";
     }
 
     /**
