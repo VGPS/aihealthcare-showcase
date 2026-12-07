@@ -27,7 +27,7 @@ import java.util.Optional;
  * @author  Bill Blackmon
  * @version 1.2
  * @since   2026-08-02
- * @updated 2026-12-06
+ * @updated 2026-12-07
  */
 @Slf4j
 @Component
@@ -105,10 +105,19 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
     @Override
     public Optional<HealthcareAiCompany> findBySlug(String slug) {
         log.debug("findBySlug() | slug={}", slug);
-        // Try the stored slug column first (fast path); skip unvalidated entries
-        Optional<HealthcareAiCompany> result = repository.findBySlug(slug)
-                .map(this::toDomain)
-                .filter(HealthcareAiCompany::validated);
+        // Try the stored slug column first (fast path); skip unvalidated entries.
+        // More than one row can share a slug if a seed script inserts a company that
+        // the discovery pipeline had already found under a slightly different name —
+        // prefer the validated row instead of throwing, and warn so the duplicate
+        // gets cleaned up rather than silently tolerated indefinitely.
+        List<HealthcareAiCompanyEntity> matches = repository.findBySlug(slug);
+        if (matches.size() > 1) {
+            log.warn("findBySlug() | slug={} matched {} rows — duplicate company data needs cleanup", slug, matches.size());
+        }
+        Optional<HealthcareAiCompany> result = matches.stream()
+                .filter(HealthcareAiCompanyEntity::isValidated)
+                .findFirst()
+                .map(this::toDomain);
         if (result.isPresent()) {
             log.debug("findBySlug() | return=found (slug column)");
             return result;
