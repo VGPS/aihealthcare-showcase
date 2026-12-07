@@ -139,11 +139,11 @@ public class PublicCompanyController {
 
         // Gate sort server-side — downgrade and flag for upgrade prompt
         boolean upgradeRequired = false;
-        String effectiveSort = sort;
-        if ("trending".equals(sort) && !canTrending) {
+        String effectiveSort = (sort == null || sort.isBlank()) ? null : sort;
+        if ("trending".equals(effectiveSort) && !canTrending) {
             effectiveSort = null;
             upgradeRequired = true;
-        } else if (("funded".equals(sort) || "watchlist".equals(sort)) && !canAdvancedSort) {
+        } else if (("funded".equals(effectiveSort) || "watchlist".equals(effectiveSort)) && !canAdvancedSort) {
             effectiveSort = null;
             upgradeRequired = true;
         }
