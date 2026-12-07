@@ -18,6 +18,8 @@ import com.wgblackmon.aihealthcare.domain.marketanalysis.RollupEntry;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.WeeklyRollup;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.WeeklyRollupService;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.port.TickerWatchlistRepository;
+import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
+import com.wgblackmon.aihealthcare.domain.port.inbound.BrowseCompaniesUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ApiKeyPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.AppUserPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
@@ -84,6 +86,9 @@ class MarketDashboardControllerTest {
 
     @MockitoBean
     private TickerWatchlistRepository tickerWatchlistRepository;
+
+    @MockitoBean
+    private BrowseCompaniesUseCase browseCompaniesUseCase;
 
     // ─── helpers ────────────────────────────────────────────────────────────
 
@@ -381,5 +386,56 @@ class MarketDashboardControllerTest {
         mockMvc.perform(get("/dashboard/market"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("watchlistTickers", List.of()));
+    }
+
+    // ─── /dashboard/market/companies ────────────────────────────────────────
+
+    private HealthcareAiCompany company(String name, String tickerSymbol) {
+        return new HealthcareAiCompany(
+                "id-" + name.toLowerCase(), name, name.toLowerCase(), null, null, null, null,
+                null, null, null, null, null, null, List.of(), true, List.of(),
+                Instant.now(), null, null, tickerSymbol);
+    }
+
+    @Test
+    @WithMockUser
+    @DisplayName("GET /dashboard/market/companies returns only companies with a resolved ticker")
+    void publicCompanies_filtersToCompaniesWithTicker() throws Exception {
+        when(browseCompaniesUseCase.listCompanies()).thenReturn(List.of(
+                company("UnitedHealth Group", "UNH"),
+                company("Totally Private Co", null)));
+
+        MvcResult result = mockMvc.perform(get("/dashboard/market/companies"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("market-public-companies"))
+                .andReturn();
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, String>> rows =
+                (List<Map<String, String>>) result.getModelAndView().getModel().get("publicCompanies");
+
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).get("name")).isEqualTo("UnitedHealth Group");
+        assertThat(rows.get(0).get("tickerSymbol")).isEqualTo("UNH");
+        assertThat(rows.get(0).get("slug")).isEqualTo("unitedhealth-group");
+    }
+
+    @Test
+    @WithMockUser
+    @DisplayName("GET /dashboard/market/companies with no public companies shows empty list")
+    void publicCompanies_noneResolved_returnsEmptyList() throws Exception {
+        when(browseCompaniesUseCase.listCompanies()).thenReturn(List.of(
+                company("Totally Private Co", null)));
+
+        mockMvc.perform(get("/dashboard/market/companies"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("publicCompanies", List.of()));
+    }
+
+    @Test
+    @DisplayName("GET /dashboard/market/companies unauthenticated redirects to login")
+    void publicCompanies_unauthenticated_redirects() throws Exception {
+        mockMvc.perform(get("/dashboard/market/companies"))
+                .andExpect(status().is3xxRedirection());
     }
 }
