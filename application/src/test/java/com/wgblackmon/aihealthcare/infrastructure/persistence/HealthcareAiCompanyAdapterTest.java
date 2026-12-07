@@ -177,6 +177,23 @@ class HealthcareAiCompanyAdapterTest {
     }
 
     @Test
+    void findBySlug_withDuplicateSlug_prefersValidatedRowInsteadOfThrowing() {
+        HealthcareAiCompany unvalidated = new HealthcareAiCompany(
+                "id-dup-stale", "Dup Co", "dup co", "dupco-old.com", "stale auto-discovered row",
+                "San Francisco", 2020, "Healthcare AI", "diagnostics", null, "Series B", "$50M", null,
+                List.of("https://src.com"), false, List.of(),
+                Instant.now(), Instant.now(), null, null);
+        HealthcareAiCompany validated = company("id-dup-seeded", "Dup Co", "dup co seeded", "dupco.com");
+
+        adapter.save(unvalidated);
+        adapter.save(validated);
+
+        Optional<HealthcareAiCompany> found = adapter.findBySlug("dup-co");
+        assertThat(found).isPresent();
+        assertThat(found.get().companyId()).isEqualTo("id-dup-seeded");
+    }
+
+    @Test
     void computeSlug_convertsNameToUrlSafeSlug() {
         assertThat(HealthcareAiCompanyAdapter.computeSlug("Grelin Health")).isEqualTo("grelin-health");
         assertThat(HealthcareAiCompanyAdapter.computeSlug("Tempus AI")).isEqualTo("tempus-ai");
