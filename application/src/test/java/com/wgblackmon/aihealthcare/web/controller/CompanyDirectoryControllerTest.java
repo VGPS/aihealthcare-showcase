@@ -61,15 +61,15 @@ class CompanyDirectoryControllerTest {
 
     @Test
     @WithMockUser
-    void companiesPage_filterBySubSector() throws Exception {
-        HealthcareAiCompany c1 = company("id-1", "Tempus AI", "diagnostics", true);
-        HealthcareAiCompany c2 = company("id-2", "Abridge", "clinical documentation", true);
+    void companiesPage_filterByCategory() throws Exception {
+        HealthcareAiCompany c1 = company("id-1", "Tempus AI", "Medical Imaging & Diagnostics", true);
+        HealthcareAiCompany c2 = company("id-2", "Abridge", "Clinical Documentation", true);
         when(companyPort.findAll()).thenReturn(List.of(c1, c2));
 
-        mockMvc.perform(get("/dashboard/companies").param("filter", "diagnostics"))
+        mockMvc.perform(get("/dashboard/companies").param("filter", "Medical Imaging & Diagnostics"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("companyCount", 1))
-                .andExpect(model().attribute("filter", "diagnostics"));
+                .andExpect(model().attribute("filter", "Medical Imaging & Diagnostics"));
     }
 
     @Test
@@ -88,11 +88,11 @@ class CompanyDirectoryControllerTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    private HealthcareAiCompany company(String id, String name, String subSector, boolean validated) {
+    private HealthcareAiCompany company(String id, String name, String category, boolean validated) {
         return new HealthcareAiCompany(
                 id, name, name.toLowerCase(), name.toLowerCase().replace(" ", "") + ".com",
                 "An AI healthcare company", "San Francisco, CA", 2019,
-                "Healthcare AI", subSector, null, "Series B", "$50M", null,
+                "Healthcare AI", null, category, "Series B", "$50M", null,
                 List.of("https://src.com"), validated, List.of("https://val.com"),
                 Instant.now(), Instant.now(), null, null);
     }

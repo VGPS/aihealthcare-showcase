@@ -26,7 +26,7 @@ import java.util.Map;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-02
- * @updated 2026-09-12
+ * @updated 2026-12-07
  */
 @Slf4j
 @Controller
@@ -46,7 +46,10 @@ public class CompanyDirectoryController {
     /**
      * Renders the company directory page.
      *
-     * @param filter optional sub-sector filter (e.g. "diagnostics", "clinical documentation")
+     * @param filter optional category filter (e.g. "Drug Discovery", "Clinical Documentation") —
+     *               one of the seven canonical {@link com.wgblackmon.aihealthcare.domain.service.HealthcareAiCompanyClassifier}
+     *               labels, not the free-text LLM-generated sub-sector (too fragmented to filter on:
+     *               ~740 near-unique values across ~800 companies, since it has no controlled vocabulary)
      * @param sort   optional sort column (default "name")
      * @param model  Thymeleaf model
      * @return the "companies" view name
@@ -59,11 +62,11 @@ public class CompanyDirectoryController {
 
         List<HealthcareAiCompany> companies = companyPort.findAll();
 
-        // Filter by sub-sector
+        // Filter by category
         if (filter != null && !filter.isBlank()) {
             List<HealthcareAiCompany> filtered = new ArrayList<>();
             for (HealthcareAiCompany c : companies) {
-                if (c.subSector() != null && c.subSector().equalsIgnoreCase(filter)) {
+                if (c.category() != null && c.category().equalsIgnoreCase(filter)) {
                     filtered.add(c);
                 }
             }
@@ -73,23 +76,23 @@ public class CompanyDirectoryController {
         // Sort
         companies = sortCompanies(companies, sort);
 
-        // Collect unique sub-sectors for filter tabs
-        List<String> subSectors = new ArrayList<>();
+        // Collect unique categories for filter tabs
+        List<String> categories = new ArrayList<>();
         for (HealthcareAiCompany c : companyPort.findAll()) {
-            if (c.subSector() != null && !c.subSector().isBlank()) {
+            if (c.category() != null && !c.category().isBlank()) {
                 boolean exists = false;
-                for (String existing : subSectors) {
-                    if (existing.equalsIgnoreCase(c.subSector())) {
+                for (String existing : categories) {
+                    if (existing.equalsIgnoreCase(c.category())) {
                         exists = true;
                         break;
                     }
                 }
                 if (!exists) {
-                    subSectors.add(c.subSector());
+                    categories.add(c.category());
                 }
             }
         }
-        subSectors.sort(String.CASE_INSENSITIVE_ORDER);
+        categories.sort(String.CASE_INSENSITIVE_ORDER);
 
         // Format dates
         Map<String, String> discoveredDates = new HashMap<>();
@@ -112,7 +115,7 @@ public class CompanyDirectoryController {
         model.addAttribute("companies", companies);
         model.addAttribute("companyCount", companies.size());
         model.addAttribute("validatedCount", validatedCount);
-        model.addAttribute("subSectors", subSectors);
+        model.addAttribute("categories", categories);
         model.addAttribute("filter", filter);
         model.addAttribute("sort", sort);
         model.addAttribute("discoveredDates", discoveredDates);
@@ -138,7 +141,7 @@ public class CompanyDirectoryController {
         Comparator<HealthcareAiCompany> comparator;
         if ("sector".equalsIgnoreCase(column)) {
             comparator = Comparator.comparing(
-                    c -> c.subSector() != null ? c.subSector() : "",
+                    c -> c.category() != null ? c.category() : "",
                     String.CASE_INSENSITIVE_ORDER);
         } else if ("funding".equalsIgnoreCase(column)) {
             comparator = Comparator.comparing(
