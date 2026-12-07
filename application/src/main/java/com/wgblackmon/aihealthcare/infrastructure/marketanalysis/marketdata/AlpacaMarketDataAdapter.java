@@ -38,11 +38,12 @@ import java.util.Optional;
  * of every returned {@link Quote} is {@code null}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-19
- * @updated 2026-12-03 — build RestClient from the injected Boot RestClient.Builder
- *          instead of the static RestClient.builder(), so global
- *          spring.http.clients.* timeouts reach this client
+ * @updated 2026-12-06 — getPriceHistory()'s end boundary now queries through the start
+ *          of the day AFTER the requested end date, fixing a bug where
+ *          end.atStartOfDay(UTC) cut off hours before the requested end date's US
+ *          market session even opened, silently excluding its bar
  */
 @Slf4j
 @Component
@@ -131,7 +132,11 @@ public class AlpacaMarketDataAdapter implements MarketDataPort {
 
         try {
             String startStr = start.atStartOfDay(ZoneOffset.UTC).toInstant().toString();
-            String endStr   = end.atStartOfDay(ZoneOffset.UTC).toInstant().toString();
+            // Use the START of the day AFTER `end` as the query's upper bound — using
+            // end.atStartOfDay() would cut off at midnight UTC of the end date itself,
+            // which falls hours before the US market session on that date even opens,
+            // systematically excluding the most recent requested day's bar.
+            String endStr = end.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toString();
 
             AlpacaBarsResponse response = restClient.get()
                     .uri("/v2/stocks/{symbol}/bars?timeframe=1Day&start={start}&end={end}",
