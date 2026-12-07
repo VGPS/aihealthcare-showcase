@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!--
+/**
+ * Public Companies — every directory company with a resolved ticker symbol,
+ * shown with a live stat tile so a visitor doesn't have to open each
+ * company's individual detail page just to see its price.
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-12-07
+ * @updated 2026-12-07
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Public Companies')}">
+</head>
+
+<body class="bg-surface font-sans text-on-surface">
+
+<header class="bg-primary-600 text-white px-6 py-4 shadow-md">
+    <h1 class="font-display text-2xl font-bold tracking-tight">Public Companies</h1>
+    <p class="text-primary-200 text-sm mt-0.5">Every directory company that's publicly traded, with a live quote</p>
+</header>
+
+<nav th:replace="~{fragments/nav :: nav('market')}"></nav>
+
+<main class="max-w-7xl mx-auto px-4 py-6">
+
+    <p class="text-sm text-gray-500 leading-relaxed mb-6">
+        Live stock quotes for the AI healthcare companies in our directory that are publicly traded.
+        Click a company to see its full profile, 30-day price history, and directory listing.
+    </p>
+
+    <div th:if="${#lists.isEmpty(publicCompanies)}" class="bg-white rounded-lg shadow-card p-8 text-center">
+        <p class="text-gray-500 text-sm">No publicly traded companies resolved yet.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <a th:each="c : ${publicCompanies}"
+           th:href="@{/directory/{slug}(slug=${c.slug})}"
+           class="block bg-white rounded-lg shadow-card p-4 hover:shadow-md transition-shadow">
+            <p class="font-display font-semibold text-sm text-on-surface mb-2" th:text="${c.name}">Company Name</p>
+            <div th:id="'public-company-' + ${c.slug}">
+                <p class="text-sm text-gray-400">Loading…</p>
+            </div>
+        </a>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/market-quote-widget.js}"></script>
+<script th:inline="javascript">
+    /*[# th:each="c : ${publicCompanies}"]*/
+    MarketQuoteWidget.renderStatTile(
+        /*[[${'public-company-' + c.slug}]]*/ 'public-company',
+        /*[[${c.tickerSymbol}]]*/ 'TICK',
+        { withChart: false }
+    );
+    /*[/]*/
+</script>
+
+</body>
+</html>
