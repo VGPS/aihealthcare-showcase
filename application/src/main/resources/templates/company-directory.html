@@ -74,6 +74,16 @@
         </p>
     </div>
 
+    <!-- Sort mode label -->
+    <p class="mb-2 text-xs text-on-surface-variant">
+        Sorted by:
+        <strong th:if="${selectedSort == null}" class="text-gray-700">Relevance</strong>
+        <strong th:if="${selectedSort == 'trending'}" class="text-gray-700">🔥 Trending</strong>
+        <strong th:if="${selectedSort == 'funded'}" class="text-gray-700">💰 Recently Funded</strong>
+        <strong th:if="${selectedSort == 'watchlist'}" class="text-gray-700">⚠ Watch List</strong>
+        <span title="Relevance combines three signals: article velocity (up to 30 pts), a funding-deal bonus (20 pts), and a negative-sentiment penalty (−15 pts). Companies with no recent signal activity are tied at the same score and fall back to alphabetical order — this is why the list can look partly, but not fully, alphabetized." class="cursor-help underline decoration-dotted">(what does this mean?)</span>
+    </p>
+
     <!-- Sort tabs -->
     <div class="mb-4 flex flex-wrap gap-2">
         <!-- Relevance — always available -->
