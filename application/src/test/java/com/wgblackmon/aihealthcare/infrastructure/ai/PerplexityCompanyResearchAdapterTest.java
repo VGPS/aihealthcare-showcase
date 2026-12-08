@@ -23,6 +23,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PerplexityCompanyResearchAdapterTest {
 
     @Test
+    void isAffirmativeVerdict_acceptsPlainAndMarkdownYes() {
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict("YES — real company")).isTrue();
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict("Yes.")).isTrue();
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict("**YES** — Vilya is a real company")).isTrue();
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict("**YES.** Springbok Analytics")).isTrue();
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict("\n  ## Yes")).isTrue();
+    }
+
+    @Test
+    void isAffirmativeVerdict_rejectsNoAndLaterYes() {
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict("**NO** — not found")).isFalse();
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict("NO — not listed.\nYes, it has a website.")).isFalse();
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict("Yesterday it was acquired")).isFalse();
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict("")).isFalse();
+        assertThat(PerplexityCompanyResearchAdapter.isAffirmativeVerdict(null)).isFalse();
+    }
+
+    @Test
     void isAvailable_falseWhenApiKeyBlank() {
         PerplexityCompanyResearchAdapter adapter = adapterWithKey("");
         assertThat(adapter.isAvailable()).isFalse();

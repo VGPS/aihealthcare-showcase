@@ -281,6 +281,9 @@ aihealthcare:
     discovery-model: perplexity/sonar
     extraction-model: perplexity/sonar
     max-companies-per-run: 30
+    # Weekly re-check of unvalidated companies, riding the same Sunday run (1 Perplexity call each)
+    revalidate-batch-size: 25
+    revalidate-min-age-days: 30
 
   # ---------------------------------------------------------------------------
   # Wiki linter — automated quality checks on the knowledge base.
