@@ -31,12 +31,15 @@ public class CompanyDiscoveryScheduler {
 
     private final int revalidateBatchSize;
     private final int revalidateMinAgeDays;
+    private final int revalidateValidatedMinAgeDays;
 
     public CompanyDiscoveryScheduler(PerplexityCompanyDiscoveryService discoveryService,
                                      @Value("${aihealthcare.company-discovery.revalidate-batch-size:25}") int revalidateBatchSize,
-                                     @Value("${aihealthcare.company-discovery.revalidate-min-age-days:30}") int revalidateMinAgeDays) {
+                                     @Value("${aihealthcare.company-discovery.revalidate-min-age-days:30}") int revalidateMinAgeDays,
+                                     @Value("${aihealthcare.company-discovery.revalidate-validated-min-age-days:180}") int revalidateValidatedMinAgeDays) {
         log.debug("CompanyDiscoveryScheduler() | discoveryService={}, revalidateBatchSize={}, revalidateMinAgeDays={}",
                 discoveryService.getClass().getSimpleName(), revalidateBatchSize, revalidateMinAgeDays);
+        this.revalidateValidatedMinAgeDays = revalidateValidatedMinAgeDays;
         this.discoveryService = discoveryService;
         this.revalidateBatchSize = revalidateBatchSize;
         this.revalidateMinAgeDays = revalidateMinAgeDays;
@@ -62,6 +65,12 @@ public class CompanyDiscoveryScheduler {
             log.info("runWeeklyCompanyDiscovery() | re-validation complete — newly validated={}", flipped);
         } catch (Exception e) {
             log.warn("runWeeklyCompanyDiscovery() | re-validation failed — scheduler continues", e);
+        }
+        try {
+            int demoted = discoveryService.revalidateValidated(revalidateBatchSize, revalidateValidatedMinAgeDays);
+            log.info("runWeeklyCompanyDiscovery() | validated re-check complete — demoted={}", demoted);
+        } catch (Exception e) {
+            log.warn("runWeeklyCompanyDiscovery() | validated re-check failed — scheduler continues", e);
         }
         log.debug("runWeeklyCompanyDiscovery() | return=void");
     }
