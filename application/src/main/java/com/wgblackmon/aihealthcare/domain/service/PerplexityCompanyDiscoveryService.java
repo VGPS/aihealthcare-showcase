@@ -110,9 +110,15 @@ public class PerplexityCompanyDiscoveryService {
         int persisted = 0;
         for (String name : newNames) {
             try {
-                HealthcareAiCompany company = processCompany(name);
-                if (company != null) {
-                    companyPort.save(company);
+                Candidate candidate = buildCandidate(name);
+                if (candidate != null) {
+                    companyPort.save(candidate.company());
+                    // Citations reference company_id, so they are written only after the
+                    // company row exists — otherwise skipped/failed candidates leave orphans.
+                    logCitations(candidate.company().companyId(), candidate.extractionUrls(),
+                            CompanyCallType.EXTRACTION, null);
+                    logCitations(candidate.company().companyId(), candidate.validationUrls(),
+                            CompanyCallType.VALIDATION, candidate.validationDetails());
                     persisted++;
                 }
             } catch (Exception e) {
@@ -161,10 +167,20 @@ public class PerplexityCompanyDiscoveryService {
         return flipped;
     }
 
+    /** A built company plus the citation data to persist once the company row is saved. */
+    private record Candidate(HealthcareAiCompany company, List<String> extractionUrls,
+                             List<String> validationUrls, String validationDetails) {}
+
     /**
      * Processes a single company: extract fields → validate → build record.
+     * Writes no citations; {@link #runDiscoveryCycle()} writes them after the save.
      */
     HealthcareAiCompany processCompany(String companyName) {
+        Candidate candidate = buildCandidate(companyName);
+        return candidate == null ? null : candidate.company();
+    }
+
+    private Candidate buildCandidate(String companyName) {
         Instant now = Instant.now();
         String companyId = UUID.randomUUID().toString();
 
@@ -172,16 +188,9 @@ public class PerplexityCompanyDiscoveryService {
         CompanyResearchPort.ExtractionResult extraction =
                 researchPort.extractCompanyFields(companyName);
 
-        // Log extraction citations
-        logCitations(companyId, extraction.citations(), CompanyCallType.EXTRACTION, null);
-
         // Phase 4: Cross-validation
         CompanyResearchPort.ValidationResult validation =
                 researchPort.crossValidate(companyName);
-
-        // Log validation citations
-        logCitations(companyId, validation.validationSources(), CompanyCallType.VALIDATION,
-                validation.details());
 
         // Phase 5: Build domain record from extracted fields
         Map<String, Object> fields = extraction.fields();
@@ -202,7 +211,7 @@ public class PerplexityCompanyDiscoveryService {
         String subSector = getStringField(fields, "subSector", null);
         String category = classifier.classify(name, description, subSector);
 
-        return new HealthcareAiCompany(
+        HealthcareAiCompany company = new HealthcareAiCompany(
                 companyId,
                 name,
                 normalized,
@@ -224,6 +233,8 @@ public class PerplexityCompanyDiscoveryService {
                 classifier.classifyDefendantType(name),
                 KnownTickerLookup.resolve(name)
         );
+        return new Candidate(company, extraction.citations(), validation.validationSources(),
+                validation.details());
     }
 
     /**
