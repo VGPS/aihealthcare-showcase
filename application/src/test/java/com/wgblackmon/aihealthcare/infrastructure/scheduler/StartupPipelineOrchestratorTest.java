@@ -52,7 +52,7 @@ class StartupPipelineOrchestratorTest {
                 null, null, null, null, null, null, null,
                 detectTrendsUseCase, null, null,
                 pipelineRunEventPort, null, null, null, null, null,
-                null, null, pausePort);
+                null, null, pausePort, null);
     }
 
     @Test
@@ -92,10 +92,29 @@ class StartupPipelineOrchestratorTest {
                 null, null, null, null, null, null, null,
                 detectTrendsUseCase, null, null,
                 pipelineRunEventPort, null, null, null, null, null,
-                null, null, null);
+                null, null, null, null);
 
         noPausePortOrchestrator.runAllPipelines();
 
         verify(detectTrendsUseCase).detectTrends();
+    }
+
+    @Test
+    void runAllPipelines_failingStep_alertsAdmin() {
+        com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort alerts =
+                org.mockito.Mockito.mock(com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort.class);
+        StartupPipelineOrchestrator alerting = new StartupPipelineOrchestrator(
+                null, null, null, null, null, null, null,
+                detectTrendsUseCase, null, null,
+                pipelineRunEventPort, null, null, null, null, null,
+                null, null, null, alerts);
+        org.mockito.Mockito.doThrow(new RuntimeException("trend boom")).when(detectTrendsUseCase).detectTrends();
+
+        alerting.runAllPipelines();
+
+        org.mockito.Mockito.verify(alerts).notifyPipelineFailure(
+                org.mockito.ArgumentMatchers.startsWith("pipeline:"),
+                org.mockito.ArgumentMatchers.contains("Trend detection"),
+                org.mockito.ArgumentMatchers.contains("trend boom"));
     }
 }

@@ -46,7 +46,7 @@ import java.time.Instant;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-05-07
- * @updated 2026-05-07
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -97,6 +97,7 @@ public class ResearchHarvestScheduler {
 
         int success = 0;
         int failed  = 0;
+        String firstError = null;
 
         PipelineContext.set("research-harvest");
         try {
@@ -113,6 +114,9 @@ public class ResearchHarvestScheduler {
                     log.info("harvestResearchTopics() | topic='{}' complete", topic);
                 } catch (Exception ex) {
                     failed++;
+                    if (firstError == null) {
+                        firstError = ex.getMessage();
+                    }
                     log.error("harvestResearchTopics() | topic='{}' failed — skipping: {}",
                               topic, ex.getMessage());
                 }
@@ -128,7 +132,14 @@ public class ResearchHarvestScheduler {
                     "research-harvest", success, start, Instant.now()));
         } else {
             healthService.recordRun("research-harvest", PipelineHealthService.PipelineRunRecord.failure(
-                    "research-harvest", failed + " topic(s) failed", start, Instant.now()));
+                    "research-harvest", failed + " topic(s) failed; first error: " + firstError, start, Instant.now()));
+        }
+        if (success == 0 && failed > 0) {
+            // Every topic failed: surface it to the caller (pipeline cascade / manual trigger) so the
+            // run is recorded as FAILED, not SUCCESS. Partial failures are recorded and alerted above.
+            log.debug("harvestResearchTopics() | return=throw (all topics failed)");
+            throw new IllegalStateException("Research harvest: all " + failed
+                    + " topic(s) failed; first error: " + firstError);
         }
         log.debug("harvestResearchTopics() | return=void");
     }

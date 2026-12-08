@@ -142,4 +142,32 @@ class TokenUsageLoggingAdvisorTest {
         advisor = new TokenUsageLoggingAdvisor(llmCallUsagePort);
         assertThat(advisor.getName()).isEqualTo("TokenUsageLoggingAdvisor");
     }
+
+    @Test
+    void adviseCall_usageLimitError_alertsAdminAndRethrows() {
+        com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort alerts =
+                org.mockito.Mockito.mock(com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort.class);
+        advisor = new TokenUsageLoggingAdvisor(llmCallUsagePort, alerts);
+        RuntimeException limit = new RuntimeException(
+                "HTTP 400 - {\"error\":{\"message\":\"You have reached your specified API usage limits.\"}}");
+        org.mockito.Mockito.when(callAdvisorChain.nextCall(chatClientRequest)).thenThrow(limit);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> advisor.adviseCall(chatClientRequest, callAdvisorChain))
+                .isSameAs(limit);
+        verify(alerts).notifyPipelineFailure(org.mockito.ArgumentMatchers.eq("anthropic-account"),
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.contains("usage limits"));
+    }
+
+    @Test
+    void adviseCall_ordinaryError_doesNotAlert() {
+        com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort alerts =
+                org.mockito.Mockito.mock(com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort.class);
+        advisor = new TokenUsageLoggingAdvisor(llmCallUsagePort, alerts);
+        org.mockito.Mockito.when(callAdvisorChain.nextCall(chatClientRequest))
+                .thenThrow(new RuntimeException("read timed out"));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> advisor.adviseCall(chatClientRequest, callAdvisorChain))
+                .hasMessage("read timed out");
+        verifyNoInteractions(alerts);
+    }
 }
