@@ -3,15 +3,18 @@ package com.wgblackmon.aihealthcare.infrastructure.ai;
 import com.wgblackmon.aihealthcare.domain.model.CompilationReport;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SearchEngineNotificationPort;
+import com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiContradictionRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiPageEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiPageRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiPageRevisionRepository;
+import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiSourceRefEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiSourceRefRepository;
 import com.wgblackmon.aihealthcare.infrastructure.summary.SlopLinter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -27,6 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -65,6 +69,9 @@ class WikiCompilationAdapterTest {
 
     @Mock
     private SearchEngineNotificationPort searchEngineNotificationPort;
+
+    @Mock
+    private NewsArticleRepository newsArticleRepository;
 
     private WikiCompilationAdapter adapter;
 
@@ -126,6 +133,7 @@ class WikiCompilationAdapterTest {
                 "claude-haiku-4-5",
                 slopLinter,
                 searchEngineNotificationPort,
+                newsArticleRepository,
                 "https://app.bigskylabs.ai"
         );
     }
@@ -179,6 +187,78 @@ class WikiCompilationAdapterTest {
         assertThat(report.contradictionsFlagged().get(0).priorClaim())
                 .isEqualTo("All AI devices require premarket review");
         verify(contradictionRepository).save(any());
+    }
+
+    private static String pageResponse(String slug, String sources) {
+        return "### PAGE: " + slug + "\n"
+                + "TITLE: Some Title " + slug + "\n"
+                + "TYPE: ENTITY\n"
+                + "TAGS: fda\n"
+                + "STATUS: CREATED\n"
+                + "SOURCES: " + sources + "\n"
+                + "RELATED:\n"
+                + "CONTENT:\n"
+                + "The FDA has cleared a new AI device.\n";
+    }
+
+    @Test
+    void compileNewSources_resolvesBatchPositionsAndDropsInventedSourceIds() {
+        // "1" and "[1]" are batch positions of ARTICLE; "made-up" matches nothing in news_articles
+        mockChatResponse(pageResponse("fda-ai-device", "1|[1]|article-001|made-up"));
+        when(pageRepository.findAll()).thenReturn(List.of());
+        when(newsArticleRepository.existsById(anyString())).thenReturn(false);
+
+        CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
+
+        ArgumentCaptor<WikiSourceRefEntity> saved = ArgumentCaptor.forClass(WikiSourceRefEntity.class);
+        verify(sourceRefRepository, times(1)).save(saved.capture());
+        assertThat(saved.getValue().getArticleId()).isEqualTo("article-001");
+        assertThat(report.warnings()).anyMatch(w -> w.contains("[SOURCES]") && w.contains("dropped 1"));
+    }
+
+    @Test
+    void compileNewSources_keepsOlderArticleIdsThatExistInNewsArticles() {
+        mockChatResponse(pageResponse("fda-ai-device", "older-real-article"));
+        when(pageRepository.findAll()).thenReturn(List.of());
+        when(newsArticleRepository.existsById("older-real-article")).thenReturn(true);
+
+        adapter.compileNewSources(List.of(ARTICLE));
+
+        ArgumentCaptor<WikiSourceRefEntity> saved = ArgumentCaptor.forClass(WikiSourceRefEntity.class);
+        verify(sourceRefRepository).save(saved.capture());
+        assertThat(saved.getValue().getArticleId()).isEqualTo("older-real-article");
+    }
+
+    @Test
+    void compileNewSources_update_keepsExistingRefsAndNeverDeletesThem() {
+        mockChatResponse(pageResponse("fda-ai-device", "made-up"));
+        WikiPageEntity existing = new WikiPageEntity();
+        existing.setSlug("fda-ai-device");
+        existing.setRevision(1);
+        existing.setCreatedAt(Instant.parse("2026-06-01T00:00:00Z"));
+        when(pageRepository.findAll()).thenReturn(List.of(existing));
+        when(pageRepository.existsById("fda-ai-device")).thenReturn(true);
+        when(pageRepository.findById("fda-ai-device")).thenReturn(java.util.Optional.of(existing));
+        when(newsArticleRepository.existsById(anyString())).thenReturn(false);
+
+        adapter.compileNewSources(List.of(ARTICLE));
+
+        verify(sourceRefRepository, never()).deleteByPageSlug(anyString());
+        verify(sourceRefRepository, never()).save(any(WikiSourceRefEntity.class));
+    }
+
+    @Test
+    void compileNewSources_dropsContradictionForPageThatDoesNotExist() {
+        mockChatResponse("### CONTRADICTION: ghost-page\n"
+                + "PRIOR_CLAIM: a\nNEW_CLAIM: b\nPRIOR_SOURCES: article-001\nNEW_SOURCES: article-001\n");
+        when(pageRepository.findAll()).thenReturn(List.of());
+        when(pageRepository.existsById("ghost-page")).thenReturn(false);
+
+        CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
+
+        verify(contradictionRepository, never()).save(any());
+        assertThat(report.contradictionsFlagged()).isEmpty();
+        assertThat(report.warnings()).anyMatch(w -> w.contains("ghost-page"));
     }
 
     @Test
