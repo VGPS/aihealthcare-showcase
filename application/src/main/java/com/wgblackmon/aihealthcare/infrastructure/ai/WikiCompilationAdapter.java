@@ -8,6 +8,7 @@ import com.wgblackmon.aihealthcare.domain.model.SourceRef;
 import com.wgblackmon.aihealthcare.domain.model.WikiPage;
 import com.wgblackmon.aihealthcare.domain.port.outbound.KnowledgeCompilationPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SearchEngineNotificationPort;
+import com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiContradictionEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiContradictionRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiPageEntity;
@@ -26,9 +27,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Spring AI adapter implementing {@link KnowledgeCompilationPort}.
@@ -64,6 +67,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
     private final String classificationModel;
     private final SlopLinter slopLinter;
     private final SearchEngineNotificationPort searchEngineNotificationPort;
+    private final NewsArticleRepository newsArticleRepository;
     private final String baseUrl;
 
     public WikiCompilationAdapter(ChatClient.Builder chatClientBuilder,
@@ -76,6 +80,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
                                    String classificationModel,
                                    SlopLinter slopLinter,
                                    SearchEngineNotificationPort searchEngineNotificationPort,
+                                   NewsArticleRepository newsArticleRepository,
                                    String baseUrl) {
         log.debug("WikiCompilationAdapter() | constructing with prompt length={}, classificationModel={}",
                 wikiCompilePrompt != null ? wikiCompilePrompt.length() : 0, classificationModel);
@@ -89,6 +94,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         this.classificationModel = classificationModel;
         this.slopLinter = slopLinter;
         this.searchEngineNotificationPort = searchEngineNotificationPort;
+        this.newsArticleRepository = newsArticleRepository;
         this.baseUrl = baseUrl;
         log.debug("WikiCompilationAdapter() | return=void");
     }
@@ -128,6 +134,17 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         List<Contradiction> contradictions = responseParser.parseContradictions(response, started);
         List<String> warnings = new ArrayList<>(responseParser.parseWarnings(response));
 
+        // Source-id resolution context: the prompt shows articles as "[N] ID: <id>", and the model
+        // sometimes cites N instead of the id, or invents ids — only real article ids may be stored.
+        Map<String, String> batchIdByPosition = new HashMap<>();
+        Set<String> batchIds = new HashSet<>();
+        int position = 1;
+        for (NewsArticle article : newArticles) {
+            batchIdByPosition.put(String.valueOf(position++), article.articleId());
+            batchIds.add(article.articleId());
+        }
+        Map<String, String> slugRedirects = new HashMap<>();
+
         // 2e. Persist + lint each page
         List<String> createdSlugs = new ArrayList<>();
         List<String> updatedSlugs = new ArrayList<>();
@@ -136,6 +153,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
             String normalizedTitle = normalizeTitle(page.title());
             String canonicalSlug = normalizedTitleToSlug.getOrDefault(normalizedTitle, page.slug());
             boolean isRedirect = !canonicalSlug.equals(page.slug());
+            slugRedirects.put(page.slug(), canonicalSlug);
             boolean exists = isRedirect || pageRepository.existsById(canonicalSlug);
 
             if (isRedirect) {
@@ -161,10 +179,24 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
                     log.warn("compileNewSources() | slop BLOCK findings on page={}: {}", canonicalSlug, lint.findings());
                 }
             }
-            persistPage(page, canonicalSlug);
+            List<SourceRef> validSources = resolveSources(page.sources(), batchIdByPosition, batchIds,
+                    "page " + canonicalSlug, warnings);
+            persistPage(withSources(page, validSources), canonicalSlug);
         }
+        List<Contradiction> persistedContradictions = new ArrayList<>();
         for (Contradiction c : contradictions) {
-            persistContradiction(c);
+            String slug = slugRedirects.getOrDefault(c.pageSlug(), c.pageSlug());
+            if (!pageRepository.existsById(slug)) {
+                warnings.add("[CONTRADICTION] dropped: page " + c.pageSlug() + " does not exist");
+                log.warn("compileNewSources() | dropping contradiction for non-existent page={}", c.pageSlug());
+                continue;
+            }
+            Contradiction resolved = new Contradiction(slug, c.priorClaim(), c.newClaim(),
+                    resolveSources(c.priorSources(), batchIdByPosition, batchIds, "contradiction " + slug + " prior", warnings),
+                    resolveSources(c.newSources(), batchIdByPosition, batchIds, "contradiction " + slug + " new", warnings),
+                    c.detectedAt());
+            persistContradiction(resolved);
+            persistedContradictions.add(resolved);
         }
 
         // 2f. Notify search engines (batched — one call per compilation run)
@@ -181,11 +213,11 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         Instant completed = Instant.now();
         CompilationReport report = new CompilationReport(
                 started, completed, newArticles.size(),
-                createdSlugs, updatedSlugs, contradictions, warnings
+                createdSlugs, updatedSlugs, persistedContradictions, warnings
         );
 
         log.info("compileNewSources() | created={}, updated={}, contradictions={}, warnings={}",
-                createdSlugs.size(), updatedSlugs.size(), contradictions.size(), warnings.size());
+                createdSlugs.size(), updatedSlugs.size(), persistedContradictions.size(), warnings.size());
         log.debug("compileNewSources() | return={}", report);
         return report;
     }
@@ -259,9 +291,16 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         revision.setCompiledAt(Instant.now());
         revisionRepository.save(revision);
 
-        // Replace source refs (delete old, insert new)
-        sourceRefRepository.deleteByPageSlug(effectiveSlug);
+        // Accumulate source refs: keep already-stored refs, add only ones not yet present, so an update
+        // that cites few or no resolvable articles can never erase existing provenance.
+        Set<String> existingArticleIds = new HashSet<>();
+        for (WikiSourceRefEntity existingRef : sourceRefRepository.findByPageSlug(effectiveSlug)) {
+            existingArticleIds.add(existingRef.getArticleId());
+        }
         for (SourceRef source : page.sources()) {
+            if (!existingArticleIds.add(source.articleId())) {
+                continue;
+            }
             WikiSourceRefEntity refEntity = new WikiSourceRefEntity();
             refEntity.setPageSlug(effectiveSlug);
             refEntity.setArticleId(source.articleId());
@@ -272,6 +311,44 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         }
 
         log.debug("persistPage() | return=void");
+    }
+
+    /**
+     * Maps raw model-cited source ids to real article ids and drops the rest. Accepts, in order: an id from
+     * this batch; a batch position ("3" or "[3]") mapped to that article's id; any id already in news_articles.
+     * Anything else is invented and discarded, with a warning, so provenance never points at nothing.
+     */
+    private List<SourceRef> resolveSources(List<SourceRef> raw, Map<String, String> batchIdByPosition,
+                                           Set<String> batchIds, String owner, List<String> warnings) {
+        List<SourceRef> resolved = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        int dropped = 0;
+        for (SourceRef ref : raw) {
+            String id = ref.articleId().trim().replaceAll("^\\[|\\]$", "").trim();
+            String realId = null;
+            if (batchIds.contains(id)) {
+                realId = id;
+            } else if (batchIdByPosition.containsKey(id)) {
+                realId = batchIdByPosition.get(id);
+            } else if (newsArticleRepository.existsById(id)) {
+                realId = id;
+            }
+            if (realId == null) {
+                dropped++;
+            } else if (seen.add(realId)) {
+                resolved.add(new SourceRef(realId, ref.sourceName(), ref.harvestedOn(), ref.excerpt()));
+            }
+        }
+        if (dropped > 0) {
+            warnings.add("[SOURCES] " + owner + ": dropped " + dropped + " unresolvable source id(s)");
+            log.warn("resolveSources() | {}: dropped {} unresolvable source id(s)", owner, dropped);
+        }
+        return resolved;
+    }
+
+    private static WikiPage withSources(WikiPage page, List<SourceRef> sources) {
+        return new WikiPage(page.slug(), page.title(), page.pageType(), page.tags(), page.contentMarkdown(),
+                sources, page.relatedSlugs(), page.createdAt(), page.updatedAt(), page.revision());
     }
 
     static String normalizeTitle(String title) {
