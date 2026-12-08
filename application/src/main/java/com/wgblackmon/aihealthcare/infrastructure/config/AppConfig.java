@@ -1074,6 +1074,7 @@ public class AppConfig {
             WikiPageRevisionRepository revisionRepository,
             SlopLinter slopLinter,
             SearchEngineNotificationPort searchEngineNotificationPort,
+            com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleRepository newsArticleRepository,
             @Value("${aihealthcare.ai.classification-model:claude-haiku-4-5}") String classificationModel,
             @Value("${aihealthcare.base-url}") String baseUrl) {
         log.debug("wikiCompilationAdapter() | wiring wiki compilation pipeline");
@@ -1083,7 +1084,7 @@ public class AppConfig {
                 chatClientBuilder, pageRepository, sourceRefRepository,
                 contradictionRepository, revisionRepository,
                 responseParser, wikiCompilePrompt, classificationModel, slopLinter,
-                searchEngineNotificationPort, baseUrl);
+                searchEngineNotificationPort, newsArticleRepository, baseUrl);
         log.debug("wikiCompilationAdapter() | return={}", result.getClass().getSimpleName());
         return result;
     }
