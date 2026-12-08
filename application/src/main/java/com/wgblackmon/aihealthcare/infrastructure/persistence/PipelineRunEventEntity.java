@@ -22,11 +22,14 @@ import java.time.Instant;
  * @author  Bill Blackmon
  * @version 1.1
  * @since   2026-08-04
- * @updated 2026-08-23
+ * @updated 2026-12-08
  */
 @Entity
 @Table(name = "pipeline_run_events")
 public class PipelineRunEventEntity {
+
+    /** Matches the step_name column; research step names embed LLM-generated sub-queries. */
+    static final int STEP_NAME_MAX_LENGTH = 300;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,7 +38,7 @@ public class PipelineRunEventEntity {
     @Column(name = "pipeline_id", nullable = false, length = 50)
     private String pipelineId;
 
-    @Column(name = "step_name", nullable = false, length = 100)
+    @Column(name = "step_name", nullable = false, length = 300)
     private String stepName;
 
     @Column(name = "status", nullable = false, length = 20)
@@ -104,7 +107,8 @@ public class PipelineRunEventEntity {
         PipelineRunEventEntity entity = new PipelineRunEventEntity();
         entity.setId(event.id());
         entity.setPipelineId(event.pipelineId());
-        entity.setStepName(event.stepName());
+        entity.setStepName(event.stepName() != null && event.stepName().length() > STEP_NAME_MAX_LENGTH
+                ? event.stepName().substring(0, STEP_NAME_MAX_LENGTH) : event.stepName());
         entity.setStatus(event.status().name());
         entity.setStartedAt(event.startedAt());
         entity.setCompletedAt(event.completedAt());
