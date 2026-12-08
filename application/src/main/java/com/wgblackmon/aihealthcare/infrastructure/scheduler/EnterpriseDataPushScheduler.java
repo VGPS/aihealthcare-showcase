@@ -50,7 +50,7 @@ import java.util.concurrent.Executor;
  * @author  Bill Blackmon
  * @version 1.2
  * @since   2026-09-08
- * @updated 2026-10-18
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -74,6 +74,14 @@ public class EnterpriseDataPushScheduler {
     private final Clock clock;
     private final Executor executor;
 
+    private final PipelineHealthService healthService;
+
+    /** Legacy constructor without run tracking — kept for tests; failures are not reported. */
+    public EnterpriseDataPushScheduler(DataPushSchedulePort schedulePort, RequestEnterpriseDataUseCase dataService, DataPushDeliveryPort deliveryPort, DataArtifactPort artifactPort, DataJobPort dataJobPort, DataAccessAuditPort auditPort, AdminNotificationPort adminNotificationPort, PipelinePausePort pausePort, PushApprovalGatePort approvalGatePort, PushApprovalPort approvalPort, CronScheduleCalculator cronCalculator, EnterpriseDataProperties dataProperties, TierLimitProperties tierLimitProperties, Clock clock, Executor executor) {
+        this(schedulePort, dataService, deliveryPort, artifactPort, dataJobPort, auditPort, adminNotificationPort, pausePort, approvalGatePort, approvalPort, cronCalculator, dataProperties, tierLimitProperties, clock, executor, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public EnterpriseDataPushScheduler(
             DataPushSchedulePort schedulePort,
             RequestEnterpriseDataUseCase dataService,
@@ -89,7 +97,8 @@ public class EnterpriseDataPushScheduler {
             EnterpriseDataProperties dataProperties,
             TierLimitProperties tierLimitProperties,
             Clock clock,
-            @Qualifier("enterpriseDataExecutor") Executor executor) {
+            @Qualifier("enterpriseDataExecutor") Executor executor,
+            PipelineHealthService healthService) {
         log.debug("EnterpriseDataPushScheduler() | constructed");
         this.schedulePort = schedulePort;
         this.dataService = dataService;
@@ -106,11 +115,13 @@ public class EnterpriseDataPushScheduler {
         this.tierLimitProperties = tierLimitProperties;
         this.clock = clock;
         this.executor = executor;
+        this.healthService = healthService;
     }
 
     @Scheduled(cron = "${aihealthcare.enterprise.data.push.sweep-cron}")
     public void sweep() {
         log.debug("sweep() | starting");
+        java.time.Instant runStart = java.time.Instant.now();
 
         if (pausePort.isPaused(PAUSE_KEY)) {
             log.info("sweep() | Enterprise push paused via admin kill switch — skipping sweep");
@@ -128,6 +139,8 @@ public class EnterpriseDataPushScheduler {
         }
 
         log.info("sweep() | {} due schedule(s) found", dueSchedules.size());
+        int failures = 0;
+        Exception firstFailure = null;
 
         for (DataPushSchedule schedule : dueSchedules) {
             try {
@@ -135,6 +148,18 @@ public class EnterpriseDataPushScheduler {
             } catch (Exception ex) {
                 log.error("sweep() | error processing scheduleId={}: {}",
                         schedule.scheduleId(), ex.getMessage(), ex);
+                failures++;
+                if (firstFailure == null) {
+                    firstFailure = ex;
+                }
+            }
+        }
+        if (healthService != null) {
+            if (failures > 0) {
+                healthService.recordFailure("enterprise-push", runStart,
+                        failures + " of " + dueSchedules.size() + " due schedules failed; first error: " + firstFailure.getMessage(), firstFailure);
+            } else {
+                healthService.recordSuccess("enterprise-push", dueSchedules.size(), runStart);
             }
         }
 

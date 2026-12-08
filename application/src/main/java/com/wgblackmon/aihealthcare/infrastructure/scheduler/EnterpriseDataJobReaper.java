@@ -30,7 +30,7 @@ import java.util.List;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-09-08
- * @updated 2026-09-08
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -42,11 +42,20 @@ public class EnterpriseDataJobReaper {
     private final Clock clock;
     private final int staleMinutes;
 
+    private final PipelineHealthService healthService;
+
+    /** Legacy constructor without run tracking — kept for tests; failures are not reported. */
+    public EnterpriseDataJobReaper(DataJobPort dataJobPort, DataJobLogPort dataJobLogPort, DataAccessAuditPort auditPort, Clock clock, int staleMinutes) {
+        this(dataJobPort, dataJobLogPort, auditPort, clock, staleMinutes, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public EnterpriseDataJobReaper(DataJobPort dataJobPort,
                                    DataJobLogPort dataJobLogPort,
                                    DataAccessAuditPort auditPort,
                                    Clock clock,
-                                   @Value("${aihealthcare.enterprise.data.stale-job-reap-minutes:30}") int staleMinutes) {
+                                   @Value("${aihealthcare.enterprise.data.stale-job-reap-minutes:30}") int staleMinutes,
+            PipelineHealthService healthService) {
         log.debug("EnterpriseDataJobReaper() | dataJobPort={}, dataJobLogPort={}, auditPort={}, staleMinutes={}",
                 dataJobPort, dataJobLogPort, auditPort, staleMinutes);
         this.dataJobPort = dataJobPort;
@@ -55,11 +64,13 @@ public class EnterpriseDataJobReaper {
         this.clock = clock;
         this.staleMinutes = staleMinutes;
         log.debug("EnterpriseDataJobReaper() | return=void");
+        this.healthService = healthService;
     }
 
     @Scheduled(cron = "${aihealthcare.enterprise.data.reaper-cron}")
     public void reapStaleJobs() {
         log.debug("reapStaleJobs() | staleMinutes={}", staleMinutes);
+        java.time.Instant runStart = java.time.Instant.now();
         try {
             Instant cutoff = Instant.now(clock).minusSeconds(staleMinutes * 60L);
             List<DataJob> staleJobs = dataJobPort.findStaleRunning(cutoff);
@@ -70,6 +81,8 @@ public class EnterpriseDataJobReaper {
             }
 
             log.info("reapStaleJobs() | reaping {} stale job(s)", staleJobs.size());
+            int failures = 0;
+            Exception firstFailure = null;
 
             for (DataJob job : staleJobs) {
                 try {
@@ -97,10 +110,25 @@ public class EnterpriseDataJobReaper {
                     log.info("reapStaleJobs() | reaped jobId={}, owner={}", job.jobId(), job.ownerEmail());
                 } catch (Exception ex) {
                     log.error("reapStaleJobs() | failed to reap jobId={}", job.jobId(), ex);
+                    failures++;
+                    if (firstFailure == null) {
+                        firstFailure = ex;
+                    }
+                }
+            }
+            if (healthService != null) {
+                if (failures > 0) {
+                    healthService.recordFailure("enterprise-job-reaper", runStart,
+                            failures + " of " + staleJobs.size() + " stale jobs failed; first error: " + firstFailure.getMessage(), firstFailure);
+                } else {
+                    healthService.recordSuccess("enterprise-job-reaper", staleJobs.size(), runStart);
                 }
             }
         } catch (Exception ex) {
             log.error("reapStaleJobs() | unexpected error", ex);
+            if (healthService != null) {
+                healthService.recordFailure("enterprise-job-reaper", runStart, ex);
+            }
         }
         log.debug("reapStaleJobs() | return=void");
     }

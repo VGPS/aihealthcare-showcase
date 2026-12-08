@@ -82,19 +82,31 @@ public class TokenUsageLoggingAdvisor implements CallAdvisor {
             log.debug("alertIfAccountBlocked() | return=void");
             return;
         }
+        String pipeline = PipelineContext.get();
+        boolean accountBlocked = false;
         for (Throwable t = error; t != null; t = t.getCause()) {
             String msg = t.getMessage() == null ? "" : t.getMessage().toLowerCase();
             if (msg.contains("usage limits") || msg.contains("credit balance")
                     || msg.contains("authentication_error") || msg.contains("invalid x-api-key")) {
-                try {
-                    adminNotificationPort.notifyPipelineFailure("anthropic-account",
-                            "Anthropic API access blocked: every LLM pipeline is failing",
-                            "Pipeline: " + PipelineContext.get() + "\nError: " + t.getMessage());
-                } catch (Exception alertError) {
-                    log.warn("alertIfAccountBlocked() | failed to send alert: {}", alertError.getMessage());
-                }
+                accountBlocked = true;
                 break;
             }
+        }
+        try {
+            if (accountBlocked) {
+                adminNotificationPort.notifyPipelineFailure("anthropic-account",
+                        "Anthropic API access blocked: every LLM pipeline is failing",
+                        "Pipeline: " + pipeline, error);
+            } else if (!PipelineContext.UNTAGGED.equals(pipeline)) {
+                // Any other LLM failure inside a scheduled pipeline. Adapters often catch it and
+                // return an empty result, so without this the pipeline "succeeds" with nothing.
+                // Interactive calls (AI search) are excluded — they already alert via notifyModelFailure.
+                adminNotificationPort.notifyPipelineFailure("llm-call:" + pipeline,
+                        "LLM call failed in pipeline '" + pipeline + "'",
+                        "Pipeline: " + pipeline, error);
+            }
+        } catch (Exception alertError) {
+            log.warn("alertIfAccountBlocked() | failed to send alert: {}", alertError.getMessage());
         }
         log.debug("alertIfAccountBlocked() | return=void");
     }

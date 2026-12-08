@@ -30,7 +30,7 @@ import org.springframework.stereotype.Component;
  * @author  Bill Blackmon
  * @version 1.1
  * @since   2026-08-24
- * @updated 2026-10-16
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -41,12 +41,22 @@ public class DigestDeliveryScheduler {
     private final DeliverNewsletterUseCase deliverUseCase;
     private final PipelinePausePort pausePort;
 
+    private final PipelineHealthService healthService;
+
+    /** Legacy constructor without run tracking — kept for tests; failures are not reported. */
+    public DigestDeliveryScheduler(DeliverNewsletterUseCase deliverUseCase, PipelinePausePort pausePort) {
+        this(deliverUseCase, pausePort, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public DigestDeliveryScheduler(DeliverNewsletterUseCase deliverUseCase,
-                                   PipelinePausePort pausePort) {
+                                   PipelinePausePort pausePort,
+            PipelineHealthService healthService) {
         log.debug("DigestDeliveryScheduler() | deliverUseCase={}, pausePort={}",
                   deliverUseCase.getClass().getSimpleName(), pausePort.getClass().getSimpleName());
         this.deliverUseCase = deliverUseCase;
         this.pausePort = pausePort;
+        this.healthService = healthService;
     }
 
     /**
@@ -59,6 +69,7 @@ public class DigestDeliveryScheduler {
     @Scheduled(cron = "${aihealthcare.digest.schedule}")
     public void runDailyDigestDelivery() {
         log.debug("runDailyDigestDelivery() | starting daily digest delivery");
+        java.time.Instant runStart = java.time.Instant.now();
 
         if (pausePort.isPaused(PAUSE_KEY)) {
             log.info("runDailyDigestDelivery() | Digest send paused via admin kill switch — skipping tick");
@@ -68,9 +79,15 @@ public class DigestDeliveryScheduler {
 
         try {
             int count = deliverUseCase.deliverDigest();
+            if (healthService != null) {
+                healthService.recordSuccess("digest-send", count, runStart);
+            }
             log.info("runDailyDigestDelivery() | Digest sent to {} recipients", count);
         } catch (Exception ex) {
             log.error("runDailyDigestDelivery() | Digest delivery failed: {}", ex.getMessage(), ex);
+            if (healthService != null) {
+                healthService.recordFailure("digest-send", runStart, ex);
+            }
         }
 
         log.debug("runDailyDigestDelivery() | return=void");

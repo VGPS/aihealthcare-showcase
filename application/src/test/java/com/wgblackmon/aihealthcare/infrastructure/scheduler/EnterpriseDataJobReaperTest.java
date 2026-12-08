@@ -157,4 +157,27 @@ class EnterpriseDataJobReaperTest {
         Instant expectedCutoff = NOW.minusSeconds(STALE_MINUTES * 60L);
         verify(dataJobPort).findStaleRunning(expectedCutoff);
     }
+
+    @Test
+    void oneJobFailingToReap_reportsFailureAfterProcessingTheRest() {
+        DataJob a = new DataJob("stale-a", "user@test.com", null, DataJobMode.PULL, "articles", null,
+                ExportFormat.CSV, DataJobStatus.RUNNING, null, null, null, null, null, null, null,
+                NOW.minusSeconds(3600), NOW.minusSeconds(3600), null, NOW.minusSeconds(2400), NOW.plusSeconds(86400), null);
+        DataJob b = new DataJob("stale-b", "user@test.com", null, DataJobMode.PULL, "articles", null,
+                ExportFormat.CSV, DataJobStatus.RUNNING, null, null, null, null, null, null, null,
+                NOW.minusSeconds(3600), NOW.minusSeconds(3600), null, NOW.minusSeconds(2400), NOW.plusSeconds(86400), null);
+        when(dataJobPort.findStaleRunning(any())).thenReturn(List.of(a, b));
+        RuntimeException boom = new RuntimeException("db down");
+        org.mockito.Mockito.doThrow(boom).when(dataJobPort).updateStatus(org.mockito.ArgumentMatchers.eq("stale-a"), any(), any(), any(), any(), any(), any(), any(), any());
+        when(dataJobLogPort.open(any())).thenReturn(mock(DataJobLog.class));
+        PipelineHealthService health = org.mockito.Mockito.mock(PipelineHealthService.class);
+        EnterpriseDataJobReaper tracked = new EnterpriseDataJobReaper(dataJobPort, dataJobLogPort, auditPort,
+                Clock.fixed(NOW, ZoneOffset.UTC), STALE_MINUTES, health);
+
+        tracked.reapStaleJobs();
+
+        verify(dataJobPort).updateStatus(org.mockito.ArgumentMatchers.eq("stale-b"), any(), any(), any(), any(), any(), any(), any(), any());
+        org.mockito.Mockito.verify(health).recordFailure(org.mockito.ArgumentMatchers.eq("enterprise-job-reaper"), any(),
+                org.mockito.ArgumentMatchers.startsWith("1 of 2 stale jobs failed"), org.mockito.ArgumentMatchers.same(boom));
+    }
 }

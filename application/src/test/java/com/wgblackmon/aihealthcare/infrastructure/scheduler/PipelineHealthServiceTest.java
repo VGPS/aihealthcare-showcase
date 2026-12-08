@@ -261,6 +261,25 @@ class PipelineHealthServiceTest {
         org.mockito.Mockito.verify(alerts).notifyPipelineFailure(
                 org.mockito.ArgumentMatchers.eq("pipeline:research-harvest"),
                 org.mockito.ArgumentMatchers.anyString(),
-                org.mockito.ArgumentMatchers.contains("21 topic(s) failed"));
+                org.mockito.ArgumentMatchers.contains("21 topic(s) failed"),
+                org.mockito.ArgumentMatchers.isNull());
+    }
+
+    @Test
+    void recordFailure_passesTheExceptionToTheAlert() {
+        com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort alerts = org.mockito.Mockito.mock(com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort.class);
+        ObjectProvider<VectorStore> noVs = new ObjectProvider<>() {
+            @Override public VectorStore getObject() { return null; }
+            @Override public VectorStore getIfAvailable() { return null; }
+            @Override public VectorStore getIfUnique() { return null; }
+        };
+        PipelineHealthService service = new PipelineHealthService(env, noVs, (java.nio.file.Path) null, null, alerts);
+        IllegalStateException boom = new IllegalStateException("wiki lint exploded");
+
+        service.recordFailure("wiki-lint", Instant.now(), boom);
+
+        org.mockito.Mockito.verify(alerts).notifyPipelineFailure(org.mockito.ArgumentMatchers.eq("pipeline:wiki-lint"), org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.contains("wiki lint exploded"), org.mockito.ArgumentMatchers.same(boom));
+        assertThat(service.getLastRun("wiki-lint").status()).isEqualTo("FAILED");
     }
 }

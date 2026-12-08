@@ -25,7 +25,7 @@ import java.util.Optional;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-20
- * @updated 2026-09-11
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -36,10 +36,19 @@ public class DemoExpirationScheduler {
     private final TransactionalEmailPort transactionalEmailPort;
     private final TransactionTemplate transactionTemplate;
 
+    private final PipelineHealthService healthService;
+
+    /** Legacy constructor without run tracking — kept for tests; failures are not reported. */
+    public DemoExpirationScheduler(AppUserPort appUserPort, SubscriberPort subscriberPort, TransactionalEmailPort transactionalEmailPort, TransactionTemplate transactionTemplate) {
+        this(appUserPort, subscriberPort, transactionalEmailPort, transactionTemplate, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public DemoExpirationScheduler(AppUserPort appUserPort,
                                    SubscriberPort subscriberPort,
                                    TransactionalEmailPort transactionalEmailPort,
-                                   TransactionTemplate transactionTemplate) {
+                                   TransactionTemplate transactionTemplate,
+            PipelineHealthService healthService) {
         log.debug("DemoExpirationScheduler() | appUserPort={}, subscriberPort={}, transactionalEmailPort={}",
                   appUserPort.getClass().getSimpleName(), subscriberPort.getClass().getSimpleName(),
                   transactionalEmailPort.getClass().getSimpleName());
@@ -47,6 +56,7 @@ public class DemoExpirationScheduler {
         this.subscriberPort = subscriberPort;
         this.transactionalEmailPort = transactionalEmailPort;
         this.transactionTemplate = transactionTemplate;
+        this.healthService = healthService;
     }
 
     /**
@@ -55,6 +65,7 @@ public class DemoExpirationScheduler {
     @Scheduled(cron = "${aihealthcare.demo.expiration-cron:0 0 2 * * *}")
     public void expireExpiredDemos() {
         log.debug("expireExpiredDemos() | (no args)");
+        java.time.Instant runStart = java.time.Instant.now();
         try {
             Instant now = Instant.now();
             List<AppUser> expiredUsers = appUserPort.findByTierAndDemoExpiresAtBefore("DEMO", now);
@@ -62,6 +73,8 @@ public class DemoExpirationScheduler {
             log.info("expireExpiredDemos() | found {} expired DEMO users", expiredUsers.size());
 
             int transitioned = 0;
+            int failures = 0;
+            Exception firstFailure = null;
             for (AppUser user : expiredUsers) {
                 try {
                     transactionTemplate.executeWithoutResult(status -> {
@@ -83,12 +96,27 @@ public class DemoExpirationScheduler {
                     transitioned++;
                 } catch (Exception e) {
                     log.error("expireExpiredDemos() | failed to transition user: {}", LogSanitizer.maskEmail(user.email()), e);
+                    failures++;
+                    if (firstFailure == null) {
+                        firstFailure = e;
+                    }
                 }
             }
 
             log.info("expireExpiredDemos() | transitioned {} users to FREE_PENDING", transitioned);
+            if (healthService != null) {
+                if (failures > 0) {
+                    healthService.recordFailure("demo-expiration", runStart,
+                            failures + " of " + expiredUsers.size() + " demo users failed; first error: " + firstFailure.getMessage(), firstFailure);
+                } else {
+                    healthService.recordSuccess("demo-expiration", transitioned, runStart);
+                }
+            }
         } catch (Exception e) {
             log.error("expireExpiredDemos() | scheduler exception", e);
+            if (healthService != null) {
+                healthService.recordFailure("demo-expiration", runStart, e);
+            }
         }
         log.debug("expireExpiredDemos() | return=void");
     }

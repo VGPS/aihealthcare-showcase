@@ -155,11 +155,12 @@ class TokenUsageLoggingAdvisorTest {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> advisor.adviseCall(chatClientRequest, callAdvisorChain))
                 .isSameAs(limit);
         verify(alerts).notifyPipelineFailure(org.mockito.ArgumentMatchers.eq("anthropic-account"),
-                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.contains("usage limits"));
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.same(limit));
     }
 
     @Test
-    void adviseCall_ordinaryError_doesNotAlert() {
+    void adviseCall_ordinaryInteractiveError_doesNotAlert() {
         com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort alerts =
                 org.mockito.Mockito.mock(com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort.class);
         advisor = new TokenUsageLoggingAdvisor(llmCallUsagePort, alerts);
@@ -169,5 +170,22 @@ class TokenUsageLoggingAdvisorTest {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> advisor.adviseCall(chatClientRequest, callAdvisorChain))
                 .hasMessage("read timed out");
         verifyNoInteractions(alerts);
+    }
+
+    @Test
+    void adviseCall_ordinaryErrorInsideAPipeline_alertsWithPipelineKey() {
+        com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort alerts = org.mockito.Mockito.mock(com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort.class);
+        advisor = new TokenUsageLoggingAdvisor(llmCallUsagePort, alerts);
+        RuntimeException timeout = new RuntimeException("read timed out");
+        org.mockito.Mockito.when(callAdvisorChain.nextCall(chatClientRequest)).thenThrow(timeout);
+        PipelineContext.set("wiki-compile");
+        try {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> advisor.adviseCall(chatClientRequest, callAdvisorChain))
+                    .isSameAs(timeout);
+        } finally {
+            PipelineContext.clear();
+        }
+        verify(alerts).notifyPipelineFailure(org.mockito.ArgumentMatchers.eq("llm-call:wiki-compile"), org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.same(timeout));
     }
 }
