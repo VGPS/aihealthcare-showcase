@@ -21,11 +21,14 @@ import java.util.Map;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-04
- * @updated 2026-08-04
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
 public class PipelineRunEventAdapter implements PipelineRunEventPort {
+
+    /** trigger_source of rows reconstructed from journal logs; their status/duration are placeholders, so reads skip them. */
+    static final String BACKFILL_TRIGGER_SOURCE = "JOURNAL_BACKFILL";
 
     private final PipelineRunEventRepository repository;
 
@@ -50,7 +53,7 @@ public class PipelineRunEventAdapter implements PipelineRunEventPort {
         log.debug("findRecent() | limit={}", limit);
 
         List<PipelineRunEventEntity> entities =
-                repository.findAllByOrderByStartedAtDesc(PageRequest.of(0, limit));
+                repository.findByTriggerSourceNotOrderByStartedAtDesc(BACKFILL_TRIGGER_SOURCE, PageRequest.of(0, limit));
 
         List<PipelineRunEvent> result = new ArrayList<>();
         for (PipelineRunEventEntity entity : entities) {
@@ -66,7 +69,8 @@ public class PipelineRunEventAdapter implements PipelineRunEventPort {
         log.debug("findByPipelineId() | pipelineId={}, limit={}", pipelineId, limit);
 
         List<PipelineRunEventEntity> entities =
-                repository.findByPipelineIdOrderByStartedAtDesc(pipelineId, PageRequest.of(0, limit));
+                repository.findByPipelineIdAndTriggerSourceNotOrderByStartedAtDesc(
+                        pipelineId, BACKFILL_TRIGGER_SOURCE, PageRequest.of(0, limit));
 
         List<PipelineRunEvent> result = new ArrayList<>();
         for (PipelineRunEventEntity entity : entities) {

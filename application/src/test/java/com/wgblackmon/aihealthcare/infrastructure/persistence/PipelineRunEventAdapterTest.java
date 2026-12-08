@@ -64,6 +64,45 @@ class PipelineRunEventAdapterTest {
     }
 
     @Test
+    void save_stepNameLongerThanOldColumnLimit_isStored() {
+        Instant start = Instant.parse("2026-08-04T04:00:00Z");
+        String longStep = "Retrieve: conductCombined: " + "x".repeat(170);
+        adapter.save(new PipelineRunEvent(null, "research-retrieval-perplexity", longStep,
+                PipelineStepStatus.SUCCESS, start, start.plusMillis(10), 10L, null, 0,
+                "RESEARCH_ORCHESTRATOR", null, null, null));
+
+        assertThat(adapter.findByPipelineId("research-retrieval-perplexity", 10))
+                .anyMatch(e -> longStep.equals(e.stepName()));
+    }
+
+    @Test
+    void save_absurdlyLongStepName_isTruncatedInsteadOfFailing() {
+        Instant start = Instant.parse("2026-08-04T04:00:00Z");
+        adapter.save(new PipelineRunEvent(null, "research-synthesis-trunc", "S".repeat(500),
+                PipelineStepStatus.SUCCESS, start, start.plusMillis(10), 10L, null, 0,
+                "RESEARCH_ORCHESTRATOR", null, null, null));
+
+        assertThat(adapter.findByPipelineId("research-synthesis-trunc", 10).get(0).stepName()).hasSize(300);
+    }
+
+    @Test
+    void journalBackfillRows_areStoredButHiddenFromDashboardReads() {
+        Instant start = Instant.parse("2026-08-04T04:00:00Z");
+        adapter.save(new PipelineRunEvent(null, "research-backfill-check", "Retrieve: real",
+                PipelineStepStatus.SUCCESS, start, start.plusMillis(10), 10L, null, 1,
+                "RESEARCH_ORCHESTRATOR", null, null, null));
+        adapter.save(new PipelineRunEvent(null, "research-backfill-check", "Retrieve: reconstructed",
+                PipelineStepStatus.SKIPPED, start.plusSeconds(60), start.plusSeconds(60), 0L,
+                "reconstructed from journal", 0, "JOURNAL_BACKFILL", null, null, null));
+
+        assertThat(adapter.findByPipelineId("research-backfill-check", 10))
+                .extracting(PipelineRunEvent::stepName).containsExactly("Retrieve: real");
+        assertThat(adapter.findRecent(1000)).noneMatch(e -> "JOURNAL_BACKFILL".equals(e.triggerSource()));
+        assertThat(adapter.findLatestPerPipeline().get("research-backfill-check").stepName())
+                .isEqualTo("Retrieve: real");
+    }
+
+    @Test
     void findRecent_returnsEventsOrderedByStartedAtDesc() {
         Instant t1 = Instant.parse("2026-08-01T04:00:00Z");
         Instant t2 = Instant.parse("2026-08-02T04:00:00Z");
