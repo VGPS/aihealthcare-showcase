@@ -214,6 +214,35 @@ class PerplexityCompanyDiscoveryServiceTest {
                 org.mockito.ArgumentMatchers.anyBoolean(), any(), any());
     }
 
+    @Test
+    void revalidateValidated_demotesOnlyWhenTwoChecksBothSayNo() {
+        when(researchPort.isAvailable()).thenReturn(true);
+        when(companyPort.findValidatedStalestFirst(any(), org.mockito.ArgumentMatchers.eq(25)))
+                .thenReturn(List.of(stale("id-ok", "Ok Co"), stale("id-noisy", "Noisy Co"), stale("id-gone", "Gone Co")));
+        CompanyResearchPort.ValidationResult yes = new CompanyResearchPort.ValidationResult(true, List.of("https://v.com"), "YES");
+        CompanyResearchPort.ValidationResult no = new CompanyResearchPort.ValidationResult(false, List.of(), "NO");
+        when(researchPort.crossValidate("Ok Co")).thenReturn(yes);
+        when(researchPort.crossValidate("Noisy Co")).thenReturn(no, yes);
+        when(researchPort.crossValidate("Gone Co")).thenReturn(no, no);
+
+        int demoted = service.revalidateValidated(25, 180);
+
+        assertThat(demoted).isEqualTo(1);
+        verify(companyPort).updateValidation(org.mockito.ArgumentMatchers.eq("id-ok"), org.mockito.ArgumentMatchers.eq(true), any(), any());
+        verify(companyPort).updateValidation(org.mockito.ArgumentMatchers.eq("id-noisy"), org.mockito.ArgumentMatchers.eq(true), any(), any());
+        verify(companyPort).updateValidation(org.mockito.ArgumentMatchers.eq("id-gone"), org.mockito.ArgumentMatchers.eq(false), any(), any());
+        verify(researchPort, times(1)).crossValidate("Ok Co");
+        verify(researchPort, times(2)).crossValidate("Gone Co");
+    }
+
+    @Test
+    void revalidateValidated_apiNotAvailable_doesNothing() {
+        when(researchPort.isAvailable()).thenReturn(false);
+
+        assertThat(service.revalidateValidated(25, 180)).isZero();
+        verify(companyPort, never()).findValidatedStalestFirst(any(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
     private HealthcareAiCompany stale(String id, String name) {
         return new HealthcareAiCompany(id, name, name.toLowerCase(), null, "desc", null, null,
                 "Healthcare AI", null, null, null, null, null, List.of(), false, List.of(),

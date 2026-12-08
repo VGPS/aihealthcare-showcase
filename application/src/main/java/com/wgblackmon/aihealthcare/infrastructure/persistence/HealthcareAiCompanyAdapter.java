@@ -214,6 +214,16 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
     }
 
     @Override
+    public List<HealthcareAiCompany> findValidatedStalestFirst(Instant checkedBefore, int limit) {
+        log.debug("findValidatedStalestFirst() | checkedBefore={}, limit={}", checkedBefore, limit);
+        List<HealthcareAiCompany> result = repository
+                .findLlmValidatedStalestFirst(checkedBefore, PageRequest.of(0, limit))
+                .stream().map(this::toDomain).toList();
+        log.debug("findValidatedStalestFirst() | return={} companies", result.size());
+        return result;
+    }
+
+    @Override
     public void updateValidation(String companyId, boolean validated, List<String> sources, Instant checkedAt) {
         log.debug("updateValidation() | companyId={}, validated={}, sources={}, checkedAt={}",
                 companyId, validated, sources == null ? 0 : sources.size(), checkedAt);

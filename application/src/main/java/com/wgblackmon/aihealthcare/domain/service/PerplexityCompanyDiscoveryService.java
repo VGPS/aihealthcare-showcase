@@ -167,6 +167,51 @@ public class PerplexityCompanyDiscoveryService {
         return flipped;
     }
 
+    /**
+     * Re-checks LLM-validated companies whose last check is at least {@code minAgeDays} old,
+     * oldest first, at most {@code batchSize} per call, so a company that has since shut down
+     * or left the curated lists does not stay "validated" forever. A single "NO" is not enough
+     * to hide a company (LLM answers vary run to run): a second independent check must also
+     * say NO before the company is demoted. Companies that still pass are re-stamped.
+     * Hand-seeded companies (no recorded validation sources) are never re-checked.
+     *
+     * @return number of companies demoted to unvalidated
+     */
+    public int revalidateValidated(int batchSize, int minAgeDays) {
+        if (batchSize <= 0 || !researchPort.isAvailable()) {
+            return 0;
+        }
+        Instant cutoff = Instant.now().minus(java.time.Duration.ofDays(minAgeDays));
+        List<HealthcareAiCompany> due = companyPort.findValidatedStalestFirst(cutoff, batchSize);
+
+        int demoted = 0;
+        for (HealthcareAiCompany company : due) {
+            try {
+                CompanyResearchPort.ValidationResult check = researchPort.crossValidate(company.name());
+                logCitations(company.companyId(), check.validationSources(),
+                        CompanyCallType.VALIDATION, check.details());
+                boolean stillValid = check.validated();
+                if (!stillValid) {
+                    CompanyResearchPort.ValidationResult second = researchPort.crossValidate(company.name());
+                    logCitations(company.companyId(), second.validationSources(),
+                            CompanyCallType.VALIDATION, second.details());
+                    stillValid = second.validated();
+                    check = second;
+                }
+                companyPort.updateValidation(company.companyId(), stillValid,
+                        check.validationSources(), Instant.now());
+                if (!stillValid) {
+                    demoted++;
+                }
+            } catch (Exception e) {
+                log.log(System.Logger.Level.WARNING,
+                        () -> "revalidateValidated() | failed for '" + company.name()
+                                + "' — skipping. cause=" + e.getMessage());
+            }
+        }
+        return demoted;
+    }
+
     /** A built company plus the citation data to persist once the company row is saved. */
     private record Candidate(HealthcareAiCompany company, List<String> extractionUrls,
                              List<String> validationUrls, String validationDetails) {}

@@ -214,6 +214,27 @@ class HealthcareAiCompanyAdapterTest {
                 .doesNotContain("id-reval-older");
     }
 
+    @Test
+    void findValidatedStalestFirst_returnsOnlyLlmValidatedRowsPastTheCutoff() {
+        Instant old = Instant.now().minusSeconds(200L * 86400);
+        adapter.save(validatedChecked("id-vrc-llm-old", "Vrc Llm Old", old, List.of("https://v.com")));
+        adapter.save(validatedChecked("id-vrc-seeded", "Vrc Seeded", old, List.of()));
+        adapter.save(validatedChecked("id-vrc-llm-fresh", "Vrc Llm Fresh", Instant.now(), List.of("https://v.com")));
+
+        List<String> ids = adapter.findValidatedStalestFirst(Instant.now().minusSeconds(180L * 86400), 500)
+                .stream().map(HealthcareAiCompany::companyId).filter(id -> id.startsWith("id-vrc-")).toList();
+
+        assertThat(ids).containsExactly("id-vrc-llm-old");
+    }
+
+    private HealthcareAiCompany validatedChecked(String id, String name, Instant checkedAt, List<String> sources) {
+        return new HealthcareAiCompany(
+                id, name, name.toLowerCase(), id + ".com", "desc", "SF", 2020,
+                "Healthcare AI", "diagnostics", null, "Series B", "$50M", null,
+                List.of("https://src.com"), true, sources,
+                checkedAt, checkedAt, null, null);
+    }
+
     private HealthcareAiCompany unvalidatedChecked(String id, String name, Instant checkedAt) {
         return new HealthcareAiCompany(
                 id, name, name.toLowerCase(), id + ".com", "desc", "SF", 2020,

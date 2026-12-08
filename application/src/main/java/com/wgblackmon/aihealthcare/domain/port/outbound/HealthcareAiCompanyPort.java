@@ -67,6 +67,13 @@ public interface HealthcareAiCompanyPort {
     List<HealthcareAiCompany> findUnvalidatedStalestFirst(java.time.Instant checkedBefore, int limit);
 
     /**
+     * Returns up to {@code limit} validated companies whose last check is older than
+     * {@code checkedBefore}, oldest check first. Only LLM-validated rows (those with
+     * recorded validation sources) are returned — hand-seeded companies are excluded.
+     */
+    List<HealthcareAiCompany> findValidatedStalestFirst(java.time.Instant checkedBefore, int limit);
+
+    /**
      * Records the outcome of a re-validation check: sets the validated flag and check time.
      * Existing validation sources are kept when {@code sources} is empty.
      */

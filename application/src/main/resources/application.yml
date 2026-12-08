@@ -284,6 +284,10 @@ aihealthcare:
     # Weekly re-check of unvalidated companies, riding the same Sunday run (1 Perplexity call each)
     revalidate-batch-size: 25
     revalidate-min-age-days: 30
+    # Weekly re-check of LLM-validated companies; demoted only if two checks both say NO
+    revalidate-validated-min-age-days: 180
+    # One-shot operational flag: re-check every unvalidated company once at startup, then leave false
+    catch-up-on-startup: false
 
   # ---------------------------------------------------------------------------
   # Wiki linter — automated quality checks on the knowledge base.

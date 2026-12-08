@@ -41,4 +41,12 @@ public interface HealthcareAiCompanyRepository
 
     List<HealthcareAiCompanyEntity> findByValidatedFalseAndLastValidatedAtBeforeOrderByLastValidatedAtAsc(
             java.time.Instant before, org.springframework.data.domain.Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query(
+            "select c from HealthcareAiCompanyEntity c where c.validated = true "
+                    + "and c.validationSourcesPipe is not null and c.validationSourcesPipe <> '' "
+                    + "and c.lastValidatedAt < :before order by c.lastValidatedAt asc")
+    List<HealthcareAiCompanyEntity> findLlmValidatedStalestFirst(
+            @org.springframework.data.repository.query.Param("before") java.time.Instant before,
+            org.springframework.data.domain.Pageable pageable);
 }
