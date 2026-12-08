@@ -61,6 +61,19 @@ public interface HealthcareAiCompanyPort {
     void backfillCategories();
 
     /**
+     * Returns up to {@code limit} unvalidated companies whose last validation check is
+     * older than {@code checkedBefore}, oldest check first.
+     */
+    List<HealthcareAiCompany> findUnvalidatedStalestFirst(java.time.Instant checkedBefore, int limit);
+
+    /**
+     * Records the outcome of a re-validation check: sets the validated flag and check time.
+     * Existing validation sources are kept when {@code sources} is empty.
+     */
+    void updateValidation(String companyId, boolean validated, List<String> sources,
+                          java.time.Instant checkedAt);
+
+    /**
      * Returns the count of validated companies — the same set shown on the
      * public company directory — computed live (never cached or hardcoded).
      * Excludes unvalidated/pending rows still in the discovery pipeline.

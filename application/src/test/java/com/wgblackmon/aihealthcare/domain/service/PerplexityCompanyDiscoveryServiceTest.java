@@ -135,6 +135,55 @@ class PerplexityCompanyDiscoveryServiceTest {
     }
 
     @Test
+    void revalidateStale_updatesEveryCheckedCompanyAndCountsFlips() {
+        when(researchPort.isAvailable()).thenReturn(true);
+        HealthcareAiCompany a = stale("id-a", "Alpha Co");
+        HealthcareAiCompany b = stale("id-b", "Beta Co");
+        when(companyPort.findUnvalidatedStalestFirst(any(), org.mockito.ArgumentMatchers.eq(25)))
+                .thenReturn(List.of(a, b));
+        when(researchPort.crossValidate("Alpha Co")).thenReturn(
+                new CompanyResearchPort.ValidationResult(true, List.of("https://v.com"), "**YES**"));
+        when(researchPort.crossValidate("Beta Co")).thenReturn(
+                new CompanyResearchPort.ValidationResult(false, List.of(), "NO"));
+
+        int flipped = service.revalidateStale(25, 30);
+
+        assertThat(flipped).isEqualTo(1);
+        verify(companyPort).updateValidation(org.mockito.ArgumentMatchers.eq("id-a"),
+                org.mockito.ArgumentMatchers.eq(true), any(), any());
+        verify(companyPort).updateValidation(org.mockito.ArgumentMatchers.eq("id-b"),
+                org.mockito.ArgumentMatchers.eq(false), any(), any());
+    }
+
+    @Test
+    void revalidateStale_apiNotAvailable_doesNothing() {
+        when(researchPort.isAvailable()).thenReturn(false);
+
+        assertThat(service.revalidateStale(25, 30)).isZero();
+        verify(companyPort, never()).findUnvalidatedStalestFirst(any(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
+    void revalidateStale_oneFailureDoesNotAbortBatch() {
+        when(researchPort.isAvailable()).thenReturn(true);
+        when(companyPort.findUnvalidatedStalestFirst(any(), org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(List.of(stale("id-a", "Alpha Co"), stale("id-b", "Beta Co")));
+        when(researchPort.crossValidate("Alpha Co")).thenThrow(new RuntimeException("timeout"));
+        when(researchPort.crossValidate("Beta Co")).thenReturn(
+                new CompanyResearchPort.ValidationResult(true, List.of(), "YES"));
+
+        assertThat(service.revalidateStale(25, 30)).isEqualTo(1);
+        verify(companyPort, never()).updateValidation(org.mockito.ArgumentMatchers.eq("id-a"),
+                org.mockito.ArgumentMatchers.anyBoolean(), any(), any());
+    }
+
+    private HealthcareAiCompany stale(String id, String name) {
+        return new HealthcareAiCompany(id, name, name.toLowerCase(), null, "desc", null, null,
+                "Healthcare AI", null, null, null, null, null, List.of(), false, List.of(),
+                java.time.Instant.now(), java.time.Instant.now(), null, null);
+    }
+
+    @Test
     void normalizeName_stripsIncSuffix() {
         assertThat(service.normalizeName("Tempus AI, Inc.")).isEqualTo("tempus ai");
     }

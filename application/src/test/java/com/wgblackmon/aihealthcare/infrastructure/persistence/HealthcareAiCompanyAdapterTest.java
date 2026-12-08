@@ -194,6 +194,35 @@ class HealthcareAiCompanyAdapterTest {
     }
 
     @Test
+    void findUnvalidatedStalestFirst_returnsOldestUncheckedAndUpdateValidationFlipsIt() {
+        Instant old = Instant.now().minusSeconds(90L * 86400);
+        Instant older = Instant.now().minusSeconds(120L * 86400);
+        adapter.save(unvalidatedChecked("id-reval-old", "Reval Old Co", old));
+        adapter.save(unvalidatedChecked("id-reval-older", "Reval Older Co", older));
+        adapter.save(unvalidatedChecked("id-reval-fresh", "Reval Fresh Co", Instant.now()));
+
+        List<String> ids = adapter.findUnvalidatedStalestFirst(Instant.now().minusSeconds(30L * 86400), 500)
+                .stream().map(HealthcareAiCompany::companyId)
+                .filter(id -> id.startsWith("id-reval-")).toList();
+        assertThat(ids).containsExactly("id-reval-older", "id-reval-old");
+
+        adapter.updateValidation("id-reval-older", true, List.of("https://v.com"), Instant.now());
+
+        assertThat(adapter.findBySlug("reval-older-co")).isPresent();
+        assertThat(adapter.findUnvalidatedStalestFirst(Instant.now().minusSeconds(30L * 86400), 500)
+                .stream().map(HealthcareAiCompany::companyId))
+                .doesNotContain("id-reval-older");
+    }
+
+    private HealthcareAiCompany unvalidatedChecked(String id, String name, Instant checkedAt) {
+        return new HealthcareAiCompany(
+                id, name, name.toLowerCase(), id + ".com", "desc", "SF", 2020,
+                "Healthcare AI", "diagnostics", null, "Series B", "$50M", null,
+                List.of("https://src.com"), false, List.of(),
+                checkedAt, checkedAt, null, null);
+    }
+
+    @Test
     void computeSlug_convertsNameToUrlSafeSlug() {
         assertThat(HealthcareAiCompanyAdapter.computeSlug("Grelin Health")).isEqualTo("grelin-health");
         assertThat(HealthcareAiCompanyAdapter.computeSlug("Tempus AI")).isEqualTo("tempus-ai");

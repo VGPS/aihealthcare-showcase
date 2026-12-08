@@ -38,4 +38,7 @@ public interface HealthcareAiCompanyRepository
     List<HealthcareAiCompanyEntity> findTop5ByOrderByDiscoveredAtDesc();
 
     long countByValidatedTrue();
+
+    List<HealthcareAiCompanyEntity> findByValidatedFalseAndLastValidatedAtBeforeOrderByLastValidatedAtAsc(
+            java.time.Instant before, org.springframework.data.domain.Pageable pageable);
 }

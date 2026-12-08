@@ -126,6 +126,42 @@ public class PerplexityCompanyDiscoveryService {
     }
 
     /**
+     * Re-runs cross-validation for unvalidated companies whose last check is at least
+     * {@code minAgeDays} old, oldest check first, at most {@code batchSize} per call.
+     * Every checked company is re-stamped (whatever the verdict), so a persistent "NO"
+     * moves to the back of the queue instead of hogging the batch.
+     *
+     * @return number of companies that flipped to validated
+     */
+    public int revalidateStale(int batchSize, int minAgeDays) {
+        if (batchSize <= 0 || !researchPort.isAvailable()) {
+            return 0;
+        }
+        Instant cutoff = Instant.now().minus(java.time.Duration.ofDays(minAgeDays));
+        List<HealthcareAiCompany> stale = companyPort.findUnvalidatedStalestFirst(cutoff, batchSize);
+
+        int flipped = 0;
+        for (HealthcareAiCompany company : stale) {
+            try {
+                CompanyResearchPort.ValidationResult validation =
+                        researchPort.crossValidate(company.name());
+                logCitations(company.companyId(), validation.validationSources(),
+                        CompanyCallType.VALIDATION, validation.details());
+                companyPort.updateValidation(company.companyId(), validation.validated(),
+                        validation.validationSources(), Instant.now());
+                if (validation.validated()) {
+                    flipped++;
+                }
+            } catch (Exception e) {
+                log.log(System.Logger.Level.WARNING,
+                        () -> "revalidateStale() | failed for '" + company.name()
+                                + "' — skipping. cause=" + e.getMessage());
+            }
+        }
+        return flipped;
+    }
+
+    /**
      * Processes a single company: extract fields → validate → build record.
      */
     HealthcareAiCompany processCompany(String companyName) {

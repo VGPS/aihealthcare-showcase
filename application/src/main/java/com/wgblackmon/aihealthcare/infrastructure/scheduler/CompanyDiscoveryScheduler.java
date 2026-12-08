@@ -2,6 +2,7 @@ package com.wgblackmon.aihealthcare.infrastructure.scheduler;
 
 import com.wgblackmon.aihealthcare.domain.service.PerplexityCompanyDiscoveryService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -28,10 +29,17 @@ public class CompanyDiscoveryScheduler {
 
     private final PerplexityCompanyDiscoveryService discoveryService;
 
-    public CompanyDiscoveryScheduler(PerplexityCompanyDiscoveryService discoveryService) {
-        log.debug("CompanyDiscoveryScheduler() | discoveryService={}",
-                discoveryService.getClass().getSimpleName());
+    private final int revalidateBatchSize;
+    private final int revalidateMinAgeDays;
+
+    public CompanyDiscoveryScheduler(PerplexityCompanyDiscoveryService discoveryService,
+                                     @Value("${aihealthcare.company-discovery.revalidate-batch-size:25}") int revalidateBatchSize,
+                                     @Value("${aihealthcare.company-discovery.revalidate-min-age-days:30}") int revalidateMinAgeDays) {
+        log.debug("CompanyDiscoveryScheduler() | discoveryService={}, revalidateBatchSize={}, revalidateMinAgeDays={}",
+                discoveryService.getClass().getSimpleName(), revalidateBatchSize, revalidateMinAgeDays);
         this.discoveryService = discoveryService;
+        this.revalidateBatchSize = revalidateBatchSize;
+        this.revalidateMinAgeDays = revalidateMinAgeDays;
     }
 
     /**
@@ -48,6 +56,12 @@ public class CompanyDiscoveryScheduler {
                     persisted);
         } catch (Exception e) {
             log.warn("runWeeklyCompanyDiscovery() | company discovery failed — scheduler continues", e);
+        }
+        try {
+            int flipped = discoveryService.revalidateStale(revalidateBatchSize, revalidateMinAgeDays);
+            log.info("runWeeklyCompanyDiscovery() | re-validation complete — newly validated={}", flipped);
+        } catch (Exception e) {
+            log.warn("runWeeklyCompanyDiscovery() | re-validation failed — scheduler continues", e);
         }
         log.debug("runWeeklyCompanyDiscovery() | return=void");
     }

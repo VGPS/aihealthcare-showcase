@@ -194,14 +194,27 @@ public class PerplexityCompanyResearchAdapter implements CompanyResearchPort {
         String content = extractContent(response);
         List<String> citations = response.extractCitationUrls();
 
-        boolean validated = content != null &&
-                (content.toUpperCase().startsWith("YES") || content.toUpperCase().contains("\nYES"));
+        boolean validated = isAffirmativeVerdict(content);
 
         ValidationResult result = new ValidationResult(validated, citations, content);
         log.info("crossValidate() | company='{}', validated={}, {} citations",
                 companyName, validated, citations.size());
         log.debug("crossValidate() | return=validated={}", validated);
         return result;
+    }
+
+    /**
+     * True when the answer's first word is YES, ignoring leading markdown/punctuation
+     * (Perplexity often answers "**YES** — ..."). Only the first word counts, so a
+     * "NO — ..." answer that later says "Yes, it has a website" is not a false positive.
+     */
+    static boolean isAffirmativeVerdict(String content) {
+        if (content == null) {
+            return false;
+        }
+        String t = content.replaceFirst("^[^A-Za-z]+", "");
+        return t.regionMatches(true, 0, "YES", 0, 3)
+                && (t.length() == 3 || !Character.isLetter(t.charAt(3)));
     }
 
     @Override

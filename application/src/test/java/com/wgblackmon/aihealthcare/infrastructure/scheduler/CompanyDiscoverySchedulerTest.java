@@ -27,7 +27,7 @@ class CompanyDiscoverySchedulerTest {
                 mock(PerplexityCompanyDiscoveryService.class);
         when(discoveryService.runDiscoveryCycle()).thenReturn(5);
 
-        CompanyDiscoveryScheduler scheduler = new CompanyDiscoveryScheduler(discoveryService);
+        CompanyDiscoveryScheduler scheduler = new CompanyDiscoveryScheduler(discoveryService, 25, 30);
         scheduler.runWeeklyCompanyDiscovery();
 
         verify(discoveryService).runDiscoveryCycle();
@@ -39,11 +39,34 @@ class CompanyDiscoverySchedulerTest {
                 mock(PerplexityCompanyDiscoveryService.class);
         doThrow(new RuntimeException("API error")).when(discoveryService).runDiscoveryCycle();
 
-        CompanyDiscoveryScheduler scheduler = new CompanyDiscoveryScheduler(discoveryService);
+        CompanyDiscoveryScheduler scheduler = new CompanyDiscoveryScheduler(discoveryService, 25, 30);
         // Should not throw — scheduler must survive
         scheduler.runWeeklyCompanyDiscovery();
 
         verify(discoveryService).runDiscoveryCycle();
+    }
+
+    @Test
+    void runWeeklyCompanyDiscovery_revalidatesEvenWhenDiscoveryFails() {
+        PerplexityCompanyDiscoveryService discoveryService =
+                mock(PerplexityCompanyDiscoveryService.class);
+        doThrow(new RuntimeException("API error")).when(discoveryService).runDiscoveryCycle();
+        when(discoveryService.revalidateStale(25, 30)).thenReturn(4);
+
+        new CompanyDiscoveryScheduler(discoveryService, 25, 30).runWeeklyCompanyDiscovery();
+
+        verify(discoveryService).revalidateStale(25, 30);
+    }
+
+    @Test
+    void runWeeklyCompanyDiscovery_swallowsRevalidationExceptions() {
+        PerplexityCompanyDiscoveryService discoveryService =
+                mock(PerplexityCompanyDiscoveryService.class);
+        doThrow(new RuntimeException("boom")).when(discoveryService).revalidateStale(25, 30);
+
+        new CompanyDiscoveryScheduler(discoveryService, 25, 30).runWeeklyCompanyDiscovery();
+
+        verify(discoveryService).revalidateStale(25, 30);
     }
 
     @Test
@@ -52,7 +75,7 @@ class CompanyDiscoverySchedulerTest {
                 mock(PerplexityCompanyDiscoveryService.class);
         when(discoveryService.runDiscoveryCycle()).thenReturn(0);
 
-        CompanyDiscoveryScheduler scheduler = new CompanyDiscoveryScheduler(discoveryService);
+        CompanyDiscoveryScheduler scheduler = new CompanyDiscoveryScheduler(discoveryService, 25, 30);
         scheduler.runWeeklyCompanyDiscovery();
 
         verify(discoveryService).runDiscoveryCycle();
