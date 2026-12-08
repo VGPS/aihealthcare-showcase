@@ -14,7 +14,7 @@ import java.time.Instant;
  * @param sourceCompany   the initiating company name
  * @param targetCompany   the receiving company name
  * @param relationshipType classification of the relationship
- * @param evidenceArticleId article ID that evidences this relationship
+ * @param evidenceArticleId evidence reference: the source article URL (rendered as a link), or the article ID when it has no URL
  * @param summary         one-sentence description of the relationship
  * @param confidence      detection confidence [0.0, 1.0]
  * @param detectedAt      when this relationship was detected
@@ -22,7 +22,7 @@ import java.time.Instant;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-04
- * @updated 2026-08-04
+ * @updated 2026-12-08
  */
 public record CompanyRelationship(
         String relationshipId,

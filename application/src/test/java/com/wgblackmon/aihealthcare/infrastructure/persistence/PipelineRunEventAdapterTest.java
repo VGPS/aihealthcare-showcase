@@ -52,6 +52,18 @@ class PipelineRunEventAdapterTest {
     }
 
     @Test
+    void save_researchOrchestratorTriggerSource_isNotRejectedAsTooLong() {
+        Instant start = Instant.parse("2026-08-04T04:00:00Z");
+        PipelineRunEvent event = new PipelineRunEvent(null, "research-synthesis", "Synthesize: q",
+                PipelineStepStatus.SUCCESS, start, start.plusMillis(10), 10L, null, 0,
+                "RESEARCH_ORCHESTRATOR", null, null, null);
+
+        adapter.save(event);
+
+        assertThat(adapter.findRecent(100)).anyMatch(e -> "RESEARCH_ORCHESTRATOR".equals(e.triggerSource()));
+    }
+
+    @Test
     void findRecent_returnsEventsOrderedByStartedAtDesc() {
         Instant t1 = Instant.parse("2026-08-01T04:00:00Z");
         Instant t2 = Instant.parse("2026-08-02T04:00:00Z");

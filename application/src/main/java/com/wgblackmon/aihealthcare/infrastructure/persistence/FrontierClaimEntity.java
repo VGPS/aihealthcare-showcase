@@ -65,7 +65,7 @@ public class FrontierClaimEntity {
     @Column(name = "deployment_context", nullable = true)
     private String deploymentContext;
 
-    @Column(name = "article_id", nullable = true)
+    @Column(name = "article_id", nullable = true, length = 1024)
     private String articleId;
 
     @Column(name = "detected_at", nullable = false)
