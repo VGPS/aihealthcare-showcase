@@ -35,6 +35,7 @@ public class CompanyEventEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(length = 2048)
     private String sourceArticleId;
 
     private Instant occurredAt;

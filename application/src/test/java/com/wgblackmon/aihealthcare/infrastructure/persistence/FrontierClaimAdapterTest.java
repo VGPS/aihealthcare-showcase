@@ -49,6 +49,19 @@ class FrontierClaimAdapterTest {
     }
 
     @Test
+    void save_googleNewsLengthArticleId_isStoredInFull() {
+        String longId = "CBMi" + "x".repeat(700);
+        FrontierClaim base = buildClaim("OpenAI", "Long id claim.",
+                ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE);
+        FrontierClaim claim = new FrontierClaim(base.claimId(), base.company(), base.claimText(),
+                base.claimDate(), base.sourceUrl(), base.sourceTitle(), base.claimType(), base.verdict(),
+                base.evidenceNotes(), null, null, null, longId, NOW, null, null, null, null);
+        adapter.save(claim);
+
+        assertThat(adapter.findById(claim.claimId()).orElseThrow().articleId()).isEqualTo(longId);
+    }
+
+    @Test
     void saveAll_andFindAll_returnsAll() {
         FrontierClaim c1 = buildClaim("OpenAI", "GPT-5 is best.", ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE);
         FrontierClaim c2 = buildClaim("Anthropic", "Claude is safe.", ClaimType.SAFETY_CLAIM, ClaimVerdict.ALLEGED_UNVERIFIED);

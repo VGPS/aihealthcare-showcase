@@ -214,6 +214,35 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
         return sb.toString();
     }
 
+    /**
+     * Maps the model's ARTICLE_ID cell to a real article id from this batch. The model sometimes
+     * returns the article's list position ("5") or a number lifted from a URL instead of the id,
+     * so: an id present in the batch is kept; a batch position maps to that article; otherwise the
+     * claim's SOURCE_URL is matched against the batch; anything else yields null (the column is nullable).
+     */
+    static String resolveArticleId(String raw, String sourceUrl, List<NewsArticle> batch) {
+        String id = raw == null ? "" : raw.trim().replaceAll("^\\[|\\]$", "").trim();
+        for (NewsArticle a : batch) {
+            if (!id.isEmpty() && a.articleId().equals(id)) {
+                return a.articleId();
+            }
+        }
+        if (id.matches("\\d{1,4}")) {
+            int position = Integer.parseInt(id);
+            if (position >= 1 && position <= batch.size()) {
+                return batch.get(position - 1).articleId();
+            }
+        }
+        if (sourceUrl != null && !sourceUrl.isBlank()) {
+            for (NewsArticle a : batch) {
+                if (a.url() != null && a.url().toString().equals(sourceUrl.trim())) {
+                    return a.articleId();
+                }
+            }
+        }
+        return null;
+    }
+
     private List<FrontierClaim> parseResponse(String response, List<NewsArticle> batch) {
         log.debug("parseResponse() | responseLength={}", response == null ? 0 : response.length());
 
@@ -254,7 +283,8 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
                 String claimText = parts[3].trim();
                 String rawNotes = parts.length > 4 ? parts[4].trim() : null;
                 String sourceUrl = parts.length > 5 && !parts[5].trim().isEmpty() ? parts[5].trim() : null;
-                String articleId = parts.length > 6 && !parts[6].trim().isEmpty() ? parts[6].trim() : null;
+                String articleId = resolveArticleId(
+                        parts.length > 6 ? parts[6].trim() : null, sourceUrl, batch);
 
                 if (company.isBlank() || claimText.isBlank()) {
                     log.warn("parseResponse() | skipping line with blank company or claimText");

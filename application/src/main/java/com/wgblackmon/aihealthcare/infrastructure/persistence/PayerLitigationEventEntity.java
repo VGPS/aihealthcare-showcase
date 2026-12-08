@@ -72,7 +72,7 @@ public class PayerLitigationEventEntity {
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
 
-    @Column(name = "article_id", length = 36)
+    @Column(name = "article_id", length = 1024)
     private String articleId;
 
     @Column(name = "created_at", nullable = false)

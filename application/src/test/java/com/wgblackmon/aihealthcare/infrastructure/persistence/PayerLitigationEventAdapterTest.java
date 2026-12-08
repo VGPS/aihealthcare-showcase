@@ -86,6 +86,20 @@ class PayerLitigationEventAdapterTest {
     }
 
     @Test
+    void save_googleNewsLengthArticleId_isStoredInFull() {
+        String id = UUID.randomUUID().toString();
+        String longId = "CBMi" + "z".repeat(700);
+        PayerLitigationEvent base = caseEvent(id, PayerCaseStatus.DISCOVERY, LocalDate.of(2026, 11, 1));
+        PayerLitigationEvent event = new PayerLitigationEvent(base.caseId(), base.caseCaption(), base.court(),
+                base.filingDate(), base.caseNumber(), base.plaintiff(), base.defendant(), base.defendantType(),
+                base.aiSystemName(), base.allegedErrorRate(), base.claimsAtIssue(), base.caseStatus(),
+                base.sourceUrl(), base.sourceTitle(), null, longId, base.createdAt(), base.updatedAt());
+        adapter.save(event);
+
+        assertThat(adapter.findById(id).articleId()).isEqualTo(longId);
+    }
+
+    @Test
     void save_allCaseStatusValues_roundTripCleanly() {
         for (PayerCaseStatus status : PayerCaseStatus.values()) {
             String id = UUID.randomUUID().toString();

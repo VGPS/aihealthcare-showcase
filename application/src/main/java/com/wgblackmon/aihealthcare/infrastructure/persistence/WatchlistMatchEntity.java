@@ -30,7 +30,7 @@ public class WatchlistMatchEntity {
     @Column(name = "item_id", nullable = false, length = 36)
     private String itemId;
 
-    @Column(name = "article_id", nullable = false, length = 255)
+    @Column(name = "article_id", nullable = false, length = 1024)
     private String articleId;
 
     @Column(name = "matched_on", nullable = false)

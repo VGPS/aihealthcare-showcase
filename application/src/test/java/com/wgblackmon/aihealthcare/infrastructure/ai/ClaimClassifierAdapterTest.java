@@ -88,6 +88,35 @@ class ClaimClassifierAdapterTest {
     }
 
     @Test
+    void articleId_batchPosition_isMappedToRealArticleId() {
+        String response = "CLAIM_RESULTS:\n" +
+                "COMPANY|TYPE|VERDICT|CLAIM_TEXT|EVIDENCE_NOTES|SOURCE_URL|ARTICLE_ID\n" +
+                "OpenAI|CAPABILITY_CLAIM|MARKETING_HYPE|Claim one|Notes.|https://x.com|2\n";
+        when(callSpec.content()).thenReturn(response);
+
+        List<FrontierClaim> claims = adapter.classifyClaims(
+                List.of(buildArticle("art-1"), buildArticle("art-2")));
+
+        assertThat(claims).hasSize(1);
+        assertThat(claims.get(0).articleId()).isEqualTo("art-2");
+    }
+
+    @Test
+    void articleId_inventedId_fallsBackToSourceUrlMatch_thenNull() {
+        String response = "CLAIM_RESULTS:\n" +
+                "COMPANY|TYPE|VERDICT|CLAIM_TEXT|EVIDENCE_NOTES|SOURCE_URL|ARTICLE_ID\n" +
+                "OpenAI|CAPABILITY_CLAIM|MARKETING_HYPE|By url|Notes.|https://example.com/art-1|417927\n" +
+                "Google|CAPABILITY_CLAIM|MARKETING_HYPE|No match|Notes.|https://other.com/z|417927\n";
+        when(callSpec.content()).thenReturn(response);
+
+        List<FrontierClaim> claims = adapter.classifyClaims(List.of(buildArticle("art-1")));
+
+        assertThat(claims).hasSize(2);
+        assertThat(claims.get(0).articleId()).isEqualTo("art-1");
+        assertThat(claims.get(1).articleId()).isNull();
+    }
+
+    @Test
     void emptyResponse_returnsEmptyList() {
         when(callSpec.content()).thenReturn("No relevant claims found.");
 
