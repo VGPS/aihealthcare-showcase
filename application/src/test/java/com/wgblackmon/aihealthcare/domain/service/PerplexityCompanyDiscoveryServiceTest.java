@@ -135,6 +135,43 @@ class PerplexityCompanyDiscoveryServiceTest {
     }
 
     @Test
+    void runDiscoveryCycle_candidateDroppedAfterExtraction_leavesNoOrphanCitations() {
+        when(researchPort.isAvailable()).thenReturn(true);
+        when(researchPort.discoverCompanies(anyString())).thenReturn(
+                new CompanyResearchPort.DiscoveryResult(List.of("DupCo"), List.of(), "content"));
+        when(companyPort.existsByNameOrDomain("dupco", null)).thenReturn(false);
+        when(companyPort.existsByNameOrDomain("dupco", "dupco.com")).thenReturn(true);
+        when(researchPort.extractCompanyFields("DupCo")).thenReturn(
+                new CompanyResearchPort.ExtractionResult(
+                        Map.of("name", "DupCo", "domain", "dupco.com"), List.of("https://ext.com")));
+        when(researchPort.crossValidate("DupCo")).thenReturn(
+                new CompanyResearchPort.ValidationResult(true, List.of("https://val.com"), "YES"));
+
+        service.runDiscoveryCycle();
+
+        verify(companyPort, never()).save(any());
+        verify(citationPort, never()).saveAll(any());
+    }
+
+    @Test
+    void runDiscoveryCycle_saveFails_leavesNoOrphanCitations() {
+        when(researchPort.isAvailable()).thenReturn(true);
+        when(researchPort.discoverCompanies(anyString())).thenReturn(
+                new CompanyResearchPort.DiscoveryResult(List.of("NewCo"), List.of(), "content"));
+        when(companyPort.existsByNameOrDomain(anyString(), any())).thenReturn(false);
+        when(researchPort.extractCompanyFields("NewCo")).thenReturn(
+                new CompanyResearchPort.ExtractionResult(
+                        Map.of("name", "NewCo", "description", "desc"), List.of("https://ext.com")));
+        when(researchPort.crossValidate("NewCo")).thenReturn(
+                new CompanyResearchPort.ValidationResult(true, List.of("https://val.com"), "YES"));
+        org.mockito.Mockito.doThrow(new RuntimeException("db down")).when(companyPort).save(any());
+
+        service.runDiscoveryCycle();
+
+        verify(citationPort, never()).saveAll(any());
+    }
+
+    @Test
     void revalidateStale_updatesEveryCheckedCompanyAndCountsFlips() {
         when(researchPort.isAvailable()).thenReturn(true);
         HealthcareAiCompany a = stale("id-a", "Alpha Co");
