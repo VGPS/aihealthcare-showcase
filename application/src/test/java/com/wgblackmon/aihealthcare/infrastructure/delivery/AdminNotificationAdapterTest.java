@@ -86,4 +86,11 @@ class AdminNotificationAdapterTest {
 
         verify(mailSender, org.mockito.Mockito.times(2)).send(any(MimeMessage.class));
     }
+
+    @Test
+    void notifyPipelineFailure_withException_sendsEmail() {
+        adapter.notifyPipelineFailure("pipeline:z", "Pipeline 'z' failed", "detail", new RuntimeException("boom"));
+
+        verify(mailSender).send(any(MimeMessage.class));
+    }
 }

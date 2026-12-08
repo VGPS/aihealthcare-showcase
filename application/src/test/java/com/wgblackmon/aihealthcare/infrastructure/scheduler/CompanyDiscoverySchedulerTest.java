@@ -91,4 +91,19 @@ class CompanyDiscoverySchedulerTest {
 
         verify(discoveryService).runDiscoveryCycle();
     }
+
+    @Test
+    void runWeeklyCompanyDiscovery_anyStepFailing_reportsOneFailureWithTheFirstError() {
+        PerplexityCompanyDiscoveryService discoveryService = mock(PerplexityCompanyDiscoveryService.class);
+        PipelineHealthService health = org.mockito.Mockito.mock(PipelineHealthService.class);
+        RuntimeException first = new RuntimeException("discovery down");
+        doThrow(first).when(discoveryService).runDiscoveryCycle();
+        doThrow(new RuntimeException("revalidation down")).when(discoveryService).revalidateValidated(25, 180);
+
+        new CompanyDiscoveryScheduler(discoveryService, 25, 30, 180, health).runWeeklyCompanyDiscovery();
+
+        org.mockito.Mockito.verify(health).recordFailure(org.mockito.ArgumentMatchers.eq("company-discovery"), org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.startsWith("2 of 3 steps"), org.mockito.ArgumentMatchers.same(first));
+        org.mockito.Mockito.verify(health, org.mockito.Mockito.never()).recordSuccess(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.any());
+    }
 }

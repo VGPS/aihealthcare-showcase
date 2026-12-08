@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-30
- * @updated 2026-07-30
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -28,9 +28,19 @@ public class LegalTrendScheduler {
 
     private final DetectLegalTrendsUseCase detectLegalTrendsUseCase;
 
+    private final PipelineHealthService healthService;
+
+    /** Legacy constructor without run tracking — kept for tests; failures are not reported. */
     public LegalTrendScheduler(DetectLegalTrendsUseCase detectLegalTrendsUseCase) {
+        this(detectLegalTrendsUseCase, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public LegalTrendScheduler(DetectLegalTrendsUseCase detectLegalTrendsUseCase,
+            PipelineHealthService healthService) {
         log.debug("LegalTrendScheduler() | detectLegalTrendsUseCase={}", detectLegalTrendsUseCase);
         this.detectLegalTrendsUseCase = detectLegalTrendsUseCase;
+        this.healthService = healthService;
     }
 
     /**
@@ -39,6 +49,7 @@ public class LegalTrendScheduler {
     @Scheduled(cron = "${aihealthcare.legal-trends.schedule:0 0 9 ? * SUN}")
     public void runWeeklyLegalTrendDetection() {
         log.debug("runWeeklyLegalTrendDetection()");
+        java.time.Instant runStart = java.time.Instant.now();
 
         PipelineContext.set("legal-trends");
         try {
@@ -46,8 +57,14 @@ public class LegalTrendScheduler {
 
             log.info("runWeeklyLegalTrendDetection() | snapshot saved: signals={}, total={}",
                      snapshot.risingTrends().size(), snapshot.totalKeywords());
+            if (healthService != null) {
+                healthService.recordSuccess("legal-trends", snapshot.totalKeywords(), runStart);
+            }
         } catch (Exception e) {
             log.error("runWeeklyLegalTrendDetection() | legal trend detection failed", e);
+            if (healthService != null) {
+                healthService.recordFailure("legal-trends", runStart, e);
+            }
         } finally {
             PipelineContext.clear();
         }

@@ -60,7 +60,7 @@ import java.util.List;
  * @author  Bill Blackmon
  * @version 3.0
  * @since   2026-04-16
- * @updated 2026-09-12
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -79,6 +79,14 @@ public class NewsletterGenerationScheduler {
     private final int            maxArticlesPerTopic;
     private final int            maxSectionsPerTopic;
 
+    private final PipelineHealthService healthService;
+
+    /** Legacy constructor without run tracking — kept for tests; failures are not reported. */
+    public NewsletterGenerationScheduler(IngestArticlesUseCase ingestUseCase, GenerateNewsletterUseCase generateUseCase, DeliverNewsletterUseCase deliverUseCase, NewsletterAutoSendPort autoSendPort, NewsTopicProperties newsTopicProperties, String title, NewsletterTone tone, int maxArticlesPerTopic, int maxSectionsPerTopic) {
+        this(ingestUseCase, generateUseCase, deliverUseCase, autoSendPort, newsTopicProperties, title, tone, maxArticlesPerTopic, maxSectionsPerTopic, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public NewsletterGenerationScheduler(
             IngestArticlesUseCase ingestUseCase,
             GenerateNewsletterUseCase generateUseCase,
@@ -88,7 +96,8 @@ public class NewsletterGenerationScheduler {
             @Value("${aihealthcare.newsletter.title:AI in Healthcare Weekly}") String title,
             @Value("${aihealthcare.newsletter.tone:PROFESSIONAL}") NewsletterTone tone,
             @Value("${aihealthcare.newsletter.max-articles-per-topic:20}") int maxArticlesPerTopic,
-            @Value("${aihealthcare.newsletter.max-sections-per-topic:3}") int maxSectionsPerTopic) {
+            @Value("${aihealthcare.newsletter.max-sections-per-topic:3}") int maxSectionsPerTopic,
+            PipelineHealthService healthService) {
         log.debug("NewsletterGenerationScheduler() | title={}, tone={}, maxArticlesPerTopic={}, maxSectionsPerTopic={}",
                   title, tone, maxArticlesPerTopic, maxSectionsPerTopic);
         this.ingestUseCase       = ingestUseCase;
@@ -100,6 +109,7 @@ public class NewsletterGenerationScheduler {
         this.tone                = tone;
         this.maxArticlesPerTopic = maxArticlesPerTopic;
         this.maxSectionsPerTopic = maxSectionsPerTopic;
+        this.healthService = healthService;
     }
 
     /**
@@ -115,6 +125,7 @@ public class NewsletterGenerationScheduler {
     @Scheduled(cron = "${aihealthcare.newsletter.schedule}")
     public void runWeeklyDraftGeneration() {
         log.debug("runWeeklyDraftGeneration() | starting weekly newsletter pipeline");
+        java.time.Instant runStart = java.time.Instant.now();
 
         long      nowMs   = Instant.now().toEpochMilli();
         String    runId   = "run-" + nowMs;
@@ -143,8 +154,14 @@ public class NewsletterGenerationScheduler {
             } else {
                 log.warn("runWeeklyDraftGeneration() | DeliverNewsletterUseCase not available — draft created but not sent");
             }
+            if (healthService != null) {
+                healthService.recordSuccess("newsletter-send", 0, runStart);
+            }
         } catch (Exception ex) {
             log.error("runWeeklyDraftGeneration() | Pipeline failed: {}", ex.getMessage(), ex);
+            if (healthService != null) {
+                healthService.recordFailure("newsletter-send", runStart, ex);
+            }
         } finally {
             PipelineContext.clear();
         }

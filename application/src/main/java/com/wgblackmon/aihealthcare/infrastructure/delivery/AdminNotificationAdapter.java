@@ -1,6 +1,7 @@
 package com.wgblackmon.aihealthcare.infrastructure.delivery;
 
 import com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort;
+import com.wgblackmon.aihealthcare.infrastructure.logging.RecentLogBuffer;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,8 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -98,8 +101,9 @@ public class AdminNotificationAdapter implements AdminNotificationPort {
     }
 
     @Override
-    public void notifyPipelineFailure(String alertKey, String summary, String detail) {
-        log.debug("notifyPipelineFailure() | alertKey={}, summary={}", alertKey, summary);
+    public void notifyPipelineFailure(String alertKey, String summary, String detail, Throwable error) {
+        log.debug("notifyPipelineFailure() | alertKey={}, summary={}, error={}", alertKey, summary,
+                error == null ? null : error.getClass().getSimpleName());
 
         Instant now = Instant.now();
         synchronized (lastPipelineAlert) {
@@ -114,20 +118,17 @@ public class AdminNotificationAdapter implements AdminNotificationPort {
 
         String shortSummary = summary.length() > 150 ? summary.substring(0, 150) + "..." : summary;
         String subject = "[AIHealthcare] FAILURE: " + shortSummary;
-        String body = summary + "\n\n"
-                + "Alert key:  " + alertKey + "\n"
-                + "Timestamp:  " + now + "\n\n"
-                + "Details:\n" + (detail != null ? detail : "(none)") + "\n\n"
-                + "Further alerts for this key are suppressed for 24 hours. "
-                + "Check /admin/pipelines for current status.";
+        String thread = Thread.currentThread().getName();
+        List<String> logLines = recentLogLines(thread);
+        FailureReport report = new FailureReport(summary, alertKey, now, thread, detail, error, logLines);
 
         try {
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(fromAddress);
             helper.setTo(adminEmail);
             helper.setSubject(subject);
-            helper.setText(body);
+            helper.setText(buildPlainBody(report), buildHtmlBody(report));
             mailSender.send(message);
             log.info("notifyPipelineFailure() | admin notification sent for '{}'", alertKey);
         } catch (MessagingException | MailException e) {
@@ -135,6 +136,132 @@ public class AdminNotificationAdapter implements AdminNotificationPort {
         }
 
         log.debug("notifyPipelineFailure() | return=void");
+    }
+
+    /** Everything a failure email shows. */
+    record FailureReport(String summary, String alertKey, Instant when, String thread,
+                         String detail, Throwable error, List<String> logLines) {}
+
+    private static final int MAX_STACK_LINES = 60;
+    private static final int MAX_LOG_LINES = 80;
+
+    /** Recent log lines from the failing thread; falls back to recent WARN/ERROR lines from any thread. */
+    static List<String> recentLogLines(String thread) {
+        List<RecentLogBuffer.Entry> entries = RecentLogBuffer.recentForThread(thread, MAX_LOG_LINES);
+        if (entries.size() < 3) {
+            entries = RecentLogBuffer.recentProblems(40);
+        }
+        List<String> lines = new ArrayList<>();
+        for (RecentLogBuffer.Entry e : entries) {
+            lines.add(e.text());
+        }
+        return lines;
+    }
+
+    /** "Type: message" of the deepest cause, or null. */
+    static String rootCause(Throwable error) {
+        if (error == null) {
+            return null;
+        }
+        Throwable root = error;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        return root.getClass().getName() + ": " + root.getMessage();
+    }
+
+    static String stackTrace(Throwable error) {
+        StringWriter sw = new StringWriter();
+        error.printStackTrace(new PrintWriter(sw));
+        String[] lines = sw.toString().split("\\R");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < Math.min(lines.length, MAX_STACK_LINES); i++) {
+            sb.append(lines[i]).append('\n');
+        }
+        if (lines.length > MAX_STACK_LINES) {
+            sb.append("\t... ").append(lines.length - MAX_STACK_LINES).append(" more lines\n");
+        }
+        return sb.toString();
+    }
+
+    /** Headline error text: the exception message, else the detail. */
+    static String headline(FailureReport r) {
+        if (r.error() != null) {
+            return r.error().getClass().getSimpleName() + ": " + r.error().getMessage();
+        }
+        return r.detail() != null ? r.detail() : "(no error message recorded)";
+    }
+
+    static String buildPlainBody(FailureReport r) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("==================== ERROR ====================\n")
+          .append(r.summary()).append('\n')
+          .append(headline(r)).append('\n');
+        if (r.error() != null && r.error().getCause() != null) {
+            sb.append("Root cause: ").append(rootCause(r.error())).append('\n');
+        }
+        sb.append("===============================================\n\n")
+          .append("When:       ").append(r.when()).append('\n')
+          .append("Thread:     ").append(r.thread()).append('\n')
+          .append("Alert key:  ").append(r.alertKey()).append("\n\n");
+        if (r.detail() != null) {
+            sb.append("--- Details ---\n").append(r.detail()).append("\n\n");
+        }
+        if (r.error() != null) {
+            sb.append("--- Stack trace ---\n").append(stackTrace(r.error())).append('\n');
+        }
+        sb.append("--- Recent log (").append(r.logLines().size()).append(" lines, thread ").append(r.thread()).append(") ---\n");
+        for (String line : r.logLines()) {
+            sb.append(line).append('\n');
+        }
+        sb.append("\nFurther alerts for this key are suppressed for 24 hours. Check /admin/pipelines for current status.\n");
+        return sb.toString();
+    }
+
+    static String buildHtmlBody(FailureReport r) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<html><body style=\"font-family:Arial,sans-serif;color:#222;\">")
+          .append("<div style=\"border:3px solid #b91c1c;background:#fef2f2;padding:14px 18px;margin-bottom:18px;\">")
+          .append("<div style=\"font-size:13px;font-weight:bold;color:#b91c1c;letter-spacing:1px;\">ERROR</div>")
+          .append("<div style=\"font-size:16px;font-weight:bold;margin:6px 0;\">").append(esc(r.summary())).append("</div>")
+          .append("<pre style=\"font-size:14px;color:#b91c1c;white-space:pre-wrap;margin:6px 0;\">")
+          .append(esc(headline(r))).append("</pre>");
+        if (r.error() != null && r.error().getCause() != null) {
+            sb.append("<div style=\"font-size:13px;\"><b>Root cause:</b> <code>").append(esc(rootCause(r.error()))).append("</code></div>");
+        }
+        sb.append("</div>")
+          .append("<table style=\"font-size:13px;margin-bottom:14px;\">")
+          .append(row("When", r.when().toString())).append(row("Thread", r.thread())).append(row("Alert key", r.alertKey()))
+          .append("</table>");
+        if (r.detail() != null) {
+            sb.append("<h3 style=\"font-size:14px;\">Details</h3><pre style=\"white-space:pre-wrap;font-size:12px;\">")
+              .append(esc(r.detail())).append("</pre>");
+        }
+        if (r.error() != null) {
+            sb.append("<h3 style=\"font-size:14px;\">Stack trace</h3><pre style=\"font-size:11px;background:#f5f5f5;padding:8px;white-space:pre-wrap;\">")
+              .append(esc(stackTrace(r.error()))).append("</pre>");
+        }
+        sb.append("<h3 style=\"font-size:14px;\">Recent log (").append(r.logLines().size()).append(" lines, thread ")
+          .append(esc(r.thread())).append(")</h3><pre style=\"font-size:11px;background:#f5f5f5;padding:8px;white-space:pre-wrap;\">");
+        for (String line : r.logLines()) {
+            String style = line.contains(" ERROR ") ? "background:#fee2e2;color:#991b1b;font-weight:bold;"
+                    : line.contains(" WARN ") ? "background:#fef3c7;color:#92400e;" : "";
+            sb.append("<span style=\"").append(style).append("\">").append(esc(line)).append("</span>\n");
+        }
+        sb.append("</pre><p style=\"font-size:12px;color:#666;\">Further alerts for this key are suppressed for 24 hours. ")
+          .append("Check /admin/pipelines for current status.</p></body></html>");
+        return sb.toString();
+    }
+
+    private static String row(String k, String v) {
+        return "<tr><td style=\"padding-right:12px;color:#666;\">" + esc(k) + "</td><td><code>" + esc(v) + "</code></td></tr>";
+    }
+
+    private static String esc(String s) {
+        if (s == null) {
+            return "";
+        }
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
     @Override

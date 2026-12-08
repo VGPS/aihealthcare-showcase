@@ -25,7 +25,7 @@ import java.util.List;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-05
- * @updated 2026-11-07
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -36,10 +36,19 @@ public class WikiLintScheduler {
     private final LintReportPort lintReportPort;
     private final int stalenessThresholdDays;
 
+    private final PipelineHealthService healthService;
+
+    /** Legacy constructor without run tracking — kept for tests; failures are not reported. */
+    public WikiLintScheduler(WikiLintService lintService, WikiQueryPort wikiQueryPort, LintReportPort lintReportPort, int stalenessThresholdDays) {
+        this(lintService, wikiQueryPort, lintReportPort, stalenessThresholdDays, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public WikiLintScheduler(WikiLintService lintService,
                               WikiQueryPort wikiQueryPort,
                               LintReportPort lintReportPort,
-                              @Value("${aihealthcare.wiki.staleness-threshold-days:30}") int stalenessThresholdDays) {
+                              @Value("${aihealthcare.wiki.staleness-threshold-days:30}") int stalenessThresholdDays,
+            PipelineHealthService healthService) {
         log.debug("WikiLintScheduler() | lintService={}, wikiQueryPort={}, lintReportPort={}, stalenessThresholdDays={}",
                 lintService.getClass().getSimpleName(),
                 wikiQueryPort.getClass().getSimpleName(),
@@ -49,6 +58,7 @@ public class WikiLintScheduler {
         this.wikiQueryPort = wikiQueryPort;
         this.lintReportPort = lintReportPort;
         this.stalenessThresholdDays = stalenessThresholdDays;
+        this.healthService = healthService;
     }
 
     /**
@@ -58,6 +68,7 @@ public class WikiLintScheduler {
     @Scheduled(cron = "${aihealthcare.wiki.lint-cron}", zone = "UTC")
     public void runScheduledLint() {
         log.debug("runScheduledLint() | starting scheduled wiki lint");
+        java.time.Instant runStart = java.time.Instant.now();
         try {
             List<WikiPage> allPages = wikiQueryPort.findRelevantPages("", 10000);
             log.info("runScheduledLint() | loaded {} wiki pages for linting", allPages.size());
@@ -81,8 +92,14 @@ public class WikiLintScheduler {
                     report.totalPagesChecked(), totalIssues,
                     report.orphanedSlugs().size(), report.brokenRefs().size(),
                     report.staleSlugs().size(), report.missingProvenance().size());
+            if (healthService != null) {
+                healthService.recordSuccess("wiki-lint", report.totalPagesChecked(), runStart);
+            }
         } catch (Exception e) {
             log.warn("runScheduledLint() | wiki lint failed — scheduler continues", e);
+            if (healthService != null) {
+                healthService.recordFailure("wiki-lint", runStart, e);
+            }
         }
         log.debug("runScheduledLint() | return=void");
     }

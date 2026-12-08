@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-09-07
- * @updated 2026-09-07
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -27,10 +27,20 @@ public class LegislationMonitorScheduler {
 
     private final ManageStateLawsUseCase manageStateLawsUseCase;
 
+    private final PipelineHealthService healthService;
+
+    /** Legacy constructor without run tracking — kept for tests; failures are not reported. */
     public LegislationMonitorScheduler(ManageStateLawsUseCase manageStateLawsUseCase) {
+        this(manageStateLawsUseCase, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public LegislationMonitorScheduler(ManageStateLawsUseCase manageStateLawsUseCase,
+            PipelineHealthService healthService) {
         log.debug("LegislationMonitorScheduler() | manageStateLawsUseCase={}",
                   manageStateLawsUseCase.getClass().getSimpleName());
         this.manageStateLawsUseCase = manageStateLawsUseCase;
+        this.healthService = healthService;
     }
 
     /**
@@ -40,11 +50,18 @@ public class LegislationMonitorScheduler {
     @Scheduled(cron = "${aihealthcare.legislation.source-check-schedule}")
     public void runSourceFreshnessCheck() {
         log.debug("runSourceFreshnessCheck()");
+        java.time.Instant runStart = java.time.Instant.now();
         try {
             int changedCount = manageStateLawsUseCase.triggerRefresh();
             log.info("LegislationMonitorScheduler | source check complete — {} sources changed", changedCount);
+            if (healthService != null) {
+                healthService.recordSuccess("legislation-monitor", changedCount, runStart);
+            }
         } catch (Exception e) {
             log.error("runSourceFreshnessCheck() | failed: {}", e.getMessage(), e);
+            if (healthService != null) {
+                healthService.recordFailure("legislation-monitor", runStart, e);
+            }
         }
         log.debug("runSourceFreshnessCheck() | return=void");
     }

@@ -48,4 +48,18 @@ class LegislationMonitorSchedulerTest {
 
         verify(useCase).triggerRefresh();
     }
+
+    @Test
+    void runSourceFreshnessCheck_reportsSuccessAndFailureToPipelineHealth() {
+        PipelineHealthService health = org.mockito.Mockito.mock(PipelineHealthService.class);
+        LegislationMonitorScheduler tracked = new LegislationMonitorScheduler(useCase, health);
+        when(useCase.triggerRefresh()).thenReturn(2);
+        tracked.runSourceFreshnessCheck();
+        org.mockito.Mockito.verify(health).recordSuccess(org.mockito.ArgumentMatchers.eq("legislation-monitor"), org.mockito.ArgumentMatchers.eq(2), org.mockito.ArgumentMatchers.any());
+
+        RuntimeException boom = new RuntimeException("LLM error");
+        doThrow(boom).when(useCase).triggerRefresh();
+        tracked.runSourceFreshnessCheck();
+        org.mockito.Mockito.verify(health).recordFailure(org.mockito.ArgumentMatchers.eq("legislation-monitor"), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.same(boom));
+    }
 }

@@ -196,6 +196,50 @@ public class PipelineHealthService {
      * @param record     the run result record
      */
     public void recordRun(String pipelineId, PipelineRunRecord record) {
+        recordRun(pipelineId, record, null);
+    }
+
+    /**
+     * Records a successful run of a scheduled job, timed from {@code startedAt} to now.
+     *
+     * @param pipelineId     the pipeline identifier
+     * @param itemsProcessed items the run handled
+     * @param startedAt      when the run started
+     */
+    public void recordSuccess(String pipelineId, int itemsProcessed, Instant startedAt) {
+        log.debug("recordSuccess() | pipelineId={}, itemsProcessed={}, startedAt={}", pipelineId, itemsProcessed, startedAt);
+        recordRun(pipelineId, PipelineRunRecord.success(pipelineId, itemsProcessed, startedAt, Instant.now()), null);
+        log.debug("recordSuccess() | return=void");
+    }
+
+    /**
+     * Records a failed run and emails the admin, including the exception's message and stack trace.
+     *
+     * @param pipelineId the pipeline identifier
+     * @param startedAt  when the run started
+     * @param error      the exception that failed the run
+     */
+    public void recordFailure(String pipelineId, Instant startedAt, Throwable error) {
+        log.debug("recordFailure() | pipelineId={}, startedAt={}, error={}", pipelineId, startedAt, error);
+        recordFailure(pipelineId, startedAt, error.getClass().getSimpleName() + ": " + error.getMessage(), error);
+        log.debug("recordFailure() | return=void");
+    }
+
+    /**
+     * Records a failed run with an explicit message (e.g. "2 of 5 items failed") and the first error.
+     *
+     * @param pipelineId the pipeline identifier
+     * @param startedAt  when the run started
+     * @param message    what failed, shown in the dashboard and the email
+     * @param error      the (first) exception, or {@code null}
+     */
+    public void recordFailure(String pipelineId, Instant startedAt, String message, Throwable error) {
+        log.debug("recordFailure() | pipelineId={}, startedAt={}, message={}", pipelineId, startedAt, message);
+        recordRun(pipelineId, PipelineRunRecord.failure(pipelineId, message, startedAt, Instant.now()), error);
+        log.debug("recordFailure() | return=void");
+    }
+
+    private void recordRun(String pipelineId, PipelineRunRecord record, Throwable error) {
         log.debug("recordRun() | pipelineId={}, record={}", pipelineId, record);
         lastRuns.put(pipelineId, record);
         if (pipelineRunEventPort != null) {
@@ -238,7 +282,7 @@ public class PipelineHealthService {
                 String detail = record.errors() == null || record.errors().isEmpty()
                         ? "(no error message recorded)" : String.join("; ", record.errors());
                 adminNotificationPort.notifyPipelineFailure("pipeline:" + pipelineId,
-                        "Pipeline '" + pipelineId + "' failed", detail);
+                        "Pipeline '" + pipelineId + "' failed", detail, error);
             } catch (Exception e) {
                 log.warn("recordRun() | failed to send failure alert: {}", e.getMessage());
             }

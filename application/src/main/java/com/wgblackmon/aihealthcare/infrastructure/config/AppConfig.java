@@ -197,7 +197,7 @@ import java.util.concurrent.Executor;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-04-04
- * @updated 2026-07-20
+ * @updated 2026-12-08
  */
 
 @Slf4j
@@ -1356,6 +1356,21 @@ public class AppConfig {
             @Qualifier("anthropicChatModel") ChatModel anthropicChatModel) {
         log.debug("primaryChatModel() | anthropicChatModel={}", anthropicChatModel.getClass().getSimpleName());
         return anthropicChatModel;
+    }
+
+    /**
+     * Installs {@link com.wgblackmon.aihealthcare.infrastructure.scheduler.ScheduledJobErrorHandler} on
+     * Spring Boot's auto-configured task scheduler, so an exception escaping any {@code @Scheduled}
+     * method emails the admin instead of only being logged.
+     */
+    @Bean
+    public org.springframework.boot.task.ThreadPoolTaskSchedulerCustomizer scheduledJobErrorHandlerCustomizer(
+            com.wgblackmon.aihealthcare.infrastructure.scheduler.ScheduledJobErrorHandler errorHandler) {
+        log.debug("scheduledJobErrorHandlerCustomizer() | errorHandler={}", errorHandler.getClass().getSimpleName());
+        org.springframework.boot.task.ThreadPoolTaskSchedulerCustomizer result =
+                scheduler -> scheduler.setErrorHandler(errorHandler);
+        log.debug("scheduledJobErrorHandlerCustomizer() | return=customizer");
+        return result;
     }
 
     /**

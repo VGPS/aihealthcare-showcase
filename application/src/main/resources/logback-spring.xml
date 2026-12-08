@@ -27,14 +27,19 @@
         </encoder>
     </appender>
 
+    <!-- In-memory buffer of recent INFO+ lines, included in failure alert emails -->
+    <appender name="RECENT" class="com.wgblackmon.aihealthcare.infrastructure.logging.RecentLogBuffer"/>
+
     <!-- Enterprise package writes to its own file, not to console -->
     <logger name="com.wgblackmon.aihealthcare.infrastructure.enterprise"
             level="DEBUG" additivity="false">
         <appender-ref ref="ENTERPRISE_FILE"/>
+        <appender-ref ref="RECENT"/>
     </logger>
 
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="RECENT"/>
     </root>
 
 </configuration>

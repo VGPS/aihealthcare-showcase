@@ -342,7 +342,7 @@ public class StartupPipelineOrchestrator {
                     adminNotificationPort.notifyPipelineFailure("pipeline:" + toPipelineId(name),
                             "Pipeline cascade step '" + name + "' failed",
                             "Error type: " + errorType + (errorProvider != null ? " / " + errorProvider : "")
-                                    + "\nMessage: " + e.getMessage());
+                                    + "\nMessage: " + e.getMessage(), e);
                 } catch (Exception alertError) {
                     log.warn("runAllPipelines() | failed to send failure alert: {}", alertError.getMessage());
                 }

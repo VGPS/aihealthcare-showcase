@@ -26,7 +26,7 @@ import java.util.List;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-23
- * @updated 2026-07-23
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -38,11 +38,20 @@ public class ClinicalTrialHarvestScheduler {
     private final WatchlistMatchPort watchlistMatchPort;
     private final ClinicalTrialWatchlistMatcher clinicalTrialWatchlistMatcher;
 
+    private final PipelineHealthService healthService;
+
+    /** Legacy constructor without run tracking — kept for tests; failures are not reported. */
+    public ClinicalTrialHarvestScheduler(ClinicalTrialHarvestingPort clinicalTrialHarvestingPort, ClinicalTrialPort clinicalTrialPort, WatchlistPort watchlistPort, WatchlistMatchPort watchlistMatchPort, ClinicalTrialWatchlistMatcher clinicalTrialWatchlistMatcher) {
+        this(clinicalTrialHarvestingPort, clinicalTrialPort, watchlistPort, watchlistMatchPort, clinicalTrialWatchlistMatcher, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public ClinicalTrialHarvestScheduler(ClinicalTrialHarvestingPort clinicalTrialHarvestingPort,
                                           ClinicalTrialPort clinicalTrialPort,
                                           WatchlistPort watchlistPort,
                                           WatchlistMatchPort watchlistMatchPort,
-                                          ClinicalTrialWatchlistMatcher clinicalTrialWatchlistMatcher) {
+                                          ClinicalTrialWatchlistMatcher clinicalTrialWatchlistMatcher,
+            PipelineHealthService healthService) {
         log.debug("ClinicalTrialHarvestScheduler() | clinicalTrialHarvestingPort={}, clinicalTrialPort={}, " +
                   "watchlistPort={}, watchlistMatchPort={}, clinicalTrialWatchlistMatcher={}",
                   clinicalTrialHarvestingPort, clinicalTrialPort,
@@ -52,6 +61,7 @@ public class ClinicalTrialHarvestScheduler {
         this.watchlistPort = watchlistPort;
         this.watchlistMatchPort = watchlistMatchPort;
         this.clinicalTrialWatchlistMatcher = clinicalTrialWatchlistMatcher;
+        this.healthService = healthService;
     }
 
     /**
@@ -61,6 +71,7 @@ public class ClinicalTrialHarvestScheduler {
     @Scheduled(cron = "${aihealthcare.clinical-trials.schedule:0 0 5 * * *}")
     public void runDailyClinicalTrialHarvest() {
         log.debug("runDailyClinicalTrialHarvest()");
+        java.time.Instant runStart = java.time.Instant.now();
 
         try {
             // Step 1: Harvest from ClinicalTrials.gov
@@ -100,8 +111,14 @@ public class ClinicalTrialHarvestScheduler {
                 }
             }
 
+            if (healthService != null) {
+                healthService.recordSuccess("clinical-trials", newTrials.size(), runStart);
+            }
         } catch (Exception e) {
             log.error("runDailyClinicalTrialHarvest() | clinical trial harvest failed", e);
+            if (healthService != null) {
+                healthService.recordFailure("clinical-trials", runStart, e);
+            }
         }
 
         log.debug("runDailyClinicalTrialHarvest() | return=void");
