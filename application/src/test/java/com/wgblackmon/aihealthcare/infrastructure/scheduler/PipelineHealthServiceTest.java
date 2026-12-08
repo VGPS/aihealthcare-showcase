@@ -67,19 +67,19 @@ class PipelineHealthServiceTest {
         when(env.getProperty("spring.ai.openai.api-key", "")).thenReturn("");
         when(env.getProperty("PERPLEXITY_API_KEY", "")).thenReturn("");
         when(env.getProperty("aihealthcare.perplexity.api-key", "")).thenReturn("");
-        serviceNoKeys = new PipelineHealthService(env, withVs, null, null);
+        serviceNoKeys = new PipelineHealthService(env, withVs, (java.nio.file.Path) null, null);
 
         // serviceWithAnthropicKey — Anthropic key present
         when(env.getProperty("ANTHROPIC_API_KEY", "")).thenReturn("sk-ant-real-key-123");
-        serviceWithAnthropicKey = new PipelineHealthService(env, withVs, null, null);
+        serviceWithAnthropicKey = new PipelineHealthService(env, withVs, (java.nio.file.Path) null, null);
 
         // serviceWithoutVectorStore — no keys, no vector store
         when(env.getProperty("ANTHROPIC_API_KEY", "")).thenReturn("");
-        serviceWithoutVectorStore = new PipelineHealthService(env, withoutVs, null, null);
+        serviceWithoutVectorStore = new PipelineHealthService(env, withoutVs, (java.nio.file.Path) null, null);
 
         // serviceWithOpenAiKey — OpenAI key present
         when(env.getProperty("OPENAI_API_KEY", "")).thenReturn("sk-real-openai-key");
-        serviceWithOpenAiKey = new PipelineHealthService(env, withVs, null, null);
+        serviceWithOpenAiKey = new PipelineHealthService(env, withVs, (java.nio.file.Path) null, null);
     }
 
     // --- Pre-flight checks ---
@@ -239,5 +239,28 @@ class PipelineHealthServiceTest {
         assertThat(result.status()).isEqualTo("BLOCKED");
         assertThat(result.warnings()).isNotEmpty();
         assertThat(result.detail()).contains("Cannot run");
+    }
+
+    @Test
+    void recordRun_failure_alertsAdmin_success_doesNot() {
+        com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort alerts =
+                org.mockito.Mockito.mock(com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort.class);
+        ObjectProvider<VectorStore> noVs = new ObjectProvider<>() {
+            @Override public VectorStore getObject() { return null; }
+            @Override public VectorStore getIfAvailable() { return null; }
+            @Override public VectorStore getIfUnique() { return null; }
+        };
+        PipelineHealthService service = new PipelineHealthService(env, noVs, (java.nio.file.Path) null, null, alerts);
+        Instant now = Instant.now();
+
+        service.recordRun("rss-feeds", PipelineHealthService.PipelineRunRecord.success("rss-feeds", 1, now, now));
+        org.mockito.Mockito.verifyNoInteractions(alerts);
+
+        service.recordRun("research-harvest",
+                PipelineHealthService.PipelineRunRecord.failure("research-harvest", "21 topic(s) failed", now, now));
+        org.mockito.Mockito.verify(alerts).notifyPipelineFailure(
+                org.mockito.ArgumentMatchers.eq("pipeline:research-harvest"),
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.contains("21 topic(s) failed"));
     }
 }

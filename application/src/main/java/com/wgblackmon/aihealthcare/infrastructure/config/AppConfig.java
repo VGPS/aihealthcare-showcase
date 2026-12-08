@@ -1363,9 +1363,11 @@ public class AppConfig {
      * default (Anthropic) {@code ChatClient.Builder}.
      */
     @Bean
-    public TokenUsageLoggingAdvisor tokenUsageLoggingAdvisor(LlmCallUsagePort llmCallUsagePort) {
+    public TokenUsageLoggingAdvisor tokenUsageLoggingAdvisor(LlmCallUsagePort llmCallUsagePort,
+                                                             ObjectProvider<AdminNotificationPort> adminNotificationPort) {
         log.debug("tokenUsageLoggingAdvisor() | llmCallUsagePort={}", llmCallUsagePort.getClass().getSimpleName());
-        TokenUsageLoggingAdvisor result = new TokenUsageLoggingAdvisor(llmCallUsagePort);
+        TokenUsageLoggingAdvisor result = new TokenUsageLoggingAdvisor(llmCallUsagePort,
+                adminNotificationPort.getIfAvailable());
         log.debug("tokenUsageLoggingAdvisor() | return={}", result.getClass().getSimpleName());
         return result;
     }

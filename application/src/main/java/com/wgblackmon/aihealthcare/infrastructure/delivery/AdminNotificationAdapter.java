@@ -12,7 +12,10 @@ import org.springframework.stereotype.Component;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Email-backed adapter implementing {@link AdminNotificationPort}.
@@ -27,7 +30,7 @@ import java.time.Instant;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-10
- * @updated 2026-09-08 — ED-2 notifyScheduleDeactivated
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -36,6 +39,10 @@ public class AdminNotificationAdapter implements AdminNotificationPort {
     private final JavaMailSender mailSender;
     private final String         fromAddress;
     private final String         adminEmail;
+
+    /** One pipeline-failure email per alert key per this window; in-memory, so a restart resets it. */
+    static final Duration PIPELINE_ALERT_THROTTLE = Duration.ofHours(24);
+    private final Map<String, Instant> lastPipelineAlert = new ConcurrentHashMap<>();
 
     /**
      * Constructs the adapter with mail sender and configured addresses.
@@ -88,6 +95,46 @@ public class AdminNotificationAdapter implements AdminNotificationPort {
         }
 
         log.debug("notifyModelFailure() | return=void");
+    }
+
+    @Override
+    public void notifyPipelineFailure(String alertKey, String summary, String detail) {
+        log.debug("notifyPipelineFailure() | alertKey={}, summary={}", alertKey, summary);
+
+        Instant now = Instant.now();
+        synchronized (lastPipelineAlert) {
+            Instant previous = lastPipelineAlert.get(alertKey);
+            if (previous != null && previous.plus(PIPELINE_ALERT_THROTTLE).isAfter(now)) {
+                log.info("notifyPipelineFailure() | suppressed — already alerted for '{}' at {}", alertKey, previous);
+                log.debug("notifyPipelineFailure() | return=void");
+                return;
+            }
+            lastPipelineAlert.put(alertKey, now);
+        }
+
+        String shortSummary = summary.length() > 150 ? summary.substring(0, 150) + "..." : summary;
+        String subject = "[AIHealthcare] FAILURE: " + shortSummary;
+        String body = summary + "\n\n"
+                + "Alert key:  " + alertKey + "\n"
+                + "Timestamp:  " + now + "\n\n"
+                + "Details:\n" + (detail != null ? detail : "(none)") + "\n\n"
+                + "Further alerts for this key are suppressed for 24 hours. "
+                + "Check /admin/pipelines for current status.";
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
+            helper.setFrom(fromAddress);
+            helper.setTo(adminEmail);
+            helper.setSubject(subject);
+            helper.setText(body);
+            mailSender.send(message);
+            log.info("notifyPipelineFailure() | admin notification sent for '{}'", alertKey);
+        } catch (MessagingException | MailException e) {
+            log.error("notifyPipelineFailure() | failed to send: {}", e.getMessage());
+        }
+
+        log.debug("notifyPipelineFailure() | return=void");
     }
 
     @Override

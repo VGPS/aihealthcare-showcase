@@ -11,7 +11,7 @@ package com.wgblackmon.aihealthcare.domain.port.outbound;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-10
- * @updated 2026-09-08 — ED-2 notifyScheduleDeactivated added
+ * @updated 2026-12-08
  */
 public interface AdminNotificationPort {
 
@@ -34,4 +34,15 @@ public interface AdminNotificationPort {
      * @param lastError  the error from the most recent failed run
      */
     void notifyScheduleDeactivated(String scheduleId, String ownerEmail, String lastError);
+
+    /**
+     * Notifies the admin that a pipeline or an external dependency failed. Implementations
+     * throttle by {@code alertKey} so a persistent outage sends one email per key per day,
+     * not one per failed call.
+     *
+     * @param alertKey stable key identifying the failing thing (e.g. "pipeline:research-harvest")
+     * @param summary  one-line description used as the email subject
+     * @param detail   error message and context for the email body
+     */
+    void notifyPipelineFailure(String alertKey, String summary, String detail);
 }

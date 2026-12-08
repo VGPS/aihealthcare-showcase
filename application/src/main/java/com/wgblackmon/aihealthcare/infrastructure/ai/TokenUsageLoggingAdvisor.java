@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.infrastructure.ai;
 
+import com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort;
 import com.wgblackmon.aihealthcare.domain.model.LlmCallUsage;
 import com.wgblackmon.aihealthcare.domain.port.outbound.LlmCallUsagePort;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.PipelineContext;
@@ -31,23 +32,35 @@ import java.time.Instant;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-10-18
- * @updated 2026-10-18
+ * @updated 2026-12-08
  */
 @Slf4j
 public class TokenUsageLoggingAdvisor implements CallAdvisor {
 
     private final LlmCallUsagePort llmCallUsagePort;
+    private final AdminNotificationPort adminNotificationPort;
 
     public TokenUsageLoggingAdvisor(LlmCallUsagePort llmCallUsagePort) {
+        this(llmCallUsagePort, null);
+    }
+
+    public TokenUsageLoggingAdvisor(LlmCallUsagePort llmCallUsagePort, AdminNotificationPort adminNotificationPort) {
         log.debug("TokenUsageLoggingAdvisor() | llmCallUsagePort={}", llmCallUsagePort.getClass().getSimpleName());
         this.llmCallUsagePort = llmCallUsagePort;
+        this.adminNotificationPort = adminNotificationPort;
     }
 
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest chatClientRequest, CallAdvisorChain callAdvisorChain) {
         log.debug("adviseCall() | pipelineId={}", PipelineContext.get());
 
-        ChatClientResponse response = callAdvisorChain.nextCall(chatClientRequest);
+        ChatClientResponse response;
+        try {
+            response = callAdvisorChain.nextCall(chatClientRequest);
+        } catch (RuntimeException e) {
+            alertIfAccountBlocked(e);
+            throw e;
+        }
 
         try {
             recordUsage(response);
@@ -57,6 +70,33 @@ public class TokenUsageLoggingAdvisor implements CallAdvisor {
 
         log.debug("adviseCall() | return=response");
         return response;
+    }
+
+    /**
+     * Emails the admin when an Anthropic call fails for an account-level reason (usage/spend
+     * limit reached, credit exhausted, invalid key) — conditions that stop every LLM pipeline at once.
+     */
+    void alertIfAccountBlocked(Throwable error) {
+        log.debug("alertIfAccountBlocked() | error={}", error.getClass().getSimpleName());
+        if (adminNotificationPort == null) {
+            log.debug("alertIfAccountBlocked() | return=void");
+            return;
+        }
+        for (Throwable t = error; t != null; t = t.getCause()) {
+            String msg = t.getMessage() == null ? "" : t.getMessage().toLowerCase();
+            if (msg.contains("usage limits") || msg.contains("credit balance")
+                    || msg.contains("authentication_error") || msg.contains("invalid x-api-key")) {
+                try {
+                    adminNotificationPort.notifyPipelineFailure("anthropic-account",
+                            "Anthropic API access blocked: every LLM pipeline is failing",
+                            "Pipeline: " + PipelineContext.get() + "\nError: " + t.getMessage());
+                } catch (Exception alertError) {
+                    log.warn("alertIfAccountBlocked() | failed to send alert: {}", alertError.getMessage());
+                }
+                break;
+            }
+        }
+        log.debug("alertIfAccountBlocked() | return=void");
     }
 
     private void recordUsage(ChatClientResponse response) {

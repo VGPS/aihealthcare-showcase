@@ -473,12 +473,13 @@ aihealthcare:
     harvest:
       # -----------------------------------------------------------------------
       # Cron schedule for proactive topic research.
-      # Changed from daily to weekly (Sunday 04:00 UTC) to reduce Perplexity
-      # API spend. DB already has deep article history; weekly pre-warm is
-      # sufficient for query latency. Restore to "0 0 4 * * *" when warranted.
+      # DISABLED ("-") 2026-12-08: the research harvest runs once a day as a step
+      # of the daily pipeline cascade (FeedHarvestScheduler -> StartupPipelineOrchestrator).
+      # A separate cron here made it run twice on that day (violates once-per-24h).
+      # To schedule it independently, remove the cascade step and set a cron here.
       # Standard Spring cron format: second minute hour day month weekday
       # -----------------------------------------------------------------------
-      cron: "0 0 4 * * SUN"
+      cron: "-"
       # Maximum Perplexity + DB sources retrieved per topic per run.
       max-sources-per-topic: 20
       # -----------------------------------------------------------------------
