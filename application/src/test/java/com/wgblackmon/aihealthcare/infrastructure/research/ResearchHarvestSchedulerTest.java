@@ -135,4 +135,17 @@ class ResearchHarvestSchedulerTest {
                 Collections.emptyList(),
                 Instant.now());
     }
+
+    @Test
+    void harvestResearchTopics_allTopicsFail_throwsSoTheRunIsRecordedAsFailed() {
+        properties.setTopics(List.of("Topic A", "Topic B"));
+        when(conductResearchUseCase.conduct(any()))
+                .thenThrow(new RuntimeException("You have reached your specified API usage limits"));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> scheduler.harvestResearchTopics())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("all 2 topic(s) failed")
+                .hasMessageContaining("usage limits");
+        verify(conductResearchUseCase, times(2)).conduct(any());
+    }
 }

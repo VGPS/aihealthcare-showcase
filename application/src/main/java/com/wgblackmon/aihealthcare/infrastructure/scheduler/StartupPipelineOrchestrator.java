@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.infrastructure.scheduler;
 
+import com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.port.ProduceMarketDigestUseCase;
 import com.wgblackmon.aihealthcare.domain.model.DealSignal;
 import com.wgblackmon.aihealthcare.domain.model.PipelineErrorType;
@@ -65,7 +66,7 @@ import java.time.Instant;
  * @author  Bill Blackmon
  * @version 1.3
  * @since   2026-08-03
- * @updated 2026-10-18
+ * @updated 2026-12-08
  */
 @Slf4j
 @Component
@@ -92,6 +93,7 @@ public class StartupPipelineOrchestrator {
     private final ArticleIngestionPort articleIngestionPort;
     private final OutreachSyncService outreachSyncService;
     private final PipelinePausePort pausePort;
+    private final AdminNotificationPort adminNotificationPort;
 
     public StartupPipelineOrchestrator(
             @Autowired(required = false) WebMonitoringScheduler webMonitoringScheduler,
@@ -112,7 +114,8 @@ public class StartupPipelineOrchestrator {
             @Autowired(required = false) TrackFrontierClaimsUseCase trackFrontierClaimsUseCase,
             @Autowired(required = false) ArticleIngestionPort articleIngestionPort,
             @Autowired(required = false) OutreachSyncService outreachSyncService,
-            @Autowired(required = false) PipelinePausePort pausePort) {
+            @Autowired(required = false) PipelinePausePort pausePort,
+            @Autowired(required = false) AdminNotificationPort adminNotificationPort) {
         log.debug("StartupPipelineOrchestrator() | initializing with {} available pipelines",
                 countNonNull(webMonitoringScheduler, regulatoryHarvestScheduler,
                         clinicalTrialHarvestScheduler, embeddingScheduler,
@@ -139,6 +142,7 @@ public class StartupPipelineOrchestrator {
         this.articleIngestionPort = articleIngestionPort;
         this.outreachSyncService = outreachSyncService;
         this.pausePort = pausePort;
+        this.adminNotificationPort = adminNotificationPort;
     }
 
     /**
@@ -333,6 +337,16 @@ public class StartupPipelineOrchestrator {
                     e.getMessage());
             persistEvent(name, PipelineStepStatus.FAILED, startedAt, completedAt,
                     e.getMessage(), errorType, errorProvider, errorDetail);
+            if (adminNotificationPort != null) {
+                try {
+                    adminNotificationPort.notifyPipelineFailure("pipeline:" + toPipelineId(name),
+                            "Pipeline cascade step '" + name + "' failed",
+                            "Error type: " + errorType + (errorProvider != null ? " / " + errorProvider : "")
+                                    + "\nMessage: " + e.getMessage());
+                } catch (Exception alertError) {
+                    log.warn("runAllPipelines() | failed to send failure alert: {}", alertError.getMessage());
+                }
+            }
         } finally {
             PipelineContext.clear();
         }

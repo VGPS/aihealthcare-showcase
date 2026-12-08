@@ -70,4 +70,20 @@ class AdminNotificationAdapterTest {
 
         verify(mailSender).send(any(MimeMessage.class));
     }
+
+    @Test
+    void notifyPipelineFailure_sameKeyWithin24h_sendsOnlyOneEmail() {
+        adapter.notifyPipelineFailure("pipeline:x", "Pipeline 'x' failed", "boom");
+        adapter.notifyPipelineFailure("pipeline:x", "Pipeline 'x' failed", "boom again");
+
+        verify(mailSender, org.mockito.Mockito.times(1)).send(any(MimeMessage.class));
+    }
+
+    @Test
+    void notifyPipelineFailure_differentKeys_eachSendAnEmail() {
+        adapter.notifyPipelineFailure("pipeline:x", "Pipeline 'x' failed", "boom");
+        adapter.notifyPipelineFailure("pipeline:y", "Pipeline 'y' failed", "boom");
+
+        verify(mailSender, org.mockito.Mockito.times(2)).send(any(MimeMessage.class));
+    }
 }

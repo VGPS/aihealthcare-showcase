@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.infrastructure.scheduler;
 
+import com.wgblackmon.aihealthcare.domain.port.outbound.AdminNotificationPort;
 import com.wgblackmon.aihealthcare.domain.model.PipelineErrorType;
 import com.wgblackmon.aihealthcare.domain.model.PipelineRunEvent;
 import com.wgblackmon.aihealthcare.domain.model.PipelineStepStatus;
@@ -31,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author  Bill Blackmon
  * @version 1.2
  * @since   2026-07-30
- * @updated 2026-11-16
+ * @updated 2026-12-08
  */
 @Slf4j
 @Service
@@ -45,24 +46,35 @@ public class PipelineHealthService {
     private final String perplexityApiKey;
     private final java.nio.file.Path dotEnvPath;
     private final PipelineRunEventPort pipelineRunEventPort;
+    private final AdminNotificationPort adminNotificationPort;
     private final ConcurrentHashMap<String, PipelineRunRecord> lastRuns = new ConcurrentHashMap<>();
 
     @Autowired
     public PipelineHealthService(Environment env,
                                  ObjectProvider<VectorStore> vectorStoreProvider,
-                                 @Autowired(required = false) PipelineRunEventPort pipelineRunEventPort) {
-        this(env, vectorStoreProvider, java.nio.file.Path.of(".env"), pipelineRunEventPort);
+                                 @Autowired(required = false) PipelineRunEventPort pipelineRunEventPort,
+                                 @Autowired(required = false) AdminNotificationPort adminNotificationPort) {
+        this(env, vectorStoreProvider, java.nio.file.Path.of(".env"), pipelineRunEventPort, adminNotificationPort);
     }
 
     PipelineHealthService(Environment env,
                           ObjectProvider<VectorStore> vectorStoreProvider,
                           java.nio.file.Path dotEnvPath,
                           PipelineRunEventPort pipelineRunEventPort) {
+        this(env, vectorStoreProvider, dotEnvPath, pipelineRunEventPort, null);
+    }
+
+    PipelineHealthService(Environment env,
+                          ObjectProvider<VectorStore> vectorStoreProvider,
+                          java.nio.file.Path dotEnvPath,
+                          PipelineRunEventPort pipelineRunEventPort,
+                          AdminNotificationPort adminNotificationPort) {
         log.debug("PipelineHealthService() | env={}, vectorStoreProvider={}, pipelineRunEventPort={}",
                 env, vectorStoreProvider, pipelineRunEventPort);
         this.env = env;
         this.dotEnvPath = dotEnvPath;
         this.pipelineRunEventPort = pipelineRunEventPort;
+        this.adminNotificationPort = adminNotificationPort;
         this.anthropicApiKey = resolveKey(env, "ANTHROPIC_API_KEY", "spring.ai.anthropic.api-key");
         this.openaiApiKey = resolveKey(env, "OPENAI_API_KEY", "spring.ai.openai.api-key");
         this.perplexityApiKey = resolveKey(env, "PERPLEXITY_API_KEY", "aihealthcare.perplexity.api-key");
@@ -219,6 +231,16 @@ public class PipelineHealthService {
                 pipelineRunEventPort.save(event);
             } catch (Exception e) {
                 log.warn("recordRun() | failed to persist pipeline event: {}", e.getMessage());
+            }
+        }
+        if ("FAILED".equals(record.status()) && adminNotificationPort != null) {
+            try {
+                String detail = record.errors() == null || record.errors().isEmpty()
+                        ? "(no error message recorded)" : String.join("; ", record.errors());
+                adminNotificationPort.notifyPipelineFailure("pipeline:" + pipelineId,
+                        "Pipeline '" + pipelineId + "' failed", detail);
+            } catch (Exception e) {
+                log.warn("recordRun() | failed to send failure alert: {}", e.getMessage());
             }
         }
         log.debug("recordRun() | return=void");
