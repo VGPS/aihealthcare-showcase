@@ -56,7 +56,7 @@ public class PipelineRunEventEntity {
     @Column(name = "items_processed", nullable = false)
     private int itemsProcessed;
 
-    @Column(name = "trigger_source", nullable = false, length = 20)
+    @Column(name = "trigger_source", nullable = false, length = 50)
     private String triggerSource;
 
     @Column(name = "error_type", length = 20)

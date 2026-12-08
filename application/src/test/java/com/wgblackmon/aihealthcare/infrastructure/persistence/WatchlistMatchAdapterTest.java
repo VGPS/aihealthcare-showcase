@@ -48,6 +48,17 @@ class WatchlistMatchAdapterTest {
     }
 
     @Test
+    void save_googleNewsLengthArticleId_isStoredInFull() {
+        Instant now = Instant.now();
+        itemAdapter.save(new WatchlistItem("w-long", "long@test.com",
+                WatchlistItemType.KEYWORD, "FDA", "FDA", now));
+        String longId = "CBMi" + "y".repeat(700);
+        matchAdapter.save(new WatchlistMatch("m-long", "w-long", longId, now, "snippet"));
+
+        assertThat(matchAdapter.findByUser("long@test.com", 10).get(0).articleId()).isEqualTo(longId);
+    }
+
+    @Test
     void existsByItemAndArticle() {
         Instant now = Instant.now();
         WatchlistItem item = new WatchlistItem("w1", "user@test.com",
