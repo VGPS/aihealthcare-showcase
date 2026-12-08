@@ -115,6 +115,7 @@ class StartupPipelineOrchestratorTest {
         org.mockito.Mockito.verify(alerts).notifyPipelineFailure(
                 org.mockito.ArgumentMatchers.startsWith("pipeline:"),
                 org.mockito.ArgumentMatchers.contains("Trend detection"),
-                org.mockito.ArgumentMatchers.contains("trend boom"));
+                org.mockito.ArgumentMatchers.contains("trend boom"),
+                org.mockito.ArgumentMatchers.any(RuntimeException.class));
     }
 }

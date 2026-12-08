@@ -44,5 +44,15 @@ public interface AdminNotificationPort {
      * @param summary  one-line description used as the email subject
      * @param detail   error message and context for the email body
      */
-    void notifyPipelineFailure(String alertKey, String summary, String detail);
+    default void notifyPipelineFailure(String alertKey, String summary, String detail) {
+        notifyPipelineFailure(alertKey, summary, detail, null);
+    }
+
+    /**
+     * Same as {@link #notifyPipelineFailure(String, String, String)}, with the exception that
+     * caused the failure so the email can show its message, root cause and stack trace.
+     *
+     * @param error the failure's exception, or {@code null} when only a message is known
+     */
+    void notifyPipelineFailure(String alertKey, String summary, String detail, Throwable error);
 }
