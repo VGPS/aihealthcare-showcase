@@ -11,8 +11,10 @@ import com.wgblackmon.aihealthcare.domain.service.SlugUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -198,6 +200,36 @@ public class HealthcareAiCompanyAdapter implements HealthcareAiCompanyPort {
             log.info("backfillCategories() | backfilled {} companies", toSave.size());
         }
         log.debug("backfillCategories() | return=void");
+    }
+
+    @Override
+    public List<HealthcareAiCompany> findUnvalidatedStalestFirst(Instant checkedBefore, int limit) {
+        log.debug("findUnvalidatedStalestFirst() | checkedBefore={}, limit={}", checkedBefore, limit);
+        List<HealthcareAiCompany> result = repository
+                .findByValidatedFalseAndLastValidatedAtBeforeOrderByLastValidatedAtAsc(
+                        checkedBefore, PageRequest.of(0, limit))
+                .stream().map(this::toDomain).toList();
+        log.debug("findUnvalidatedStalestFirst() | return={} companies", result.size());
+        return result;
+    }
+
+    @Override
+    public void updateValidation(String companyId, boolean validated, List<String> sources, Instant checkedAt) {
+        log.debug("updateValidation() | companyId={}, validated={}, sources={}, checkedAt={}",
+                companyId, validated, sources == null ? 0 : sources.size(), checkedAt);
+        repository.findById(companyId).ifPresent(entity -> {
+            boolean newlyValidated = validated && !entity.isValidated();
+            entity.setValidated(validated);
+            entity.setLastValidatedAt(checkedAt);
+            if (sources != null && !sources.isEmpty()) {
+                entity.setValidationSourcesPipe(PipeDelimitedUtils.join(sources));
+            }
+            repository.save(entity);
+            if (newlyValidated && entity.getSlug() != null && !entity.getSlug().isBlank()) {
+                searchEngineNotificationPort.notifyUrlsChanged(List.of(baseUrl + "/directory/" + entity.getSlug()));
+            }
+        });
+        log.debug("updateValidation() | return=void");
     }
 
     @Override
