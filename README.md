@@ -72,6 +72,7 @@ An automated AI-powered newsletter, research, and competitive intelligence platf
 | **Vector Semantic Search** | PGVector-powered similarity search across the full article archive for contextual retrieval |
 | **RAG-Enhanced Summarization** | Retrieval-augmented generation enriches newsletter sections with relevant archived context |
 | **Webhook Notifications** | Configurable webhook channels (Slack, Teams, custom) for pipeline events, deal signals, and regulatory alerts |
+| **Failure Email Alerts** | Every scheduled job emails the admin when it fails — red ERROR box with the exception and root cause, stack trace, and the failing job's recent log lines; also alerts on Anthropic account blocks (usage limit, credit, auth) and any LLM call failure inside a pipeline; throttled to one email per failure type per 24h |
 | **Analyst Notes** | Per-entity note-taking system for analysts to annotate companies, deals, and trends with private observations |
 | **Data Export** | CSV and structured export of articles, companies, trends, and deal signals for external analysis |
 | **Enterprise Data Access** | Async job-based data export for ENTERPRISE-tier customers — submit jobs via console or REST, LLM query planning, confined file I/O, remote HTTPS connector with IP-pinned security, job reaper + 14-day retention sweeper, full audit trail, systemd-hardened deployment; scheduled push delivery with per-customer cron schedules, DB-sweeper scheduler with atomic claim semantics, email attachment with size-aware signed-link fallback, and auto-deactivation after consecutive failures |
@@ -674,7 +675,7 @@ All schedules are configurable via `application.yml` — no hardcoded cron expre
 |-----|---------------|------------|-------------|
 | RSS Harvest (ACAD/REG) | 04:00 daily | `aihealthcare.harvest.daily-cron` | RSS feeds -> DB + topic summaries -> full pipeline orchestrator |
 | Regulatory Harvest | 04:30 daily | `aihealthcare.regulatory.schedule` | FDA/CMS harvest -> dedup -> save -> watchlist match |
-| Research Harvest | 04:00 daily | `aihealthcare.research.harvest.cron` | COMBINED pipeline per topic |
+| Research Harvest | 04:00 daily (cascade step) | `aihealthcare.research.harvest.cron` (`-` = disabled) | COMBINED pipeline per topic; runs once a day inside the RSS-harvest pipeline cascade, so its own cron is disabled to avoid a second run |
 | Competitor Scrape | 05:00 daily | `aihealthcare.harvest.competitor-cron` | Web page SHA-256 change detection |
 | HuggingFace Discovery | 05:30 daily | `aihealthcare.harvest.huggingface-cron` | Healthcare LLM model API |
 | Industry RSS | Every 4 hours | `aihealthcare.harvest.industry-rate-ms` | High-frequency industry feeds |
@@ -688,6 +689,19 @@ All schedules are configurable via `application.yml` — no hardcoded cron expre
 | Enterprise Retention | 03:15 daily | `aihealthcare.enterprise.data.retention-cron` | Delete expired artifacts + logs |
 | Enterprise Push Sweep | Every 1 min | `aihealthcare.enterprise.data.push.sweep-cron` | DB sweeper: query due schedules, claim + execute |
 | Demo Expiration | Daily | `aihealthcare.demo.expiration-cron` | Expire DEMO accounts after 7-day trial |
+
+### Failure Alerts
+
+Every scheduled job emails the admin (`aihealthcare.admin.email`) when it fails:
+
+- **Jobs that report to `PipelineHealthService`** (`recordSuccess` / `recordFailure`) — failures also appear on `/admin/pipelines`. Jobs that process a list finish the remaining items, then report once (e.g. "1 of 2 stale jobs failed") with the first error.
+- **Uncaught exceptions** in any `@Scheduled` method are caught by `ScheduledJobErrorHandler`, installed on Spring Boot's task scheduler — this also covers jobs added later.
+- **Pipeline cascade steps** that fail, and a research harvest where every topic fails, alert too.
+- **LLM calls** (`TokenUsageLoggingAdvisor`): Anthropic usage-limit / credit / auth errors alert immediately; any other failed LLM call inside a pipeline alerts as well (interactive AI search keeps its own model-failure alert).
+
+The email puts a red **ERROR** box first (what failed, the exception message, the root cause), then when/thread/alert key, the stack trace, and the recent log lines from the failing job's thread (from `RecentLogBuffer`, an in-memory Logback appender of INFO+ lines). A plain-text version leads with an `===== ERROR =====` banner. Each alert key sends at most one email per 24 hours (in memory — a restart resets it).
+
+Not alerted: failed optional webhook dispatches, single RSS feeds that fail inside an otherwise successful harvest, and non-LLM calls an adapter swallows while the job still completes.
 
 ## Configuration
 

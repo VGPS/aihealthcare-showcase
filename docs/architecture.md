@@ -1,6 +1,6 @@
 # AIHealthcare — Architecture Reference
 
-> Last updated: 2026-12-05 | Reflects CT-2, LT-1, LT-2, LT-3, PAY-1, SSO-1, Market Analysis, Enterprise Data, Social Posts
+> Last updated: 2026-12-08 | Reflects OPS-1, CT-2, LT-1, LT-2, LT-3, PAY-1, SSO-1, Market Analysis, Enterprise Data, Social Posts
 
 ## Design Philosophy
 Spec-Driven Development + Hexagonal Architecture. The OpenAPI spec is the single source of
@@ -127,6 +127,7 @@ api  ──▶  web   (generated DTOs imported here only)
 | LT-2 | Liability Registry hardening (from external AI-governance reviewer feedback) — `DefendantType` enum (VENDOR/HEALTH_SYSTEM/INDIVIDUAL_CLINICIAN/OTHER) as a new nullable, filterable field on `LiabilityIncident` surfacing clinician-level accountability distinct from vendor liability; `authorizedScope` nullable field capturing what the deploying org claimed the AI was authorized to do (LLM-extracted where the source article states it); public `/liability` disclaimer block — registry is a journalism/archive index of public filings, not a legal determination, and reflects a floor (not a ceiling) on actual incidents given confidential settlements; `LiabilityClassificationAdapter`/`liability-classify.txt` extended to extract both new fields; 8 new tests | 3,561 |
 | LT-3 | Liability Registry — `DATA_BREACH` added to `IncidentType` and `PRIVACY_BREACH` added to `HarmType`, covering a disclosed security incident at an AI healthcare vendor or AI-powered clinical tool that exposed patient health information (scoped to exclude generic non-AI organizational breaches); `liability-classify.txt` extended with the new qualifying category and a teaching example; 1 new test | 3,562 |
 | PAY-1 | Payer/Prior-Authorization AI vertical — `ClaimType` extended with `DENIAL_AUTOMATION_CLAIM`/`ACCURACY_CLAIM`/`REGULATORY_COMPLIANCE_CLAIM` (reuses existing `ClaimClassifierAdapter`); `DefendantType` extended with `PAYER`/`PAYER_SUBSIDIARY`, reused as a new nullable `defendantType` column on `HealthcareAiCompany` (classifier-driven, LT-2-safe nullable-column pattern) with a new filter pill on `/directory`; full `PayerLitigationEvent` vertical slice mirroring LT-1 1:1 — domain record, `PayerCaseStatus` enum, `PayerLitigationPort`, JPA adapter, `PayerLitigationClassificationAdapter` (LLM auto-propose from LEGAL+INDUSTRY tier articles) + `PayerLitigationClassificationScheduler`, admin CRUD at `/admin/payer-litigation`, public registry at `/payer-litigation`; cases also surface in the existing Legal Timeline (`/dashboard/legal`) as a new "Payer Litigation" category; 3 new `INDUSTRY`-tier trade-press RSS feeds (Fierce Healthcare Payers, Becker's Payer Issues, Health Payer Intelligence) + extended CMS regulatory `ai-keywords` (reuses existing `CmsRuleHarvester`/Federal Register API, zero new harvester code); seeded with 19 real payer/vendor companies and the 2 active litigation cases (Lokken v. UnitedHealth, Kisting-Leung/Snyder v. Cigna); 34 new tests | 3,596 |
+| OPS-1 | Failure email alerts for every scheduled job — audit of all 27 `@Scheduled` methods (11 already reported, 12 swallowed failures silently, 3 uncaught); `ScheduledJobErrorHandler` catch-all on the task scheduler; 12 silent jobs report via `PipelineHealthService.recordSuccess`/`recordFailure`; `TokenUsageLoggingAdvisor` alerts on Anthropic account blocks and pipeline LLM failures; multipart alert email with red ERROR box, root cause, stack trace and recent thread log (`RecentLogBuffer` Logback appender); 24h per-key throttle; research harvest now runs only as a cascade step and reports total failure as FAILED | 3,596+ |
 
 ---
 
@@ -408,7 +409,7 @@ All cron expressions are externalized to `application.yml` — no hardcoded sche
 | Scheduler | Trigger (UTC) | Config key | Action |
 |-----------|---------------|------------|--------|
 | `FeedHarvestScheduler` | 04:00 daily (ACAD/REG) + every 4h (INDUSTRY) | `aihealthcare.harvest.daily-cron`, `industry-rate-ms` | RSS harvest → DB → topic summary generation → wiki compilation |
-| `ResearchHarvestScheduler` | 04:00 daily | `aihealthcare.research.harvest.cron` | COMBINED pipeline → ResearchRun records |
+| `ResearchHarvestScheduler` | 04:00 daily, as a step of the pipeline cascade | `aihealthcare.research.harvest.cron` (`-`, disabled) | COMBINED pipeline → ResearchRun records; throws when every topic fails so the cascade records FAILED |
 | `WebMonitoringScheduler` | 05:00 daily (competitors) + 05:30 (HuggingFace) | `aihealthcare.harvest.competitor-cron`, `huggingface-cron` | Web scrape + HF discovery → DB |
 | `EmbeddingScheduler` | 07:00 daily | `aihealthcare.embedding.schedule` | Embed all articles into vector store |
 | `WikiEmbeddingScheduler` | 08:15 daily | `aihealthcare.wiki.embedding-cron` | Embed wiki pages needing (re-)embedding into shared vector store (`type=wiki_page`) |
@@ -423,6 +424,19 @@ All cron expressions are externalized to `application.yml` — no hardcoded sche
 | `LegislationMonitorScheduler` | Monday 10:30 + 11:00 | `aihealthcare.legislation.source-check-schedule`, `discovery-schedule` | Source freshness check + Perplexity bill discovery |
 | `DealSignalScheduler` | Every 6 hours | `aihealthcare.deals.detection-cron` | Standalone deal signal detection scan |
 | `PayerLitigationClassificationScheduler` | 06:50 daily | `aihealthcare.payer-litigation.classification-cron` | Scan LEGAL+INDUSTRY tier articles → LLM-propose `PayerLitigationEvent` records (PENDING_REVIEW) |
+
+### Failure alerting (OPS-1)
+
+Every scheduled job's failure reaches the admin by email through `AdminNotificationPort.notifyPipelineFailure(alertKey, summary, detail, error)`:
+
+| Source | Alert key | Covers |
+|--------|-----------|--------|
+| `PipelineHealthService.recordFailure` / `recordRun` (FAILED) | `pipeline:<id>` | Jobs that track their runs; the 12 previously silent jobs were moved onto `recordSuccess`/`recordFailure` (they keep their catch-and-continue behaviour) |
+| `StartupPipelineOrchestrator.runStep` | `pipeline:<id>` | Failed cascade steps |
+| `ScheduledJobErrorHandler` (on Boot's `ThreadPoolTaskScheduler` via `ThreadPoolTaskSchedulerCustomizer` in `AppConfig`) | `scheduled:Class.method` | Any exception escaping a `@Scheduled` method; never rethrows, so the repeating task survives |
+| `TokenUsageLoggingAdvisor` | `anthropic-account`, `llm-call:<pipeline>` | Anthropic usage-limit/credit/auth errors; any LLM failure inside a tagged pipeline |
+
+`AdminNotificationAdapter` throttles one email per key per 24h (in memory) and sends a multipart email: red ERROR box (exception, root cause) first, then details, stack trace, and recent log lines from the failing thread. Log lines come from `infrastructure.logging.RecentLogBuffer`, a Logback appender registered in `logback-spring.xml` (root + enterprise logger) that keeps the last 3,000 INFO+ lines in memory.
 
 ---
 
