@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -29,13 +30,19 @@ import java.util.UUID;
  * <p>The {@code knowledgeCompilationPort} may be null (e.g., when the wiki compilation
  * adapter is unavailable). In that case, the document is left in INDEXED status.
  *
+ * <p>Before wiki compilation, the extracted text is scanned by {@link PiiDetector}.
+ * A match leaves the document at {@link DocumentStatus#PII_HOLD} instead of
+ * compiling it into the public wiki — the vector-store write has already happened
+ * by this point and is not undone, since semantic search is tier-gated rather than
+ * fully public; only the public wiki publish step is withheld pending admin review.
+ *
  * <p>This class carries no Spring annotations; {@code AppConfig} wires it as a
  * {@code @Bean} so the application layer remains framework-free.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-25
- * @updated 2026-09-11
+ * @updated 2026-12-10
  */
 public class DocumentUploadService {
 
@@ -47,6 +54,7 @@ public class DocumentUploadService {
     private final DocumentLibraryPort    documentLibraryPort;
     private final KnowledgeCompilationPort knowledgeCompilationPort;
     private final List<FileParserPort>   parsers;
+    private final PiiDetector            piiDetector = new PiiDetector();
 
     public DocumentUploadService(IngestDocumentsUseCase ingestUseCase,
                                   DocumentLibraryPort documentLibraryPort,
@@ -121,6 +129,17 @@ public class DocumentUploadService {
             try {
                 String fullText = extractFullText(file);
                 if (!fullText.isBlank()) {
+                    Optional<String> piiHit = piiDetector.scan(fullText);
+                    if (piiHit.isPresent()) {
+                        String err = "Potential PII detected (" + piiHit.get()
+                                + ") — wiki publishing held for admin review.";
+                        documentLibraryPort.updateStatus(docId, DocumentStatus.PII_HOLD, chunkCount, null, err);
+                        log.warn("uploadAndIngest() | PII hold for docId={}, category={}", docId, piiHit.get());
+                        DocumentRecord result = documentLibraryPort.findById(docId).orElse(initial);
+                        log.debug("uploadAndIngest() | return={}", result.status());
+                        return result;
+                    }
+
                     List<NewsArticle> pseudoArticles = new ArrayList<>();
                     pseudoArticles.add(new NewsArticle(
                             docId,
