@@ -74,7 +74,8 @@ public class RomeFeedHarvester implements ArticleHarvestingPort {
         List<FeedSourceConfig> rssOnly = new ArrayList<>();
         for (FeedSourceConfig config : properties.toFeedSourceConfigs()) {
             if (config.tier() != FeedTier.COMPETITOR
-                    && config.tier() != FeedTier.PERPLEXITY) {
+                    && config.tier() != FeedTier.PERPLEXITY
+                    && config.active()) {
                 rssOnly.add(config);
             }
         }

@@ -6,6 +6,7 @@ import com.wgblackmon.aihealthcare.infrastructure.ingestion.feed.FeedSourceConfi
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.feed.FeedSourceConfig.FeedTier;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.feed.FeedSourceProperties;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -46,7 +47,7 @@ class WebPageHarvesterTest {
     private static final FeedSourceConfig COMPETITOR_SOURCE = new FeedSourceConfig(
             1L, "Test Competitor", "Google Healthcare",
             "https://example.com/health",
-            FeedTier.COMPETITOR, 0.7, 1, java.util.List.of());
+            FeedTier.COMPETITOR, 0.7, 1, java.util.List.of(), true);
 
     @BeforeEach
     void setUp() {
@@ -161,6 +162,24 @@ class WebPageHarvesterTest {
         String content = harvester.extractMainContent(doc);
 
         assertThat(content).isEqualTo("All body content");
+    }
+
+    @Test
+    @DisplayName("extractMainContent() strips nav/header/footer chrome when falling back to body, "
+            + "so volatile markup there does not produce false hash changes")
+    void extractMainContent_fallbackToBody_stripsVolatileChrome() {
+        org.jsoup.nodes.Document doc = org.jsoup.Jsoup.parse(
+                "<html><body>"
+                + "<nav>Nav links change per deploy</nav>"
+                + "<header>Header with a rotating banner</header>"
+                + "<div>Stable article content</div>"
+                + "<aside class=\"related-posts\">Randomly ordered related posts</aside>"
+                + "<footer>Footer with a dynamic year</footer>"
+                + "</body></html>");
+
+        String content = harvester.extractMainContent(doc);
+
+        assertThat(content).isEqualTo("Stable article content");
     }
 
     @Test

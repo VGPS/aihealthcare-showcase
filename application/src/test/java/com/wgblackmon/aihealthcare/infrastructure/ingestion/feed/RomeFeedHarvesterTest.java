@@ -61,7 +61,7 @@ class RomeFeedHarvesterTest {
                 new FeedSourceConfig(TEST_TOPIC_ID, "Bad Feed",
                         "General AI Healthcare News",
                         "http://localhost:0/nonexistent-feed.rss",
-                        FeedTier.INDUSTRY, 0.5, 10, java.util.List.of())
+                        FeedTier.INDUSTRY, 0.5, 10, java.util.List.of(), true)
         ));
 
         harvester = new RomeFeedHarvester(mockProperties, new ArticleRelevanceFilter(), 30);
@@ -101,7 +101,8 @@ class RomeFeedHarvesterTest {
                 FeedTier.ACADEMIC,
                 0.90,
                 50,
-                java.util.List.of()
+                java.util.List.of(),
+                true
         );
 
         assertThat(config.topicId()).isEqualTo(42L);

@@ -236,21 +236,21 @@ class VendorCompareControllerTest {
         return List.of(
                 new FeedSourceConfig(1L, "Anthropic Healthcare AI", "Anthropic Healthcare",
                         "https://anthropic.com/news", FeedSourceConfig.FeedTier.COMPETITOR,
-                        0.7, 5, List.of()),
+                        0.7, 5, List.of(), true),
                 new FeedSourceConfig(1L, "OpenAI for Healthcare", "OpenAI Healthcare",
                         "https://openai.com/healthcare", FeedSourceConfig.FeedTier.COMPETITOR,
-                        0.7, 5, List.of()),
+                        0.7, 5, List.of(), true),
                 new FeedSourceConfig(1L, "Google Health AI", "Google Healthcare",
                         "https://ai.google/health", FeedSourceConfig.FeedTier.COMPETITOR,
-                        0.7, 5, List.of()),
+                        0.7, 5, List.of(), true),
                 // Two entries with same topic should yield one checkbox
                 new FeedSourceConfig(1L, "Anthropic General News", "Anthropic Healthcare",
                         "https://anthropic.com/news/general", FeedSourceConfig.FeedTier.COMPETITOR,
-                        0.65, 5, List.of("healthcare")),
+                        0.65, 5, List.of("healthcare"), true),
                 // Non-COMPETITOR feed should NOT appear as a vendor option
                 new FeedSourceConfig(1L, "PubMed AI", "General AI Healthcare News",
                         "https://pubmed.com/rss", FeedSourceConfig.FeedTier.ACADEMIC,
-                        0.9, 50, List.of())
+                        0.9, 50, List.of(), true)
         );
     }
 }

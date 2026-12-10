@@ -69,7 +69,8 @@ public class FeedSourceProperties {
                     entry.getTier(),
                     entry.getBaseWeight(),
                     entry.getMaxItems(),
-                    java.util.List.copyOf(entry.getKeywords())
+                    java.util.List.copyOf(entry.getKeywords()),
+                    entry.isActive()
             ));
         }
         List<FeedSourceConfig> result = List.copyOf(configs);
@@ -91,6 +92,7 @@ public class FeedSourceProperties {
         private double baseWeight = 0.5;
         private int maxItems = 25;
         private java.util.List<String> keywords = new ArrayList<>();
+        private boolean active = true;
 
         public Long getTopicId() { return topicId; }
         public void setTopicId(Long topicId) { this.topicId = topicId; }
@@ -117,5 +119,8 @@ public class FeedSourceProperties {
         public void setKeywords(java.util.List<String> keywords) {
             this.keywords = keywords == null ? new ArrayList<>() : keywords;
         }
+
+        public boolean isActive() { return active; }
+        public void setActive(boolean active) { this.active = active; }
     }
 }

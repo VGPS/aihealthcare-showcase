@@ -755,6 +755,48 @@
         </div>
     </div>
 
+    <!-- Competitor Source Health -->
+    <div class="bg-white rounded-lg shadow-sm p-6 mt-6">
+        <div class="border-b-2 border-gray-100 pb-3 mb-5">
+            <h2 class="font-display text-lg font-semibold text-on-surface">Competitor Source Health</h2>
+            <p class="text-xs text-gray-500 mt-1">
+                COMPETITOR-tier pages (scraped daily, SHA-256 change detection) that re-ingested the
+                <em>same title</em> more than once in the last
+                <span th:text="${noisySourceLookbackDays}">90</span> days — a sign the page's
+                content hash is drifting without a real change (nav/footer churn, rotating widgets,
+                A/B markup). Set that source's <code class="text-xs">active: false</code> in
+                <code class="text-xs">application.yml</code> to stop it without deleting the entry.
+            </p>
+        </div>
+
+        <div th:if="${#lists.isEmpty(noisySources)}" class="text-center py-8 text-gray-400 text-sm">
+            No noisy competitor sources detected.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(noisySources)}" class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                <tr class="border-b-2 border-gray-300">
+                    <th class="p-2 font-semibold">Source</th>
+                    <th class="p-2 font-semibold">Repeated Title</th>
+                    <th class="p-2 font-semibold text-xs">Occurrences</th>
+                    <th class="p-2 font-semibold text-xs">Last Seen</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="entry, iterStat : ${noisySources}"
+                    class="border-b border-gray-100"
+                    th:classappend="${iterStat.even} ? 'bg-gray-50/50' : ''">
+                    <td class="p-2 font-mono text-xs" th:text="${entry.sourceName()}">Med-PaLM Research</td>
+                    <td class="p-2 text-xs text-gray-700" th:text="${entry.title()}">Med-PaLM</td>
+                    <td class="p-2 text-xs text-amber-700 font-semibold" th:text="${entry.occurrences()}">15</td>
+                    <td class="p-2 text-xs text-gray-500" th:text="${noisySourceLastSeen.get(iterStat.index)}">Dec 6, 2026</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <!-- Pipeline Run History -->
     <div class="bg-white rounded-lg shadow-sm p-6 mt-6">
         <div class="border-b-2 border-gray-100 pb-3 mb-5">
