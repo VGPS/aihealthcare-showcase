@@ -36,11 +36,18 @@ import java.util.UUID;
  * by this point and is not undone, since semantic search is tier-gated rather than
  * fully public; only the public wiki publish step is withheld pending admin review.
  *
+ * <p>{@code WIKI_COMPILED} is only reported when {@link KnowledgeCompilationPort}
+ * actually returns a created or updated page slug. The compiler may legitimately
+ * run without error and still decide a document isn't wiki-worthy (e.g. an empty
+ * {@code pagesCreated}/{@code pagesUpdated} report) — in that case the document
+ * stays at {@code INDEXED} with an explanatory note, rather than being marked
+ * compiled with no page actually existing.
+ *
  * <p>This class carries no Spring annotations; {@code AppConfig} wires it as a
  * {@code @Bean} so the application layer remains framework-free.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-25
  * @updated 2026-12-10
  */
@@ -75,8 +82,10 @@ public class DocumentUploadService {
      * Orchestrates the full upload pipeline for a single file.
      *
      * <p>Saves an UPLOADED record first so the library page shows progress even
-     * if a later step fails. Status advances to INDEXED after vector store and
-     * WIKI_COMPILED after successful wiki compilation.
+     * if a later step fails. Status advances to INDEXED after vector store write,
+     * then to WIKI_COMPILED only if compilation actually produces a page slug;
+     * a compile that runs cleanly but creates/updates nothing leaves the document
+     * at INDEXED with an explanatory note.
      *
      * @param file        Path to the saved file on disk.
      * @param filename    Original filename as uploaded.
@@ -155,8 +164,14 @@ public class DocumentUploadService {
                     ));
                     CompilationReport report = knowledgeCompilationPort.compileNewSources(pseudoArticles);
                     String slug = pickSlug(report);
-                    documentLibraryPort.updateStatus(docId, DocumentStatus.WIKI_COMPILED, chunkCount, slug, null);
-                    log.info("uploadAndIngest() | wiki compiled for docId={}, slug={}", docId, slug);
+                    if (slug != null) {
+                        documentLibraryPort.updateStatus(docId, DocumentStatus.WIKI_COMPILED, chunkCount, slug, null);
+                        log.info("uploadAndIngest() | wiki compiled for docId={}, slug={}", docId, slug);
+                    } else {
+                        String note = "No wiki page created — the compiler did not judge this document's content wiki-worthy.";
+                        documentLibraryPort.updateStatus(docId, DocumentStatus.INDEXED, chunkCount, null, note);
+                        log.info("uploadAndIngest() | wiki compilation produced no page for docId={}", docId);
+                    }
                 }
             } catch (Exception e) {
                 String err = "Wiki compilation failed: " + e.getMessage();
