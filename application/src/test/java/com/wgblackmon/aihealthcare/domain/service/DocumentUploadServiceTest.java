@@ -90,6 +90,31 @@ class DocumentUploadServiceTest {
     }
 
     @Test
+    void uploadAndIngest_textContainsSsn_holdsForReviewInsteadOfCompilingWiki() throws Exception {
+        DocumentUploadService service = new DocumentUploadService(
+                ingestUseCase, documentLibraryPort, knowledgeCompilationPort, List.of(parser));
+
+        when(ingestUseCase.ingestFile(any(), anyString()))
+                .thenReturn(new DocumentIngestionResult(1, 8, List.of()));
+        when(parser.supports(file)).thenReturn(true);
+        when(parser.parse(file)).thenReturn(List.of("Claimant SSN: 123-45-6789 for benefit year 2026."));
+        when(documentLibraryPort.findById(anyString())).thenAnswer(invocation -> {
+            String docId = invocation.getArgument(0);
+            return Optional.of(new DocumentRecord(docId, "study.pdf", "SSA", "General AI Healthcare News",
+                    null, null, Instant.now(), 8, null, DocumentStatus.PII_HOLD,
+                    "Potential PII detected (SSN-like pattern) — wiki publishing held for admin review."));
+        });
+
+        DocumentRecord result = service.uploadAndIngest(file, "study.pdf", "SSA", "General AI Healthcare News");
+
+        verify(documentLibraryPort).updateStatus(
+                eq(result.docId()), eq(DocumentStatus.PII_HOLD), eq(8), isNull(), anyString());
+        verify(knowledgeCompilationPort, org.mockito.Mockito.never()).compileNewSources(any());
+        assertThat(result.status()).isEqualTo(DocumentStatus.PII_HOLD);
+        assertThat(result.errorMessage()).contains("SSN-like pattern");
+    }
+
+    @Test
     void uploadAndIngest_wikiCompilationSucceeds_usesCallerSuppliedTopicNotHardcodedDocument() throws Exception {
         DocumentUploadService service = new DocumentUploadService(
                 ingestUseCase, documentLibraryPort, knowledgeCompilationPort, List.of(parser));
