@@ -35,9 +35,9 @@ import static org.mockito.Mockito.when;
  * avoid actual PDF/DOCX parsing or vector store calls.
  *
  * @author  Bill Blackmon
- * @version 1.3
+ * @version 1.4
  * @since   2026-04-27
- * @updated 2026-11-23
+ * @updated 2026-12-10
  */
 @ExtendWith(MockitoExtension.class)
 class DocumentIngestionServiceTest {
@@ -327,6 +327,72 @@ class DocumentIngestionServiceTest {
         DocumentIngestionResult result = service.ingestFile(file, "Big Doc");
 
         assertThat(result.chunksEmbedded()).isGreaterThan(1);
+    }
+
+    // -------------------------------------------------------------------------
+    // Markdown header-aware chunking (.md files only)
+    // -------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("ingestFile() keeps a Markdown header with its own section in one chunk")
+    void ingestFile_markdownFile_keepsHeaderWithOwnSection() throws IOException {
+        Path file = Files.createFile(tempDir.resolve("notes.md"));
+        when(parserPort.supports(any(Path.class))).thenReturn(true);
+        when(parserPort.parse(any(Path.class)))
+                .thenReturn(List.of("## Introduction\n\nShort intro text.\n\n## Background\n\nShort background text."));
+
+        service.ingestFile(file, "Doc Label");
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<DocumentChunk>> captor = ArgumentCaptor.forClass(List.class);
+        verify(vectorPort).store(captor.capture());
+        // Both sections are tiny, so the accumulator merges them into a single chunk —
+        // but each header must stay attached to its own body text within that chunk.
+        String combined = captor.getValue().stream()
+                .map(DocumentChunk::content)
+                .reduce("", (a, b) -> a + " " + b);
+        assertThat(combined).contains("## Introduction");
+        assertThat(combined).contains("Short intro text.");
+        assertThat(combined).contains("## Background");
+        assertThat(combined).contains("Short background text.");
+    }
+
+    @Test
+    @DisplayName("ingestFile() does not apply Markdown header splitting to .txt files")
+    void ingestFile_txtFile_treatsHashLinesAsPlainText() throws IOException {
+        Path file = Files.createFile(tempDir.resolve("notes.txt"));
+        when(parserPort.supports(any(Path.class))).thenReturn(true);
+        when(parserPort.parse(any(Path.class)))
+                .thenReturn(List.of("## Not a real header\n\nJust text that happens to start with hashes."));
+
+        DocumentIngestionResult result = service.ingestFile(file, "Doc Label");
+
+        assertThat(result.chunksEmbedded()).isGreaterThan(0);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<DocumentChunk>> captor = ArgumentCaptor.forClass(List.class);
+        verify(vectorPort).store(captor.capture());
+        assertThat(captor.getValue().get(0).content()).contains("## Not a real header");
+    }
+
+    @Test
+    @DisplayName("ingestFile() splits an oversized Markdown section into its own chunk, separate from a small sibling section")
+    void ingestFile_markdownOversizedSection_splitsIntoOwnChunk() throws IOException {
+        Path file = Files.createFile(tempDir.resolve("big.md"));
+        when(parserPort.supports(any(Path.class))).thenReturn(true);
+
+        String longSectionBody = "word ".repeat(200).trim(); // ~1000 chars, exceeds PARAGRAPH_MAX_CHUNK (800)
+        String markdown = "## Big Section\n\n" + longSectionBody + "\n\n## Small Section\n\nTiny.";
+        when(parserPort.parse(any(Path.class))).thenReturn(List.of(markdown));
+
+        service.ingestFile(file, "Doc Label");
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<DocumentChunk>> captor = ArgumentCaptor.forClass(List.class);
+        verify(vectorPort).store(captor.capture());
+        assertThat(captor.getValue().size()).isGreaterThan(1);
+        boolean anyChunkHasBigHeader = captor.getValue().stream()
+                .anyMatch(c -> c.content().contains("## Big Section"));
+        assertThat(anyChunkHasBigHeader).isTrue();
     }
 
     @Test

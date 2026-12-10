@@ -42,15 +42,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * MockMvc tests for {@link DocumentLibraryController}.
  *
- * <p>Covers GET library listing, POST upload happy path (txt/docx/md), POST PDF
- * rejection (disabled extension), POST invalid extension, POST oversized file guard,
- * POST missing source label, POST missing topic, redirect after success,
- * unauthenticated access redirect, and admin-only access.
+ * <p>Covers GET library listing, POST upload happy path (pdf/txt/docx/md), POST
+ * zero-chunk PDF failure (scanned/image-only guard), POST invalid extension,
+ * POST oversized file guard, POST missing source label, POST missing topic,
+ * redirect after success, unauthenticated access redirect, and admin-only access.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-25
- * @updated 2026-11-23
+ * @updated 2026-12-10
  */
 @Import(SecurityConfig.class)
 @WebMvcTest(DocumentLibraryController.class)
@@ -129,11 +129,37 @@ class DocumentLibraryControllerTest {
     }
 
     @Test
-    @DisplayName("POST upload with PDF extension is rejected (PDF pipeline disabled)")
+    @DisplayName("POST upload with valid PDF redirects to list with success message")
     @WithMockUser(roles = "ADMIN")
-    void postUpload_pdfExtension_redirectsWithError() throws Exception {
+    void postUpload_validPdf_redirectsWithSuccess() throws Exception {
+        DocumentRecord rec = sampleRecord();
+        when(uploadService.uploadAndIngest(any(), anyString(), anyString(), anyString())).thenReturn(rec);
+
         MockMultipartFile file = new MockMultipartFile(
                 "file", "study.pdf", MediaType.APPLICATION_PDF_VALUE,
+                "PDF content".getBytes());
+
+        mockMvc.perform(multipart("/admin/documents/upload")
+                        .file(file)
+                        .param("sourceLabel", "Dr Smith — 2026 Study")
+                        .param("topic", "AI Healthcare Legal")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/admin/documents?message=*"));
+    }
+
+    @Test
+    @DisplayName("POST upload with scanned/image-only PDF (zero chunks) redirects with error")
+    @WithMockUser(roles = "ADMIN")
+    void postUpload_pdfZeroChunks_redirectsWithError() throws Exception {
+        DocumentRecord failed = new DocumentRecord(
+                "doc-3", "scanned.pdf", "Dr Smith", "AI Healthcare Legal", null, null, Instant.now(),
+                0, null, DocumentStatus.FAILED,
+                "No extractable text found in 'scanned.pdf' — it may be a scanned/image-only PDF, empty, or corrupted.");
+        when(uploadService.uploadAndIngest(any(), anyString(), anyString(), anyString())).thenReturn(failed);
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "scanned.pdf", MediaType.APPLICATION_PDF_VALUE,
                 "PDF content".getBytes());
 
         mockMvc.perform(multipart("/admin/documents/upload")
