@@ -115,6 +115,33 @@ class DocumentUploadServiceTest {
     }
 
     @Test
+    void uploadAndIngest_compilationReportEmpty_staysIndexedInsteadOfFalseWikiCompiled() throws Exception {
+        DocumentUploadService service = new DocumentUploadService(
+                ingestUseCase, documentLibraryPort, knowledgeCompilationPort, List.of(parser));
+
+        when(ingestUseCase.ingestFile(any(), anyString()))
+                .thenReturn(new DocumentIngestionResult(1, 8, List.of()));
+        when(parser.supports(file)).thenReturn(true);
+        when(parser.parse(file)).thenReturn(List.of("SSA 1099 benefit statement for tax year 2026."));
+        when(knowledgeCompilationPort.compileNewSources(any())).thenReturn(new CompilationReport(
+                Instant.now(), Instant.now(), 1, List.of(), List.of(), List.of(), List.of()));
+        when(documentLibraryPort.findById(anyString())).thenAnswer(invocation -> {
+            String docId = invocation.getArgument(0);
+            return Optional.of(new DocumentRecord(docId, "study.pdf", "SSA", "General AI Healthcare News",
+                    null, null, Instant.now(), 8, null, DocumentStatus.INDEXED,
+                    "No wiki page created — the compiler did not judge this document's content wiki-worthy."));
+        });
+
+        DocumentRecord result = service.uploadAndIngest(file, "study.pdf", "SSA", "General AI Healthcare News");
+
+        verify(documentLibraryPort).updateStatus(
+                eq(result.docId()), eq(DocumentStatus.INDEXED), eq(8), isNull(),
+                eq("No wiki page created — the compiler did not judge this document's content wiki-worthy."));
+        assertThat(result.status()).isEqualTo(DocumentStatus.INDEXED);
+        assertThat(result.errorMessage()).contains("No wiki page created");
+    }
+
+    @Test
     void uploadAndIngest_wikiCompilationSucceeds_usesCallerSuppliedTopicNotHardcodedDocument() throws Exception {
         DocumentUploadService service = new DocumentUploadService(
                 ingestUseCase, documentLibraryPort, knowledgeCompilationPort, List.of(parser));
