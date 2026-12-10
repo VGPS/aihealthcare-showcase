@@ -73,28 +73,79 @@ class ClaimTrackerControllerTest {
 
     @Test
     @WithMockUser
-    void claimTracker_companyFilter_callsGetByCompany() throws Exception {
+    void claimTracker_companyFilter_matchesCaseInsensitive() throws Exception {
         FrontierClaim claim = buildClaim("openai", "OpenAI", "Claim.", ClaimVerdict.MARKETING_HYPE);
-        when(claimsUseCase.getByCompany("OpenAI")).thenReturn(List.of(claim));
         when(claimsUseCase.getAll()).thenReturn(List.of(claim));
         when(tierResolver.hasFullAccess(any())).thenReturn(true);
 
         mockMvc.perform(get("/dashboard/claims").param("company", "OpenAI"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("filterCompany", "OpenAI"));
+                .andExpect(model().attribute("filterCompany", "OpenAI"))
+                .andExpect(model().attribute("claims", hasSize(1)));
     }
 
     @Test
     @WithMockUser
-    void claimTracker_verdictFilter_callsGetByVerdict() throws Exception {
+    void claimTracker_verdictFilter_filtersAllClaims() throws Exception {
         FrontierClaim claim = buildClaim("id-1", "Google", "Gemini.", ClaimVerdict.MARKETING_HYPE);
-        when(claimsUseCase.getByVerdict(ClaimVerdict.MARKETING_HYPE)).thenReturn(List.of(claim));
         when(claimsUseCase.getAll()).thenReturn(List.of(claim));
         when(tierResolver.hasFullAccess(any())).thenReturn(true);
 
         mockMvc.perform(get("/dashboard/claims").param("verdict", "MARKETING_HYPE"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("filterVerdict", "MARKETING_HYPE"));
+    }
+
+    @Test
+    @WithMockUser
+    void claimTracker_verdictAndTypeCombination_buildsFullAndClause() throws Exception {
+        // Regression test: verdict+type used to be mutually exclusive (else-if chain) —
+        // setting both silently dropped the type filter. Both must now apply together.
+        FrontierClaim matchesBoth = new FrontierClaim("id-both", "OpenAI", "GPT-5 cures cancer.",
+                null, "https://openai.com", "OpenAI",
+                ClaimType.OUTCOME_CLAIM, ClaimVerdict.MARKETING_HYPE,
+                "No trial cited.", null, null, null, "art-both", NOW, null, null, null, null);
+        FrontierClaim wrongType = new FrontierClaim("id-type", "OpenAI", "GPT-5 is fastest ever.",
+                null, "https://openai.com", "OpenAI",
+                ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
+                "No evidence.", null, null, null, "art-type", NOW, null, null, null, null);
+        FrontierClaim wrongVerdict = new FrontierClaim("id-verdict", "OpenAI", "GPT-5 reduces mortality 20%.",
+                null, "https://openai.com", "OpenAI",
+                ClaimType.OUTCOME_CLAIM, ClaimVerdict.EVIDENCE_BACKED,
+                "Peer-reviewed study cited.", null, null, null, "art-verdict", NOW, null, null, null, null);
+        when(claimsUseCase.getAll()).thenReturn(List.of(matchesBoth, wrongType, wrongVerdict));
+        when(tierResolver.hasFullAccess(any())).thenReturn(true);
+
+        mockMvc.perform(get("/dashboard/claims")
+                        .param("verdict", "MARKETING_HYPE")
+                        .param("type", "OUTCOME_CLAIM"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("claims", hasSize(1)));
+    }
+
+    @Test
+    @WithMockUser
+    void claimTracker_allFourFiltersCombined_buildsFullAndClause() throws Exception {
+        FrontierClaim matchesAll = new FrontierClaim("id-all", "Oracle", "Detects sepsis early.",
+                null, "https://oracle.com", "Oracle",
+                ClaimType.OUTCOME_CLAIM, ClaimVerdict.MARKETING_HYPE,
+                "No trial cited.", HypeSeverity.SEVERE, "detects sepsis", DeploymentContext.CLINICAL,
+                "art-all", NOW, null, null, null, null);
+        FrontierClaim wrongSeverity = new FrontierClaim("id-sev", "Oracle", "Detects sepsis early.",
+                null, "https://oracle.com", "Oracle",
+                ClaimType.OUTCOME_CLAIM, ClaimVerdict.MARKETING_HYPE,
+                "No trial cited.", HypeSeverity.MILD, "detects sepsis", DeploymentContext.CLINICAL,
+                "art-sev", NOW, null, null, null, null);
+        when(claimsUseCase.getAll()).thenReturn(List.of(matchesAll, wrongSeverity));
+        when(tierResolver.hasFullAccess(any())).thenReturn(true);
+
+        mockMvc.perform(get("/dashboard/claims")
+                        .param("verdict", "MARKETING_HYPE")
+                        .param("type", "OUTCOME_CLAIM")
+                        .param("severity", "SEVERE")
+                        .param("context", "CLINICAL"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("claims", hasSize(1)));
     }
 
     @Test
@@ -215,7 +266,6 @@ class ClaimTrackerControllerTest {
     void sortableCompany_falseWhenAllClaimsSameCompany() throws Exception {
         FrontierClaim c1 = buildClaim("a1", "OpenAI", "Claim 1.", ClaimVerdict.ALLEGED_UNVERIFIED);
         FrontierClaim c2 = buildClaim("a2", "OpenAI", "Claim 2.", ClaimVerdict.MARKETING_HYPE);
-        when(claimsUseCase.getByCompany("OpenAI")).thenReturn(List.of(c1, c2));
         when(claimsUseCase.getAll()).thenReturn(List.of(c1, c2));
         when(tierResolver.hasFullAccess(any())).thenReturn(true);
 
@@ -283,6 +333,34 @@ class ClaimTrackerControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("claims", hasSize(1)))
                 .andExpect(model().attribute("filterContext", "CLINICAL"));
+    }
+
+    @Test
+    @WithMockUser
+    void claimTracker_dropdownOptions_areAlphabeticallySorted() throws Exception {
+        when(claimsUseCase.getAll()).thenReturn(List.of());
+        when(tierResolver.hasFullAccess(any())).thenReturn(true);
+
+        var result = mockMvc.perform(get("/dashboard/claims"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<ClaimType> claimTypes = (List<ClaimType>) result.getModelAndView().getModel().get("claimTypes");
+        List<ClaimVerdict> verdicts = (List<ClaimVerdict>) result.getModelAndView().getModel().get("verdicts");
+        List<HypeSeverity> severities = (List<HypeSeverity>) result.getModelAndView().getModel().get("hypeSeverities");
+        List<DeploymentContext> contexts = (List<DeploymentContext>) result.getModelAndView().getModel().get("deploymentContexts");
+
+        assertSortedByName(claimTypes);
+        assertSortedByName(verdicts);
+        assertSortedByName(severities);
+        assertSortedByName(contexts);
+    }
+
+    private <E extends Enum<E>> void assertSortedByName(List<E> values) {
+        for (int i = 1; i < values.size(); i++) {
+            org.assertj.core.api.Assertions.assertThat(values.get(i - 1).name())
+                    .isLessThanOrEqualTo(values.get(i).name());
+        }
     }
 
     private FrontierClaim buildClaim(String id, String company, String text, ClaimVerdict verdict) {
