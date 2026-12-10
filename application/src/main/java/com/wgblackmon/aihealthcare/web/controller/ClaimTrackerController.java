@@ -54,7 +54,7 @@ import java.util.stream.Collectors;
  * @author  Bill Blackmon
  * @version 1.3
  * @since   2026-10-05
- * @updated 2026-10-06
+ * @updated 2026-12-10
  */
 @Slf4j
 @Controller
@@ -137,15 +137,15 @@ public class ClaimTrackerController {
         model.addAttribute("companies", companies);
         model.addAttribute("verdictCounts", verdictCounts);
         model.addAttribute("totalUnverified", totalUnverified);
-        model.addAttribute("claimTypes", Arrays.asList(ClaimType.values()));
-        model.addAttribute("verdicts", Arrays.asList(ClaimVerdict.values()));
+        model.addAttribute("claimTypes", sortedByName(ClaimType.values()));
+        model.addAttribute("verdicts", sortedByName(ClaimVerdict.values()));
         model.addAttribute("filterCompany", company);
         model.addAttribute("filterVerdict", verdict);
         model.addAttribute("filterType", type);
         model.addAttribute("filterSeverity", severity);
         model.addAttribute("filterContext", context);
-        model.addAttribute("hypeSeverities", Arrays.asList(HypeSeverity.values()));
-        model.addAttribute("deploymentContexts", Arrays.asList(DeploymentContext.values()));
+        model.addAttribute("hypeSeverities", sortedByName(HypeSeverity.values()));
+        model.addAttribute("deploymentContexts", sortedByName(DeploymentContext.values()));
         model.addAttribute("sortField", effectiveSort);
         model.addAttribute("sortDir", effectiveDir);
         model.addAttribute("fullAccess", fullAccess);
@@ -243,27 +243,31 @@ public class ClaimTrackerController {
 
     private List<FrontierClaim> fetchFiltered(String company, String verdict, String type,
                                                String severity, String context) {
-        List<FrontierClaim> results;
+        List<FrontierClaim> results = claimsUseCase.getAll().stream()
+                .filter(c -> !c.company().toLowerCase().startsWith("no_qualifying"))
+                .collect(Collectors.toList());
+
         if (company != null && !company.isBlank()) {
-            results = claimsUseCase.getByCompany(company);
-        } else if (verdict != null && !verdict.isBlank()) {
+            results = results.stream()
+                    .filter(c -> c.company().equalsIgnoreCase(company))
+                    .collect(Collectors.toList());
+        }
+        if (verdict != null && !verdict.isBlank()) {
             try {
-                results = claimsUseCase.getByVerdict(ClaimVerdict.valueOf(verdict));
+                ClaimVerdict v = ClaimVerdict.valueOf(verdict);
+                results = results.stream().filter(c -> v.equals(c.verdict())).collect(Collectors.toList());
             } catch (IllegalArgumentException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown verdict: " + verdict);
             }
-        } else if (type != null && !type.isBlank()) {
+        }
+        if (type != null && !type.isBlank()) {
             try {
-                results = claimsUseCase.getByType(ClaimType.valueOf(type));
+                ClaimType t = ClaimType.valueOf(type);
+                results = results.stream().filter(c -> t.equals(c.claimType())).collect(Collectors.toList());
             } catch (IllegalArgumentException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown claim type: " + type);
             }
-        } else {
-            results = claimsUseCase.getAll();
         }
-        results = results.stream()
-                .filter(c -> !c.company().toLowerCase().startsWith("no_qualifying"))
-                .collect(Collectors.toList());
         if (severity != null && !severity.isBlank()) {
             try {
                 HypeSeverity sev = HypeSeverity.valueOf(severity.toUpperCase());
@@ -281,6 +285,12 @@ public class ClaimTrackerController {
             }
         }
         return results;
+    }
+
+    private <E extends Enum<E>> List<E> sortedByName(E[] values) {
+        return Arrays.stream(values)
+                .sorted(Comparator.comparing(Enum::name))
+                .collect(Collectors.toList());
     }
 
     private List<FrontierClaim> applySort(List<FrontierClaim> claims, String sort, String dir) {
