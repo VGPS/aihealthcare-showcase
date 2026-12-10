@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * REST controller for the Frontier AI Claim Tracker, exposing JSON endpoints
@@ -96,15 +98,34 @@ public class ClaimTrackerRestController {
      * company + normalized claim text before persisting, so already-seen claims
      * are never re-saved.
      *
-     * @param days lookback window in days; defaults to 1 (the standing daily scan)
+     * @param days       lookback window in days; defaults to 1 (the standing daily scan)
+     * @param titleMatch optional comma-separated list of case-insensitive substrings;
+     *                   when present, only articles whose title contains at least one
+     *                   match are classified. Scopes a wide {@code days} backfill to a
+     *                   specific set of companies instead of re-classifying the entire
+     *                   article corpus for that window.
      */
     @PostMapping("/detect")
     public ResponseEntity<List<FrontierClaim>> detect(
-            @RequestParam(required = false, defaultValue = "1") int days) {
-        log.debug("detect() | days={}", days);
+            @RequestParam(required = false, defaultValue = "1") int days,
+            @RequestParam(required = false) String titleMatch) {
+        log.debug("detect() | days={}, titleMatch={}", days, titleMatch);
         List<NewsArticle> articles = ingestionPort.fetchRecentArticles(days);
+
+        if (titleMatch != null && !titleMatch.isBlank()) {
+            List<String> keywords = Arrays.stream(titleMatch.split(","))
+                    .map(String::trim)
+                    .filter(k -> !k.isEmpty())
+                    .map(k -> k.toLowerCase(Locale.ROOT))
+                    .toList();
+            articles = articles.stream()
+                    .filter(a -> a.title() != null
+                            && keywords.stream().anyMatch(k -> a.title().toLowerCase(Locale.ROOT).contains(k)))
+                    .toList();
+        }
+
         List<FrontierClaim> result = claimsUseCase.detectClaims(articles);
-        log.debug("detect() | return={} new claims", result.size());
+        log.debug("detect() | return={} new claims (scanned {} articles)", result.size(), articles.size());
         return ResponseEntity.ok(result);
     }
 }
