@@ -40,9 +40,9 @@ import java.util.UUID;
  * {@link com.wgblackmon.aihealthcare.infrastructure.persistence.ArticleStorageAdapter}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-04-19
- * @updated 2026-09-05
+ * @updated 2026-12-10
  */
 @Slf4j
 @Component
@@ -64,7 +64,7 @@ public class WebPageHarvester {
                   robotsTxtGate.getClass().getSimpleName());
         List<FeedSourceConfig> filtered = new ArrayList<>();
         for (FeedSourceConfig config : properties.toFeedSourceConfigs()) {
-            if (config.tier() == FeedSourceConfig.FeedTier.COMPETITOR) {
+            if (config.tier() == FeedSourceConfig.FeedTier.COMPETITOR && config.active()) {
                 filtered.add(config);
             }
         }
@@ -228,6 +228,13 @@ public class WebPageHarvester {
             log.debug("extractMainContent() | return=empty (no body element)");
             return "";
         }
+
+        // Strip volatile boilerplate (nav, header/footer chrome, cookie banners,
+        // related/recommended widgets) that changes between fetches of an otherwise
+        // unchanged page, which previously produced false "content changed" hashes.
+        root.select("nav, header, footer, aside, iframe, form, "
+                + "[class*=cookie], [id*=cookie], [class*=related], [class*=recommend], "
+                + "[aria-hidden=true]").remove();
 
         String content = extractTextPreservingStructure(root);
 

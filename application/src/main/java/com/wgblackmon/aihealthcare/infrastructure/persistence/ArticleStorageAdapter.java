@@ -1,11 +1,15 @@
 package com.wgblackmon.aihealthcare.infrastructure.persistence;
 
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import com.wgblackmon.aihealthcare.domain.model.NoisySourceEntry;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleStoragePort;
 import com.wgblackmon.aihealthcare.domain.service.ArticleQualityFilter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -93,6 +97,27 @@ public class ArticleStorageAdapter implements ArticleStoragePort {
         log.debug("countAll() |");
         long result = repository.count();
         log.debug("countAll() | return={}", result);
+        return result;
+    }
+
+    @Override
+    public List<NoisySourceEntry> findNoisyCompetitorSources(int lookbackDays, int minOccurrences) {
+        log.debug("findNoisyCompetitorSources() | lookbackDays={}, minOccurrences={}", lookbackDays, minOccurrences);
+
+        Instant since = Instant.now().minus(lookbackDays, ChronoUnit.DAYS);
+        List<Object[]> rows = repository.findNoisyCompetitorGroups(since, minOccurrences);
+
+        List<NoisySourceEntry> result = new ArrayList<>();
+        for (Object[] row : rows) {
+            result.add(new NoisySourceEntry(
+                    (String) row[0],
+                    (String) row[1],
+                    (Long) row[2],
+                    (Instant) row[3]
+            ));
+        }
+
+        log.debug("findNoisyCompetitorSources() | return={} flagged groups", result.size());
         return result;
     }
 

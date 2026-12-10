@@ -46,7 +46,7 @@ class HuggingFaceHarvesterTest {
             1L, "HuggingFace Healthcare LLMs",
             "General AI Healthcare News",
             "https://huggingface.co/api/models?search=healthcare",
-            FeedTier.RESEARCH, 0.75, 25, java.util.List.of());
+            FeedTier.RESEARCH, 0.75, 25, java.util.List.of(), true);
 
     private static final String SAMPLE_RESPONSE = """
             [
@@ -151,7 +151,7 @@ class HuggingFaceHarvesterTest {
         FeedSourceConfig limitedSource = new FeedSourceConfig(
                 1L, "HF Limited", "General AI Healthcare News",
                 "https://huggingface.co/api/models",
-                FeedTier.RESEARCH, 0.75, 1, java.util.List.of());
+                FeedTier.RESEARCH, 0.75, 1, java.util.List.of(), true);
         ObjectMapper objectMapper = new ObjectMapper()
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         HuggingFaceHarvester limitedHarvester = new HuggingFaceHarvester(

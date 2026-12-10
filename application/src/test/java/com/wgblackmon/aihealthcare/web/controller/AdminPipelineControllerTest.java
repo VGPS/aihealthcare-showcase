@@ -96,6 +96,9 @@ class AdminPipelineControllerTest {
     private ArticleIngestionPort articleIngestionPort;
 
     @MockitoBean
+    private com.wgblackmon.aihealthcare.domain.port.outbound.ArticleStoragePort articleStoragePort;
+
+    @MockitoBean
     private PipelinePausePort pausePort;
 
     @MockitoBean

@@ -1,0 +1,81 @@
+===== NEWSLETTER BODY =====
+
+Title: We Rated 79 AI Healthcare Vendor Claims. Zero Were Evidence-Backed.
+
+THE NUMBER
+
+Since October 5, 2026, I've logged and scored 79 claims that AI healthcare vendors have made about their own products — 12 companies, every claim pulled from the company's own marketing, press, or product materials, not from leaked documents or anonymous sourcing. Every claim gets exactly one of five verdicts: Evidence-Backed, Alleged/Unverified, Marketing Hype, Contradicted, or Retracted.
+
+Zero of the 79 are rated Evidence-Backed.
+
+58 are Alleged/Unverified, meaning the company made the claim with no independent citation behind it at the moment we detected it. That's not proof the claim is false, just proof nobody outside the company has checked it. 18 are flagged outright as Marketing Hype: claims that imply a scope, authorization, or performance level the evidence doesn't support, whether that's a superlative, a misstated regulatory clearance, or a figure nobody can trace to a study. 3 are Contradicted by the company's own published evidence or an independent peer-reviewed study.
+
+THE LATEST EXAMPLE
+
+The newest Marketing Hype flag belongs to Amazon: "The solution reduces administrative burden and accelerates access to care for patients." No number attached to either half of that sentence. No study cited. No way for a hospital evaluating the product to check the claim against anything. That pattern shows up across the tracker: 60 of the 79 claims logged so far are capability claims, meaning statements about what the product can do, versus only 3 outcome claims, meaning statements about what actually happened when someone used it.
+
+THE PATTERN THIS WEEK CONFIRMS
+
+This isn't an abstract complaint, and it isn't just my complaint. In the last seven days: a piece cataloging five real AI integration failures ran in the trade press, a sitting Congressman argued publicly that government should "get out of the way" of AI adoption in healthcare, a law-industry outlet ran a piece called "Artificial Intelligence In Healthcare: The Risks Behind The Promise," and a separate article asked whether AI is already testing the limits of medical malpractice law. The hype-versus-reality argument in AI healthcare isn't a once-a-quarter news cycle. It's running in parallel, every week, across trade press, policy, and legal commentary, and almost none of that commentary is backed by a running scorecard of who actually made what claim.
+
+THE SCORECARD
+
+I log every vendor claim I find in my harvested sources — company name, exact claim text, claim type, verdict, and the source it came from — in the Frontier AI Claim Tracker. Every entry stays in the tracker permanently, even if the company later walks the claim back; when that happens, it gets its own verdict: Retracted.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+See the live verdict counts and full methodology, no login required: https://app.bigskylabs.ai/claims/methodology
+
+Data Provenance:
+
+Live Frontier AI Claim Tracker stats — 79 claims rated, 12 companies tracked, 0 Evidence-Backed, 58 Alleged/Unverified, 18 Marketing Hype, 3 Contradicted, 0 Retracted, captured December 9, 2026 — BigSkyLabs Claims Methodology (https://app.bigskylabs.ai/claims/methodology)
+
+"Five AI integration errors in the healthcare sector" — The New Barcelona Post (https://news.google.com/rss/articles/CBMihwFBVV95cUxPbVpQeTVjSTZFSGR3cU9KWEtGWkNYWDgtOUxQVFZNQ21mV2JfY0JzX0N2cXMxTG9ZTklKZGJmOVkzSkxVRWVXaGgtLU1GU0s0SnNvZlJKRWl3Y3RIQi1ySHFRNHJwXzFHS1J5eDU1RVRQb19YSTYyTWRDUjhBRWhKb3FCTmZLOG8?oc=5)
+
+"Rep. McCormick touts AI use in healthcare but warns government to 'get out of the way'" — The Hill (https://news.google.com/rss/articles/CBMihgFBVV95cUxNZ3BMZDVDWS1hMW0wUG56N2licFhmekVOWnBJV3B6VEt0OFFoLUh6bFdaUzhSa0lDeTd2VldmcjJXRWhlc0E2b1JJS0xMZmJ2RkxJMWtveFdZRzBXdGZqdEVjVWpQZ191bDBlbFJBWUxialJaalByU21uTVhvQS12NjZ5aVZsZ9IBiwFBVV95cUxQR25BR1BLd1ZiLXA0ckNEaldWcldFR0toSF9PcFd3NmdTSEt1bXBlOENjQmhtSVlwc1o1MFItSVRUNGhLbXFQQ0xpa01yaG5TMjZMS1RLcnE3WVZLVFFuVkd1dVFKYWJ0MGU2VXYwWUxRR2xmZWJCM3hqMDV2dFliR3BGQ0lJamFZN2NR?oc=5)
+
+"Artificial Intelligence In Healthcare: The Risks Behind The Promise" — Legal 500 (https://news.google.com/rss/articles/CBMi5wFBVV95cUxORUR3T0owcDZzR2xjWlpoWWthN1VSQjNvdUJwT2ozYW1VdWRmVGlDaVlwS1ZJb0tuaHFGd2VXZXZvSjFpcnBBcjNFeUNmdVl3RkJfbTVPWEJrSW15R2dGSmZnWUZMSUxSZ2ZPYzBMYnBSU2tIOTJqVzJRdmJZc2l6d0NrblZZMXVUZ0hUWFd4MlhjTTRELWdNcWg3WGFsbGJkaHdDejlBdS1WLXdMUlMwcUttZ2tMYS1iSnJPN3lUM1V1LXRLcGJoczV3XzJBSG9SNnlNektlV1Y2dG5oX0J0bkNDcURvUzA?oc=5)
+
+"AI tests limits of medical malpractice law" — WP Intelligence (https://news.google.com/rss/articles/CBMisgFBVV95cUxNeGtzVUg1VTg5S3N3cEt5Z2pybkN5MFphY1RxQzFKTjN4VnVCXzhZMlRoZ2Z3c3VRMUpFM2RXazZaMTUzbkpsVmFjMnZFSW1vdlN2MkcwSnJaQXd5Tm81X2Jta2liUXhobFpaWTZTVHZRUHFQOU53NTNJallQdjYyeVk2RVMySFlCSmZWQ1NPVlY3WnlZTjc5Wkw1c05pMWFwMmN2OWk3Y2swZDVBZHJpNnVR?oc=5)
+
+#AIHealthcare #HealthTech #AIGovernance #PatientSafety #HealthcareAI
+
+---
+
+Get Started — Free Trial: https://app.bigskylabs.ai/register
+📰 Subscribe to my LinkedIn Newsletter — AI in Healthcare Intel: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+Reversal Watch: https://app.bigskylabs.ai/wiki/contradictions
+AI Liability Registry: https://app.bigskylabs.ai/liability
+Trend Dashboard: https://app.bigskylabs.ai/trends
+
+===== STRATEGY NOTES =====
+
+Group Relevance: Hospital CIOs and procurement teams evaluating vendor AI pitches,
+healthcare compliance and legal counsel, health IT vendors' own product-marketing
+teams, and health policy/tech journalists covering the evidence gap in clinical AI
+claims.
+
+Lint (manual review against docs/linkedInRules.md Anti-Slop banned phrase list — no
+SlopLinter code invocation): no banned phrases found. Em-dash count: 6 (Rule 8 WARN
+expected and accepted per the Data Provenance format convention — see
+linkedInRules.md).
+Char count (pasteable body only, Title through the Trend Dashboard link): 5,350
+(verified via `wc -c`) — under the 8,000 limit.
+
+App data emphasis: Built directly from the app's own live Frontier AI Claim Tracker
+stats (methodology page) rather than a general news summary, with the methodology
+page as the live page readers can cross-check the numbers against. The four
+trade-press/legal citations are database records already harvested by the app's RSS
+pipeline (news_articles table, published_at 2026-12-03 through 2026-12-05), not
+fresh WebSearch or API calls, per the NO API CHARGES rule.
+
+Source note: the four Google News RSS links resolve to the original articles but
+carry a redirect wrapper; if a cleaner direct URL surfaces before publishing, swap it
+in — not required.
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter
+editor after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AIGovernance #PatientSafety

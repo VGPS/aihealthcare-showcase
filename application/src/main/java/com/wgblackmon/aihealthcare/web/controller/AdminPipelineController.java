@@ -21,7 +21,9 @@ import com.wgblackmon.aihealthcare.domain.model.PipelineRunEvent;
 import com.wgblackmon.aihealthcare.domain.port.inbound.DeliverNewsletterUseCase;
 import com.wgblackmon.aihealthcare.domain.port.inbound.DetectTrendsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.inbound.TrackFrontierClaimsUseCase;
+import com.wgblackmon.aihealthcare.domain.model.NoisySourceEntry;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleStoragePort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.LlmCallUsagePort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.PipelinePausePort;
 import com.wgblackmon.aihealthcare.domain.service.LlmUsageSummaryService;
@@ -72,10 +74,14 @@ import java.util.Map;
  *
  * <p>Restricted to ADMIN role via SecurityConfig ({@code /admin/**}).
  *
+ * <p>Also renders a read-only Competitor Source Health panel flagging
+ * {@code COMPETITOR}-tier sources that have re-ingested the same article
+ * title repeatedly within a 90-day window — see {@link NoisySourceEntry}.
+ *
  * @author  Bill Blackmon
- * @version 3.3
+ * @version 3.4
  * @since   2026-07-30
- * @updated 2026-11-16
+ * @updated 2026-12-10
  */
 @Slf4j
 @Controller
@@ -85,6 +91,11 @@ public class AdminPipelineController {
     private static final String DIGEST_PAUSE_KEY = "digest-send";
     private static final String ENTERPRISE_PUSH_PAUSE_KEY = "enterprise-push";
     private static final String PIPELINE_CASCADE_PAUSE_KEY = "pipeline-cascade";
+
+    /** Lookback window for the Competitor Source Health panel. */
+    private static final int NOISY_SOURCE_LOOKBACK_DAYS = 90;
+    /** A source/title pair repeated more than this many times in the window is flagged. */
+    private static final int NOISY_SOURCE_MIN_OCCURRENCES = 2;
 
     private static final DateTimeFormatter DISPLAY_FMT =
             DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm:ss z")
@@ -103,6 +114,7 @@ public class AdminPipelineController {
     private final DetectTrendsUseCase detectTrendsUseCase;
     private final TrackFrontierClaimsUseCase trackFrontierClaimsUseCase;
     private final ArticleIngestionPort articleIngestionPort;
+    private final ArticleStoragePort articleStoragePort;
     private final PipelinePausePort pausePort;
     private final OutreachSyncService outreachSyncService;
     private final LlmCallUsagePort llmCallUsagePort;
@@ -120,6 +132,7 @@ public class AdminPipelineController {
                                    DetectTrendsUseCase detectTrendsUseCase,
                                    TrackFrontierClaimsUseCase trackFrontierClaimsUseCase,
                                    ArticleIngestionPort articleIngestionPort,
+                                   ArticleStoragePort articleStoragePort,
                                    PipelinePausePort pausePort,
                                    OutreachSyncService outreachSyncService,
                                    LlmCallUsagePort llmCallUsagePort,
@@ -127,8 +140,8 @@ public class AdminPipelineController {
                                    WikiEmbeddingScheduler wikiEmbeddingScheduler,
                                    OkfBundleExporterAdapter okfBundleExporter,
                                    LiabilityClassificationScheduler liabilityClassificationScheduler) {
-        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}",
-                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler);
+        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}",
+                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler);
         this.healthService = healthService;
         this.asyncRunner = asyncRunner;
         this.newsletterScheduler = newsletterScheduler;
@@ -138,6 +151,7 @@ public class AdminPipelineController {
         this.detectTrendsUseCase = detectTrendsUseCase;
         this.trackFrontierClaimsUseCase = trackFrontierClaimsUseCase;
         this.articleIngestionPort = articleIngestionPort;
+        this.articleStoragePort = articleStoragePort;
         this.pausePort = pausePort;
         this.outreachSyncService = outreachSyncService;
         this.llmCallUsagePort = llmCallUsagePort;
@@ -231,8 +245,22 @@ public class AdminPipelineController {
         model.addAttribute("totalUsageTokens", totalTokens);
         model.addAttribute("totalUsageCalls", recentUsage.size());
 
-        log.debug("pipelines() | return=admin-pipelines, count={}, recentEvents={}, digestPaused={}, enterprisePushPaused={}, cascadePaused={}, usageCalls={}",
-                  pipelineList.size(), recentEvents.size(), digestPaused, enterprisePushPaused, cascadePaused, recentUsage.size());
+        // Competitor Source Health — flags COMPETITOR-tier pages re-ingesting the same
+        // title repeatedly (stale-content false positives from WebPageHarvester's SHA-256
+        // change detection), so an operator can set that source's `active: false` in
+        // application.yml without deleting the entry.
+        List<NoisySourceEntry> noisySources = articleStoragePort.findNoisyCompetitorSources(
+                NOISY_SOURCE_LOOKBACK_DAYS, NOISY_SOURCE_MIN_OCCURRENCES);
+        Map<Integer, String> noisySourceLastSeen = new LinkedHashMap<>();
+        for (int i = 0; i < noisySources.size(); i++) {
+            noisySourceLastSeen.put(i, SHORT_FMT.format(noisySources.get(i).lastSeenAt()));
+        }
+        model.addAttribute("noisySources", noisySources);
+        model.addAttribute("noisySourceLastSeen", noisySourceLastSeen);
+        model.addAttribute("noisySourceLookbackDays", NOISY_SOURCE_LOOKBACK_DAYS);
+
+        log.debug("pipelines() | return=admin-pipelines, count={}, recentEvents={}, digestPaused={}, enterprisePushPaused={}, cascadePaused={}, usageCalls={}, noisySources={}",
+                  pipelineList.size(), recentEvents.size(), digestPaused, enterprisePushPaused, cascadePaused, recentUsage.size(), noisySources.size());
         return "admin-pipelines";
     }
 

@@ -204,4 +204,21 @@ public interface NewsArticleRepository extends JpaRepository<NewsArticleEntity, 
      * @return up to 25 matching article projections; empty if none found
      */
     List<NewsArticleListView> findTop25ByTopicContainingIgnoreCaseOrderByPublishedAtDesc(String topic);
+
+    /**
+     * Returns {@code [sourceName, title, count, maxCreatedAt]} groups for
+     * {@code COMPETITOR}-tier articles created on or after {@code since},
+     * restricted to groups occurring more than {@code minOccurrences} times.
+     * Used to flag static competitor pages being re-ingested as "changed"
+     * without a meaningful content difference (see {@code WebPageHarvester}).
+     *
+     * @param since          lower bound on {@code createdAt} (inclusive)
+     * @param minOccurrences exclusive floor on group size
+     * @return list of [sourceName, title, count, lastSeenAt] tuples, most repeated first
+     */
+    @Query("SELECT n.sourceName, n.title, COUNT(n), MAX(n.createdAt) FROM NewsArticleEntity n "
+         + "WHERE n.sourceTier = 'COMPETITOR' AND n.createdAt >= :since "
+         + "GROUP BY n.sourceName, n.title HAVING COUNT(n) > :minOccurrences "
+         + "ORDER BY COUNT(n) DESC")
+    List<Object[]> findNoisyCompetitorGroups(Instant since, long minOccurrences);
 }

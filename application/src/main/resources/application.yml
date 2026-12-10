@@ -1142,35 +1142,53 @@ aihealthcare:
         tier: COMPETITOR
         base-weight: 0.6
         max-items: 5
+      # Dated RSS feed (confirmed working, returns application/rss+xml) — unlike the
+      # static COMPETITOR pages above, this carries real per-post dates so changes are
+      # detected by URL dedup rather than SHA-256 page hashing. Covers the full Google
+      # Research blog; ArticleRelevanceFilter (healthcare + AI keyword match) filters
+      # out non-health posts (quantum, robotics, etc.) the same way it does for every
+      # other INDUSTRY-tier feed.
+      - topic-id: 1
+        name: Google Research Blog (Health AI)
+        topic: Google Healthcare
+        url: https://research.google/blog/rss/
+        tier: INDUSTRY
+        base-weight: 0.7
+        max-items: 15
       # -----------------------------------------------------------------
       # Epic Systems Healthcare AI — EHR-embedded AI, Healthcare Intelligence
+      # These are Google News RSS search URLs, not static competitor pages —
+      # tier corrected from COMPETITOR to INDUSTRY 2026-12-10 so they are parsed
+      # as RSS by RomeFeedHarvester instead of scraped as HTML by WebPageHarvester
+      # (same class of bug as every other news.google.com/rss/search entry in this
+      # file, which already correctly uses INDUSTRY/LEGAL/REGULATORY).
       # -----------------------------------------------------------------
       - topic-id: 1
         name: Epic Systems Healthcare AI News
         topic: Epic Systems Healthcare AI
         url: https://news.google.com/rss/search?q=Epic+Systems+AI+healthcare+EHR&hl=en-US&gl=US&ceid=US:en
-        tier: COMPETITOR
+        tier: INDUSTRY
         base-weight: 0.85
         max-items: 20
       - topic-id: 1
         name: Epic Healthcare Intelligence
         topic: Epic Systems Healthcare AI
         url: https://news.google.com/rss/search?q=Epic+EHR+artificial+intelligence+%22Healthcare+Intelligence%22&hl=en-US&gl=US&ceid=US:en
-        tier: COMPETITOR
+        tier: INDUSTRY
         base-weight: 0.8
         max-items: 15
       - topic-id: 1
         name: Epic AI Features 2026
         topic: Epic Systems Healthcare AI
         url: https://news.google.com/rss/search?q=Epic+%22AI+features%22+%22ambient+AI%22+%22generative+AI%22+EHR+2026&hl=en-US&gl=US&ceid=US:en
-        tier: COMPETITOR
+        tier: INDUSTRY
         base-weight: 0.8
         max-items: 15
       - topic-id: 1
         name: Epic Aura DAX Competitor
         topic: Epic Systems Healthcare AI
         url: https://news.google.com/rss/search?q=Epic+AI+vs+%22DAX+Copilot%22+OR+%22ambient+documentation%22+OR+%22Aura%22+EHR&hl=en-US&gl=US&ceid=US:en
-        tier: COMPETITOR
+        tier: INDUSTRY
         base-weight: 0.75
         max-items: 10
       # -----------------------------------------------------------------

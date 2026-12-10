@@ -1,0 +1,59 @@
+LINKEDIN POST BODY
+---
+We've rated 79 vendor claims about AI in healthcare since October 5, 2026 — statements 12 companies made about their own products, in their own marketing and press materials. Zero are rated Evidence-Backed.
+
+58 are Alleged/Unverified — the company made the claim with no independent citation behind it at the moment we logged it. That's not proof it's false, just proof nobody's checked. 18 are flagged outright as Marketing Hype: claims that imply a scope or performance level the evidence doesn't support. 3 are Contradicted by the company's own published data or an independent study.
+
+The newest Marketing Hype flag is Amazon's: "The solution reduces administrative burden and accelerates access to care for patients." No number attached to either claim. No study cited.
+
+This week alone brought a piece cataloging five real AI integration failures in healthcare, a sitting Congressman arguing government should "get out of the way" of AI adoption, and a law-industry piece titled "The Risks Behind The Promise." The hype-versus-reality fight in AI healthcare isn't a once-a-quarter story. It runs every week, and almost nobody keeps score.
+
+I do. Every claim gets a company, a verdict, a date, and a source link — and it stays in the tracker permanently, even if the company walks it back later.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+👉 Link in the first comment.
+---
+
+This data is pulled daily from BigSkyLabs AI in Healthcare — an intelligence platform tracking 103 companies across 57+ data sources.
+
+📰 Subscribe to my LinkedIn Newsletter — AI in Healthcare Intel:
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+Get Started — Free Trial: https://app.bigskylabs.ai/register
+Claims Methodology — how every vendor claim gets scored: https://app.bigskylabs.ai/claims/methodology
+Reversal Watch: https://app.bigskylabs.ai/wiki/contradictions
+AI Liability Registry: https://app.bigskylabs.ai/liability
+Trend Dashboard: https://app.bigskylabs.ai/trends
+---
+
+Data Provenance:
+- Live Frontier AI Claim Tracker stats — 79 claims rated, 12 companies tracked, 0 Evidence-Backed, 58 Alleged/Unverified, 18 Marketing Hype, 3 Contradicted, 0 Retracted; latest Marketing Hype callout is Amazon's administrative-burden/access-to-care claim — captured December 9, 2026 from BigSkyLabs Claims Methodology (https://app.bigskylabs.ai/claims/methodology)
+- "Five AI integration errors in the healthcare sector" — The New Barcelona Post, December 5, 2026 (https://news.google.com/rss/articles/CBMihwFBVV95cUxPbVpQeTVjSTZFSGR3cU9KWEtGWkNYWDgtOUxQVFZNQ21mV2JfY0JzX0N2cXMxTG9ZTklKZGJmOVkzSkxVRWVXaGgtLU1GU0s0SnNvZlJKRWl3Y3RIQi1ySHFRNHJwXzFHS1J5eDU1RVRQb19YSTYyTWRDUjhBRWhKb3FCTmZLOG8?oc=5)
+- "Rep. McCormick touts AI use in healthcare but warns government to 'get out of the way'" — The Hill, December 3, 2026 (https://news.google.com/rss/articles/CBMihgFBVV95cUxNZ3BMZDVDWS1hMW0wUG56N2licFhmekVOWnBJV3B6VEt0OFFoLUh6bFdaUzhSa0lDeTd2VldmcjJXRWhlc0E2b1JJS0xMZmJ2RkxJMWtveFdZRzBXdGZqdEVjVWpQZ191bDBlbFJBWUxialJaalByU21uTVhvQS12NjZ5aVZsZ9IBiwFBVV95cUxQR25BR1BLd1ZiLXA0ckNEaldWcldFR0toSF9PcFd3NmdTSEt1bXBlOENjQmhtSVlwc1o1MFItSVRUNGhLbXFQQ0xpa01yaG5TMjZMS1RLcnE3WVZLVFFuVkd1dVFKYWJ0MGU2VXYwWUxRR2xmZWJCM3hqMDV2dFliR3BGQ0lJamFZN2NR?oc=5)
+- "Artificial Intelligence In Healthcare: The Risks Behind The Promise" — Legal 500, December 4, 2026 (https://news.google.com/rss/articles/CBMi5wFBVV95cUxORUR3T0owcDZzR2xjWlpoWWthN1VSQjNvdUJwT2ozYW1VdWRmVGlDaVlwS1ZJb0tuaHFGd2VXZXZvSjFpcnBBcjNFeUNmdVl3RkJfbTVPWEJrSW15R2dGSmZnWUZMSUxSZ2ZPYzBMYnBSU2tIOTJqVzJRdmJZc2l6d0NrblZZMXVUZ0hUWFd4MlhjTTRELWdNcWg3WGFsbGJkaHdDejlBdS1WLXdMUlMwcUttZ2tMYS1iSnJPN3lUM1V1LXRLcGJoczV3XzJBSG9SNnlNektlV1Y2dG5oX0J0bkNDcURvUzA?oc=5)
+- "AI tests limits of medical malpractice law" — WP Intelligence, December 3, 2026 (https://news.google.com/rss/articles/CBMisgFBVV95cUxNeGtzVUg1VTg5S3N3cEt5Z2pybkN5MFphY1RxQzFKTjN4VnVCXzhZMlRoZ2Z3c3VRMUpFM2RXazZaMTUzbkpsVmFjMnZFSW1vdlN2MkcwSnJaQXd5Tm81X2Jta2liUXhobFpaWTZTVHZRUHFQOU53NTNJallQdjYyeVk2RVMySFlCSmZWQ1NPVlY3WnlZTjc5Wkw1c05pMWFwMmN2OWk3Y2swZDVBZHJpNnVR?oc=5)
+No API tokens used — stats pulled from the app's own production claim tracker (zero-cost); the four trade-press/legal citations are database records from the app's own RSS harvest pipeline, not fresh WebSearch calls — all per the NO API CHARGES rule.
+
+Lint (manual review against docs/linkedInRules.md Anti-Slop banned phrase list — no SlopLinter code invocation): no banned phrases (delve, game-changer, revolutionize, transformative, leverage, robust, seamless, cutting-edge, synergy, holistic, crucial, pivotal, vital, not only, moreover, furthermore, additionally, foster, notably, importantly, testament, stands as, serves as) found in Post Body or First Comment. Em-dash count: 4 in Post Body (Rule 8 WARN expected and accepted per the Data Provenance format convention).
+Char count: Post Body 1,443 chars, First Comment 624 chars (verified via `wc -c`,
+excluding the trailing newline `wc -c` counts).
+
+Group Relevance: Hospital CIOs and procurement teams evaluating vendor AI pitches, healthcare compliance and legal counsel, health IT vendors' own product-marketing teams, and health tech journalists covering the hype-vs-evidence gap in clinical AI.
+
+Viral potential: Strong — "zero out of 79" is a concrete, counterintuitive number that works as a standalone hook, and it lands the same week three independent outlets ran their own hype-skepticism pieces, making the post feel like confirmation of a trend rather than an isolated complaint.
+
+===== POSTING INSTRUCTIONS =====
+
+1. IMAGE: Attach linkedin-posts/shots/2026-12-09-ai-hype-reality.png (Playwright screenshot of the live production Claims Methodology page, cropped to 1200x628).
+
+2. LINKEDIN POST BODY: Copy everything above the first "---" line.
+   - No links appear in the post body by design (LinkedIn suppresses reach for body URLs).
+
+3. LINKEDIN FIRST COMMENT: Post the second "---"-delimited block immediately after publishing.
+   - Wait 5-10 minutes after publishing before pasting it (anti-spam pacing).
+   - Newsletter subscribe link first, then the register link, then Claims Methodology
+     (the topic-matched deep link, placed third per the First Comment ORDER rule), then
+     the remaining quick links. No dashboard links — those pages require login.
+
+4. Post to no more than 1-2 groups this sitting, per the pacing rule.
