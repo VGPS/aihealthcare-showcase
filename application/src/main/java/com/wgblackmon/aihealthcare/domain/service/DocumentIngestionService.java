@@ -30,7 +30,11 @@ import java.util.UUID;
  * re-splits on double-newline, accumulates across blocks, and prepends a
  * {@link #PARAGRAPH_OVERLAP}-char tail from the previous chunk onto each new one.
  * The {@code chunkSize} parameter on {@code ingest} still controls the emission
- * threshold; the overlap is always {@link #PARAGRAPH_OVERLAP} regardless.
+ * threshold; the overlap is always {@link #PARAGRAPH_OVERLAP} regardless. For
+ * {@code .md} source files specifically, content is first split at Markdown header
+ * boundaries ({@link #splitMarkdownSections}) so a heading and its section stay in
+ * the same chunk whenever the section fits, before falling back to the same
+ * paragraph-level accumulation used for every other file type.
  *
  * <p>Per-file failures are captured and reported in the result rather than
  * aborting the entire run, so a single corrupt file does not prevent the rest
@@ -50,7 +54,7 @@ import java.util.UUID;
  * @author  Bill Blackmon
  * @version 1.5
  * @since   2026-04-27
- * @updated 2026-12-05
+ * @updated 2026-12-10
  */
 public class DocumentIngestionService implements IngestDocumentsUseCase {
 
@@ -307,13 +311,18 @@ public class DocumentIngestionService implements IngestDocumentsUseCase {
         log.debug("buildParagraphChunks() | sourceFile={}, blocks={}, maxChunk={}",
                 sourceFile, blocks.size(), maxChunk);
 
+        boolean markdown = sourceFile != null && sourceFile.toLowerCase().endsWith(".md");
+
         List<String> paragraphs = new ArrayList<>();
         for (String block : blocks) {
-            String[] parts = block.split("\n\n");
-            for (String part : parts) {
-                String trimmed = part.trim();
-                if (!trimmed.isBlank()) {
-                    paragraphs.add(trimmed);
+            List<String> sections = markdown ? splitMarkdownSections(block) : List.of(block);
+            for (String section : sections) {
+                String[] parts = section.split("\n\n");
+                for (String part : parts) {
+                    String trimmed = part.trim();
+                    if (!trimmed.isBlank()) {
+                        paragraphs.add(trimmed);
+                    }
                 }
             }
         }
@@ -351,6 +360,28 @@ public class DocumentIngestionService implements IngestDocumentsUseCase {
 
         log.debug("buildParagraphChunks() | return={} chunks", chunks.size());
         return chunks;
+    }
+
+    /**
+     * Splits Markdown {@code text} into sections at each header line ({@code #}
+     * through {@code ######}), keeping every header attached to the content that
+     * follows it up to the next header. Applied only for {@code .md} source files,
+     * before the normal paragraph split — this keeps a section's heading in the
+     * same chunk as its own body text whenever the section is small enough to fit,
+     * and still falls back to paragraph-level accumulation for sections that don't.
+     *
+     * <p>Returns {@code List.of(text)} unchanged when no header line is found,
+     * so non-structured Markdown behaves exactly like plain-text chunking.
+     */
+    private List<String> splitMarkdownSections(String text) {
+        String[] rawSections = text.split("(?m)(?=^#{1,6}\\s)");
+        List<String> sections = new ArrayList<>();
+        for (String section : rawSections) {
+            if (!section.isBlank()) {
+                sections.add(section);
+            }
+        }
+        return sections.isEmpty() ? List.of(text) : sections;
     }
 
     /**
