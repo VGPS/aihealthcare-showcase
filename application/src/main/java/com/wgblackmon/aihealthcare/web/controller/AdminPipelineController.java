@@ -46,9 +46,11 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -492,17 +494,35 @@ public class AdminPipelineController {
      * deduplicates by company + claim-text hash, and persists new claims.
      * Results are visible at {@code /dashboard/claims}.
      *
-     * @param days lookback window in days (default 30, capped at 365)
+     * @param days       lookback window in days (default 30, capped at 365)
+     * @param titleMatch optional comma-separated list of case-insensitive substrings;
+     *                   when present, only articles whose title contains at least one
+     *                   match are classified. Scopes a wide historical backfill to a
+     *                   specific set of companies instead of re-classifying the entire
+     *                   article corpus for that window.
      * @return JSON result with claim count and duration
      */
     @PostMapping("/claims/detect")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> detectFrontierClaims(
-            @RequestParam(defaultValue = "30") int days) {
+            @RequestParam(defaultValue = "30") int days,
+            @RequestParam(required = false) String titleMatch) {
         int effectiveDays = Math.min(days, 365);
-        log.debug("detectFrontierClaims() | days={}, effectiveDays={}", days, effectiveDays);
+        log.debug("detectFrontierClaims() | days={}, effectiveDays={}, titleMatch={}",
+                  days, effectiveDays, titleMatch);
         return asyncRunner.runAsync("claim-detection", () -> {
             List<NewsArticle> articles = articleIngestionPort.fetchRecentArticles(effectiveDays);
+            if (titleMatch != null && !titleMatch.isBlank()) {
+                List<String> keywords = Arrays.stream(titleMatch.split(","))
+                        .map(String::trim)
+                        .filter(k -> !k.isEmpty())
+                        .map(k -> k.toLowerCase(Locale.ROOT))
+                        .toList();
+                articles = articles.stream()
+                        .filter(a -> a.title() != null
+                                && keywords.stream().anyMatch(k -> a.title().toLowerCase(Locale.ROOT).contains(k)))
+                        .toList();
+            }
             trackFrontierClaimsUseCase.detectClaims(articles);
         });
     }

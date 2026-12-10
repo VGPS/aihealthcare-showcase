@@ -31,6 +31,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import org.mockito.ArgumentCaptor;
+
+import java.net.URI;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -39,6 +43,7 @@ import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -551,6 +556,35 @@ class AdminPipelineControllerTest {
                 .andExpect(jsonPath("$.pipelineId").value("outreach-sync"));
 
         verify(asyncRunner).runAsync(eq("outreach-sync"), any(Runnable.class));
+    }
+
+    // --- Claim detection endpoint ---
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void detectFrontierClaims_titleMatchParam_scopesArticlesByCompanyKeyword() throws Exception {
+        NewsArticle openAiArticle = new NewsArticle("art-openai", "OpenAI launches new health tool",
+                URI.create("https://example.com/art-openai"), "Body", "Topic", null, null, null, null, 0.5, null);
+        NewsArticle unrelatedArticle = new NewsArticle("art-academic", "A systematic review of ultrasound imaging",
+                URI.create("https://example.com/art-academic"), "Body", "Topic", null, null, null, null, 0.5, null);
+
+        when(articleIngestionPort.fetchRecentArticles(anyInt()))
+                .thenReturn(List.of(openAiArticle, unrelatedArticle));
+        ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
+        when(asyncRunner.runAsync(eq("claim-detection"), runnableCaptor.capture()))
+                .thenReturn(accepted202("claim-detection"));
+
+        mockMvc.perform(post("/admin/pipelines/claims/detect")
+                        .with(csrf())
+                        .param("days", "190")
+                        .param("titleMatch", "openai"))
+                .andExpect(status().isAccepted());
+
+        runnableCaptor.getValue().run();
+
+        ArgumentCaptor<List<NewsArticle>> articlesCaptor = ArgumentCaptor.forClass(List.class);
+        verify(trackFrontierClaimsUseCase).detectClaims(articlesCaptor.capture());
+        org.assertj.core.api.Assertions.assertThat(articlesCaptor.getValue()).containsExactly(openAiArticle);
     }
 
     // --- Helper ---
