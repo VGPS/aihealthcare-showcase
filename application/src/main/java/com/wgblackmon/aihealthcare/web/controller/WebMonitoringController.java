@@ -49,9 +49,9 @@ import java.util.Optional;
  * HuggingFace model discovery jobs, useful for testing and ad-hoc updates.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-04-19
- * @updated 2026-09-08
+ * @updated 2026-12-10
  */
 @Slf4j
 @RestController
@@ -243,12 +243,17 @@ public class WebMonitoringController {
             int profilesCreated = 0;
             int profilesUpdated = 0;
 
-            // 1. Anchor companies — major AI healthcare players with dedicated topic feeds
+            // 1. Anchor companies — major AI healthcare players with dedicated topic feeds.
+            // Microsoft/Oracle/NVIDIA added 2026-12-10 to close the "Frontier Model
+            // enterprise healthcare platform" coverage gap — see docs/architecture.md.
             String[][] anchors = {
                     {"Anthropic", "Anthropic Healthcare", "https://www.anthropic.com"},
                     {"OpenAI", "OpenAI Healthcare", "https://openai.com"},
                     {"Google", "Google Healthcare", "https://health.google"},
-                    {"Amazon Web Services", "Amazon Connect Health", "https://aws.amazon.com/health/"}
+                    {"Amazon Web Services", "Amazon Connect Health", "https://aws.amazon.com/health/"},
+                    {"Microsoft", "Microsoft Healthcare AI", "https://www.microsoft.com/en-us/health-solutions/"},
+                    {"Oracle Health", "Oracle Health AI", "https://www.oracle.com/health/"},
+                    {"NVIDIA Healthcare", "NVIDIA Healthcare AI", "https://www.nvidia.com/en-us/industries/healthcare-life-sciences/"}
             };
 
             for (String[] anchor : anchors) {

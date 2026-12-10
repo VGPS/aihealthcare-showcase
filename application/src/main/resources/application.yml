@@ -1192,6 +1192,90 @@ aihealthcare:
         base-weight: 0.75
         max-items: 10
       # -----------------------------------------------------------------
+      # Microsoft Healthcare AI — Dragon Copilot / Azure Health Data Services
+      # Added 2026-12-10 to close the "Frontier Model enterprise healthcare
+      # platform" coverage gap: Microsoft already has directory rows but had
+      # zero feed coverage, so Framework/Sentiment analysis had no article
+      # pool to draw from. microsoft.com itself returns 403 to a bare curl
+      # (bot-walled), so the direct source is a Google News RSS search
+      # (same INDUSTRY pattern as every other frontier vendor here) plus one
+      # COMPETITOR static page confirmed live (200) 2026-12-10.
+      # -----------------------------------------------------------------
+      - topic-id: 1
+        name: Google News Microsoft Healthcare AI
+        topic: Microsoft Healthcare AI
+        url: https://news.google.com/rss/search?q=Microsoft+healthcare+AI+%22Dragon+Copilot%22+OR+%22Azure+Health+Data+Services%22&hl=en-US&gl=US&ceid=US:en
+        tier: INDUSTRY
+        base-weight: 0.75
+        max-items: 20
+      - topic-id: 1
+        name: Microsoft Health Solutions
+        topic: Microsoft Healthcare AI
+        url: https://www.microsoft.com/en-us/health-solutions/
+        tier: COMPETITOR
+        base-weight: 0.7
+        max-items: 5
+      # -----------------------------------------------------------------
+      # Oracle Health — Cerner EHR + Clinical AI Agent
+      # Added 2026-12-10, same rationale as Microsoft Healthcare AI above.
+      # oracle.com/health/ confirmed live (200) 2026-12-10; oracle.com has
+      # no public RSS (news/rss and health/blog both 404), so the primary
+      # source is Google News RSS.
+      # -----------------------------------------------------------------
+      - topic-id: 1
+        name: Google News Oracle Health AI
+        topic: Oracle Health AI
+        url: https://news.google.com/rss/search?q=Oracle+Health+AI+Cerner+clinical&hl=en-US&gl=US&ceid=US:en
+        tier: INDUSTRY
+        base-weight: 0.75
+        max-items: 20
+      - topic-id: 1
+        name: Oracle Health
+        topic: Oracle Health AI
+        url: https://www.oracle.com/health/
+        tier: COMPETITOR
+        base-weight: 0.7
+        max-items: 5
+      # -----------------------------------------------------------------
+      # NVIDIA Healthcare — Clara, BioNeMo, healthcare/life-sciences platform
+      # Added 2026-12-10, same rationale as above. blogs.nvidia.com/feed/ is
+      # confirmed live (200) but is NVIDIA's whole blog (all industries), so
+      # it is routed through the existing keyword-filter mechanism (same
+      # pattern as "OpenAI Index" above) rather than a narrower category feed
+      # — blogs.nvidia.com/blog/category/healthcare/feed/ 403s on a bare curl.
+      # -----------------------------------------------------------------
+      - topic-id: 1
+        name: Google News NVIDIA Healthcare AI
+        topic: NVIDIA Healthcare AI
+        url: https://news.google.com/rss/search?q=NVIDIA+healthcare+AI+Clara+OR+BioNeMo&hl=en-US&gl=US&ceid=US:en
+        tier: INDUSTRY
+        base-weight: 0.75
+        max-items: 20
+      - topic-id: 1
+        name: NVIDIA Blog (Healthcare filtered)
+        topic: NVIDIA Healthcare AI
+        url: https://blogs.nvidia.com/feed/
+        tier: INDUSTRY
+        base-weight: 0.6
+        max-items: 15
+        keywords:
+          - health
+          - healthcare
+          - health care
+          - medical
+          - clinical
+          - patient
+          - hospital
+          - Clara
+          - BioNeMo
+      - topic-id: 1
+        name: NVIDIA Healthcare & Life Sciences
+        topic: NVIDIA Healthcare AI
+        url: https://www.nvidia.com/en-us/industries/healthcare-life-sciences/
+        tier: COMPETITOR
+        base-weight: 0.65
+        max-items: 5
+      # -----------------------------------------------------------------
       # Beckers Hospital Review
       # -----------------------------------------------------------------
       - topic-id: 1
@@ -1929,6 +2013,24 @@ aihealthcare:
         url: https://aws.amazon.com/health/
         topics:
           - Amazon Connect Health
+      # Microsoft/Oracle/NVIDIA added 2026-12-10 — see WebMonitoringController's
+      # "anchors" array (sentiment-pipeline) and the Microsoft/Oracle/NVIDIA
+      # feed sources above, which share the same topic names.
+      - slug: microsoft
+        name: Microsoft
+        url: https://www.microsoft.com/en-us/health-solutions/
+        topics:
+          - Microsoft Healthcare AI
+      - slug: oracle-health
+        name: Oracle Health
+        url: https://www.oracle.com/health/
+        topics:
+          - Oracle Health AI
+      - slug: nvidia-healthcare
+        name: NVIDIA Healthcare
+        url: https://www.nvidia.com/en-us/industries/healthcare-life-sciences/
+        topics:
+          - NVIDIA Healthcare AI
 
   # ---------------------------------------------------------------------------
   # Enterprise remote data access (Slices ED-1 / ED-2).

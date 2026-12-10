@@ -1114,6 +1114,17 @@ INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, do
 SELECT 'vendor-anterior', 'anterior', 'Anterior', 'anterior', 'anterior.com', 'Clinical-AI vendor selling automated medical-necessity review and prior-authorization decisioning to payers.', 'New York, NY', 2023, 'Health Insurance', 'prior authorization AI', 'Revenue Cycle Management', 'Series A', NULL, NULL, NULL, true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'VENDOR'
 WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'vendor-anterior');
 
+-- Frontier Model enterprise healthcare coverage gap (FM-1, 2026-12-10): the
+-- "frameworks.companies" config and WebMonitoringController's sentiment-pipeline
+-- anchors list have long covered Amazon Web Services' healthcare platform (AWS
+-- Connect Health), but no /directory row existed for it — unlike Anthropic,
+-- OpenAI, and Google, which all already have one. Slug matches the existing
+-- "amazon-web-services" anchor slug exactly so Framework/Sentiment output
+-- joins to this row with no further reconciliation needed.
+INSERT INTO healthcare_ai_companies (company_id, slug, name, name_normalized, domain, description, hq_location, founded_year, sector, sub_sector, category, funding_stage, estimated_funding, founders_json, source_urls_pipe, validated, validation_sources_pipe, discovered_at, last_validated_at, defendant_type)
+SELECT 'frontier-aws', 'amazon-web-services', 'Amazon Web Services', 'amazon web services', 'aws.amazon.com', 'Cloud infrastructure provider; Amazon Connect Health (launched March 2026) is its agentic-AI healthcare platform for clinical and administrative workflows, positioned to compete with Microsoft''s Dragon Copilot in the doctor''s office.', 'Seattle, WA', 2006, 'Artificial Intelligence', 'enterprise healthcare AI platform', 'Frontier Model Enterprise Healthcare', 'Public', NULL, NULL, 'https://www.geekwire.com/2026/amazon-makes-new-bet-on-healthcare-ai-challenging-microsoft-in-the-doctors-office/', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL
+WHERE NOT EXISTS (SELECT 1 FROM healthcare_ai_companies WHERE company_id = 'frontier-aws');
+
 -- Payer/prior-authorization AI litigation vertical: the 2 real, well-documented
 -- active cases (not LLM-invented) so /payer-litigation has content immediately
 -- rather than waiting on the classifier scheduler to find and propose them.
