@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-03
- * @updated 2026-08-03
+ * @updated 2026-12-10
  */
 class FrameworkAnalysisLlmAdapterTest {
 
@@ -135,6 +135,59 @@ class FrameworkAnalysisLlmAdapterTest {
 
         // Verify prompt was built with capped articles (no exception thrown)
         assertThat(manyArticles).hasSize(60);
+    }
+
+    @Test
+    void analyze_parsesResponseWithMarkdownDrift() {
+        // Reproduces the real claude-haiku-4-5 drift observed for OpenAI's Framework
+        // Analysis: "##" headers with no trailing colon, "**bold**"-wrapped dimension
+        // brackets with no "|" separator (rationale as a following paragraph instead),
+        // and "---" horizontal rules between sections.
+        String response = buildMarkdownDriftResponse();
+        when(responseSpec.content()).thenReturn(response);
+
+        FrameworkAnalysis result = adapter.analyze("openai", "OpenAI", buildArticles(5));
+
+        assertThat(result).isNotNull();
+        assertThat(result.overallAssessment()).contains("OpenAI has established a nascent");
+        assertThat(result.dimensions()).hasSize(6);
+        assertThat(result.dimensions().get(0).name()).isEqualTo("Technical Maturity");
+        assertThat(result.dimensions().get(0).score()).isEqualTo(4);
+        assertThat(result.dimensions().get(0).rationale()).contains("OpenAI for Healthcare is documented");
+        assertThat(result.strengths()).isNotEmpty();
+        assertThat(result.weaknesses()).isNotEmpty();
+        assertThat(result.recentDevelopments()).isNotEmpty();
+    }
+
+    private String buildMarkdownDriftResponse() {
+        return "## OVERALL_ASSESSMENT\n\n" +
+                "OpenAI has established a nascent but expanding healthcare presence.\n\n" +
+                "---\n\n" +
+                "## DIMENSIONS\n\n" +
+                "**[Technical Maturity] 4**\n\n" +
+                "OpenAI for Healthcare is documented as offering healthcare-specific API capabilities.\n\n" +
+                "**[Clinical Validation] 2**\n\n" +
+                "No peer-reviewed clinical studies appear in the provided sources.\n\n" +
+                "**[Regulatory Positioning] 3**\n\n" +
+                "Sources reference recruitment of medical expertise.\n\n" +
+                "**[Platform Strategy] 5**\n\n" +
+                "OpenAI has positioned itself as offering enterprise platform capabilities.\n\n" +
+                "**[Market Momentum] 5**\n\n" +
+                "Sources document active hiring of healthcare leadership.\n\n" +
+                "**[Developer Experience] 3**\n\n" +
+                "Sources do not describe healthcare-specific SDKs.\n\n" +
+                "---\n\n" +
+                "## STRENGTHS\n\n" +
+                "- **Executive healthcare leadership focus**: recruited senior medical expertise.\n" +
+                "- **Dual-track go-to-market positioning**: ChatGPT Health and OpenAI for Healthcare.\n\n" +
+                "---\n\n" +
+                "## WEAKNESSES\n\n" +
+                "- **Absence of clinical validation evidence**: no peer-reviewed studies.\n" +
+                "- **Regulatory compliance documentation gap**: no HIPAA BAA evidence.\n\n" +
+                "---\n\n" +
+                "## RECENT_DEVELOPMENTS\n\n" +
+                "- **ChatGPT Health launch**: consumer-facing health information product.\n" +
+                "- **Medical leadership recruitment**: hired healthcare regulatory expertise.\n";
     }
 
     private String buildWellFormedResponse() {

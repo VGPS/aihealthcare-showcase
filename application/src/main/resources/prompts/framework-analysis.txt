@@ -72,7 +72,10 @@ Dimension definitions:
 --- OUTPUT FORMAT ---
 
 Use EXACTLY the structure below. Do not add sections, reorder dimensions, or change
-heading labels.
+heading labels. Output PLAIN TEXT ONLY — no Markdown. Do not use "#" or "##" headers,
+"**bold**", "---" horizontal rules, or any other Markdown syntax anywhere in the
+response. Each heading below (e.g. "OVERALL_ASSESSMENT:") must appear exactly as
+written, on its own line, with the trailing colon and nothing else on that line.
 
 OVERALL_ASSESSMENT:
 Write 2-3 paragraphs providing a balanced, analyst-grade assessment of {companyName}

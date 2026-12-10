@@ -24,7 +24,7 @@ import java.util.List;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-10-05
- * @updated 2026-10-05
+ * @updated 2026-12-10
  */
 @Slf4j
 @RestController
@@ -88,12 +88,21 @@ public class ClaimTrackerRestController {
     }
 
     /**
-     * Triggers claim detection against the last 24 hours of articles (ADMIN).
+     * Triggers claim detection against recent articles (ADMIN). Defaults to the
+     * standing 24-hour window used by the daily cascade; pass a larger {@code days}
+     * value for a one-time historical backfill (e.g. covering a company's article
+     * history that predates this pipeline's launch). Safe to re-run over an
+     * overlapping or repeated window — {@code detectClaims()} dedupes by
+     * company + normalized claim text before persisting, so already-seen claims
+     * are never re-saved.
+     *
+     * @param days lookback window in days; defaults to 1 (the standing daily scan)
      */
     @PostMapping("/detect")
-    public ResponseEntity<List<FrontierClaim>> detect() {
-        log.debug("detect()");
-        List<NewsArticle> articles = ingestionPort.fetchRecentArticles(1);
+    public ResponseEntity<List<FrontierClaim>> detect(
+            @RequestParam(required = false, defaultValue = "1") int days) {
+        log.debug("detect() | days={}", days);
+        List<NewsArticle> articles = ingestionPort.fetchRecentArticles(days);
         List<FrontierClaim> result = claimsUseCase.detectClaims(articles);
         log.debug("detect() | return={} new claims", result.size());
         return ResponseEntity.ok(result);

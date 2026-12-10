@@ -27,13 +27,15 @@ import java.util.List;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-03
- * @updated 2026-09-23
+ * @updated 2026-12-10
  */
 @Slf4j
 @Component
 public class FrameworkAnalysisLlmAdapter implements FrameworkLlmPort {
 
     private static final int MAX_ARTICLES = 50;
+    private static final List<String> KNOWN_HEADERS = List.of(
+            "OVERALL_ASSESSMENT", "DIMENSIONS", "STRENGTHS", "WEAKNESSES", "RECENT_DEVELOPMENTS");
 
     private final ChatClient chatClient;
     private final PromptLoaderService promptLoaderService;
@@ -122,6 +124,8 @@ public class FrameworkAnalysisLlmAdapter implements FrameworkLlmPort {
         log.debug("parseResponse() | responseLength={}, companySlug={}",
                   response.length(), companySlug);
 
+        response = normalizeMarkdownNoise(response);
+
         String overallAssessment = extractSection(response, "OVERALL_ASSESSMENT:", "DIMENSIONS:");
         List<FrameworkDimension> dimensions = parseDimensions(response);
         List<String> strengths = parseBulletSection(response, "STRENGTHS:", "WEAKNESSES:");
@@ -152,6 +156,37 @@ public class FrameworkAnalysisLlmAdapter implements FrameworkLlmPort {
         return result;
     }
 
+    /**
+     * Strips Markdown artifacts the model occasionally emits despite the
+     * prompt's plain-text instruction ("#"/"##" headers, "**bold**" wrapping,
+     * "---" horizontal rules) and rewrites de-hashed heading lines back to the
+     * canonical "HEADER:" form expected by {@link #extractSection}, so a
+     * Markdown-formatted response still parses instead of failing silently.
+     */
+    private String normalizeMarkdownNoise(String response) {
+        StringBuilder out = new StringBuilder();
+        for (String rawLine : response.split("\n")) {
+            String line = rawLine.replace("**", "").replace("__", "");
+            String trimmedCheck = line.trim();
+            if (isHorizontalRule(trimmedCheck)) {
+                continue;
+            }
+            String deHeadered = trimmedCheck.replaceAll("^#{1,6}\\s*", "");
+            for (String header : KNOWN_HEADERS) {
+                if (deHeadered.equalsIgnoreCase(header) || deHeadered.equalsIgnoreCase(header + ":")) {
+                    deHeadered = header + ":";
+                    break;
+                }
+            }
+            out.append(deHeadered).append('\n');
+        }
+        return out.toString();
+    }
+
+    private boolean isHorizontalRule(String line) {
+        return line.matches("^[-*_]{3,}$");
+    }
+
     private String extractSection(String response, String startMarker, String endMarker) {
         int startIdx = response.indexOf(startMarker);
         if (startIdx < 0) {
@@ -172,9 +207,34 @@ public class FrameworkAnalysisLlmAdapter implements FrameworkLlmPort {
         String section = extractSection(response, "DIMENSIONS:", "STRENGTHS:");
 
         String[] lines = section.split("\n");
-        for (String line : lines) {
-            String trimmed = line.trim();
-            if (!trimmed.startsWith("[")) {
+        String pendingName = null;
+        int pendingScore = -1;
+        StringBuilder pendingRationale = new StringBuilder();
+
+        for (int i = 0; i <= lines.length; i++) {
+            String trimmed = i < lines.length ? lines[i].trim() : "";
+            boolean isBracketLine = trimmed.startsWith("[") && trimmed.contains("]");
+
+            if (isBracketLine || i == lines.length) {
+                if (pendingName != null) {
+                    String rationale = pendingRationale.toString().trim();
+                    if (rationale.isEmpty()) {
+                        rationale = "No rationale provided";
+                    }
+                    dimensions.add(new FrameworkDimension(pendingName, pendingScore, rationale));
+                }
+                pendingName = null;
+                pendingScore = -1;
+                pendingRationale.setLength(0);
+            }
+
+            if (!isBracketLine) {
+                if (pendingName != null && !trimmed.isEmpty()) {
+                    if (pendingRationale.length() > 0) {
+                        pendingRationale.append(' ');
+                    }
+                    pendingRationale.append(trimmed);
+                }
                 continue;
             }
 
@@ -188,25 +248,27 @@ public class FrameworkAnalysisLlmAdapter implements FrameworkLlmPort {
                 String afterBracket = trimmed.substring(closeBracket + 1).trim();
 
                 String[] parts = afterBracket.split("\\|", 2);
-                if (parts.length < 2) {
-                    continue;
-                }
+                String scoreToken = parts[0].trim();
+                String inlineRationale = parts.length == 2 ? parts[1].trim() : null;
 
-                int score;
-                try {
-                    score = Integer.parseInt(parts[0].trim());
-                } catch (NumberFormatException e) {
+                java.util.regex.Matcher scoreMatcher = java.util.regex.Pattern.compile("\\d+").matcher(scoreToken);
+                if (!scoreMatcher.find()) {
                     continue;
                 }
+                int score = Integer.parseInt(scoreMatcher.group());
                 if (score < 1) score = 1;
                 if (score > 10) score = 10;
 
-                String rationale = parts[1].trim();
-                if (rationale.isEmpty()) {
-                    rationale = "No rationale provided";
+                if (inlineRationale != null && !inlineRationale.isEmpty()) {
+                    dimensions.add(new FrameworkDimension(dimensionName, score, inlineRationale));
+                } else {
+                    // No "| rationale" on this line — the model wrote it as a
+                    // following paragraph instead; accumulate subsequent lines
+                    // until the next bracketed dimension or section end.
+                    pendingName = dimensionName;
+                    pendingScore = score;
+                    pendingRationale.setLength(0);
                 }
-
-                dimensions.add(new FrameworkDimension(dimensionName, score, rationale));
             } catch (Exception e) {
                 log.warn("parseDimensions() | failed to parse dimension line: {}", trimmed);
             }
