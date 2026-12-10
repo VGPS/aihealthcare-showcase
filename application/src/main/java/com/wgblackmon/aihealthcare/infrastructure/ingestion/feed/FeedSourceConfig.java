@@ -40,11 +40,14 @@ package com.wgblackmon.aihealthcare.infrastructure.ingestion.feed;
  *                    (0.0 – 1.0; higher = more trusted source).
  * @param maxItems    Maximum number of items to ingest per harvest cycle (RSS/Atom only).
  * @param keywords    Optional keyword filter for COMPETITOR-tier web pages.  Empty = no filter.
+ * @param active      Whether this source is harvested. Defaults to {@code true}; set to
+ *                    {@code false} in YAML to disable a noisy or dead source without
+ *                    deleting its configuration entry (see {@code NoisySourceEntry}).
  *
  * @author  Bill Blackmon
- * @version 1.2
+ * @version 1.3
  * @since   2026-04-10
- * @updated 2026-05-20
+ * @updated 2026-12-10
  */
 public record FeedSourceConfig(
         Long topicId,
@@ -54,7 +57,8 @@ public record FeedSourceConfig(
         FeedTier tier,
         double baseWeight,
         int maxItems,
-        java.util.List<String> keywords
+        java.util.List<String> keywords,
+        boolean active
 ) {
 
     /**

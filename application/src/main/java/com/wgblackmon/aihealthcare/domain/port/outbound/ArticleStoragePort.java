@@ -1,6 +1,7 @@
 package com.wgblackmon.aihealthcare.domain.port.outbound;
 
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import com.wgblackmon.aihealthcare.domain.model.NoisySourceEntry;
 
 import java.util.List;
 
@@ -34,4 +35,16 @@ public interface ArticleStoragePort {
      * (never cached or hardcoded).
      */
     long countAll();
+
+    /**
+     * Finds {@code COMPETITOR}-tier sources that have produced the same
+     * article title more than {@code minOccurrences} times within the last
+     * {@code lookbackDays} — a signal of stale-content re-ingestion rather
+     * than genuine page changes.
+     *
+     * @param lookbackDays    how many days back to scan
+     * @param minOccurrences  minimum repeat count (exclusive floor) to flag
+     * @return flagged source/title groups, most repeated first; empty if none
+     */
+    List<NoisySourceEntry> findNoisyCompetitorSources(int lookbackDays, int minOccurrences);
 }
