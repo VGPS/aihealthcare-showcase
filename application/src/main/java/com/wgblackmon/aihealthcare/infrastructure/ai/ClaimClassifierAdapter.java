@@ -64,7 +64,7 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
 
     public ClaimClassifierAdapter(ChatClient.Builder chatClientBuilder,
                                    PromptLoaderService promptLoaderService,
-                                   @Value("${aihealthcare.ai.claim-classifier-model:claude-sonnet-4-5}") String claimClassifierModel) {
+                                   @Value("${aihealthcare.ai.claim-classifier-model:claude-sonnet-4-6}") String claimClassifierModel) {
         log.debug("ClaimClassifierAdapter() | claimClassifierModel={}", claimClassifierModel);
         this.chatClient = chatClientBuilder
                 .defaultOptions(AnthropicChatOptions.builder().model(claimClassifierModel).build())
