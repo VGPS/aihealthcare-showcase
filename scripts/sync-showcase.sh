@@ -34,6 +34,8 @@ EXCLUDE_PATHS=(
   "acquire"
   "linkedin-posts/misc/MessageToAcquireInterests.txt"
   "docs/AIGovernance_Legal_tie_in.txt"
+  "pom.xml"
+  "application/src/main/resources/data.sql"
 )
 
 cd "$SHOWCASE_DIR"
