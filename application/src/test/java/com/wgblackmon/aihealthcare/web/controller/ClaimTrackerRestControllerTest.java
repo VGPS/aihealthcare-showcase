@@ -14,10 +14,14 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import org.mockito.ArgumentCaptor;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -127,6 +131,32 @@ class ClaimTrackerRestControllerTest {
                 .andExpect(jsonPath("$[0].company").value("NVIDIA"));
 
         verify(ingestionPort).fetchRecentArticles(eq(190));
+    }
+
+    @Test
+    @WithMockUser
+    void detect_titleMatchParam_scopesArticlesByCompanyKeyword() throws Exception {
+        NewsArticle openAiArticle = buildArticle("art-openai", "OpenAI launches new health tool");
+        NewsArticle oracleArticle = buildArticle("art-oracle", "Oracle Health expands EHR suite");
+        NewsArticle unrelatedArticle = buildArticle("art-academic", "A systematic review of ultrasound imaging");
+
+        when(ingestionPort.fetchRecentArticles(190))
+                .thenReturn(List.of(openAiArticle, oracleArticle, unrelatedArticle));
+        when(claimsUseCase.detectClaims(any())).thenReturn(List.of());
+
+        mockMvc.perform(post("/api/v1/claims/detect").with(csrf())
+                        .param("days", "190")
+                        .param("titleMatch", "openai, oracle health"))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<List<NewsArticle>> captor = ArgumentCaptor.forClass(List.class);
+        verify(claimsUseCase).detectClaims(captor.capture());
+        assertThat(captor.getValue()).containsExactly(openAiArticle, oracleArticle);
+    }
+
+    private NewsArticle buildArticle(String id, String title) {
+        return new NewsArticle(id, title, URI.create("https://example.com/" + id),
+                "Body text", "Topic", null, null, null, null, 0.5, null);
     }
 
     private FrontierClaim buildClaim(String id, String company) {
