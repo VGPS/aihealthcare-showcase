@@ -39,7 +39,11 @@ import java.util.UUID;
  * PDF-specific safety net is in {@code DocumentUploadService.uploadAndIngest()},
  * which fails the upload with an explicit "may be a scanned/image-only PDF"
  * message whenever extraction yields zero chunks, rather than silently indexing
- * nothing.
+ * nothing. A second safety net in the same method runs
+ * {@code com.wgblackmon.aihealthcare.domain.service.PiiDetector} against the
+ * extracted text before wiki compilation — a match holds the document at
+ * {@code PII_HOLD} instead of publishing it to the public wiki, pending manual
+ * admin review.
  *
  * <p>Exposes two endpoints:
  * <ul>
@@ -53,7 +57,7 @@ import java.util.UUID;
  * rule already present in {@code SecurityConfig}.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-25
  * @updated 2026-12-10
  */
