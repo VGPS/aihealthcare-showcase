@@ -25,9 +25,9 @@ import java.util.List;
  * strengths, weaknesses, and recent developments.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-03
- * @updated 2026-12-10
+ * @updated 2026-12-11
  */
 @Slf4j
 @Component
@@ -132,10 +132,20 @@ public class FrameworkAnalysisLlmAdapter implements FrameworkLlmPort {
         List<String> weaknesses = parseBulletSection(response, "WEAKNESSES:", "RECENT_DEVELOPMENTS:");
         List<String> recentDevelopments = parseBulletSection(response, "RECENT_DEVELOPMENTS:", null);
 
-        if (overallAssessment.isBlank() || dimensions.isEmpty()) {
+        if (dimensions.isEmpty()) {
+            // A missing/malformed OVERALL_ASSESSMENT section is tolerated below (the
+            // domain record just gets a placeholder string); a radar chart with zero
+            // scored dimensions is never useful, so only that case is a hard failure.
             log.warn("parseResponse() | failed to parse essential sections for {}", companySlug);
             log.debug("parseResponse() | return=null (parse failure)");
             return null;
+        }
+        if (overallAssessment.isBlank()) {
+            // FrameworkAnalysis's compact constructor requires a non-blank assessment;
+            // six parsed dimension scores are still worth keeping even when the model
+            // dropped or mangled this one section.
+            log.warn("parseResponse() | OVERALL_ASSESSMENT missing/blank for {}, using placeholder", companySlug);
+            overallAssessment = "No assessment summary was returned for this analysis.";
         }
 
         int overallScore = 0;
@@ -172,8 +182,13 @@ public class FrameworkAnalysisLlmAdapter implements FrameworkLlmPort {
                 continue;
             }
             String deHeadered = trimmedCheck.replaceAll("^#{1,6}\\s*", "");
+            // Compare on a space/underscore/colon-insensitive key so a model that writes
+            // "Overall Assessment" or "Overall Assessment:" (instead of the exact
+            // "OVERALL_ASSESSMENT:" the prompt specifies) still normalizes to the
+            // canonical form extractSection() looks for.
+            String headerKey = deHeadered.replaceAll("[_:\\s]+", " ").trim().toUpperCase();
             for (String header : KNOWN_HEADERS) {
-                if (deHeadered.equalsIgnoreCase(header) || deHeadered.equalsIgnoreCase(header + ":")) {
+                if (headerKey.equals(header.replace('_', ' '))) {
                     deHeadered = header + ":";
                     break;
                 }
@@ -251,11 +266,14 @@ public class FrameworkAnalysisLlmAdapter implements FrameworkLlmPort {
                 String scoreToken = parts[0].trim();
                 String inlineRationale = parts.length == 2 ? parts[1].trim() : null;
 
+                // The prompt tells the model to write "1" or "2" (never a bare "No source
+                // coverage") when a dimension lacks evidence, but a model that ignores that
+                // and writes a non-numeric token (e.g. "N/A") previously dropped the whole
+                // dimension here. Default to the prompt's own floor score instead of losing
+                // it — a dimension present with a low score is more useful downstream (the
+                // radar chart, overallScore average) than one silently missing.
                 java.util.regex.Matcher scoreMatcher = java.util.regex.Pattern.compile("\\d+").matcher(scoreToken);
-                if (!scoreMatcher.find()) {
-                    continue;
-                }
-                int score = Integer.parseInt(scoreMatcher.group());
+                int score = scoreMatcher.find() ? Integer.parseInt(scoreMatcher.group()) : 1;
                 if (score < 1) score = 1;
                 if (score > 10) score = 10;
 

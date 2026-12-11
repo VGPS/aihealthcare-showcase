@@ -3,6 +3,7 @@ package com.wgblackmon.aihealthcare.web.controller;
 import com.wgblackmon.aihealthcare.domain.model.CompanySignal;
 import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.LawCategory;
+import com.wgblackmon.aihealthcare.domain.service.FrontierAnchorSlugResolver;
 import com.wgblackmon.aihealthcare.domain.service.PipeDelimitedUtils;
 import com.wgblackmon.aihealthcare.domain.service.SlugUtils;
 import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
@@ -303,7 +304,17 @@ public class PublicCompanyController {
             relatedWikiPages = relatedWikiPages.subList(0, RELATED_LIMIT);
         }
 
+        // Google/Microsoft fragment into multiple directory sub-brand rows that
+        // don't match the single anchor slug the Sentiment pipeline scores under
+        // (see FrontierAnchorSlugResolver) — fall back to the anchor slug when
+        // this row's own slug has no sentiment data of its own.
         Optional<CompanySentiment> sentimentOpt = companySentimentPort.findBySlug(slug);
+        if (sentimentOpt.isEmpty()) {
+            String anchorSlug = FrontierAnchorSlugResolver.resolveAnchorSlug(slug);
+            if (!anchorSlug.equals(slug)) {
+                sentimentOpt = companySentimentPort.findBySlug(anchorSlug);
+            }
+        }
         if (sentimentOpt.isPresent()) {
             CompanySentiment s = sentimentOpt.get();
             model.addAttribute("sentiment", s);

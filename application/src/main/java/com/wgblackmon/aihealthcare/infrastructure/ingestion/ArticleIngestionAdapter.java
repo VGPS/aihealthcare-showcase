@@ -34,9 +34,9 @@ import java.util.List;
  * <p>Replaces the Slice 1 stub that always returned an empty list.
  *
  * @author  Bill Blackmon
- * @version 1.2
+ * @version 1.3
  * @since   2026-04-04
- * @updated 2026-05-30
+ * @updated 2026-12-11
  */
 @Slf4j
 @Component
@@ -183,6 +183,20 @@ public class ArticleIngestionAdapter implements ArticleIngestionPort {
         }
 
         log.debug("fetchNewsHeadlines() | return={} articles (capped at 25)", result.size());
+        return result;
+    }
+
+    @Override
+    public List<NewsArticle> fetchArticlesByCompanyNameMention(String companyName) {
+        log.debug("fetchArticlesByCompanyNameMention() | companyName={}", companyName);
+
+        List<NewsArticleEntity> entities = repository.findRealArticlesByCompanyName(companyName);
+        List<NewsArticle> result = new ArrayList<>();
+        for (NewsArticleEntity entity : entities) {
+            result.add(toDomain(entity));
+        }
+
+        log.debug("fetchArticlesByCompanyNameMention() | return={} articles", result.size());
         return result;
     }
 
