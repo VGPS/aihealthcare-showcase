@@ -1,0 +1,132 @@
+===== HEADER =====
+Pipeline processes used: POST /monitoring/wiki/compile?days=180&titleMatch=hipaa (real
+KnowledgeCompilationPort run, LLM compilation against 21 harvested HIPAA-tagged articles,
+2026-12-11 19:14:55-19:15:11 UTC). No separate content-generation LLM call — post/newsletter
+body drafted directly per NO API CHARGES rule (docs/linkedInRules.md).
+Sources: 2 PubMed peer-reviewed papers resolved as direct provenance; wiki page content
+also drew on HIPAA Journal reporting present in the harvested corpus (titles cited in
+Strategy Notes, not linked as formal wiki provenance — see note below).
+
+Lint results summary: SlopLinter not run via code in this session (manual Anti-Slop review
+applied instead — banned-phrase list in docs/linkedInRules.md checked by hand against all
+3 options below; no banned phrases found; positioning statement present verbatim in each;
+no URLs in any Post Body).
+
+=====================================================================
+OPTION A — Shadow AI / unauthorized PHI exposure (primary angle)
+=====================================================================
+
+===== POST BODY =====
+A hospital doesn't need to sign an AI vendor contract for patient data to end up in an AI model. It just needs one employee pasting a chart note into a chatbot to draft faster discharge instructions.
+
+That's the finding driving a wave of recent reporting: healthcare employees are sharing patient data with AI tools that were never reviewed, never covered by a Business Associate Agreement, and never authorized by compliance. Providers are discovering these disclosures after the fact, not preventing them beforehand.
+
+This isn't a hypothetical. Two peer-reviewed papers I cross-referenced while building out a wiki page on this (one from 2023, one from 2024) both independently flagged the same gap: HIPAA was written for systems where a human decides what to disclose and to whom. It was not written for an employee who doesn't realize a chatbot is a third party at all.
+
+"Shadow AI" is the unglamorous failure mode nobody budgets for. Not a breach. Not a hack. Just normal people trying to do their jobs faster, one copy-paste at a time.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+This is going to be one of the defining compliance stories of the next few years. 👉 Link in the first comment.
+
+#AIHealthcare #HIPAA #HealthcareCompliance #PatientPrivacy #ShadowAI
+
+===== FIRST COMMENT =====
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+https://app.bigskylabs.ai/register
+https://app.bigskylabs.ai/wiki/unauthorized-ai-agents-healthcare-emerging-risk-2026
+
+===== POSTING INSTRUCTIONS =====
+Post to 1-2 groups max this sitting. Wait 5-10 minutes before pasting the First Comment.
+Image: linkedin-posts/shots/2026-12-11-hipaa-wiki.png
+
+===== STRATEGY NOTES =====
+Data Provenance:
+- AI Chatbots, Health Privacy, and Challenges to HIPAA Compliance (PubMed, 2023) — https://pubmed.ncbi.nlm.nih.gov/37410450/
+- AI Chatbots and Challenges of HIPAA Compliance for AI Developers and Vendors (PubMed, 2024) — https://pubmed.ncbi.nlm.nih.gov/38477276/
+- Reporting referenced but not formally linked as wiki provenance (LLM-cited source index did
+  not resolve to a stored article_id during compilation): "Healthcare Employees Sharing Patient
+  Data with AI Tools Viewed as Major Emerging Risk" and "Healthcare Providers Discover
+  Unauthorized PHI Disclosures to AI Tools," both The HIPAA Journal.
+
+Group Relevance: Compliance officers, privacy counsel, CISOs, and health IT leaders who own
+HIPAA risk and are actively fielding "can I use ChatGPT for X" questions from clinical staff.
+
+=====================================================================
+OPTION B — LLM vendors as HIPAA business associates (compliance-angle)
+=====================================================================
+
+===== POST BODY =====
+Here's a question most hospital IT teams haven't formally answered: when does a general-purpose AI chatbot become a HIPAA business associate?
+
+The honest answer is: the moment it touches PHI on your behalf, not the moment you sign a contract calling it one. A clinician using an unapproved chatbot to summarize a patient note has, in HIPAA's eyes, likely just created a business associate relationship with a vendor that has no idea it's in one.
+
+Vendors face the same blind spot from the other direction. A consumer-facing AI product can become subject to HIPAA obligations without ever intending to serve the healthcare market, simply because healthcare users bring PHI to it anyway.
+
+Compliance built for formal contracts doesn't catch informal adoption. And informal adoption is exactly how most AI tools enter a hospital.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+Who's actually responsible when the BAA never existed? 👉 Link in the first comment.
+
+#AIHealthcare #HIPAA #BusinessAssociateAgreement #HealthTech #Compliance
+
+===== FIRST COMMENT =====
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+https://app.bigskylabs.ai/register
+https://app.bigskylabs.ai/wiki/hipaa-llm-vendor-compliance
+
+===== POSTING INSTRUCTIONS =====
+Post to 1-2 groups max this sitting. Wait 5-10 minutes before pasting the First Comment.
+Image: linkedin-posts/shots/2026-12-11-hipaa-wiki.png (swap for a capture of
+/wiki/hipaa-llm-vendor-compliance if a dedicated screenshot of that page is taken before posting)
+
+===== STRATEGY NOTES =====
+Data Provenance:
+- AI Chatbots and Challenges of HIPAA Compliance for AI Developers and Vendors (PubMed, 2024) — https://pubmed.ncbi.nlm.nih.gov/38477276/
+- AI Chatbots, Health Privacy, and Challenges to HIPAA Compliance (PubMed, 2023) — https://pubmed.ncbi.nlm.nih.gov/37410450/
+
+Group Relevance: AI/health-tech vendor founders and product leads who need to understand
+business associate exposure before, not after, a healthcare customer brings PHI to their tool.
+
+=====================================================================
+OPTION C — Three-way regulatory tension (patent / FDA / HIPAA)
+=====================================================================
+
+===== POST BODY =====
+Healthcare AI developers are being pulled in three directions by regulatory regimes that don't talk to each other.
+
+Patent strategy rewards speed and broad claims. FDA oversight rewards slow, documented, validated caution. HIPAA rewards narrow data collection and strict access control. Optimize for one and you can quietly undermine the other two.
+
+A product built to maximize patentable novelty may collect more data than HIPAA's minimum-necessary standard allows. A product built to minimize HIPAA exposure may not generate the clinical evidence FDA wants to see. Nobody designed these three regimes to be solved together, which means most teams are solving them one at a time, in sequence, after the fact.
+
+The teams that plan for all three from day one are rare. They're also the ones least likely to get blindsided 18 months into a product launch.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+This tension isn't going away as AI adoption accelerates. 👉 Link in the first comment.
+
+#AIHealthcare #FDA #HIPAA #HealthTechRegulation #MedicalDevice
+
+===== FIRST COMMENT =====
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+https://app.bigskylabs.ai/register
+https://app.bigskylabs.ai/wiki/ai-tension-healthcare-patent-fda-hipaa
+
+===== POSTING INSTRUCTIONS =====
+Post to 1-2 groups max this sitting. Wait 5-10 minutes before pasting the First Comment.
+Image: linkedin-posts/shots/2026-12-11-hipaa-wiki.png (swap for a capture of
+/wiki/ai-tension-healthcare-patent-fda-hipaa if a dedicated screenshot of that page is
+taken before posting)
+
+===== STRATEGY NOTES =====
+Data Provenance: this page's compilation run resolved 0 formal source references (both
+candidate article IDs were dropped as unresolvable during provenance resolution — see
+compilation warnings, 2026-12-11 19:15:11 UTC). Underlying source article (title only, not
+formally linked in the wiki): "The AI Tension in Healthcare: Patent Strategy, FDA Reality,
+and HIPAA Constraints," MedCity News. Treat this option's factual claims as general industry
+commentary rather than citation-backed reporting until a future compilation run resolves
+stronger provenance.
+
+Group Relevance: Healthcare AI founders, general counsel, and regulatory-affairs leads
+weighing product strategy across FDA, patent, and privacy requirements simultaneously.
