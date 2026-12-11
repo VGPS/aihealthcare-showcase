@@ -13,9 +13,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Unit tests for {@link CompanyDeduplicator} name/domain deduplication.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-06-07
- * @updated 2026-06-07
+ * @updated 2026-12-11
  */
 class CompanyDeduplicatorTest {
 
@@ -61,6 +61,20 @@ class CompanyDeduplicatorTest {
         List<Company> result = deduplicator.dedupe(companies);
 
         assertThat(result).hasSize(1);
+    }
+
+    @Test
+    void dedupe_amazonAwsSurfaceFormVariants_deduplicates() {
+        List<Company> companies = List.of(
+                makeCompany("AWS", "Short", null),
+                makeCompany("Amazon Web Services", "A much longer description for this company", null),
+                makeCompany("Amazon (aws)", "Mid length description", null)
+        );
+
+        List<Company> result = deduplicator.dedupe(companies);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).description()).contains("much longer");
     }
 
     @Test

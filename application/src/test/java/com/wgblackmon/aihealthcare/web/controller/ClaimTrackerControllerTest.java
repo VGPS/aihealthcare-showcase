@@ -35,9 +35,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * MockMvc tests for {@link ClaimTrackerController}.
  *
  * @author  Bill Blackmon
- * @version 1.2
+ * @version 1.3
  * @since   2026-10-05
- * @updated 2026-11-29 — add claimedMetric/claimedValue/claimedUnit constructor args
+ * @updated 2026-12-11 — add Amazon/AWS surface-form canonicalization coverage
  */
 @WebMvcTest(ClaimTrackerController.class)
 class ClaimTrackerControllerTest {
@@ -246,6 +246,21 @@ class ClaimTrackerControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("claims", hasSize(1)))
                 .andExpect(model().attribute("companies", hasSize(1)));
+    }
+
+    @Test
+    @WithMockUser
+    void claimTracker_amazonAwsSurfaceFormVariants_mergeIntoOneDropdownEntry() throws Exception {
+        FrontierClaim aws = buildClaim("c1", "AWS", "Claim one.", ClaimVerdict.MARKETING_HYPE);
+        FrontierClaim amazon = buildClaim("c2", "Amazon", "Claim two.", ClaimVerdict.MARKETING_HYPE);
+        FrontierClaim amazonAws = buildClaim("c3", "Amazon (aws)", "Claim three.", ClaimVerdict.MARKETING_HYPE);
+        when(claimsUseCase.getAll()).thenReturn(List.of(aws, amazon, amazonAws));
+        when(tierResolver.hasFullAccess(any())).thenReturn(true);
+
+        mockMvc.perform(get("/dashboard/claims"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("companies", hasSize(1)))
+                .andExpect(model().attribute("companies", org.hamcrest.Matchers.contains("Amazon Web Services")));
     }
 
     @Test

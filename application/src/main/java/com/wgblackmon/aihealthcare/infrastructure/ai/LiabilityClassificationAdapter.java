@@ -9,6 +9,7 @@ import com.wgblackmon.aihealthcare.domain.model.IncidentType;
 import com.wgblackmon.aihealthcare.domain.model.LiabilityIncident;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.port.outbound.LiabilityClassificationPort;
+import com.wgblackmon.aihealthcare.domain.service.CompanyAliasResolver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
@@ -34,9 +35,9 @@ import java.util.UUID;
  * sending to keep per-call token cost low.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-11-15
- * @updated 2026-12-03
+ * @updated 2026-12-11
  */
 @Slf4j
 @Component
@@ -135,7 +136,7 @@ public class LiabilityClassificationAdapter implements LiabilityClassificationPo
                 IncidentStatus.PENDING_REVIEW,
                 truncate(response.title, 500),
                 truncate(response.plaintiff, 500),
-                truncate(response.defendant, 500),
+                CompanyAliasResolver.resolveAlias(truncate(response.defendant, 500)),
                 truncate(response.legalTheory, 200),
                 truncate(response.court, 200),
                 truncate(response.caseNumber, 100),

@@ -24,9 +24,9 @@ import static org.mockito.Mockito.when;
  * Unit tests for {@link PerplexityCompanyDiscoveryService}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-02
- * @updated 2026-08-02
+ * @updated 2026-12-11
  */
 class PerplexityCompanyDiscoveryServiceTest {
 
@@ -263,6 +263,14 @@ class PerplexityCompanyDiscoveryServiceTest {
     void normalizeName_handlesBlankInput() {
         assertThat(service.normalizeName("")).isEmpty();
         assertThat(service.normalizeName(null)).isEmpty();
+    }
+
+    @Test
+    void normalizeName_resolvesAmazonAwsSurfaceFormVariantsToSameKey() {
+        assertThat(service.normalizeName("AWS")).isEqualTo("amazon web services");
+        assertThat(service.normalizeName("Amazon")).isEqualTo("amazon web services");
+        assertThat(service.normalizeName("Amazon (aws)")).isEqualTo("amazon web services");
+        assertThat(service.normalizeName("Amazon Web Services")).isEqualTo("amazon web services");
     }
 
     @Test

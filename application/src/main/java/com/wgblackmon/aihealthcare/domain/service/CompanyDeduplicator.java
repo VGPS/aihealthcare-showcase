@@ -17,9 +17,9 @@ import java.util.Map;
  * equal length, the record with a non-null {@code companySite} wins.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-06-07
- * @updated 2026-06-07
+ * @updated 2026-12-11
  */
 public class CompanyDeduplicator {
 
@@ -86,7 +86,7 @@ public class CompanyDeduplicator {
         if (name == null) {
             return "";
         }
-        return name.toLowerCase().replaceAll("[^a-z0-9]", "");
+        return CompanyAliasResolver.resolveAlias(name).toLowerCase().replaceAll("[^a-z0-9]", "");
     }
 
     private String extractDomain(String urlString) {

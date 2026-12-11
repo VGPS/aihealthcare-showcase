@@ -31,9 +31,9 @@ import java.util.UUID;
  * </ol>
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-02
- * @updated 2026-08-02
+ * @updated 2026-12-11
  */
 public class PerplexityCompanyDiscoveryService {
 
@@ -283,14 +283,15 @@ public class PerplexityCompanyDiscoveryService {
     }
 
     /**
-     * Normalizes a company name for deduplication: lowercase, strip legal
-     * suffixes (Inc, LLC, Corp, Ltd), trim whitespace.
+     * Normalizes a company name for deduplication: resolve known aliases
+     * (so "AWS" and "Amazon Web Services" land on the same dedup key),
+     * lowercase, strip legal suffixes (Inc, LLC, Corp, Ltd), trim whitespace.
      */
     public String normalizeName(String name) {
         if (name == null || name.isBlank()) {
             return "";
         }
-        String lower = name.toLowerCase().trim();
+        String lower = CompanyAliasResolver.resolveAlias(name).toLowerCase().trim();
         for (String suffix : NAME_SUFFIXES) {
             if (lower.endsWith(suffix)) {
                 lower = lower.substring(0, lower.length() - suffix.length()).trim();

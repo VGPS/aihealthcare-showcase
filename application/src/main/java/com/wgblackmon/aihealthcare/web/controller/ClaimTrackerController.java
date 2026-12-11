@@ -8,6 +8,7 @@ import com.wgblackmon.aihealthcare.domain.model.HypeSeverity;
 import com.wgblackmon.aihealthcare.domain.model.SocialPlatform;
 import com.wgblackmon.aihealthcare.domain.port.inbound.ManageSavedPostsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.inbound.TrackFrontierClaimsUseCase;
+import com.wgblackmon.aihealthcare.domain.service.CompanyAliasResolver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -52,9 +53,9 @@ import java.util.stream.Collectors;
  * LinkedIn and Facebook drafts via {@link ManageSavedPostsUseCase}.
  *
  * @author  Bill Blackmon
- * @version 1.3
+ * @version 1.4
  * @since   2026-10-05
- * @updated 2026-12-10
+ * @updated 2026-12-11
  */
 @Slf4j
 @Controller
@@ -119,7 +120,7 @@ public class ClaimTrackerController {
         String effectiveSort = (sort == null || sort.isBlank()) ? "detectedAt" : sort;
         String effectiveDir = resolveDir(effectiveSort, dir);
 
-        List<FrontierClaim> all = claimsUseCase.getAll().stream()
+        List<FrontierClaim> all = getAllCanonicalized().stream()
                 .filter(c -> !c.company().toLowerCase().startsWith("no_qualifying"))
                 .collect(Collectors.toList());
         Set<String> companies = extractCompanies(all);
@@ -175,7 +176,7 @@ public class ClaimTrackerController {
         if (found.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Claim not found: " + claimId);
         }
-        FrontierClaim claim = found.get();
+        FrontierClaim claim = withCanonicalCompany(found.get());
 
         String dateRef = claim.claimDate() != null ? claim.claimDate().toString() : "";
         String verdictLabel = claim.verdict().name().replace('_', ' ');
@@ -219,7 +220,7 @@ public class ClaimTrackerController {
                     .build();
         }
 
-        List<FrontierClaim> all = claimsUseCase.getAll();
+        List<FrontierClaim> all = getAllCanonicalized();
         StringBuilder csv = new StringBuilder();
         csv.append("Company,Verdict,Type,Claim Text,Evidence Notes,Source URL,Detected At\n");
         for (FrontierClaim c : all) {
@@ -241,9 +242,35 @@ public class ClaimTrackerController {
         return ResponseEntity.ok().headers(headers).body(bytes);
     }
 
+    /**
+     * Fetches all claims with the company name resolved through
+     * {@link CompanyAliasResolver}, so near-duplicate surface forms already
+     * persisted under the same real company (e.g. "AWS", "Amazon",
+     * "Amazon (aws)") render, filter, sort, and export as one company
+     * everywhere this controller uses them — without a data migration.
+     */
+    private List<FrontierClaim> getAllCanonicalized() {
+        return claimsUseCase.getAll().stream()
+                .map(this::withCanonicalCompany)
+                .collect(Collectors.toList());
+    }
+
+    private FrontierClaim withCanonicalCompany(FrontierClaim c) {
+        String canonical = CompanyAliasResolver.resolveAlias(c.company());
+        if (canonical.equals(c.company())) {
+            return c;
+        }
+        return new FrontierClaim(
+                c.claimId(), canonical, c.claimText(), c.claimDate(), c.sourceUrl(), c.sourceTitle(),
+                c.claimType(), c.verdict(), c.evidenceNotes(), c.hypeSeverity(), c.triggeringPhrase(),
+                c.deploymentContext(), c.articleId(), c.detectedAt(), c.lastReviewedAt(),
+                c.claimedMetric(), c.claimedValue(), c.claimedUnit()
+        );
+    }
+
     private List<FrontierClaim> fetchFiltered(String company, String verdict, String type,
                                                String severity, String context) {
-        List<FrontierClaim> results = claimsUseCase.getAll().stream()
+        List<FrontierClaim> results = getAllCanonicalized().stream()
                 .filter(c -> !c.company().toLowerCase().startsWith("no_qualifying"))
                 .collect(Collectors.toList());
 

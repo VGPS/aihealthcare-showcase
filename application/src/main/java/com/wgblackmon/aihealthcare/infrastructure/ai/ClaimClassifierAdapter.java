@@ -7,6 +7,7 @@ import com.wgblackmon.aihealthcare.domain.model.FrontierClaim;
 import com.wgblackmon.aihealthcare.domain.model.HypeSeverity;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ClaimClassifierPort;
+import com.wgblackmon.aihealthcare.domain.service.CompanyAliasResolver;
 import com.wgblackmon.aihealthcare.infrastructure.config.PromptLoaderService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
@@ -38,9 +39,9 @@ import java.util.regex.Pattern;
  * reduce cost if quality is acceptable.
  *
  * @author  Bill Blackmon
- * @version 1.2
+ * @version 1.3
  * @since   2026-10-05
- * @updated 2026-10-05
+ * @updated 2026-12-11
  */
 @Slf4j
 @Component
@@ -273,7 +274,7 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
             }
 
             try {
-                String company = toTitleCase(parts[0].trim());
+                String company = CompanyAliasResolver.canonicalizeWithTitleCaseFallback(parts[0].trim());
                 if (company.toLowerCase().startsWith("no_qualifying") || company.equalsIgnoreCase("none")) {
                     log.debug("parseResponse() | skipping sentinel company: {}", company);
                     continue;
@@ -397,19 +398,4 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
         return t.isEmpty() ? null : t;
     }
 
-    private String toTitleCase(String s) {
-        if (s == null || s.isEmpty()) {
-            return s;
-        }
-        String[] words = s.split("\\s+");
-        StringBuilder sb = new StringBuilder();
-        for (String w : words) {
-            if (!w.isEmpty()) {
-                sb.append(Character.toUpperCase(w.charAt(0)))
-                  .append(w.substring(1).toLowerCase())
-                  .append(" ");
-            }
-        }
-        return sb.toString().trim();
-    }
 }

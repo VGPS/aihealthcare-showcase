@@ -33,9 +33,9 @@ import static org.mockito.Mockito.when;
  * {@code LiabilityClassificationAdapterTest}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-05
- * @updated 2026-12-05
+ * @updated 2026-12-11
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -71,6 +71,32 @@ class PayerLitigationClassificationAdapterTest {
         when(requestSpec.call()).thenReturn(callSpec);
         adapter = new PayerLitigationClassificationAdapter(
                 chatClientBuilder, "claude-haiku-4-5-20251001", promptResource, new ObjectMapper());
+    }
+
+    @Test
+    void classify_defendantAwsSurfaceForm_canonicalizesToAmazonWebServices() {
+        when(callSpec.content()).thenReturn("""
+                {
+                  "isCase": true,
+                  "confidence": "HIGH",
+                  "caseCaption": "Doe v. AWS",
+                  "defendant": "Amazon (aws)",
+                  "defendantType": "VENDOR",
+                  "plaintiff": "Jane Doe",
+                  "court": "W.D. Wash.",
+                  "caseNumber": "26-cv-1111",
+                  "filingDate": "2026-11-01",
+                  "aiSystemName": "Amazon Connect Health",
+                  "allegedErrorRate": null,
+                  "claimsAtIssue": "Automated denial without clinician review"
+                }
+                """);
+
+        Optional<PayerLitigationEvent> result = adapter.classify(
+                buildArticle("pl1-010", "Doe v. AWS filed over automated denial", "Full body text."));
+
+        assertThat(result).isPresent();
+        assertThat(result.get().defendant()).isEqualTo("Amazon Web Services");
     }
 
     @Test
