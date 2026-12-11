@@ -16,9 +16,9 @@ import java.util.List;
  * without changing this contract.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2025-01-27
- * @updated 2026-10-05
+ * @updated 2026-12-11
  */
 public interface ArticleIngestionPort {
 
@@ -109,4 +109,22 @@ public interface ArticleIngestionPort {
      * @return up to 25 matching articles with {@code bodyText = null}; may be empty
      */
     List<NewsArticle> fetchNewsHeadlines(String topic, int archiveDays);
+
+    /**
+     * Fetch real articles (excluding synthetic discovery entries) whose title
+     * mentions the given company name, regardless of topic tag.
+     *
+     * <p>Exists because a company's dedicated topic feed can tag zero articles
+     * even when the article corpus already contains real coverage of that
+     * company — the Sentiment pipeline has long used this broader title-match
+     * fallback for exactly that reason (see {@code WebMonitoringController}'s
+     * {@code findRealArticlesByCompanyName} usage); Framework Analysis's
+     * {@code collectArticles()} adopted the same fallback for FM-5 after Oracle
+     * Health's topic feed was found tagging zero articles despite 20+ real
+     * articles already mentioning it by name.
+     *
+     * @param companyName substring to match against the title column (case-insensitive)
+     * @return matching articles; may be empty if none found
+     */
+    List<NewsArticle> fetchArticlesByCompanyNameMention(String companyName);
 }

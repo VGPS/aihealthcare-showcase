@@ -21,9 +21,9 @@ import static org.mockito.Mockito.when;
  * Unit tests for {@link FrameworkAnalysisLlmAdapter}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-03
- * @updated 2026-12-10
+ * @updated 2026-12-11
  */
 class FrameworkAnalysisLlmAdapterTest {
 
@@ -157,6 +157,84 @@ class FrameworkAnalysisLlmAdapterTest {
         assertThat(result.strengths()).isNotEmpty();
         assertThat(result.weaknesses()).isNotEmpty();
         assertThat(result.recentDevelopments()).isNotEmpty();
+    }
+
+    @Test
+    void analyze_nonNumericScoreTokenDefaultsToFloorScoreInsteadOfDroppingDimension() {
+        // FM-5: the prompt tells the model to write "1" or "2" with a "No source
+        // coverage" rationale when a dimension lacks evidence; a model that instead
+        // writes a bare "N/A" previously dropped that dimension from the result
+        // entirely (no digit for the regex to match). Verifies it survives with the
+        // prompt's own documented floor score instead.
+        String response = "OVERALL_ASSESSMENT:\n" +
+                "Minimal healthcare-specific coverage in the provided sources.\n\n" +
+                "DIMENSIONS:\n" +
+                "[Technical Maturity] 6 | Documented healthcare API surface\n" +
+                "[Clinical Validation] N/A | No source coverage\n" +
+                "[Regulatory Positioning] 5 | Some compliance signal\n" +
+                "[Platform Strategy] 4 | Limited partnership evidence\n" +
+                "[Market Momentum] 5 | Moderate press coverage\n" +
+                "[Developer Experience] 3 | Sparse documentation\n\n" +
+                "STRENGTHS:\n" +
+                "- Early healthcare API investment\n\n" +
+                "WEAKNESSES:\n" +
+                "- No clinical validation evidence in sources\n\n" +
+                "RECENT_DEVELOPMENTS:\n" +
+                "- Healthcare team expansion announced\n";
+        when(responseSpec.content()).thenReturn(response);
+
+        FrameworkAnalysis result = adapter.analyze("test", "Test", buildArticles(5));
+
+        assertThat(result).isNotNull();
+        assertThat(result.dimensions()).hasSize(6);
+        assertThat(result.dimensions().stream()
+                .filter(d -> d.name().equals("Clinical Validation"))
+                .findFirst().orElseThrow().score()).isEqualTo(1);
+    }
+
+    @Test
+    void analyze_blankOverallAssessmentStillReturnsResultWhenDimensionsParsed() {
+        // FM-5: a missing/malformed OVERALL_ASSESSMENT section used to discard a
+        // response that otherwise had six well-formed dimension scores. A placeholder
+        // string is substituted (FrameworkAnalysis's compact constructor requires a
+        // non-blank assessment) so this no longer needs to be a hard failure.
+        String response = "DIMENSIONS:\n" +
+                "[Technical Maturity] 6 | Documented healthcare API surface\n" +
+                "[Clinical Validation] 5 | Some evidence\n" +
+                "[Regulatory Positioning] 5 | Some compliance signal\n" +
+                "[Platform Strategy] 4 | Limited partnership evidence\n" +
+                "[Market Momentum] 5 | Moderate press coverage\n" +
+                "[Developer Experience] 3 | Sparse documentation\n";
+        when(responseSpec.content()).thenReturn(response);
+
+        FrameworkAnalysis result = adapter.analyze("test", "Test", buildArticles(5));
+
+        assertThat(result).isNotNull();
+        assertThat(result.overallAssessment()).isNotBlank();
+        assertThat(result.dimensions()).hasSize(6);
+    }
+
+    @Test
+    void analyze_spaceSeparatedHeaderWithoutMarkdownStillParses() {
+        // FM-5: normalizeMarkdownNoise() previously only recognized the exact
+        // "OVERALL_ASSESSMENT" (underscore) spelling; a model writing the header
+        // with spaces and no Markdown "#" prefix fell through unrecognized.
+        String response = "Overall Assessment:\n" +
+                "Modest healthcare presence documented in sources.\n\n" +
+                "DIMENSIONS:\n" +
+                "[Technical Maturity] 6 | Documented healthcare API surface\n" +
+                "[Clinical Validation] 5 | Some evidence\n" +
+                "[Regulatory Positioning] 5 | Some compliance signal\n" +
+                "[Platform Strategy] 4 | Limited partnership evidence\n" +
+                "[Market Momentum] 5 | Moderate press coverage\n" +
+                "[Developer Experience] 3 | Sparse documentation\n";
+        when(responseSpec.content()).thenReturn(response);
+
+        FrameworkAnalysis result = adapter.analyze("test", "Test", buildArticles(5));
+
+        assertThat(result).isNotNull();
+        assertThat(result.overallAssessment()).contains("Modest healthcare presence");
+        assertThat(result.dimensions()).hasSize(6);
     }
 
     private String buildMarkdownDriftResponse() {
