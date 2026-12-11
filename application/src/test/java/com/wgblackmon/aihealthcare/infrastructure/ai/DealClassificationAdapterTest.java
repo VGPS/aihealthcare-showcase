@@ -26,9 +26,9 @@ import static org.mockito.Mockito.when;
  * Unit tests for {@link DealClassificationAdapter}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-06
- * @updated 2026-08-06
+ * @updated 2026-12-11
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -93,6 +93,23 @@ class DealClassificationAdapterTest {
         assertThat(result.get(0).dealAmount()).isEqualTo("$200M");
         assertThat(result.get(0).counterpartyName()).isEqualTo("SoftBank");
         assertThat(result.get(0).confidence()).isCloseTo(0.92, org.assertj.core.data.Offset.offset(0.01));
+    }
+
+    @Test
+    void parseResponse_companyAndCounterpartyAwsSurfaceForms_canonicalizeToAmazonWebServices() {
+        String response = "DEAL_RESULTS:\n"
+                + "[1] TYPE: PARTNERSHIP | AMOUNT: N/A | COMPANY: Amazon (aws) | "
+                + "COUNTERPARTY: AWS | CONFIDENCE: 0.8 | SUMMARY: Partnership | "
+                + "ANALYSIS: Analysis";
+
+        List<NewsArticle> articles = new ArrayList<>();
+        articles.add(article("a1", "AWS partners with health system", "details"));
+
+        List<DealSignal> result = adapter.parseResponse(response, articles);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).companyName()).isEqualTo("Amazon Web Services");
+        assertThat(result.get(0).counterpartyName()).isEqualTo("Amazon Web Services");
     }
 
     @Test

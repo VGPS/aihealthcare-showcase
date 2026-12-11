@@ -5,7 +5,9 @@ import com.wgblackmon.aihealthcare.domain.model.CompanyOutreach;
 import com.wgblackmon.aihealthcare.domain.model.ContactSource;
 import com.wgblackmon.aihealthcare.domain.model.ContactStatus;
 import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
+import com.wgblackmon.aihealthcare.domain.service.CompanyAliasResolver;
 import com.wgblackmon.aihealthcare.domain.service.KnownTickerLookup;
+import com.wgblackmon.aihealthcare.domain.service.SlugUtils;
 import com.wgblackmon.aihealthcare.domain.model.OutreachPurpose;
 import com.wgblackmon.aihealthcare.domain.model.OutreachStatus;
 import com.wgblackmon.aihealthcare.domain.port.inbound.ManageOutreachUseCase;
@@ -259,15 +261,16 @@ public class OutreachController {
                                   RedirectAttributes flash) {
         log.debug("registerCompany() | slug={}, name={}", slug, name);
         try {
-            String nameNormalized = name.trim().toLowerCase().replaceAll("[^a-z0-9]+", "-");
+            String canonicalName = CompanyAliasResolver.resolveAlias(name.trim());
+            String nameNormalized = SlugUtils.toSlug(canonicalName);
             HealthcareAiCompany company = new HealthcareAiCompany(
-                    slug, name.trim(), nameNormalized,
+                    slug, canonicalName, nameNormalized,
                     (domain != null && !domain.isBlank()) ? domain.trim() : null,
                     (description != null && !description.isBlank()) ? description.trim() : null,
                     null, null, null, null, null, null, null, null,
                     java.util.List.of(), false, java.util.List.of(),
                     Instant.now(), null, null,
-                    KnownTickerLookup.resolve(name.trim()));
+                    KnownTickerLookup.resolve(canonicalName));
             companyPort.save(company);
             flash.addFlashAttribute("successMsg", name + " added to the company directory");
         } catch (Exception ex) {

@@ -4,6 +4,7 @@ import com.wgblackmon.aihealthcare.domain.model.DealSignal;
 import com.wgblackmon.aihealthcare.domain.model.DealSignalType;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.port.outbound.DealClassificationPort;
+import com.wgblackmon.aihealthcare.domain.service.CompanyAliasResolver;
 import com.wgblackmon.aihealthcare.infrastructure.config.PromptLoaderService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
@@ -26,9 +27,9 @@ import java.util.UUID;
  * non-deals are filtered out.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-06
- * @updated 2026-09-23
+ * @updated 2026-12-11
  */
 @Slf4j
 @Component
@@ -213,10 +214,12 @@ public class DealClassificationAdapter implements DealClassificationPort {
         if (company == null || company.isBlank()) {
             company = article.sourceName() != null ? article.sourceName() : "Unknown";
         }
+        company = CompanyAliasResolver.resolveAlias(company);
 
         if ("N/A".equalsIgnoreCase(counterparty) || "n/a".equals(counterparty)) {
             counterparty = null;
         }
+        counterparty = CompanyAliasResolver.resolveAlias(counterparty);
 
         if (summary == null || summary.isBlank()) {
             summary = article.title();

@@ -1,0 +1,52 @@
+LINKEDIN POST BODY
+---
+In November, an OpenAI executive said avoiding AI for health advice is "medical malpractice." That claim is now sitting in my tracker next to a peer-reviewed study of GPT-5.5 reading dental radiographs: accuracy was higher for one version than another, but consistently correct localization "remained uncommon." Verdict: Contradicted.
+
+That's one row in ROI Watch, a feature that logs every return-on-investment claim a healthcare AI vendor makes (cost savings, time saved, outcomes improved) and tracks what happens to that claim over time. Right now it's holding 11 claims across 7 companies. Zero are Evidence-Backed. Seven are Marketing Hype: cost or outcome numbers with no study behind them, like Amazon's claim that its AI "reduces administrative burden and accelerates access to care" with no figure attached to either half.
+
+The point isn't that these companies are lying. It's that a cost or ROI claim made once, in a blog post or a press release, tends to just sit there: repeated in follow-up coverage, cited in sales decks, with nobody checking whether the number still holds up six months later. ROI Watch is built to be the thing that checks.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+👉 Link in the first comment.
+---
+
+This data is pulled daily from BigSkyLabs AI in Healthcare, an intelligence platform tracking 656 companies across 128+ data sources.
+
+📰 Subscribe to my LinkedIn Newsletter — AI in Healthcare Intel:
+https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+Get Started — Free Trial: https://app.bigskylabs.ai/register
+ROI Watch (login required, free trial gets you in): https://app.bigskylabs.ai/dashboard/roi
+Claims Methodology: https://app.bigskylabs.ai/claims/methodology
+Reversal Watch: https://app.bigskylabs.ai/wiki/contradictions
+---
+
+Data Provenance:
+- Live ROI Watch stats and claim text — 11 ROI claims rated, 7 companies tracked, 0 Evidence-Backed, 7 Marketing Hype, 1 Contradicted; OpenAI claim detail and contradiction note — captured December 11, 2026 from BigSkyLabs ROI Watch (https://app.bigskylabs.ai/dashboard/roi and https://app.bigskylabs.ai/dashboard/roi/openai)
+- Underlying peer-reviewed source for the OpenAI contradiction — PubMed, accessed December 11, 2026 (https://pubmed.ncbi.nlm.nih.gov/43106264/)
+
+No API tokens used — all stats and claim text pulled live from the app's own production ROI Watch pages via Playwright (zero-cost); the PubMed link is the source URL already stored on the claim record, not a fresh WebSearch call — all per the NO API CHARGES rule.
+
+Lint (manual review against docs/linkedInRules.md Anti-Slop banned phrase list — no SlopLinter code invocation): no banned phrases (delve, game-changer, revolutionize, transformative, leverage, robust, seamless, cutting-edge, synergy, holistic, crucial, pivotal, vital, not only, moreover, furthermore, additionally, foster, notably, importantly, testament, stands as, serves as) found in Post Body or First Comment. Em-dash count: 0 in Post Body, 2 in First Comment (link-label dashes only; Rule 8 WARN threshold not reached in either section).
+Char count: Post Body 1,293 chars, First Comment 561 chars (verified via `wc -c`, excluding trailing newline).
+
+Group Relevance: Hospital CFOs and procurement teams evaluating vendor ROI pitches, health IT vendors' own finance/product-marketing teams, healthcare investors and analysts tracking AI vendor claims against delivered results, and health tech journalists covering the AI-ROI-skepticism story.
+
+Viral potential: Strong — enterprise AI ROI skepticism is one of the dominant late-2026 tech narratives, and leading with a named company's "malpractice" rhetoric getting undercut by a peer-reviewed study gives the post a concrete, checkable hook rather than a general complaint about hype.
+
+===== POSTING INSTRUCTIONS =====
+
+1. IMAGE: Attach linkedin-posts/shots/2026-12-11-roi-watch.png (Playwright screenshot of the live production ROI Watch page, logged in as a non-admin view, cropped to 1200x628).
+
+2. LINKEDIN POST BODY: Copy everything above the first "---" line.
+   - No links appear in the post body by design (LinkedIn suppresses reach for body URLs).
+
+3. LINKEDIN FIRST COMMENT: Post the second "---"-delimited block immediately after publishing.
+   - Wait 5-10 minutes after publishing before pasting it (anti-spam pacing).
+   - Newsletter subscribe link first, then the register link, then ROI Watch
+     (the topic-matched deep link, placed third per the First Comment ORDER rule — note
+     it requires login/trial since ROI Watch is not on the public permitAll() page list),
+     then Claims Methodology and Reversal Watch as supporting links.
+
+4. Post to no more than 1-2 groups this sitting, per the pacing rule.

@@ -23,9 +23,9 @@ import static org.mockito.Mockito.when;
  * Unit tests for {@link RoiClaimService}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-11-29
- * @updated 2026-11-29
+ * @updated 2026-12-11
  */
 @ExtendWith(MockitoExtension.class)
 class RoiClaimServiceTest {
@@ -87,6 +87,36 @@ class RoiClaimServiceTest {
         assertThat(timelines.get(0).marketingHypeCount()).isEqualTo(2);
         assertThat(timelines.get(1).company()).isEqualTo("Microsoft");
         assertThat(timelines.get(1).evidenceBackedCount()).isEqualTo(1);
+    }
+
+    @Test
+    void getRoiEvolutionMergesAmazonAwsSurfaceFormVariantsIntoOneTimeline() {
+        FrontierClaim aws = buildClaim("c1", "AWS", ClaimType.COST_CLAIM,
+                ClaimVerdict.MARKETING_HYPE, "cost savings", "40%", "percent");
+        FrontierClaim amazon = buildClaim("c2", "Amazon", ClaimType.OUTCOME_CLAIM,
+                ClaimVerdict.MARKETING_HYPE, "access", "N/A", null);
+        FrontierClaim amazonAws = buildClaim("c3", "Amazon (aws)", ClaimType.OUTCOME_CLAIM,
+                ClaimVerdict.MARKETING_HYPE, "access", "N/A", null);
+        when(claimPort.findByTypeIn(anyList())).thenReturn(List.of(aws, amazon, amazonAws));
+
+        List<RoiCompanyTimeline> timelines = service.getRoiEvolution();
+
+        assertThat(timelines).hasSize(1);
+        assertThat(timelines.get(0).company()).isEqualTo("Amazon Web Services");
+        assertThat(timelines.get(0).claimCount()).isEqualTo(3);
+    }
+
+    @Test
+    void getRoiClaimsByCompanyMatchesAcrossAmazonAwsSurfaceFormVariants() {
+        FrontierClaim aws = buildClaim("c1", "AWS", ClaimType.COST_CLAIM,
+                ClaimVerdict.MARKETING_HYPE, "cost savings", "40%", "percent");
+        FrontierClaim amazon = buildClaim("c2", "Amazon", ClaimType.OUTCOME_CLAIM,
+                ClaimVerdict.MARKETING_HYPE, "access", "N/A", null);
+        when(claimPort.findByTypeIn(anyList())).thenReturn(List.of(aws, amazon));
+
+        List<FrontierClaim> result = service.getRoiClaimsByCompany("Amazon Web Services");
+
+        assertThat(result).hasSize(2);
     }
 
     @Test

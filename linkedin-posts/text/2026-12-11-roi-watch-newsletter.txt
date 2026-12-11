@@ -1,0 +1,78 @@
+===== NEWSLETTER BODY =====
+
+Title: An AI Company Called Skipping It "Malpractice." Three Weeks Later, a Study Said Otherwise.
+
+THE CLAIM
+
+In November, an OpenAI representative said something pointed: avoiding AI for health advice is itself a form of "medical malpractice." It's the kind of line that's built to travel, a sharp, quotable argument for why hospitals and clinicians should already be deploying the technology, no further study needed.
+
+THE CONTRADICTION
+
+On November 29, a peer-reviewed study landed in my harvested sources. It tested GPT-5.5 High against GPT-5.5 Instant reading dental radiographs. The finding: GPT-5.5 High did score higher accuracy than the Instant version, but "consistently correct localization remained uncommon," meaning the model often got the right answer without reliably pointing at the right place on the image, a distinction that matters a great deal in a diagnostic tool. I logged it in ROI Watch with a verdict of Contradicted, specifically because it undercuts the premise of the "malpractice" line: you can't credibly argue skipping AI assistance is malpractice while your own model's localization performance on a clinical imaging task remains inconsistent.
+
+WHAT ROI WATCH ACTUALLY TRACKS
+
+That one contradiction is a single row in a feature I built called ROI Watch. It logs every return-on-investment claim a healthcare AI vendor makes in the wild (cost savings, time saved per task, outcomes improved) and keeps watching the claim after it's made, so the same vendor can't quietly drop a number six months later without it being on the record. Right now it's holding 11 claims across 7 companies I've harvested coverage on: Anthropic, Microsoft, Amazon (and its AWS healthcare division, counted separately for now; more on that below), and OpenAI.
+
+Zero of the 11 are rated Evidence-Backed. Seven are Marketing Hype, meaning a cost or outcome number asserted with no study, benchmark, or citation behind it. Anthropic's claim that Claude Opus 5.5 "costs 40% less to run than Opus 5 on typical workloads" falls into that bucket: a specific number, no published benchmark attached at the time it was logged. So does Amazon's claim that its Connect Health product "reduces administrative burden and accelerates access to care for patients": two outcomes claimed, zero figures attached to either one.
+
+WHY THIS MATTERS MORE THAN A HYPE COMPLAINT
+
+The point of ROI Watch isn't to call any of these companies dishonest. A "40% cheaper to run" line or an "accelerates access to care" tagline is normal marketing copy, and most of it is probably directionally true. The problem is that once a number like that gets repeated in a conference talk, a sales deck, or a follow-up trade-press article, nobody goes back to check whether it still holds, whether it was ever independently verified in the first place, or whether a contradicting study has since shown up. A claim made once in a blog post can outlive its own accuracy by years if nothing is tracking it.
+
+That's the gap ROI Watch is built to close: every claim gets a company, a claim type, a verdict, and a date, and it stays on the record, including when a later finding, like the dental radiograph study, directly undercuts an earlier one.
+
+AI in healthcare is history being written right now. I'm building the archive. Everything updates daily.
+
+See the live company timelines, chart, and verdict breakdown (free trial required): https://app.bigskylabs.ai/dashboard/roi
+
+Data Provenance:
+
+Live ROI Watch stats and claim text — 11 ROI claims rated, 7 companies tracked, 0 Evidence-Backed, 7 Marketing Hype, 1 Contradicted, captured December 11, 2026 — BigSkyLabs ROI Watch (https://app.bigskylabs.ai/dashboard/roi)
+
+OpenAI claim detail and contradiction note, including the reference to the prior "medical malpractice" claim — BigSkyLabs ROI Watch company detail, captured December 11, 2026 (https://app.bigskylabs.ai/dashboard/roi/openai)
+
+Underlying peer-reviewed study on GPT-5.5 dental radiograph localization accuracy — PubMed, accessed December 11, 2026 (https://pubmed.ncbi.nlm.nih.gov/43106264/)
+
+#AIHealthcare #HealthTech #AIROI #HealthcareAI #DigitalHealth
+
+---
+
+Get Started — Free Trial: https://app.bigskylabs.ai/register
+📰 Subscribe to my LinkedIn Newsletter — AI in Healthcare Intel: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+Claims Methodology: https://app.bigskylabs.ai/claims/methodology
+Reversal Watch: https://app.bigskylabs.ai/wiki/contradictions
+AI Liability Registry: https://app.bigskylabs.ai/liability
+
+===== STRATEGY NOTES =====
+
+Group Relevance: Hospital CFOs and procurement teams evaluating vendor ROI pitches,
+health IT vendors' own finance/product-marketing teams, healthcare investors and
+analysts tracking AI vendor claims against delivered results, and health tech
+journalists covering the enterprise-AI-ROI-skepticism story.
+
+Lint (manual review against docs/linkedInRules.md Anti-Slop banned phrase list — no
+SlopLinter code invocation): no banned phrases found. Em-dash count: 6, all inside the
+three Data Provenance lines (Rule 8 WARN expected and accepted per the Data
+Provenance format convention — see linkedInRules.md); prose paragraphs above were
+rewritten to use commas/parentheses instead of dashes.
+Char count (pasteable body only, Title through the AI Liability Registry link): 4,539
+(verified via `wc -c`) — under the 8,000 limit.
+
+App data emphasis: Built directly from the app's own live ROI Watch pages (company
+timeline + chart data) rather than a general news summary; the PubMed citation is the
+source URL already stored on the claim record by the app's own classifier pipeline,
+not a fresh WebSearch or API call, per the NO API CHARGES rule.
+
+Known data-quality note (do not hide, mention if asked): Amazon currently appears as
+4 separate near-duplicate company-name rows in ROI Watch (Amazon, Amazon Web
+Services, Aws, Amazon (aws)) — an entity-canonicalization gap, not a factual error in
+any individual claim. Left as-is for this post rather than merged, since merging
+touches claim attribution and wasn't in scope here.
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter
+editor after pasting.
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AIROI #HealthcareAI

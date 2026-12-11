@@ -31,9 +31,9 @@ import static org.mockito.Mockito.when;
  * Unit tests for {@link ClaimClassifierAdapter} response parsing.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-10-05
- * @updated 2026-11-29
+ * @updated 2026-12-11
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -79,12 +79,29 @@ class ClaimClassifierAdapterTest {
         List<FrontierClaim> claims = adapter.classifyClaims(List.of(buildArticle("art-1")));
 
         assertThat(claims).hasSize(1);
-        assertThat(claims.get(0).company()).isEqualTo("Openai");
+        assertThat(claims.get(0).company()).isEqualTo("OpenAI");
         assertThat(claims.get(0).claimType()).isEqualTo(ClaimType.CAPABILITY_CLAIM);
         assertThat(claims.get(0).verdict()).isEqualTo(ClaimVerdict.MARKETING_HYPE);
         assertThat(claims.get(0).evidenceNotes()).isEqualTo("No independent study cited.");
         assertThat(claims.get(0).sourceUrl()).isEqualTo("https://openai.com");
         assertThat(claims.get(0).articleId()).isEqualTo("art-1");
+    }
+
+    @Test
+    void amazonAwsSurfaceFormVariants_canonicalizeToSameCompanyName() {
+        String response = "CLAIM_RESULTS:\n" +
+                "COMPANY|TYPE|VERDICT|CLAIM_TEXT|EVIDENCE_NOTES|SOURCE_URL|ARTICLE_ID\n" +
+                "AWS|COST_CLAIM|MARKETING_HYPE|Claim one|Notes.|https://a.com|art-1\n" +
+                "Amazon|OUTCOME_CLAIM|MARKETING_HYPE|Claim two|Notes.|https://b.com|art-2\n" +
+                "Amazon (aws)|OUTCOME_CLAIM|MARKETING_HYPE|Claim three|Notes.|https://c.com|art-3\n";
+        when(callSpec.content()).thenReturn(response);
+
+        List<FrontierClaim> claims = adapter.classifyClaims(
+                List.of(buildArticle("art-1"), buildArticle("art-2"), buildArticle("art-3")));
+
+        assertThat(claims).hasSize(3);
+        assertThat(claims).extracting(FrontierClaim::company)
+                .containsOnly("Amazon Web Services");
     }
 
     @Test

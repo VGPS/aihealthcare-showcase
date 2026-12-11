@@ -22,9 +22,9 @@ import java.util.Map;
  * <p>No Spring or Lombok dependencies — wired through {@code AppConfig}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-11-29
- * @updated 2026-11-29
+ * @updated 2026-12-11
  */
 public class RoiClaimService {
 
@@ -45,21 +45,32 @@ public class RoiClaimService {
 
     public List<FrontierClaim> getRoiClaimsByCompany(String company) {
         List<FrontierClaim> all = claimPort.findByTypeIn(ROI_TYPES);
+        String target = CompanyAliasResolver.resolveAlias(company);
         List<FrontierClaim> filtered = new ArrayList<>();
         for (FrontierClaim c : all) {
-            if (c.company().equalsIgnoreCase(company)) {
+            if (CompanyAliasResolver.resolveAlias(c.company()).equalsIgnoreCase(target)) {
                 filtered.add(c);
             }
         }
         return filtered;
     }
 
+    /**
+     * Groups claims by company for the ROI Watch timeline view.
+     *
+     * <p>The grouping key is resolved through {@link CompanyAliasResolver}
+     * rather than the raw {@code FrontierClaim.company()} string, so claims
+     * already persisted under near-duplicate surface forms of the same
+     * company (e.g. "AWS", "Amazon", "Amazon (aws)") still collapse into one
+     * timeline even though nothing re-writes the stored rows.
+     */
     public List<RoiCompanyTimeline> getRoiEvolution() {
         List<FrontierClaim> all = claimPort.findByTypeIn(ROI_TYPES);
 
         Map<String, List<FrontierClaim>> byCompany = new LinkedHashMap<>();
         for (FrontierClaim c : all) {
-            byCompany.computeIfAbsent(c.company(), k -> new ArrayList<>()).add(c);
+            String canonicalCompany = CompanyAliasResolver.resolveAlias(c.company());
+            byCompany.computeIfAbsent(canonicalCompany, k -> new ArrayList<>()).add(c);
         }
 
         List<RoiCompanyTimeline> timelines = new ArrayList<>();
