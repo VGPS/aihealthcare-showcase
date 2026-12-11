@@ -31,9 +31,9 @@ import static org.mockito.Mockito.when;
  * Unit tests for {@link FrameworkAnalysisService}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-03
- * @updated 2026-08-03
+ * @updated 2026-12-11
  */
 class FrameworkAnalysisServiceTest {
 
@@ -57,6 +57,9 @@ class FrameworkAnalysisServiceTest {
 
         service = new FrameworkAnalysisService(
                 companies, articleIngestionPort, frameworkLlmPort, frameworkAnalysisPort);
+
+        // FM-5 title-match fallback — default to no extra matches unless a test overrides it.
+        when(articleIngestionPort.fetchArticlesByCompanyNameMention(anyString())).thenReturn(List.of());
     }
 
     @Test
@@ -129,6 +132,48 @@ class FrameworkAnalysisServiceTest {
         when(frameworkLlmPort.analyze(eq("test"), eq("Test"), captor.capture())).thenReturn(analysis);
 
         singleCompanyService.analyzeAll();
+
+        assertThat(captor.getValue()).hasSize(4);
+    }
+
+    @Test
+    void analyzeAll_titleMatchFallbackClearsThresholdWhenTopicFeedIsEmpty() {
+        // FM-5: Oracle Health's "Oracle Health AI" topic tagged zero articles despite
+        // 20+ real articles already mentioning it by title — collectArticles() must
+        // fall back to a company-name title match so this company isn't silently
+        // skipped forever.
+        when(articleIngestionPort.fetchAllByTopic("Anthropic Healthcare")).thenReturn(List.of());
+        when(articleIngestionPort.fetchArticlesByCompanyNameMention("Anthropic"))
+                .thenReturn(buildArticles(3, "General News"));
+        when(articleIngestionPort.fetchAllByTopic("OpenAI Healthcare")).thenReturn(List.of());
+
+        FrameworkAnalysis anthropicAnalysis = buildAnalysis("anthropic", "Anthropic");
+        when(frameworkLlmPort.analyze(eq("anthropic"), eq("Anthropic"), anyList())).thenReturn(anthropicAnalysis);
+
+        List<FrameworkAnalysis> results = service.analyzeAll();
+
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).companySlug()).isEqualTo("anthropic");
+        verify(frameworkLlmPort, never()).analyze(eq("openai"), anyString(), anyList());
+    }
+
+    @Test
+    void analyzeAll_deduplicatesTitleMatchesAlreadyFoundByTopic() {
+        List<NewsArticle> topicArticles = buildArticles(3, "Anthropic Healthcare");
+        when(articleIngestionPort.fetchAllByTopic("Anthropic Healthcare")).thenReturn(topicArticles);
+        when(articleIngestionPort.fetchAllByTopic("OpenAI Healthcare")).thenReturn(buildArticles(5, "OpenAI Healthcare"));
+        // Same articles the topic feed already found, plus one new one.
+        List<NewsArticle> overlapping = new ArrayList<>(topicArticles);
+        overlapping.add(buildArticle("unique-title-match", "General News"));
+        when(articleIngestionPort.fetchArticlesByCompanyNameMention("Anthropic")).thenReturn(overlapping);
+
+        ArgumentCaptor<List<NewsArticle>> captor = ArgumentCaptor.forClass(List.class);
+        when(frameworkLlmPort.analyze(eq("anthropic"), eq("Anthropic"), captor.capture()))
+                .thenReturn(buildAnalysis("anthropic", "Anthropic"));
+        when(frameworkLlmPort.analyze(eq("openai"), eq("OpenAI"), anyList()))
+                .thenReturn(buildAnalysis("openai", "OpenAI"));
+
+        service.analyzeAll();
 
         assertThat(captor.getValue()).hasSize(4);
     }

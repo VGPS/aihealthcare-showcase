@@ -252,6 +252,30 @@ class PublicCompanyControllerTest {
     }
 
     @Test
+    void detail_googleSubBrandRow_fallsBackToGoogleAnchorSentiment() throws Exception {
+        // FM-5: "google-google-cloud" has no sentiment of its own (Sentiment pipeline
+        // scores the single "google" anchor) — detail() should fall back to it.
+        HealthcareAiCompany googleCloud = new HealthcareAiCompany(
+                "google-cloud-id", "Google / Google Cloud", "google google cloud", "cloud.google.com",
+                "Healthcare AI via Google Cloud", "Mountain View, CA", 2008,
+                "Healthcare AI", "cloud platform", null, "Public", null, null,
+                List.of(), true, List.of(),
+                Instant.parse("2026-01-01T00:00:00Z"), null, null, null);
+        when(browseCompaniesUseCase.getCompany("google-google-cloud")).thenReturn(Optional.of(googleCloud));
+        when(companySentimentPort.findBySlug("google-google-cloud")).thenReturn(Optional.empty());
+        when(companySentimentPort.findBySlug("google")).thenReturn(Optional.of(
+                new com.wgblackmon.aihealthcare.domain.model.CompanySentiment(
+                        "google", "Google",
+                        com.wgblackmon.aihealthcare.domain.model.SentimentLabel.POSITIVE,
+                        0.4, 10, 6, 1, 1, 2, "Stable positioning", List.of(),
+                        Instant.parse("2026-12-01T00:00:00Z"))));
+
+        mockMvc.perform(get("/directory/google-google-cloud"))
+               .andExpect(status().isOk())
+               .andExpect(model().attributeExists("sentiment"));
+    }
+
+    @Test
     void detail_notFound_returns404() throws Exception {
         when(browseCompaniesUseCase.getCompany("no-such-co")).thenReturn(Optional.empty());
 

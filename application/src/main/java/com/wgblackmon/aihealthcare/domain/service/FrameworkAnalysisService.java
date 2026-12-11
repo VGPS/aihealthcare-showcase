@@ -16,16 +16,17 @@ import java.util.Optional;
  * Domain service orchestrating healthcare framework competitive analysis.
  *
  * <p>For each configured {@link FrameworkCompany}, collects articles from
- * its topic feeds, delegates to the LLM for deep multi-dimensional analysis,
- * and persists the result. Companies are configured externally via
+ * its topic feeds plus a title-match fallback for the company name, delegates
+ * to the LLM for deep multi-dimensional analysis, and persists the result.
+ * Companies are configured externally via
  * {@code application.yml} — adding a new company requires zero code changes.
  *
  * <p>Has no Spring dependencies — wired via {@code AppConfig}.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-03
- * @updated 2026-09-24
+ * @updated 2026-12-11
  */
 public class FrameworkAnalysisService implements AnalyzeFrameworksUseCase {
 
@@ -112,6 +113,19 @@ public class FrameworkAnalysisService implements AnalyzeFrameworksUseCase {
                     seenIds.add(article.articleId());
                     all.add(article);
                 }
+            }
+        }
+
+        // Title-match fallback (FM-5): a company's dedicated topic feed can tag zero
+        // articles even when the corpus already has real coverage of it — confirmed for
+        // Oracle Health, whose "Oracle Health AI" topic tagged nothing despite 20+ real
+        // articles mentioning it by name. The Sentiment pipeline already relies on this
+        // same broader match; Framework Analysis was topic-tag-only until now.
+        List<NewsArticle> nameMatches = articleIngestionPort.fetchArticlesByCompanyNameMention(company.name());
+        for (NewsArticle article : nameMatches) {
+            if (!seenIds.contains(article.articleId())) {
+                seenIds.add(article.articleId());
+                all.add(article);
             }
         }
 
