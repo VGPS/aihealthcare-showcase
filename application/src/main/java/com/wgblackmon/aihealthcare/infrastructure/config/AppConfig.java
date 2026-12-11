@@ -27,6 +27,7 @@ import com.wgblackmon.aihealthcare.domain.service.IntelReportService;
 import com.wgblackmon.aihealthcare.domain.port.inbound.ConductResearchUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.IntelReportPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.CompanyScrapingPort;
+import com.wgblackmon.aihealthcare.domain.service.ArticleDeduplicator;
 import com.wgblackmon.aihealthcare.domain.service.ArticleQualityFilter;
 import com.wgblackmon.aihealthcare.domain.service.DeliveryService;
 import com.wgblackmon.aihealthcare.domain.service.DigestNewsletterRenderer;
@@ -342,6 +343,21 @@ public class AppConfig {
     public ArticleQualityFilter articleQualityFilter() {
         log.debug("articleQualityFilter() | return=ArticleQualityFilter");
         return new ArticleQualityFilter();
+    }
+
+    /**
+     * Creates the {@link ArticleDeduplicator} used by
+     * {@link com.wgblackmon.aihealthcare.infrastructure.persistence.ArticleStorageAdapter}
+     * to catch the same wire story harvested under two different URLs on the
+     * same calendar day (e.g. a direct publisher feed and a Google-News-redirect
+     * feed for the identical headline).
+     *
+     * @return a new {@link ArticleDeduplicator} instance
+     */
+    @Bean
+    public ArticleDeduplicator articleDeduplicator() {
+        log.debug("articleDeduplicator() | return=ArticleDeduplicator");
+        return new ArticleDeduplicator();
     }
 
     /**

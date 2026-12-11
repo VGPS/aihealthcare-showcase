@@ -1,6 +1,7 @@
 package com.wgblackmon.aihealthcare.infrastructure.persistence;
 
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import com.wgblackmon.aihealthcare.domain.service.ArticleDeduplicator;
 import com.wgblackmon.aihealthcare.domain.service.ArticleQualityFilter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,9 +25,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * no-field-injection convention.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-04-11
- * @updated 2026-04-11
+ * @updated 2026-12-11 — add tests for same-day normalized-title dedup check
  */
 @DataJpaTest
 class ArticleStorageAdapterTest {
@@ -49,7 +50,7 @@ class ArticleStorageAdapterTest {
 
     @BeforeEach
     void setUp() {
-        adapter = new ArticleStorageAdapter(repository, new ArticleQualityFilter());
+        adapter = new ArticleStorageAdapter(repository, new ArticleQualityFilter(), new ArticleDeduplicator());
     }
 
     @Test
@@ -119,5 +120,58 @@ class ArticleStorageAdapterTest {
         List<NewsArticleEntity> found = repository.findByTopic("PubMed AI Healthcare");
         assertThat(found).hasSize(1);
         assertThat(found.get(0).getArticleId()).isEqualTo("article-001");
+    }
+
+    @Test
+    @DisplayName("save() skips a same-day duplicate title reached via a different URL")
+    void save_sameDayDuplicateTitleDifferentUrl_skipped() {
+        NewsArticle direct = new NewsArticle(
+                "article-direct",
+                "The AI Tension in Healthcare: Patent Strategy, FDA Reality, and HIPAA Constraints",
+                URI.create("https://medcitynews.com/?p=147937"),
+                "Body text.",
+                "MedCity News", null, 1L, "MedCity News", "INDUSTRY", 0.8,
+                Instant.parse("2026-07-21T14:49:01Z")
+        );
+        NewsArticle googleNewsRedirect = new NewsArticle(
+                "article-google-news-redirect",
+                "The AI Tension in Healthcare: Patent Strategy, FDA Reality, and HIPAA Constraints",
+                URI.create("https://news.google.com/rss/articles/opaque-redirect-token"),
+                "Body text.",
+                "MedCity News", null, 1L, "MedCity News", "INDUSTRY", 0.8,
+                Instant.parse("2026-07-21T16:00:00Z")
+        );
+
+        adapter.save(List.of(direct));
+        adapter.save(List.of(googleNewsRedirect));
+
+        assertThat(repository.count()).isEqualTo(1);
+        assertThat(repository.findAll().get(0).getArticleId()).isEqualTo("article-direct");
+    }
+
+    @Test
+    @DisplayName("save() keeps articles with the same title on different calendar days")
+    void save_sameTitleDifferentDay_bothPersisted() {
+        NewsArticle day1 = new NewsArticle(
+                "article-day1",
+                "AI Improves Diagnostic Accuracy",
+                URI.create("https://example.com/day1"),
+                "Body text.",
+                "PubMed AI Healthcare", null, 1L, "PubMed AI Healthcare", "ACADEMIC", 0.9,
+                Instant.parse("2026-04-01T00:00:00Z")
+        );
+        NewsArticle day2 = new NewsArticle(
+                "article-day2",
+                "AI Improves Diagnostic Accuracy",
+                URI.create("https://example.com/day2"),
+                "Body text.",
+                "PubMed AI Healthcare", null, 1L, "PubMed AI Healthcare", "ACADEMIC", 0.9,
+                Instant.parse("2026-04-02T00:00:00Z")
+        );
+
+        adapter.save(List.of(day1));
+        adapter.save(List.of(day2));
+
+        assertThat(repository.count()).isEqualTo(2);
     }
 }

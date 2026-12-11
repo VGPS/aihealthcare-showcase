@@ -221,4 +221,17 @@ public interface NewsArticleRepository extends JpaRepository<NewsArticleEntity, 
          + "GROUP BY n.sourceName, n.title HAVING COUNT(n) > :minOccurrences "
          + "ORDER BY COUNT(n) DESC")
     List<Object[]> findNoisyCompetitorGroups(Instant since, long minOccurrences);
+
+    /**
+     * Finds articles published between the given from and to instants (inclusive).
+     * Used by {@link ArticleStorageAdapter} as the candidate pool for the
+     * same-calendar-day normalized-title duplicate check — catches the same wire
+     * story harvested twice under two different URLs (e.g. a direct publisher
+     * feed and a Google-News-redirect feed for the identical headline).
+     *
+     * @param from start of range (inclusive)
+     * @param to   end of range (inclusive)
+     * @return matching entities; order is not significant for this use
+     */
+    List<NewsArticleEntity> findByPublishedAtBetween(Instant from, Instant to);
 }

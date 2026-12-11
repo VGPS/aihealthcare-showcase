@@ -381,7 +381,7 @@ POST /api/v1/research  (or ResearchHarvestScheduler daily at 04:00 UTC)
 | Security Testing | spring-security-test (@WithMockUser) | — |
 | Web Testing | MockMvc (@WebMvcTest slices) | — |
 | Persistence Testing | @DataJpaTest (H2 in-memory) | — |
-| Coverage | 3,652 tests across 439 test classes | — |
+| Coverage | 3,662 tests across 440 test classes | — |
 
 ### Infrastructure & DevOps
 | Component | Technology | Version |
@@ -786,7 +786,7 @@ aihealthcare:
 
 ## Testing
 
-3,652 tests across 439 test classes — all pass with no live AI or network calls.
+3,662 tests across 440 test classes — all pass with no live AI or network calls.
 
 ```bash
 # Run all unit tests (no AI calls, uses H2 in-memory DB for @DataJpaTest)
@@ -836,7 +836,7 @@ AIHealthcare/
 ├── application/src/main/resources/
 │   ├── prompts/             # 23 AI prompt templates
 │   └── templates/           # 88 Thymeleaf HTML templates + fragments
-├── application/src/test/    # 439 test classes (3,652 tests)
+├── application/src/test/    # 440 test classes (3,662 tests)
 ├── docs/                    # Architecture, conventions, QA plan documentation
 ├── pom.xml
 └── CLAUDE.md                # AI assistant project context
