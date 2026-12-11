@@ -34,9 +34,9 @@ import static org.mockito.Mockito.when;
  * filtering, and enum mapping without making real LLM calls.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-11-15
- * @updated 2026-11-15
+ * @updated 2026-12-11
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -186,6 +186,32 @@ class LiabilityClassificationAdapterTest {
         assertThat(result.get().incidentType()).isEqualTo(IncidentType.DATA_BREACH);
         assertThat(result.get().harmType()).isEqualTo(HarmType.PRIVACY_BREACH);
         assertThat(result.get().defendant()).isEqualTo("VoiceDoc AI");
+    }
+
+    @Test
+    void classify_defendantAwsSurfaceForm_canonicalizesToAmazonWebServices() {
+        when(callSpec.content()).thenReturn("""
+                {
+                  "isIncident": true,
+                  "confidence": "HIGH",
+                  "incidentType": "LAWSUIT",
+                  "harmType": "MEDICATION_ERROR",
+                  "title": "Family sues AWS over AI triage error",
+                  "defendant": "Amazon (aws)",
+                  "plaintiff": "Smith Family",
+                  "legalTheory": "Negligence",
+                  "court": "N.D. Cal.",
+                  "caseNumber": "26-cv-9999",
+                  "harmDate": "2026-10-15",
+                  "filingDate": "2026-11-01"
+                }
+                """);
+
+        Optional<LiabilityIncident> result = adapter.classify(
+                buildArticle("lt1-009", "Family sues AWS over AI triage error", "Full body text."));
+
+        assertThat(result).isPresent();
+        assertThat(result.get().defendant()).isEqualTo("Amazon Web Services");
     }
 
     @Test

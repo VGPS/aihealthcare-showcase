@@ -7,6 +7,7 @@ import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.model.PayerCaseStatus;
 import com.wgblackmon.aihealthcare.domain.model.PayerLitigationEvent;
 import com.wgblackmon.aihealthcare.domain.port.outbound.PayerLitigationClassificationPort;
+import com.wgblackmon.aihealthcare.domain.service.CompanyAliasResolver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
@@ -32,9 +33,9 @@ import java.util.UUID;
  * sending to keep per-call token cost low.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-05
- * @updated 2026-12-05
+ * @updated 2026-12-11
  */
 @Slf4j
 @Component
@@ -128,7 +129,7 @@ public class PayerLitigationClassificationAdapter implements PayerLitigationClas
                 parseDate(response.filingDate),
                 truncate(response.caseNumber, 100),
                 truncate(response.plaintiff, 500),
-                truncate(response.defendant, 500),
+                CompanyAliasResolver.resolveAlias(truncate(response.defendant, 500)),
                 defendantType,
                 truncate(response.aiSystemName, 200),
                 response.allegedErrorRate,
