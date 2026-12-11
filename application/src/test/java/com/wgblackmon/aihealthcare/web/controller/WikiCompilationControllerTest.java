@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,9 +40,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * compilation reports as JSON.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-07-04
- * @updated 2026-10-07 — add mock for WikiDeduplicationService + dedup endpoint test
+ * @updated 2026-12-11 — add test for days/titleMatch scoped compilation
  */
 @Import(SecurityConfig.class)
 @WithMockUser(roles = "ADMIN")
@@ -128,6 +129,47 @@ class WikiCompilationControllerTest {
         mockMvc.perform(post("/monitoring/wiki/compile"))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.started").value(true));
+    }
+
+    @Test
+    void triggerCompilation_withTitleMatch_filtersToMatchingArticlesOnly() throws Exception {
+        NewsArticleEntity matching = new NewsArticleEntity();
+        matching.setArticleId("article-hipaa");
+        matching.setTitle("Healthcare Providers Discover Unauthorized PHI Disclosures to AI Tools - The HIPAA Journal");
+        matching.setUrl("https://example.com/hipaa");
+        matching.setBodyText("Body text");
+        matching.setTopic("HIPAA");
+        matching.setCreatedAt(Instant.now());
+
+        NewsArticleEntity nonMatching = new NewsArticleEntity();
+        nonMatching.setArticleId("article-other");
+        nonMatching.setTitle("FDA AI Device");
+        nonMatching.setUrl("https://example.com/fda");
+        nonMatching.setBodyText("Body text");
+        nonMatching.setTopic("FDA News");
+        nonMatching.setCreatedAt(Instant.now());
+
+        when(articleRepository.findByCreatedAtAfterOrderByCreatedAtAsc(any(Instant.class)))
+                .thenReturn(List.of(matching, nonMatching));
+
+        CompilationReport report = new CompilationReport(
+                STARTED, COMPLETED, 1,
+                List.of("hipaa-ai-phi-exposure"), List.of(),
+                List.of(), List.of()
+        );
+        when(compilationPort.compileNewSources(anyList())).thenReturn(report);
+
+        mockMvc.perform(post("/monitoring/wiki/compile")
+                        .param("days", "180")
+                        .param("titleMatch", "hipaa"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.started").value(true));
+
+        verify(compilationPort).compileNewSources(argThat(articles ->
+                articles.size() == 1
+                        && ((List<?>) articles).stream()
+                                .allMatch(a -> ((com.wgblackmon.aihealthcare.domain.model.NewsArticle) a)
+                                        .articleId().equals("article-hipaa"))));
     }
 
     @Test
