@@ -253,16 +253,20 @@ class PublicCompanyControllerTest {
 
     @Test
     void detail_googleSubBrandRow_fallsBackToGoogleAnchorSentiment() throws Exception {
-        // FM-5: "google-google-cloud" has no sentiment of its own (Sentiment pipeline
-        // scores the single "google" anchor) — detail() should fall back to it.
-        HealthcareAiCompany googleCloud = new HealthcareAiCompany(
-                "google-cloud-id", "Google / Google Cloud", "google google cloud", "cloud.google.com",
-                "Healthcare AI via Google Cloud", "Mountain View, CA", 2008,
+        // FM-5: "alphabet-inc-google" (a real production /directory slug, verified
+        // 2026-12-11) has no sentiment of its own — the Sentiment pipeline scores the
+        // single "google" anchor — detail() should fall back to it. Deliberately uses
+        // a slug that does NOT start with "google-" (it starts with "alphabet-"), to
+        // cover the substring-containment matching FrontierAnchorSlugResolver needs
+        // for real data — a prefix-only check would miss this one.
+        HealthcareAiCompany alphabetGoogle = new HealthcareAiCompany(
+                "alphabet-inc-google-id", "Alphabet Inc. / Google", "alphabet inc google", "google.com",
+                "Healthcare AI via Google/Alphabet", "Mountain View, CA", 1998,
                 "Healthcare AI", "cloud platform", null, "Public", null, null,
                 List.of(), true, List.of(),
                 Instant.parse("2026-01-01T00:00:00Z"), null, null, null);
-        when(browseCompaniesUseCase.getCompany("google-google-cloud")).thenReturn(Optional.of(googleCloud));
-        when(companySentimentPort.findBySlug("google-google-cloud")).thenReturn(Optional.empty());
+        when(browseCompaniesUseCase.getCompany("alphabet-inc-google")).thenReturn(Optional.of(alphabetGoogle));
+        when(companySentimentPort.findBySlug("alphabet-inc-google")).thenReturn(Optional.empty());
         when(companySentimentPort.findBySlug("google")).thenReturn(Optional.of(
                 new com.wgblackmon.aihealthcare.domain.model.CompanySentiment(
                         "google", "Google",
@@ -270,7 +274,7 @@ class PublicCompanyControllerTest {
                         0.4, 10, 6, 1, 1, 2, "Stable positioning", List.of(),
                         Instant.parse("2026-12-01T00:00:00Z"))));
 
-        mockMvc.perform(get("/directory/google-google-cloud"))
+        mockMvc.perform(get("/directory/alphabet-inc-google"))
                .andExpect(status().isOk())
                .andExpect(model().attributeExists("sentiment"));
     }

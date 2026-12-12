@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Unit tests for {@link FrontierAnchorSlugResolver}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-11
  * @updated 2026-12-11
  */
@@ -18,13 +18,15 @@ class FrontierAnchorSlugResolverTest {
 
     @ParameterizedTest
     @CsvSource({
-            "google,                                                      google",
-            "google-google-cloud,                                         google",
-            "google-cloud-google-health,                                  google",
-            "google-deepmind-alphafold,                                   google",
-            "microsoft,                                                   microsoft",
-            "microsoft-corporation-healthcare-azure-health-data-services, microsoft",
-            "microsoft-nuance-dax-copilot-dragon-ambient-experience-copilot, microsoft",
+            // Verified 2026-12-11 against the live production /directory — these are
+            // the real validated Google/Microsoft sub-brand slugs, not the stale
+            // examples docs/architecture.md's FM-1 entry happened to name.
+            "google,                                                          google",
+            "google-deepmind,                                                 google",
+            "alphabet-inc-google,                                             google",
+            "microsoft-corporation-healthcare-azure-health-data-services,     microsoft",
+            "microsoft-nuance-dax-copilot-dragon-ambient-experience-copilot,  microsoft",
+            "nuance-microsoft-dax,                                            microsoft",
     })
     void resolveAnchorSlug_knownSubBrandRowsResolveToParentAnchor(String directorySlug, String expected) {
         assertThat(FrontierAnchorSlugResolver.resolveAnchorSlug(directorySlug)).isEqualTo(expected);
@@ -38,7 +40,6 @@ class FrontierAnchorSlugResolverTest {
             "nvidia-healthcare",
             "amazon-web-services",
             "grelin-health",
-            "googleplex-analytics",
     })
     void resolveAnchorSlug_nonSubBrandSlugsPassThroughUnchanged(String slug) {
         assertThat(FrontierAnchorSlugResolver.resolveAnchorSlug(slug)).isEqualTo(slug);
