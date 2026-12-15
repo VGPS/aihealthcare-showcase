@@ -104,6 +104,18 @@
         </div>
     </div>
 
+    <!-- Faithfulness disclaimer -->
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-xs text-amber-800 leading-relaxed"
+         th:if="${fullAccess}">
+        <strong>What this page is:</strong> compiled by an AI system from the cited source articles below,
+        then checked by a second automated pass for unsupported claims — not a substitute for reading the
+        original sources. <strong>What it is not:</strong> a guarantee of perfect accuracy.
+        <span th:if="${page.faithfulnessStatus().name() != 'GROUNDED'}">
+            This page has an open faithfulness flag from its last compilation — some wording may be
+            stronger or broader than the cited sources support. See the compilation report below.
+        </span>
+    </div>
+
     <!-- Sources & Provenance -->
     <div class="bg-white rounded-lg shadow-sm p-5 mb-6" th:if="${fullAccess and !displaySources.isEmpty()}">
         <h2 class="font-display text-lg font-semibold text-on-surface border-b-2 border-outline-variant pb-2 mb-5">Sources &amp; Provenance</h2>

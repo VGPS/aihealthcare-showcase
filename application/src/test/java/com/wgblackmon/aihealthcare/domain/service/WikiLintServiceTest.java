@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.domain.service;
 
+import com.wgblackmon.aihealthcare.domain.model.FaithfulnessVerdict;
 import com.wgblackmon.aihealthcare.domain.model.LintReport;
 import com.wgblackmon.aihealthcare.domain.model.SourceRef;
 import com.wgblackmon.aihealthcare.domain.model.WikiPage;
@@ -139,6 +140,29 @@ class WikiLintServiceTest {
         LintReport report = lintService.lint(List.of(updatedRecently), 30);
 
         assertThat(report.staleSlugs()).isEmpty();
+    }
+
+    @Test
+    void lint_detectsUnfaithfulPages() {
+        WikiPage grounded = new WikiPage(
+                "grounded-page", "Grounded Page Title", WikiPageType.ENTITY,
+                List.of("healthcare"), "Content", List.of(SAMPLE_SOURCE), List.of(),
+                RECENT, null, 1, FaithfulnessVerdict.GROUNDED
+        );
+        WikiPage unsupported = new WikiPage(
+                "unsupported-page", "Unsupported Page Title", WikiPageType.ENTITY,
+                List.of("healthcare"), "Content", List.of(SAMPLE_SOURCE), List.of(),
+                RECENT, null, 1, FaithfulnessVerdict.UNSUPPORTED
+        );
+        WikiPage unchecked = new WikiPage(
+                "unchecked-page", "Unchecked Page Title", WikiPageType.ENTITY,
+                List.of("healthcare"), "Content", List.of(SAMPLE_SOURCE), List.of(),
+                RECENT, null, 1, FaithfulnessVerdict.UNCHECKED
+        );
+
+        LintReport report = lintService.lint(List.of(grounded, unsupported, unchecked), 30);
+
+        assertThat(report.unfaithfulPages()).containsExactlyInAnyOrder("unsupported-page", "unchecked-page");
     }
 
     private WikiPage makePage(String slug, Instant createdAt,

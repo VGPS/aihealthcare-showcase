@@ -21,6 +21,7 @@ public record LintReportResponse(
         List<String> brokenRefs,
         List<String> staleSlugs,
         List<String> missingProvenance,
+        List<String> unfaithfulPages,
         List<String> warnings,
         int totalIssues
 ) {
@@ -34,7 +35,8 @@ public record LintReportResponse(
         int totalIssues = report.orphanedSlugs().size()
                 + report.brokenRefs().size()
                 + report.staleSlugs().size()
-                + report.missingProvenance().size();
+                + report.missingProvenance().size()
+                + report.unfaithfulPages().size();
 
         return new LintReportResponse(
                 report.runStartedAt(),
@@ -44,6 +46,7 @@ public record LintReportResponse(
                 report.brokenRefs(),
                 report.staleSlugs(),
                 report.missingProvenance(),
+                report.unfaithfulPages(),
                 report.warnings(),
                 totalIssues
         );

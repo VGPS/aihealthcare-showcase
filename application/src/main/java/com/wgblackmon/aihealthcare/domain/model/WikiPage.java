@@ -32,11 +32,14 @@ import java.util.List;
  * @param updatedAt       timestamp of the most recent revision; {@code null}
  *                        if the page has never been updated after creation
  * @param revision        monotonically increasing revision number; starts at 1
+ * @param faithfulnessStatus result of the post-compilation groundedness check against
+ *                        this page's cited sources; {@link FaithfulnessVerdict#UNCHECKED}
+ *                        for pages compiled before that check existed or whose check failed
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-07-04
- * @updated 2026-07-04
+ * @updated 2026-12-15 — add faithfulnessStatus (W-FAITH anti-hallucination gate)
  */
 public record WikiPage(
         String slug,
@@ -48,10 +51,23 @@ public record WikiPage(
         List<String> relatedSlugs,
         Instant createdAt,
         Instant updatedAt,
-        int revision
+        int revision,
+        FaithfulnessVerdict faithfulnessStatus
 ) {
 
     private static final String SLUG_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$";
+
+    /**
+     * Convenience constructor for callers that don't yet know the faithfulness
+     * verdict (e.g. freshly-parsed pages, pre-existing call sites) — defaults to
+     * {@link FaithfulnessVerdict#UNCHECKED}.
+     */
+    public WikiPage(String slug, String title, WikiPageType pageType, List<String> tags,
+                     String contentMarkdown, List<SourceRef> sources, List<String> relatedSlugs,
+                     Instant createdAt, Instant updatedAt, int revision) {
+        this(slug, title, pageType, tags, contentMarkdown, sources, relatedSlugs,
+                createdAt, updatedAt, revision, FaithfulnessVerdict.UNCHECKED);
+    }
 
     /**
      * Compact canonical constructor — validates required fields and
@@ -82,6 +98,9 @@ public record WikiPage(
         }
         if (revision < 1) {
             throw new IllegalArgumentException("revision must be >= 1, got: " + revision);
+        }
+        if (faithfulnessStatus == null) {
+            faithfulnessStatus = FaithfulnessVerdict.UNCHECKED;
         }
         tags = List.copyOf(tags);
         sources = List.copyOf(sources);
