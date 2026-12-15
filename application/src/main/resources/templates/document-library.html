@@ -9,7 +9,7 @@
  * status with color-coded badges.
  *
  * @author  Bill Blackmon
- * @version 1.4
+ * @version 1.5
  * @since   2026-08-25
  * @updated 2026-12-15
  */
@@ -314,8 +314,25 @@
         <p style="color:rgba(255,255,255,0.6); font-size:0.75rem; margin:4px 0 0;">Large PDFs may take 10–30 seconds</p>
     </div>
 </div>
+
+<!-- Delete spinner overlay (hourglass) -->
+<div id="deleteOverlay"
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999;
+            align-items:center; justify-content:center; flex-direction:column; gap:16px;">
+    <div style="font-size:3rem; animation:hourglass-flip 1.2s ease-in-out infinite;">⏳</div>
+    <div style="text-align:center;">
+        <p style="color:white; font-size:1rem; font-weight:600; margin:0;">Deleting…</p>
+        <p id="deleteOverlayCount" style="color:rgba(255,255,255,0.75); font-size:0.8rem; margin:4px 0 0;"></p>
+        <p style="color:rgba(255,255,255,0.6); font-size:0.75rem; margin:4px 0 0;">Removing from the vector store, wiki, and database</p>
+    </div>
+</div>
 <style>
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes hourglass-flip {
+    0%, 40%   { transform: rotate(0deg); }
+    50%, 90%  { transform: rotate(180deg); }
+    100%      { transform: rotate(180deg); }
+}
 </style>
 
 <script>
@@ -356,6 +373,12 @@ function closeDeleteConfirm() {
 
 function confirmDelete() {
     closeDeleteConfirm();
+
+    var checkboxes = document.querySelectorAll('.doc-delete-checkbox:checked');
+    var countLabel = document.getElementById('deleteOverlayCount');
+    countLabel.textContent = checkboxes.length + (checkboxes.length === 1 ? ' document' : ' documents');
+    document.getElementById('deleteOverlay').style.display = 'flex';
+
     document.getElementById('deleteForm').submit();
 }
 
