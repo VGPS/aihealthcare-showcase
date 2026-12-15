@@ -21,9 +21,9 @@ import java.time.Instant;
  * matching the project's existing pattern for multi-value text columns.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-07-04
- * @updated 2026-10-26
+ * @updated 2026-12-15 — add faithfulnessStatus/faithfulnessNote (W-FAITH anti-hallucination gate)
  */
 @Entity
 @Table(name = "wiki_pages",
@@ -64,6 +64,13 @@ public class WikiPageEntity {
     @Column(name = "last_embedded_revision", nullable = false, columnDefinition = "integer default 0")
     private int lastEmbeddedRevision = 0;
 
+    @Column(name = "faithfulness_status", length = 30, nullable = false,
+            columnDefinition = "varchar(30) default 'UNCHECKED'")
+    private String faithfulnessStatus = "UNCHECKED";
+
+    @Column(name = "faithfulness_note", columnDefinition = "TEXT")
+    private String faithfulnessNote;
+
     /** Required no-arg constructor for JPA. */
     public WikiPageEntity() {}
 
@@ -96,4 +103,10 @@ public class WikiPageEntity {
 
     public int getLastEmbeddedRevision() { return lastEmbeddedRevision; }
     public void setLastEmbeddedRevision(int lastEmbeddedRevision) { this.lastEmbeddedRevision = lastEmbeddedRevision; }
+
+    public String getFaithfulnessStatus() { return faithfulnessStatus; }
+    public void setFaithfulnessStatus(String faithfulnessStatus) { this.faithfulnessStatus = faithfulnessStatus; }
+
+    public String getFaithfulnessNote() { return faithfulnessNote; }
+    public void setFaithfulnessNote(String faithfulnessNote) { this.faithfulnessNote = faithfulnessNote; }
 }

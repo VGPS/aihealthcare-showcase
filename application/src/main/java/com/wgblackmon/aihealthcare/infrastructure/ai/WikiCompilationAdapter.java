@@ -3,11 +3,14 @@ package com.wgblackmon.aihealthcare.infrastructure.ai;
 import com.wgblackmon.aihealthcare.domain.model.CompilationReport;
 import com.wgblackmon.aihealthcare.domain.service.PipeDelimitedUtils;
 import com.wgblackmon.aihealthcare.domain.model.Contradiction;
+import com.wgblackmon.aihealthcare.domain.model.FaithfulnessCheckResult;
+import com.wgblackmon.aihealthcare.domain.model.FaithfulnessVerdict;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.model.SourceRef;
 import com.wgblackmon.aihealthcare.domain.model.WikiPage;
 import com.wgblackmon.aihealthcare.domain.port.outbound.KnowledgeCompilationPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SearchEngineNotificationPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.WikiFaithfulnessPort;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiContradictionEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiContradictionRepository;
@@ -49,13 +52,21 @@ import java.util.Set;
  * <p>This adapter is the only class that touches both the AI layer and wiki
  * persistence.  The domain layer remains unaware of how compilation is implemented.
  *
+ * <p>After parsing, every compiled page is checked by {@link WikiFaithfulnessPort}
+ * against the exact source excerpts it cites. A page whose check comes back
+ * {@code UNSUPPORTED} is never persisted — a {@code [FAITHFULNESS]} warning is
+ * recorded instead and the page is retried on the next compilation batch.
+ *
  * @author  Bill Blackmon
- * @version 1.2
+ * @version 1.3
  * @since   2026-07-04
- * @updated 2026-10-07 — prevent LLM slug drift via normalised-title lookup before persist
+ * @updated 2026-12-15 — W-FAITH: faithfulness gate before persist, full existing-page content on UPDATE
  */
 @Slf4j
 public class WikiCompilationAdapter implements KnowledgeCompilationPort {
+
+    /** Total chars of existing-page full content shown to the LLM, newest-updated first. */
+    static final int MAX_EXISTING_CONTENT_CHARS = 40000;
 
     private final ChatClient chatClient;
     private final WikiPageRepository pageRepository;
@@ -69,6 +80,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
     private final SearchEngineNotificationPort searchEngineNotificationPort;
     private final NewsArticleRepository newsArticleRepository;
     private final String baseUrl;
+    private final WikiFaithfulnessPort faithfulnessPort;
 
     public WikiCompilationAdapter(ChatClient.Builder chatClientBuilder,
                                    WikiPageRepository pageRepository,
@@ -81,7 +93,8 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
                                    SlopLinter slopLinter,
                                    SearchEngineNotificationPort searchEngineNotificationPort,
                                    NewsArticleRepository newsArticleRepository,
-                                   String baseUrl) {
+                                   String baseUrl,
+                                   WikiFaithfulnessPort faithfulnessPort) {
         log.debug("WikiCompilationAdapter() | constructing with prompt length={}, classificationModel={}",
                 wikiCompilePrompt != null ? wikiCompilePrompt.length() : 0, classificationModel);
         this.chatClient = chatClientBuilder.build();
@@ -96,6 +109,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         this.searchEngineNotificationPort = searchEngineNotificationPort;
         this.newsArticleRepository = newsArticleRepository;
         this.baseUrl = baseUrl;
+        this.faithfulnessPort = faithfulnessPort;
         log.debug("WikiCompilationAdapter() | return=void");
     }
 
@@ -145,7 +159,24 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         }
         Map<String, String> slugRedirects = new HashMap<>();
 
-        // 2e. Persist + lint each page
+        // 2e. Resolve sources up front — the faithfulness check needs the real excerpt
+        // text before it can judge whether a page's content is grounded in it.
+        Map<String, List<SourceRef>> resolvedSourcesByLlmSlug = new HashMap<>();
+        for (WikiPage page : pages) {
+            List<SourceRef> validSources = resolveSources(page.sources(), batchIdByPosition, batchIds,
+                    "page " + page.slug(), warnings);
+            resolvedSourcesByLlmSlug.put(page.slug(), validSources);
+        }
+
+        // 2f. Faithfulness check — one call for the whole batch, keyed by the LLM's own slug
+        Map<String, FaithfulnessCheckResult> faithfulnessByLlmSlug = new HashMap<>();
+        if (!pages.isEmpty()) {
+            for (FaithfulnessCheckResult result : faithfulnessPort.checkFaithfulness(pages, resolvedSourcesByLlmSlug)) {
+                faithfulnessByLlmSlug.put(result.pageSlug(), result);
+            }
+        }
+
+        // 2g. Persist + lint each page that passed the faithfulness gate
         List<String> createdSlugs = new ArrayList<>();
         List<String> updatedSlugs = new ArrayList<>();
         for (WikiPage page : pages) {
@@ -160,6 +191,24 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
                 log.info("compileNewSources() | slug dedup: LLM='{}' -> canonical='{}' (title='{}')",
                         page.slug(), canonicalSlug, page.title());
             }
+
+            FaithfulnessCheckResult faithResult = faithfulnessByLlmSlug.get(page.slug());
+            FaithfulnessVerdict verdict = faithResult != null ? faithResult.verdict() : FaithfulnessVerdict.UNCHECKED;
+
+            if (verdict == FaithfulnessVerdict.UNSUPPORTED) {
+                warnings.add("[FAITHFULNESS] " + canonicalSlug + ": " + verdict
+                        + (faithResult != null && faithResult.rationale() != null
+                                ? " — " + faithResult.rationale() : ""));
+                log.warn("compileNewSources() | skipping persist for page={} — UNSUPPORTED faithfulness verdict",
+                        canonicalSlug);
+                continue;
+            }
+            if (verdict == FaithfulnessVerdict.MINOR_EXPANSION) {
+                warnings.add("[FAITHFULNESS] " + canonicalSlug + ": " + verdict
+                        + (faithResult != null && faithResult.rationale() != null
+                                ? " — " + faithResult.rationale() : ""));
+            }
+
             if (exists) {
                 updatedSlugs.add(canonicalSlug);
             } else {
@@ -179,9 +228,9 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
                     log.warn("compileNewSources() | slop BLOCK findings on page={}: {}", canonicalSlug, lint.findings());
                 }
             }
-            List<SourceRef> validSources = resolveSources(page.sources(), batchIdByPosition, batchIds,
-                    "page " + canonicalSlug, warnings);
-            persistPage(withSources(page, validSources), canonicalSlug);
+            List<SourceRef> validSources = resolvedSourcesByLlmSlug.getOrDefault(page.slug(), List.of());
+            persistPage(withSources(page, validSources, verdict), canonicalSlug,
+                    faithResult != null ? faithResult.rationale() : null);
         }
         List<Contradiction> persistedContradictions = new ArrayList<>();
         for (Contradiction c : contradictions) {
@@ -199,7 +248,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
             persistedContradictions.add(resolved);
         }
 
-        // 2f. Notify search engines (batched — one call per compilation run)
+        // 2h. Notify search engines (batched — one call per compilation run)
         List<String> changedUrls = new ArrayList<>();
         for (String slug : createdSlugs) {
             changedUrls.add(baseUrl + "/wiki/" + slug);
@@ -209,7 +258,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         }
         searchEngineNotificationPort.notifyUrlsChanged(changedUrls);
 
-        // 2g. Build report
+        // 2i. Build report
         Instant completed = Instant.now();
         CompilationReport report = new CompilationReport(
                 started, completed, newArticles.size(),
@@ -241,11 +290,28 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         if (existingPages.isEmpty()) {
             pageSummaries.append("(No existing wiki pages — this is the first compilation run.)\n");
         } else {
-            for (WikiPageEntity page : existingPages) {
+            // Show full current content for as many pages as fit the budget, newest-updated
+            // first, so the LLM can see what it's about to overwrite rather than a one-line
+            // summary — older pages past the budget still get an index-line entry.
+            List<WikiPageEntity> newestFirst = new ArrayList<>(existingPages);
+            newestFirst.sort((a, b) -> {
+                Instant ta = a.getUpdatedAt() != null ? a.getUpdatedAt() : a.getCreatedAt();
+                Instant tb = b.getUpdatedAt() != null ? b.getUpdatedAt() : b.getCreatedAt();
+                return tb.compareTo(ta);
+            });
+
+            int budgetUsed = 0;
+            for (WikiPageEntity page : newestFirst) {
                 pageSummaries.append("- ").append(page.getSlug())
                         .append(" (").append(page.getPageType()).append("): ")
                         .append(page.getTitle())
                         .append(" [rev ").append(page.getRevision()).append("]\n");
+
+                String content = page.getContentMarkdown();
+                if (content != null && !content.isBlank() && budgetUsed + content.length() <= MAX_EXISTING_CONTENT_CHARS) {
+                    pageSummaries.append("  CURRENT CONTENT:\n").append(content).append("\n");
+                    budgetUsed += content.length();
+                }
             }
         }
 
@@ -259,8 +325,9 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         return prompt;
     }
 
-    private void persistPage(WikiPage page, String effectiveSlug) {
-        log.debug("persistPage() | effectiveSlug={}, llmSlug={}", effectiveSlug, page.slug());
+    private void persistPage(WikiPage page, String effectiveSlug, String faithfulnessNote) {
+        log.debug("persistPage() | effectiveSlug={}, llmSlug={}, faithfulnessStatus={}",
+                effectiveSlug, page.slug(), page.faithfulnessStatus());
 
         boolean isUpdate = pageRepository.existsById(effectiveSlug);
         WikiPageEntity entity;
@@ -281,6 +348,8 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         entity.setTags(PipeDelimitedUtils.join(page.tags()));
         entity.setContentMarkdown(page.contentMarkdown());
         entity.setRelatedSlugs(PipeDelimitedUtils.join(page.relatedSlugs()));
+        entity.setFaithfulnessStatus(page.faithfulnessStatus().name());
+        entity.setFaithfulnessNote(faithfulnessNote);
         pageRepository.save(entity);
 
         // Save revision for audit trail
@@ -346,9 +415,9 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         return resolved;
     }
 
-    private static WikiPage withSources(WikiPage page, List<SourceRef> sources) {
+    private static WikiPage withSources(WikiPage page, List<SourceRef> sources, FaithfulnessVerdict verdict) {
         return new WikiPage(page.slug(), page.title(), page.pageType(), page.tags(), page.contentMarkdown(),
-                sources, page.relatedSlugs(), page.createdAt(), page.updatedAt(), page.revision());
+                sources, page.relatedSlugs(), page.createdAt(), page.updatedAt(), page.revision(), verdict);
     }
 
     static String normalizeTitle(String title) {

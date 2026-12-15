@@ -1153,7 +1153,8 @@ public class AppConfig {
             SearchEngineNotificationPort searchEngineNotificationPort,
             com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleRepository newsArticleRepository,
             @Value("${aihealthcare.ai.classification-model:claude-haiku-4-5}") String classificationModel,
-            @Value("${aihealthcare.base-url}") String baseUrl) {
+            @Value("${aihealthcare.base-url}") String baseUrl,
+            com.wgblackmon.aihealthcare.domain.port.outbound.WikiFaithfulnessPort faithfulnessPort) {
         log.debug("wikiCompilationAdapter() | wiring wiki compilation pipeline");
         String wikiCompilePrompt = promptLoaderService.load("wiki-compile.txt");
         WikiResponseParser responseParser = new WikiResponseParser();
@@ -1161,7 +1162,7 @@ public class AppConfig {
                 chatClientBuilder, pageRepository, sourceRefRepository,
                 contradictionRepository, revisionRepository,
                 responseParser, wikiCompilePrompt, classificationModel, slopLinter,
-                searchEngineNotificationPort, newsArticleRepository, baseUrl);
+                searchEngineNotificationPort, newsArticleRepository, baseUrl, faithfulnessPort);
         log.debug("wikiCompilationAdapter() | return={}", result.getClass().getSimpleName());
         return result;
     }

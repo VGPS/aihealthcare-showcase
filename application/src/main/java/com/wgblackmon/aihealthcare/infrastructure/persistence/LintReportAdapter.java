@@ -85,6 +85,7 @@ public class LintReportAdapter implements LintReportPort {
         entity.setBrokenRefs(PipeDelimitedUtils.join(report.brokenRefs()));
         entity.setStaleSlugs(PipeDelimitedUtils.join(report.staleSlugs()));
         entity.setMissingProvenance(PipeDelimitedUtils.join(report.missingProvenance()));
+        entity.setUnfaithfulPages(PipeDelimitedUtils.join(report.unfaithfulPages()));
         entity.setWarnings(PipeDelimitedUtils.join(report.warnings()));
 
         log.debug("toEntity() | return=entity");
@@ -102,6 +103,7 @@ public class LintReportAdapter implements LintReportPort {
                 PipeDelimitedUtils.split(entity.getBrokenRefs()),
                 PipeDelimitedUtils.split(entity.getStaleSlugs()),
                 PipeDelimitedUtils.split(entity.getMissingProvenance()),
+                PipeDelimitedUtils.split(entity.getUnfaithfulPages()),
                 PipeDelimitedUtils.split(entity.getWarnings())
         );
 

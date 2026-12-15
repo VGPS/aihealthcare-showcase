@@ -51,6 +51,9 @@ public class LintReportEntity {
     @Column(name = "missing_provenance", columnDefinition = "TEXT")
     private String missingProvenance;
 
+    @Column(name = "unfaithful_pages", columnDefinition = "TEXT")
+    private String unfaithfulPages;
+
     @Column(columnDefinition = "TEXT")
     private String warnings;
 
@@ -80,6 +83,9 @@ public class LintReportEntity {
 
     public String getMissingProvenance() { return missingProvenance; }
     public void setMissingProvenance(String missingProvenance) { this.missingProvenance = missingProvenance; }
+
+    public String getUnfaithfulPages() { return unfaithfulPages; }
+    public void setUnfaithfulPages(String unfaithfulPages) { this.unfaithfulPages = unfaithfulPages; }
 
     public String getWarnings() { return warnings; }
     public void setWarnings(String warnings) { this.warnings = warnings; }

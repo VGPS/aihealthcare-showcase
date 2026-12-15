@@ -1,6 +1,7 @@
 package com.wgblackmon.aihealthcare.infrastructure.persistence;
 
 import com.wgblackmon.aihealthcare.domain.model.Contradiction;
+import com.wgblackmon.aihealthcare.domain.model.FaithfulnessVerdict;
 import com.wgblackmon.aihealthcare.domain.model.SourceRef;
 import com.wgblackmon.aihealthcare.domain.model.WikiPage;
 import com.wgblackmon.aihealthcare.domain.model.WikiPageType;
@@ -47,9 +48,9 @@ import java.util.stream.Collectors;
  * full article is not joined).
  *
  * @author  Bill Blackmon
- * @version 1.2
+ * @version 1.3
  * @since   2026-07-04
- * @updated 2026-12-15
+ * @updated 2026-12-15 — map faithfulnessStatus onto WikiPage (W-FAITH anti-hallucination gate)
  */
 @Slf4j
 @Component
@@ -276,6 +277,7 @@ public class WikiQueryAdapter implements WikiQueryPort {
         List<String> tags = PipeDelimitedUtils.split(entity.getTags());
         List<String> relatedSlugs = PipeDelimitedUtils.split(entity.getRelatedSlugs());
         List<SourceRef> sources = loadSourceRefs(entity.getSlug());
+        FaithfulnessVerdict faithfulnessStatus = parseFaithfulnessStatus(entity.getFaithfulnessStatus());
 
         WikiPage result = new WikiPage(
                 entity.getSlug(),
@@ -287,11 +289,24 @@ public class WikiQueryAdapter implements WikiQueryPort {
                 relatedSlugs,
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
-                entity.getRevision()
+                entity.getRevision(),
+                faithfulnessStatus
         );
 
         log.debug("toDomain() | return={}", result.slug());
         return result;
+    }
+
+    private FaithfulnessVerdict parseFaithfulnessStatus(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return FaithfulnessVerdict.UNCHECKED;
+        }
+        try {
+            return FaithfulnessVerdict.valueOf(raw.trim());
+        } catch (IllegalArgumentException e) {
+            log.warn("parseFaithfulnessStatus() | unknown value '{}', defaulting to UNCHECKED", raw);
+            return FaithfulnessVerdict.UNCHECKED;
+        }
     }
 
     private List<SourceRef> loadSourceRefs(String pageSlug) {

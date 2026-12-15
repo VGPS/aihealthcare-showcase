@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.domain.service;
 
+import com.wgblackmon.aihealthcare.domain.model.FaithfulnessVerdict;
 import com.wgblackmon.aihealthcare.domain.model.LintReport;
 import com.wgblackmon.aihealthcare.domain.model.WikiPage;
 
@@ -14,7 +15,7 @@ import java.util.Set;
  * Pure domain service that performs automated quality checks on the
  * wiki knowledge base.
  *
- * <p>The linter detects four categories of wiki health issues:
+ * <p>The linter detects five categories of wiki health issues:
  * <ul>
  *   <li><b>Orphaned pages</b> — pages with no incoming {@code relatedSlugs}
  *       references from any other page</li>
@@ -24,15 +25,18 @@ import java.util.Set;
  *       staleness threshold (days)</li>
  *   <li><b>Missing provenance</b> — pages with zero {@code SourceRef} records,
  *       violating the wiki's provenance-first principle</li>
+ *   <li><b>Unfaithful pages</b> — pages whose {@code faithfulnessStatus} is not
+ *       {@code GROUNDED}; read from the already-persisted status set at compile
+ *       time, so a lint run never makes its own LLM call</li>
  * </ul>
  *
  * <p>This service is framework-free (no Spring dependencies) and operates
  * on a snapshot of all wiki pages passed in by the caller.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-07-05
- * @updated 2026-07-05
+ * @updated 2026-12-15 — add unfaithfulPages (W-FAITH anti-hallucination gate)
  */
 public class WikiLintService {
 
@@ -64,6 +68,7 @@ public class WikiLintService {
         List<String> brokenRefs = new ArrayList<>();
         List<String> staleSlugs = new ArrayList<>();
         List<String> missingProvenance = new ArrayList<>();
+        List<String> unfaithfulPages = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
 
         Instant stalenessThreshold = Instant.now().minus(stalenessThresholdDays, ChronoUnit.DAYS);
@@ -91,6 +96,11 @@ public class WikiLintService {
             if (page.sources().isEmpty()) {
                 missingProvenance.add(page.slug());
             }
+
+            // Unfaithful pages: flagged by the post-compilation groundedness check
+            if (page.faithfulnessStatus() != FaithfulnessVerdict.GROUNDED) {
+                unfaithfulPages.add(page.slug());
+            }
         }
 
         Instant completedAt = Instant.now();
@@ -103,6 +113,7 @@ public class WikiLintService {
                 brokenRefs,
                 staleSlugs,
                 missingProvenance,
+                unfaithfulPages,
                 warnings
         );
     }

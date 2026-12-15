@@ -19,12 +19,16 @@ import java.util.List;
  * @param brokenRefs         "source-slug -> target-slug" for non-existent targets
  * @param staleSlugs         pages not updated since the staleness threshold
  * @param missingProvenance  pages with zero SourceRef records
+ * @param unfaithfulPages    pages whose {@code faithfulnessStatus} is not
+ *                           {@code GROUNDED} — flagged by the post-compilation
+ *                           groundedness check, read here from the already-persisted
+ *                           status (no LLM calls made during a lint run)
  * @param warnings           human-readable warnings emitted during the run
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-07-05
- * @updated 2026-07-05
+ * @updated 2026-12-15 — add unfaithfulPages (W-FAITH anti-hallucination gate)
  */
 public record LintReport(
         Instant runStartedAt,
@@ -34,8 +38,20 @@ public record LintReport(
         List<String> brokenRefs,
         List<String> staleSlugs,
         List<String> missingProvenance,
+        List<String> unfaithfulPages,
         List<String> warnings
 ) {
+    /**
+     * Convenience constructor for existing call sites that predate the
+     * faithfulness check — defaults {@code unfaithfulPages} to empty.
+     */
+    public LintReport(Instant runStartedAt, Instant runCompletedAt, int totalPagesChecked,
+                       List<String> orphanedSlugs, List<String> brokenRefs, List<String> staleSlugs,
+                       List<String> missingProvenance, List<String> warnings) {
+        this(runStartedAt, runCompletedAt, totalPagesChecked, orphanedSlugs, brokenRefs,
+                staleSlugs, missingProvenance, List.of(), warnings);
+    }
+
     /**
      * Compact canonical constructor — validates required fields and
      * creates defensive copies of all list fields.
@@ -63,6 +79,9 @@ public record LintReport(
         if (missingProvenance == null) {
             throw new IllegalArgumentException("missingProvenance must not be null");
         }
+        if (unfaithfulPages == null) {
+            throw new IllegalArgumentException("unfaithfulPages must not be null");
+        }
         if (warnings == null) {
             throw new IllegalArgumentException("warnings must not be null");
         }
@@ -70,6 +89,7 @@ public record LintReport(
         brokenRefs = List.copyOf(brokenRefs);
         staleSlugs = List.copyOf(staleSlugs);
         missingProvenance = List.copyOf(missingProvenance);
+        unfaithfulPages = List.copyOf(unfaithfulPages);
         warnings = List.copyOf(warnings);
     }
 }
