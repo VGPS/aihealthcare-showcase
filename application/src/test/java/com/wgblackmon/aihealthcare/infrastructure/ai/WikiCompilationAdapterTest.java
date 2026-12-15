@@ -1,8 +1,11 @@
 package com.wgblackmon.aihealthcare.infrastructure.ai;
 
 import com.wgblackmon.aihealthcare.domain.model.CompilationReport;
+import com.wgblackmon.aihealthcare.domain.model.FaithfulnessCheckResult;
+import com.wgblackmon.aihealthcare.domain.model.FaithfulnessVerdict;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SearchEngineNotificationPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.WikiFaithfulnessPort;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiContradictionRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiPageEntity;
@@ -73,6 +76,9 @@ class WikiCompilationAdapterTest {
     @Mock
     private NewsArticleRepository newsArticleRepository;
 
+    @Mock
+    private WikiFaithfulnessPort faithfulnessPort;
+
     private WikiCompilationAdapter adapter;
 
     private static final String PROMPT_TEMPLATE =
@@ -121,6 +127,7 @@ class WikiCompilationAdapterTest {
     @BeforeEach
     void setUp() {
         when(chatClientBuilder.build()).thenReturn(chatClient);
+        when(faithfulnessPort.checkFaithfulness(any(), any())).thenReturn(List.of());
         SlopLinter slopLinter = new SlopLinter(SlopLinter.DEFAULT_BANNED_PHRASES);
         adapter = new WikiCompilationAdapter(
                 chatClientBuilder,
@@ -134,8 +141,14 @@ class WikiCompilationAdapterTest {
                 slopLinter,
                 searchEngineNotificationPort,
                 newsArticleRepository,
-                "https://app.bigskylabs.ai"
+                "https://app.bigskylabs.ai",
+                faithfulnessPort
         );
+    }
+
+    private void mockFaithfulness(String slug, FaithfulnessVerdict verdict) {
+        when(faithfulnessPort.checkFaithfulness(any(), any())).thenReturn(
+                List.of(new FaithfulnessCheckResult(slug, verdict, "test rationale", Instant.now())));
     }
 
     private void mockChatResponse(String response) {
@@ -357,5 +370,67 @@ class WikiCompilationAdapterTest {
         CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
 
         assertThat(report.warnings()).noneMatch(w -> w.startsWith("[SLOP]"));
+    }
+
+    // -------------------------------------------------------------------------
+    // W-FAITH: faithfulness gate on compiled wiki pages
+    // -------------------------------------------------------------------------
+
+    @Test
+    void unsupportedVerdict_skipsPersist_addsFaithfulnessWarning() {
+        mockChatResponse(LLM_RESPONSE_WITH_PAGE);
+        when(pageRepository.findAll()).thenReturn(List.of());
+        mockFaithfulness("fda-ai-device", FaithfulnessVerdict.UNSUPPORTED);
+
+        CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
+
+        assertThat(report.pagesCreated()).isEmpty();
+        assertThat(report.warnings()).anyMatch(w -> w.startsWith("[FAITHFULNESS]")
+                && w.contains("UNSUPPORTED") && w.contains("test rationale"));
+        verify(pageRepository, never()).save(any(WikiPageEntity.class));
+    }
+
+    @Test
+    void groundedVerdict_persistsNormally_withStatusSet() {
+        mockChatResponse(LLM_RESPONSE_WITH_PAGE);
+        when(pageRepository.findAll()).thenReturn(List.of());
+        when(pageRepository.existsById("fda-ai-device")).thenReturn(false);
+        mockFaithfulness("fda-ai-device", FaithfulnessVerdict.GROUNDED);
+
+        CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
+
+        assertThat(report.pagesCreated()).containsExactly("fda-ai-device");
+        ArgumentCaptor<WikiPageEntity> saved = ArgumentCaptor.forClass(WikiPageEntity.class);
+        verify(pageRepository).save(saved.capture());
+        assertThat(saved.getValue().getFaithfulnessStatus()).isEqualTo("GROUNDED");
+    }
+
+    @Test
+    void minorExpansionVerdict_persistsWithWarning() {
+        mockChatResponse(LLM_RESPONSE_WITH_PAGE);
+        when(pageRepository.findAll()).thenReturn(List.of());
+        when(pageRepository.existsById("fda-ai-device")).thenReturn(false);
+        mockFaithfulness("fda-ai-device", FaithfulnessVerdict.MINOR_EXPANSION);
+
+        CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
+
+        assertThat(report.pagesCreated()).containsExactly("fda-ai-device");
+        assertThat(report.warnings()).anyMatch(w -> w.startsWith("[FAITHFULNESS]") && w.contains("MINOR_EXPANSION"));
+    }
+
+    @Test
+    void buildPrompt_includesFullExistingPageContent() {
+        WikiPageEntity existing = new WikiPageEntity();
+        existing.setSlug("existing-page");
+        existing.setTitle("Existing Page");
+        existing.setPageType("ENTITY");
+        existing.setContentMarkdown("This is the full prior content that must be preserved.");
+        existing.setRevision(2);
+        existing.setUpdatedAt(Instant.parse("2026-12-01T00:00:00Z"));
+
+        String prompt = adapter.buildPrompt(List.of(ARTICLE), List.of(existing));
+
+        assertThat(prompt).contains("CURRENT CONTENT:");
+        assertThat(prompt).contains("This is the full prior content that must be preserved.");
     }
 }

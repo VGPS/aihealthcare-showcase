@@ -11,6 +11,11 @@ produce structured output that:
 {articleList}
 
 ## Existing wiki pages
+Some entries below include their full CURRENT CONTENT (shown when the page was recently
+touched; older pages show only a one-line index entry). When updating a page whose full
+content is shown, preserve every prior fact that remains accurate — only remove or alter a
+fact if it is directly contradicted by the new articles above (and flag it as a
+CONTRADICTION). Never drop a prior fact merely because it wasn't repeated in this batch.
 {existingPageSummaries}
 
 ## Output format
@@ -42,3 +47,4 @@ NEW_SOURCES: {pipe-separated articleIds}
 - Use TYPE values exactly as shown: ENTITY, CONCEPT, COMPARISON, or OVERVIEW
 - If no pages need creating or updating, respond with: ### WARNING: No actionable content in this batch
 - In PRIOR_CLAIM and NEW_CLAIM fields, cite articles by publication name only (e.g. "Forbes reports..." or "A STAT News analysis finds..."). Do NOT use position references like "Article [1]" or "Articles 27 and 17" — these numbers are internal to this session and meaningless in the published newsletter.
+- Do not add specifics — numbers, named entities, outcomes, dates — that are not stated in or directly inferable from the input articles. A compiled page's content is checked against its sources after generation; unsupported claims will be rejected.
