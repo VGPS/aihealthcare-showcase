@@ -21,9 +21,9 @@ import java.util.List;
  * calls are made outside the appropriate Spring profiles.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-07-04
- * @updated 2026-11-07
+ * @updated 2026-12-15
  */
 public interface WikiQueryPort {
 
@@ -52,6 +52,14 @@ public interface WikiQueryPort {
      * @return two-element array: {@code [pagesFixed, totalRefsRemoved]}
      */
     int[] repairBrokenRefs();
+
+    /**
+     * Deletes a wiki page and all of its associated records (source refs,
+     * contradictions, revisions, and its vector-store embedding, if any).
+     *
+     * @param slug kebab-case page identifier; no-op if no page exists with that slug
+     */
+    void deletePage(String slug);
 
     /**
      * Retrieve contradictions detected since the given timestamp,

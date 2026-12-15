@@ -14,9 +14,9 @@ import java.util.Optional;
  * {@code infrastructure.persistence} and use JPA for storage.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-25
- * @updated 2026-08-25
+ * @updated 2026-12-15
  */
 public interface DocumentLibraryPort {
 
@@ -41,4 +41,11 @@ public interface DocumentLibraryPort {
      */
     void updateStatus(String docId, DocumentStatus status,
                       int chunkCount, String wikiPageSlug, String errorMessage);
+
+    /**
+     * Deletes the document record with the given ID. No-op if not found.
+     *
+     * @param docId the document to delete
+     */
+    void deleteById(String docId);
 }

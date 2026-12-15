@@ -10,6 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.filter.Filter;
+import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -45,9 +47,9 @@ import java.util.stream.Collectors;
  * full article is not joined).
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-07-04
- * @updated 2026-11-23
+ * @updated 2026-12-15
  */
 @Slf4j
 @Component
@@ -56,22 +58,26 @@ public class WikiQueryAdapter implements WikiQueryPort {
     private final WikiPageRepository pageRepository;
     private final WikiSourceRefRepository sourceRefRepository;
     private final WikiContradictionRepository contradictionRepository;
+    private final WikiPageRevisionRepository revisionRepository;
     private final VectorStore vectorStore;
     private final double      similarityThreshold;
 
     public WikiQueryAdapter(WikiPageRepository pageRepository,
                             WikiSourceRefRepository sourceRefRepository,
                             WikiContradictionRepository contradictionRepository,
+                            WikiPageRevisionRepository revisionRepository,
                             ObjectProvider<VectorStore> vectorStoreProvider,
                             @Value("${aihealthcare.search.similarity-threshold:0.7}") double similarityThreshold) {
-        log.debug("WikiQueryAdapter() | pageRepository={}, sourceRefRepository={}, contradictionRepository={}, similarityThreshold={}",
+        log.debug("WikiQueryAdapter() | pageRepository={}, sourceRefRepository={}, contradictionRepository={}, revisionRepository={}, similarityThreshold={}",
                 pageRepository.getClass().getSimpleName(),
                 sourceRefRepository.getClass().getSimpleName(),
                 contradictionRepository.getClass().getSimpleName(),
+                revisionRepository.getClass().getSimpleName(),
                 similarityThreshold);
         this.pageRepository = pageRepository;
         this.sourceRefRepository = sourceRefRepository;
         this.contradictionRepository = contradictionRepository;
+        this.revisionRepository = revisionRepository;
         this.vectorStore = vectorStoreProvider.getIfAvailable();
         this.similarityThreshold = similarityThreshold;
     }
@@ -186,6 +192,40 @@ public class WikiQueryAdapter implements WikiQueryPort {
         WikiPage result = toDomain(found.get());
         log.debug("getPage() | return={}", result.slug());
         return result;
+    }
+
+    @Override
+    @Transactional
+    public void deletePage(String slug) {
+        log.debug("deletePage() | slug={}", slug);
+
+        Optional<WikiPageEntity> found = pageRepository.findById(slug);
+        if (found.isEmpty()) {
+            log.debug("deletePage() | no page found for slug={}, no-op", slug);
+            log.debug("deletePage() | return=void");
+            return;
+        }
+
+        sourceRefRepository.deleteByPageSlug(slug);
+        contradictionRepository.deleteByPageSlug(slug);
+        revisionRepository.deleteByPageSlug(slug);
+        pageRepository.delete(found.get());
+
+        if (vectorStore != null) {
+            try {
+                FilterExpressionBuilder b = new FilterExpressionBuilder();
+                Filter.Expression filter = b.and(
+                        b.eq("slug", slug),
+                        b.eq("type", "wiki_page")
+                ).build();
+                vectorStore.delete(filter);
+            } catch (Exception ex) {
+                log.warn("deletePage() | vector store delete failed for slug={}: {}", slug, ex.getMessage());
+            }
+        }
+
+        log.info("deletePage() | deleted wiki page slug={}", slug);
+        log.debug("deletePage() | return=void");
     }
 
     @Override

@@ -117,6 +117,7 @@ class DocumentIngestionAdapterTest {
         assertThat(doc.getMetadata().get("sourceFile")).isEqualTo("report.txt");
         assertThat(doc.getMetadata().get("chunkIndex")).isEqualTo(3);
         assertThat(doc.getMetadata().get("sourceLabel")).isEqualTo("Research");
+        assertThat(doc.getMetadata().get("type")).isEqualTo("document_chunk");
     }
 
     // -------------------------------------------------------------------------

@@ -47,9 +47,9 @@ import java.util.UUID;
  * {@code @Bean} so the application layer remains framework-free.
  *
  * @author  Bill Blackmon
- * @version 1.2
+ * @version 1.3
  * @since   2026-08-25
- * @updated 2026-12-10
+ * @updated 2026-12-15
  */
 public class DocumentUploadService {
 
@@ -90,7 +90,10 @@ public class DocumentUploadService {
      * @param file        Path to the saved file on disk.
      * @param filename    Original filename as uploaded.
      * @param sourceLabel Human-readable attribution label from the upload form.
-     * @param topic       Topic to group this document under (drives wiki/news grouping).
+     * @param topic       Topic to group this document under (drives wiki/news grouping
+     *                    and app-wide topic filtering); may be {@code null} or blank
+     *                    when the admin leaves it unspecified, in which case wiki
+     *                    compilation is skipped entirely (the document stays INDEXED).
      * @return The final {@link DocumentRecord} after all pipeline steps complete.
      */
     public DocumentRecord uploadAndIngest(Path file, String filename, String sourceLabel, String topic) {
@@ -134,7 +137,11 @@ public class DocumentUploadService {
 
         documentLibraryPort.updateStatus(docId, DocumentStatus.INDEXED, chunkCount, null, null);
 
-        if (knowledgeCompilationPort != null) {
+        if (topic == null || topic.isBlank()) {
+            String note = "No topic specified — vector-indexed only; wiki compilation/grouping skipped.";
+            documentLibraryPort.updateStatus(docId, DocumentStatus.INDEXED, chunkCount, null, note);
+            log.info("uploadAndIngest() | no topic provided — skipping wiki compilation for docId={}", docId);
+        } else if (knowledgeCompilationPort != null) {
             try {
                 String fullText = extractFullText(file);
                 if (!fullText.isBlank()) {

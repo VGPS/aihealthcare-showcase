@@ -161,4 +161,22 @@ class DocumentUploadServiceTest {
         assertThat(captor.getValue()).hasSize(1);
         assertThat(captor.getValue().get(0).topic()).isEqualTo("AI Healthcare Legal");
     }
+
+    @Test
+    void uploadAndIngest_blankTopic_skipsWikiCompilationEntirely() throws Exception {
+        DocumentUploadService service = new DocumentUploadService(
+                ingestUseCase, documentLibraryPort, knowledgeCompilationPort, List.of(parser));
+
+        when(ingestUseCase.ingestFile(any(), anyString()))
+                .thenReturn(new DocumentIngestionResult(1, 5, List.of()));
+        when(documentLibraryPort.findById(anyString())).thenReturn(Optional.empty());
+
+        DocumentRecord result = service.uploadAndIngest(file, "study.pdf", "Unspecified", null);
+
+        verify(documentLibraryPort).updateStatus(
+                eq(result.docId()), eq(DocumentStatus.INDEXED), eq(5), isNull(),
+                eq("No topic specified — vector-indexed only; wiki compilation/grouping skipped."));
+        verify(knowledgeCompilationPort, org.mockito.Mockito.never()).compileNewSources(any());
+        verify(parser, org.mockito.Mockito.never()).supports(any());
+    }
 }

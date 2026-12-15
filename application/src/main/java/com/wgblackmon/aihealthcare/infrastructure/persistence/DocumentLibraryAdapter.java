@@ -17,9 +17,9 @@ import java.util.Optional;
  * and the mutable {@link DocumentLibraryEntity} JPA entity.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-25
- * @updated 2026-08-25
+ * @updated 2026-12-15
  */
 @Slf4j
 @Component
@@ -72,6 +72,13 @@ public class DocumentLibraryAdapter implements DocumentLibraryPort {
             repository.save(entity);
         });
         log.debug("updateStatus() | return=void");
+    }
+
+    @Override
+    public void deleteById(String docId) {
+        log.debug("deleteById() | docId={}", docId);
+        repository.deleteById(docId);
+        log.debug("deleteById() | return=void");
     }
 
     private DocumentLibraryEntity toEntity(DocumentRecord record) {
