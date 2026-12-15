@@ -1,6 +1,7 @@
 package com.wgblackmon.aihealthcare.infrastructure.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import com.wgblackmon.aihealthcare.domain.model.DocumentChunk;
 import com.wgblackmon.aihealthcare.domain.model.DocumentIngestionResult;
 import com.wgblackmon.aihealthcare.domain.model.ResearchMode;
 import com.wgblackmon.aihealthcare.domain.port.inbound.IngestDocumentsUseCase;
@@ -43,6 +44,7 @@ import com.wgblackmon.aihealthcare.domain.port.outbound.TransactionalEmailPort;
 import com.wgblackmon.aihealthcare.domain.service.TierGatingService;
 import com.wgblackmon.aihealthcare.domain.service.DocumentIngestionService;
 import com.wgblackmon.aihealthcare.domain.service.DocumentUploadService;
+import com.wgblackmon.aihealthcare.domain.service.DocumentDeletionService;
 import com.wgblackmon.aihealthcare.domain.port.outbound.DocumentLibraryPort;
 import com.wgblackmon.aihealthcare.domain.service.NewsletterRenderer;
 import com.wgblackmon.aihealthcare.domain.service.NewsletterService;
@@ -632,6 +634,65 @@ public class AppConfig {
         DocumentUploadService result = new DocumentUploadService(
                 ingestUseCase, documentLibraryPort, knowledgeCompilationPort, parsers);
         log.debug("documentUploadService() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
+
+    /**
+     * Creates the {@link DocumentVectorPort} bean used to delete chunk embeddings
+     * when a document is removed from the library. Resolves {@link VectorStore}
+     * lazily via {@link ObjectProvider#getIfAvailable()} for the same deferred
+     * auto-configuration-ordering reason documented on {@link #ingestDocumentsUseCase}
+     * — a no-op is returned when pgvector is not configured.
+     *
+     * @param vectorStoreProvider Lazily-resolved {@link VectorStore}.
+     * @return The wired {@link DocumentVectorPort} — real or no-op.
+     */
+    @Bean
+    public DocumentVectorPort documentVectorPort(ObjectProvider<VectorStore> vectorStoreProvider) {
+        VectorStore vectorStore = vectorStoreProvider.getIfAvailable();
+        log.debug("documentVectorPort() | vectorStoreAvailable={}", vectorStore != null);
+
+        if (vectorStore == null) {
+            DocumentVectorPort result = new DocumentVectorPort() {
+                @Override
+                public void store(List<DocumentChunk> chunks) {
+                }
+
+                @Override
+                public void deleteBySourceFile(String sourceFile) {
+                }
+            };
+            log.debug("documentVectorPort() | return=no-op");
+            return result;
+        }
+
+        DocumentVectorPort result = new DocumentIngestionAdapter(vectorStore);
+        log.debug("documentVectorPort() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
+
+    /**
+     * Creates the {@link DocumentDeletionService} that removes an uploaded
+     * document from the vector store, the wiki, and the Postgres document
+     * record together.
+     *
+     * @param documentLibraryPort Adapter for the Postgres document record.
+     * @param documentVectorPort  Adapter for vector-store chunk deletion.
+     * @param wikiQueryPort       Adapter for wiki page deletion.
+     * @return The wired {@link DocumentDeletionService} instance.
+     */
+    @Bean
+    public DocumentDeletionService documentDeletionService(
+            DocumentLibraryPort documentLibraryPort,
+            DocumentVectorPort documentVectorPort,
+            WikiQueryPort wikiQueryPort) {
+        log.debug("documentDeletionService() | documentLibraryPort={}, documentVectorPort={}, wikiQueryPort={}",
+                documentLibraryPort.getClass().getSimpleName(),
+                documentVectorPort.getClass().getSimpleName(),
+                wikiQueryPort.getClass().getSimpleName());
+        DocumentDeletionService result = new DocumentDeletionService(
+                documentLibraryPort, documentVectorPort, wikiQueryPort);
+        log.debug("documentDeletionService() | return={}", result.getClass().getSimpleName());
         return result;
     }
 

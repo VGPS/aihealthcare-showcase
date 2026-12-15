@@ -15,9 +15,9 @@ import java.util.List;
  * the same chunk IDs will overwrite existing embeddings rather than create duplicates.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-04-27
- * @updated 2026-04-27
+ * @updated 2026-12-15
  */
 public interface DocumentVectorPort {
 
@@ -28,4 +28,12 @@ public interface DocumentVectorPort {
      *               non-blank content.
      */
     void store(List<DocumentChunk> chunks);
+
+    /**
+     * Removes every chunk embedding belonging to the given source file.
+     *
+     * @param sourceFile the sanitized disk filename chunks were stored under
+     *                   (the {@code sourceFile} metadata value); no-op if none exist.
+     */
+    void deleteBySourceFile(String sourceFile);
 }
