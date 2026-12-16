@@ -15,7 +15,7 @@
  * Usage: <nav th:replace="~{fragments/nav :: nav('search')}">
  *
  * activePage values: dashboard | tour | news | newsletter | research | vendors | ai-search |
- *                    wiki | trends | trend-history | regulatory | legal | legal-trends | legislation | liability |
+ *                    wiki | trends | trend-history | regulatory | legal | legal-trends | legislation | liability | workforce-displacement |
  *                    clinical-trials | companies | company-directory | risk | frameworks | watchlist | notes |
  *                    relationships | search | pricing | about | profile | developer | webhooks | admin | admin-pipelines |
  *                    intelligence | deals | market | market-history | admin-documents | enterprise-data | social | social-drafts |
@@ -148,7 +148,7 @@
     <div class="nav-group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
         <button @click="open = !open" class="nav-link nav-group-btn"
                 title="Legal, regulatory, and legislative tracking"
-                th:classappend="${activePage == 'legal' || activePage == 'regulatory' || activePage == 'legal-trends' || activePage == 'legislation' || activePage == 'liability'} ? ' active'">
+                th:classappend="${activePage == 'legal' || activePage == 'regulatory' || activePage == 'legal-trends' || activePage == 'legislation' || activePage == 'liability' || activePage == 'workforce-displacement'} ? ' active'">
             Legal ▾
         </button>
         <div x-show="open" x-cloak class="nav-dropdown">
@@ -164,6 +164,8 @@
                th:classappend="${activePage == 'legislation'} ? ' active'">Legislation</a>
             <a th:href="@{/liability}" title="Lawsuits, FDA flags, and sanctions where AI is named in healthcare harm"
                th:classappend="${activePage == 'liability'} ? ' active'">Liability Registry</a>
+            <a th:href="@{/workforce-displacement}" title="Layoffs, offshoring moves, and AI-automation job cuts in healthcare"
+               th:classappend="${activePage == 'workforce-displacement'} ? ' active'">Workforce Displacement</a>
         </div>
     </div>
 
@@ -199,7 +201,7 @@
          sec:authorize="hasRole('ADMIN')">
         <button @click="open = !open" class="nav-link nav-group-btn"
                 title="Platform operations — pipelines, outreach CRM, users, newsletter, SSO"
-                th:classappend="${activePage == 'admin-outreach' || activePage == 'admin-pipelines' || activePage == 'admin' || activePage == 'newsletter' || activePage == 'admin-documents' || activePage == 'admin-wiki-gaps' || activePage == 'admin-sso' || activePage == 'admin-liability' || activePage == 'admin-payer-litigation' || activePage == 'roi-evidence'} ? ' active'">
+                th:classappend="${activePage == 'admin-outreach' || activePage == 'admin-pipelines' || activePage == 'admin' || activePage == 'newsletter' || activePage == 'admin-documents' || activePage == 'admin-wiki-gaps' || activePage == 'admin-sso' || activePage == 'admin-liability' || activePage == 'admin-payer-litigation' || activePage == 'roi-evidence' || activePage == 'admin-workforce-displacement'} ? ' active'">
             Admin ▾
         </button>
         <div x-show="open" x-cloak class="nav-dropdown nav-dropdown-right">
@@ -223,6 +225,8 @@
                th:classappend="${activePage == 'admin-payer-litigation'} ? ' active'">Payer Litigation</a>
             <a th:href="@{/admin/roi-evidence}" title="Curated ROI evidence store — primary research sources, claims with confidence/evidence tags"
                th:classappend="${activePage == 'roi-evidence'} ? ' active'">ROI Evidence</a>
+            <a th:href="@{/admin/workforce-displacement}" title="Workforce displacement tracker — layoffs, offshoring, AI-automation job cuts"
+               th:classappend="${activePage == 'admin-workforce-displacement'} ? ' active'">Workforce Displacement</a>
             <a th:href="@{/admin/logs}" title="Application error and warning log viewer — surfaces ERROR/WARN entries without SSH"
                th:classappend="${activePage == 'admin-logs'} ? ' active'">Error Log</a>
         </div>

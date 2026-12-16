@@ -2,7 +2,7 @@
 
 **Project:** AIHealthcare (Spring AI)
 **Owner:** Bill Blackmon
-**Status:** Planned — not started
+**Status:** Shipped 2026-12-16 — all 13 implementation steps complete, 27 new tests passing (`mvn test -Dtest=WorkforceClassificationAdapterTest,WorkforceDisplacementAdapterTest,WorkforceDisplacementControllerTest,WorkforceDisplacementPublicControllerTest`). See `docs/architecture.md` WF-1 row for the as-built summary; it supersedes a few assumptions below (see the "As-built deltas" note at the end of this file).
 **Mirrors:** LT-1 (`LiabilityIncident`) and PAY-1 (`PayerLitigationEvent`) 1:1 — same
 proven pattern: LLM auto-propose from harvested articles → `PENDING_REVIEW` queue →
 admin approve/reject → public registry.
@@ -280,3 +280,27 @@ Comparable to LT-1 (~1 day) rather than full PAY-1 (~2-3 days, which also touche
 directory and added 3 new RSS feeds) — this slice has **no new harvester and no directory
 schema change** in Phase 1. Estimate: **~1-1.5 days**, most of it in steps 4-8 (persistence +
 classifier + backfill verification), same as every prior LLM-classifier vertical in this repo.
+
+## 14. As-Built Deltas (2026-12-16)
+
+Pre-implementation research against the actual LT-1 (`LiabilityIncident`) code (not just the
+architecture.md prose) surfaced several corrections to this plan, applied before writing any
+code:
+
+1. **No separate `WorkforceReviewStatus`.** LT-1 folds `PENDING_REVIEW` into the single
+   `IncidentStatus` enum rather than a second field. Built `WorkforceEventStatus` the same way
+   (`PENDING_REVIEW`, `CONFIRMED`, `ALLEGED`, `DISPUTED`) — one enum, not two.
+2. **`WorkforceClassificationPort.classify()` takes one `NewsArticle`, returns
+   `Optional<WorkforceDisplacementEvent>`** — not a batch method. Matches
+   `LiabilityClassificationPort`'s actual signature; the scheduler loops per-article.
+3. **Prompt returns JSON**, not pipe-delimited `KEY: value` text — `liability-classify.txt` is
+   the current house style for new classifiers, not `claim-classifier.txt`'s older format.
+4. **Scan tiers are `COMPETITOR, INDUSTRY, PERPLEXITY`**, not `INDUSTRY/LEGAL/COMPETITOR` as
+   originally guessed — confirmed against the live DB that the "Healthcare Outsourcing and
+   Jobs Layoffs" topic and the Aug 2026 Perplexity digest both land under these three tiers,
+   not LEGAL.
+5. **No REST controller.** Neither LT-1 nor PAY-1 has one (only Claim Tracker does) — dropped
+   from Phase 1 scope to match actual precedent rather than inventing new scope.
+6. **Approve transitions `PENDING_REVIEW` → `ALLEGED`**, not a "published" terminal status —
+   there's no FILED-equivalent lifecycle step for a displacement event; ALLEGED is the correct
+   default confidence level for an unconfirmed classifier proposal becoming visible.

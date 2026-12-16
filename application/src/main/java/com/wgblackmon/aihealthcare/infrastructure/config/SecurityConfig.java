@@ -113,6 +113,7 @@ public class SecurityConfig {
                 .requestMatchers("/legislation", "/legislation/**").permitAll()
                 .requestMatchers("/liability", "/liability/**").permitAll()
                 .requestMatchers("/payer-litigation", "/payer-litigation/**").permitAll()
+                .requestMatchers("/workforce-displacement", "/workforce-displacement/**").permitAll()
                 .requestMatchers("/trends", "/trends/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/research/ai-search").permitAll()
                 .requestMatchers("/stripe/**").permitAll()
