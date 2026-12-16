@@ -7,7 +7,7 @@
  * @author  Bill Blackmon
  * @version 1.1
  * @since   2026-04-15
- * @updated 2026-09-30 — T4/T5: fix H1 to wiki title, add anonymous preview block + JSON-LD paywall
+ * @updated 2026-12-15 — add synthesized-data disclaimer to anonymous preview block
  */
 -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
@@ -63,6 +63,11 @@
     <!-- Public preview — visible to all visitors (SEO content for anonymous users) -->
     <div th:if="${previewText != null and !previewText.isBlank()}"
          class="bg-white rounded-lg shadow-sm p-5 mb-4">
+        <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 mb-3 leading-relaxed">
+            Synthesized by AI, not independently fact-checked by a human editor. Automated checks catch
+            unsupported claims but can miss nuance — treat this as a starting point for research, not a
+            final source.
+        </p>
         <p class="text-sm text-gray-700 leading-relaxed" th:text="${previewText}">Preview text</p>
         <div th:if="${!sourcePublications.isEmpty()}" class="mt-3 text-xs text-gray-500">
             Sources:
