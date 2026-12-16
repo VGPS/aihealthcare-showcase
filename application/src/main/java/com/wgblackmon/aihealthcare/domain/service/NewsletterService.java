@@ -64,6 +64,7 @@ public class NewsletterService implements IngestArticlesUseCase, GenerateNewslet
     private final WikiQueryPort                wikiQueryPort;
     private final ReversalWatchSectionBuilder  reversalWatchBuilder;
     private final LegalBriefSectionBuilder    legalBriefBuilder;
+    private final WorkforceDisplacementSectionBuilder workforceDisplacementBuilder;
 
     private static final int MAX_CACHED_DRAFTS = 50;
 
@@ -81,9 +82,10 @@ public class NewsletterService implements IngestArticlesUseCase, GenerateNewslet
                              ArticleSearchPort searchPort,
                              WikiQueryPort wikiQueryPort,
                              ReversalWatchSectionBuilder reversalWatchBuilder,
-                             LegalBriefSectionBuilder legalBriefBuilder) {
-        log.debug("NewsletterService() | ingestionPort={}, summarizationPort={}, renderer={}, newsletterRunPort={}, searchPort={}, wikiQueryPort={}, reversalWatchBuilder={}, legalBriefBuilder={}",
-                  ingestionPort, summarizationPort, renderer, newsletterRunPort, searchPort, wikiQueryPort, reversalWatchBuilder, legalBriefBuilder);
+                             LegalBriefSectionBuilder legalBriefBuilder,
+                             WorkforceDisplacementSectionBuilder workforceDisplacementBuilder) {
+        log.debug("NewsletterService() | ingestionPort={}, summarizationPort={}, renderer={}, newsletterRunPort={}, searchPort={}, wikiQueryPort={}, reversalWatchBuilder={}, legalBriefBuilder={}, workforceDisplacementBuilder={}",
+                  ingestionPort, summarizationPort, renderer, newsletterRunPort, searchPort, wikiQueryPort, reversalWatchBuilder, legalBriefBuilder, workforceDisplacementBuilder);
         this.ingestionPort         = ingestionPort;
         this.summarizationPort     = summarizationPort;
         this.renderer              = renderer;
@@ -92,6 +94,7 @@ public class NewsletterService implements IngestArticlesUseCase, GenerateNewslet
         this.wikiQueryPort         = wikiQueryPort;
         this.reversalWatchBuilder  = reversalWatchBuilder;
         this.legalBriefBuilder     = legalBriefBuilder;
+        this.workforceDisplacementBuilder = workforceDisplacementBuilder;
     }
 
     // -------------------------------------------------------------------------
@@ -211,6 +214,14 @@ public class NewsletterService implements IngestArticlesUseCase, GenerateNewslet
         if (legalSection != null) {
             sections.add(legalSection);
             log.info("generate() | Legal Brief section appended");
+        }
+
+        // Append Workforce Displacement Watch section from recent published events (last 7 days)
+        String workforceSectionId = "section-%03d".formatted(sectionCounter.incrementAndGet());
+        NewsletterSection workforceSection = workforceDisplacementBuilder.build(workforceSectionId, 7);
+        if (workforceSection != null) {
+            sections.add(workforceSection);
+            log.info("generate() | Workforce Displacement Watch section appended");
         }
 
         String introduction = summarizationPort.generateIntroduction(sections, tone);

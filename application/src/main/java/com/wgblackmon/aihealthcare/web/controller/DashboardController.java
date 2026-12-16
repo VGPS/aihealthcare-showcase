@@ -8,6 +8,8 @@ import com.wgblackmon.aihealthcare.domain.model.TrendSignal;
 import com.wgblackmon.aihealthcare.domain.model.TrendSnapshot;
 import com.wgblackmon.aihealthcare.domain.model.WatchlistItem;
 import com.wgblackmon.aihealthcare.domain.model.WatchlistMatch;
+import com.wgblackmon.aihealthcare.domain.model.WorkforceDisplacementEvent;
+import com.wgblackmon.aihealthcare.domain.model.WorkforceEventStatus;
 import com.wgblackmon.aihealthcare.domain.port.inbound.DetectTrendsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.inbound.MonitorRegulatoryEventsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.inbound.SearchArticlesUseCase;
@@ -15,6 +17,7 @@ import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.TopicSummaryPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WatchlistMatchPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WatchlistPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.WorkforceDisplacementPort;
 import com.wgblackmon.aihealthcare.domain.service.TierGatingService;
 import com.wgblackmon.aihealthcare.domain.service.TrendDetectionService;
 import com.wgblackmon.aihealthcare.infrastructure.config.NewsTopicProperties;
@@ -87,6 +90,7 @@ public class DashboardController {
     private final MonitorRegulatoryEventsUseCase regulatoryUseCase;
     private final TrendDetectionService trendDetectionService;
     private final TierResolver tierResolver;
+    private final WorkforceDisplacementPort workforceDisplacementPort;
 
     public DashboardController(ArticleIngestionPort articleIngestionPort,
                                NewsTopicProperties newsTopicProperties,
@@ -98,7 +102,8 @@ public class DashboardController {
                                DetectTrendsUseCase detectTrendsUseCase,
                                MonitorRegulatoryEventsUseCase regulatoryUseCase,
                                TrendDetectionService trendDetectionService,
-                               TierResolver tierResolver) {
+                               TierResolver tierResolver,
+                               WorkforceDisplacementPort workforceDisplacementPort) {
         this.articleIngestionPort    = articleIngestionPort;
         this.newsTopicProperties     = newsTopicProperties;
         this.topicSummaryPort        = topicSummaryPort;
@@ -110,6 +115,7 @@ public class DashboardController {
         this.regulatoryUseCase       = regulatoryUseCase;
         this.trendDetectionService   = trendDetectionService;
         this.tierResolver            = tierResolver;
+        this.workforceDisplacementPort = workforceDisplacementPort;
     }
 
     /**
@@ -314,11 +320,31 @@ public class DashboardController {
         model.addAttribute("legalDates", legalDates);
         model.addAttribute("legalTitles", legalTitles);
 
+        // --- Workforce Watch (latest 3 published displacement events) ---
+        List<WorkforceDisplacementEvent> workforceEvents = new ArrayList<>();
+        for (WorkforceDisplacementEvent event : workforceDisplacementPort.findAll()) {
+            if (event.status() == WorkforceEventStatus.PENDING_REVIEW) {
+                continue;
+            }
+            workforceEvents.add(event);
+            if (workforceEvents.size() >= 3) {
+                break;
+            }
+        }
+        model.addAttribute("workforceEvents", workforceEvents);
+        Map<String, String> workforceDates = new HashMap<>();
+        for (WorkforceDisplacementEvent event : workforceEvents) {
+            if (event.eventDate() != null) {
+                workforceDates.put(event.eventId(), SHORT_DATE_FMT.format(event.eventDate().atStartOfDay(ZoneOffset.UTC).toInstant()));
+            }
+        }
+        model.addAttribute("workforceDates", workforceDates);
+
         model.addAttribute("tier", tier);
 
-        log.debug("dashboard() | return=dashboard (headlines={}, watchlist={}, trends={}, reg={}, legal={})",
+        log.debug("dashboard() | return=dashboard (headlines={}, watchlist={}, trends={}, reg={}, legal={}, workforce={})",
                   headlines.size(), watchlistMatches.size(), risingTrends.size(),
-                  recentRegEvents.size(), legalPulse.size());
+                  recentRegEvents.size(), legalPulse.size(), workforceEvents.size());
         return "dashboard";
     }
 

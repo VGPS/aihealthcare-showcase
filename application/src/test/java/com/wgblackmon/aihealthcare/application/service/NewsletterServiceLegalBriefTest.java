@@ -11,11 +11,13 @@ import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleSearchPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.NewsletterRunPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WikiQueryPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.WorkforceDisplacementPort;
 import com.wgblackmon.aihealthcare.domain.service.ArticleQualityFilter;
 import com.wgblackmon.aihealthcare.domain.service.LegalBriefSectionBuilder;
 import com.wgblackmon.aihealthcare.domain.service.NewsletterRenderer;
 import com.wgblackmon.aihealthcare.domain.service.NewsletterService;
 import com.wgblackmon.aihealthcare.domain.service.ReversalWatchSectionBuilder;
+import com.wgblackmon.aihealthcare.domain.service.WorkforceDisplacementSectionBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -67,6 +69,9 @@ class NewsletterServiceLegalBriefTest {
     @Mock
     private MonitorRegulatoryEventsUseCase regulatoryUseCase;
 
+    @Mock
+    private WorkforceDisplacementPort workforceDisplacementPort;
+
     private NewsletterService service;
 
     private static final String RUN_ID   = "run-legal-001";
@@ -100,7 +105,8 @@ class NewsletterServiceLegalBriefTest {
                 ingestionPort, regulatoryUseCase, new ArticleQualityFilter());
         service = new NewsletterService(ingestionPort, summarizationPort,
                 new NewsletterRenderer(), newsletterRunPort, searchPort,
-                wikiQueryPort, new ReversalWatchSectionBuilder(), legalBriefBuilder);
+                wikiQueryPort, new ReversalWatchSectionBuilder(), legalBriefBuilder,
+                new WorkforceDisplacementSectionBuilder(workforceDisplacementPort));
     }
 
     @Test
