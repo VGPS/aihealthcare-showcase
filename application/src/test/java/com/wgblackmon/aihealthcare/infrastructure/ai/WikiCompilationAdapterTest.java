@@ -127,7 +127,20 @@ class WikiCompilationAdapterTest {
     @BeforeEach
     void setUp() {
         when(chatClientBuilder.build()).thenReturn(chatClient);
-        when(faithfulnessPort.checkFaithfulness(any(), any())).thenReturn(List.of());
+        // Default: every page the adapter compiles is treated as GROUNDED unless a test
+        // overrides it via mockFaithfulness() — matches real behavior for well-sourced
+        // content and keeps tests unrelated to the faithfulness gate unaffected by it.
+        when(faithfulnessPort.checkFaithfulness(any(), any())).thenAnswer(invocation -> {
+            List<com.wgblackmon.aihealthcare.domain.model.WikiPage> compiledPages = invocation.getArgument(0);
+            // Mockito replays this answer with null matcher placeholders when a test
+            // re-stubs the same any()/any() invocation via mockFaithfulness() below.
+            if (compiledPages == null) {
+                return List.of();
+            }
+            return compiledPages.stream()
+                    .map(p -> new FaithfulnessCheckResult(p.slug(), FaithfulnessVerdict.GROUNDED, null, Instant.now()))
+                    .toList();
+        });
         SlopLinter slopLinter = new SlopLinter(SlopLinter.DEFAULT_BANNED_PHRASES);
         adapter = new WikiCompilationAdapter(
                 chatClientBuilder,
@@ -387,6 +400,19 @@ class WikiCompilationAdapterTest {
         assertThat(report.pagesCreated()).isEmpty();
         assertThat(report.warnings()).anyMatch(w -> w.startsWith("[FAITHFULNESS]")
                 && w.contains("UNSUPPORTED") && w.contains("test rationale"));
+        verify(pageRepository, never()).save(any(WikiPageEntity.class));
+    }
+
+    @Test
+    void uncheckedVerdict_skipsPersist_addsFaithfulnessWarning() {
+        mockChatResponse(LLM_RESPONSE_WITH_PAGE);
+        when(pageRepository.findAll()).thenReturn(List.of());
+        mockFaithfulness("fda-ai-device", FaithfulnessVerdict.UNCHECKED);
+
+        CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
+
+        assertThat(report.pagesCreated()).isEmpty();
+        assertThat(report.warnings()).anyMatch(w -> w.startsWith("[FAITHFULNESS]") && w.contains("UNCHECKED"));
         verify(pageRepository, never()).save(any(WikiPageEntity.class));
     }
 
