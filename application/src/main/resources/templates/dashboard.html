@@ -171,7 +171,7 @@
 
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
 
         <!-- Regulatory Watch -->
         <section>
@@ -216,6 +216,32 @@
                         <h3 class="text-sm font-medium text-on-surface leading-snug mb-1"
                             th:text="${legalTitles.get(article.articleId()) ?: article.title()}">Title</h3>
                         <span class="text-xs text-gray-400" th:text="${legalDates.get(article.articleId())}">Date</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workforce Watch -->
+        <section>
+            <div class="bg-white rounded-lg shadow-sm p-5 h-full">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display text-lg font-semibold text-on-surface">Workforce Watch</h2>
+                    <a th:href="@{/workforce-displacement}" class="text-sm text-primary-600 hover:text-primary-800 font-medium">View all &rarr;</a>
+                </div>
+                <div th:if="${#lists.isEmpty(workforceEvents)}" class="text-sm text-gray-400 py-4">No recent workforce displacement events.</div>
+                <div class="space-y-3">
+                    <a th:each="event : ${workforceEvents}"
+                       th:href="${event.sourceUrl() ?: '#'}"
+                       target="_blank" rel="noopener"
+                       class="block p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="inline-block px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-800"
+                                  th:text="${event.eventType().displayName()}">AI Automation</span>
+                            <span class="text-xs text-gray-400 ml-auto" th:text="${workforceDates.get(event.eventId())}">Date</span>
+                        </div>
+                        <h3 class="text-sm font-medium text-on-surface leading-snug" th:text="${event.title()}">Title</h3>
+                        <p th:if="${event.company() != null}"
+                           class="text-xs text-gray-500 mt-1" th:text="'Company: ' + ${event.company()}">Company</p>
                     </a>
                 </div>
             </div>

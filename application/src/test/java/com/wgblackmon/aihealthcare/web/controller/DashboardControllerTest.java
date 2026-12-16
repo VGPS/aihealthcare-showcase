@@ -23,6 +23,7 @@ import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.TopicSummaryPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WatchlistMatchPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WatchlistPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.WorkforceDisplacementPort;
 import com.wgblackmon.aihealthcare.domain.service.TierGatingService;
 import com.wgblackmon.aihealthcare.domain.service.TrendDetectionService;
 import com.wgblackmon.aihealthcare.infrastructure.config.NewsTopicProperties;
@@ -89,6 +90,7 @@ class DashboardControllerTest {
     @MockitoBean private DetectTrendsUseCase detectTrendsUseCase;
     @MockitoBean private MonitorRegulatoryEventsUseCase regulatoryUseCase;
     @MockitoBean private TrendDetectionService trendDetectionService;
+    @MockitoBean private WorkforceDisplacementPort workforceDisplacementPort;
     @MockBean private TierResolver tierResolver;
 
     // -------------------------------------------------------------------------
@@ -120,6 +122,7 @@ class DashboardControllerTest {
         when(subscriberPort.findByEmail(any())).thenReturn(Optional.empty());
         when(trendDetectionService.detectTrends(anyList(), any(Instant.class)))
                 .thenReturn(new TrendSnapshot(Instant.now(), 7, List.of(), List.of(), List.of(), 0));
+        when(workforceDisplacementPort.findAll()).thenReturn(List.of());
     }
 
     // -------------------------------------------------------------------------

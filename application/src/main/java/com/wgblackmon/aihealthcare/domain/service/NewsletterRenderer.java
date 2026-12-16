@@ -147,6 +147,11 @@ public class NewsletterRenderer {
                 bgColor = "#eaf2f8";
                 headlineColor = "#1a5276";
                 icon = "\u2696 ";
+            } else if (section.sectionType() == SectionType.WORKFORCE_DISPLACEMENT) {
+                borderColor = "#b45309";
+                bgColor = "#fffbeb";
+                headlineColor = "#b45309";
+                icon = "\u2699 ";
             } else {
                 borderColor = "#0066cc";
                 bgColor = "#f8f9fc";
@@ -214,6 +219,39 @@ public class NewsletterRenderer {
                             html.append("<li style=\"margin-bottom: 3px;\">")
                                .append("<a href=\"").append(escapeHtml(linkUrl))
                                .append("\" style=\"color: #1a5276; text-decoration: underline;\" target=\"_blank\">")
+                               .append(escapeHtml(linkText)).append("</a></li>");
+                        } else {
+                            html.append("<li style=\"margin-bottom: 3px;\">").append(escapeHtml(line)).append("</li>");
+                        }
+                    }
+                }
+                if (inList) html.append("</ul>");
+            } else if (section.sectionType() == SectionType.WORKFORCE_DISPLACEMENT) {
+                boolean inList = false;
+                for (String line : section.summary().split("\n")) {
+                    if (line.isBlank()) continue;
+                    if (line.startsWith("##")) {
+                        if (inList) { html.append("</ul>"); inList = false; }
+                        html.append("<p style=\"margin: 10px 0 3px; font-size: 11px; font-weight: bold; ")
+                           .append("color: #b45309; text-transform: uppercase; letter-spacing: 0.8px; ")
+                           .append("border-bottom: 1px solid #fde68a; padding-bottom: 2px;\">")
+                           .append(escapeHtml(line.substring(2))).append("</p>");
+                        html.append("<ul style=\"margin: 0; padding: 0 0 6px 18px; font-size: 14px; ")
+                           .append("line-height: 1.85; color: #444;\">");
+                        inList = true;
+                    } else {
+                        if (!inList) {
+                            html.append("<ul style=\"margin: 0; padding: 0 0 6px 18px; font-size: 14px; ")
+                               .append("line-height: 1.85; color: #444;\">");
+                            inList = true;
+                        }
+                        int sep = line.indexOf("||");
+                        if (sep > 0 && sep < line.length() - 2) {
+                            String linkText = line.substring(0, sep);
+                            String linkUrl  = line.substring(sep + 2);
+                            html.append("<li style=\"margin-bottom: 3px;\">")
+                               .append("<a href=\"").append(escapeHtml(linkUrl))
+                               .append("\" style=\"color: #b45309; text-decoration: underline;\" target=\"_blank\">")
                                .append(escapeHtml(linkText)).append("</a></li>");
                         } else {
                             html.append("<li style=\"margin-bottom: 3px;\">").append(escapeHtml(line)).append("</li>");
@@ -360,6 +398,8 @@ public class NewsletterRenderer {
                 text.append("=== REVERSAL WATCH ===\n");
             } else if (section.sectionType() == SectionType.LEGAL_BRIEF) {
                 text.append("=== LEGAL & REGULATORY BRIEF ===\n");
+            } else if (section.sectionType() == SectionType.WORKFORCE_DISPLACEMENT) {
+                text.append("=== WORKFORCE DISPLACEMENT WATCH ===\n");
             } else {
                 text.append("---\n");
             }
@@ -379,7 +419,8 @@ public class NewsletterRenderer {
                     }
                 }
                 text.append("\n");
-            } else if (section.sectionType() == SectionType.LEGAL_BRIEF) {
+            } else if (section.sectionType() == SectionType.LEGAL_BRIEF
+                    || section.sectionType() == SectionType.WORKFORCE_DISPLACEMENT) {
                 for (String line : section.summary().split("\n")) {
                     if (line.isBlank()) continue;
                     if (line.startsWith("##")) {

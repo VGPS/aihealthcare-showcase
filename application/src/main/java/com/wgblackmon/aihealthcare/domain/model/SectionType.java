@@ -67,5 +67,13 @@ public enum SectionType {
      * AI in healthcare.  Typical subjects: litigation filings, FDA enforcement,
      * CMS rule-making, HIPAA compliance actions, government policy changes.
      */
-    LEGAL_BRIEF
+    LEGAL_BRIEF,
+
+    /**
+     * A digest of recent layoff, offshoring, and AI-automation workforce events
+     * detected by the Workforce Displacement Tracker (WF-1).  Typical subjects:
+     * hospital staff reductions tied to AI tools, revenue-cycle offshoring deals,
+     * vendor-driven job cuts.
+     */
+    WORKFORCE_DISPLACEMENT
 }

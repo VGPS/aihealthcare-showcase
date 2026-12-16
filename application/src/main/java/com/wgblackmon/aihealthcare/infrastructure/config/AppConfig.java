@@ -51,6 +51,8 @@ import com.wgblackmon.aihealthcare.domain.service.NewsletterService;
 import com.wgblackmon.aihealthcare.domain.port.inbound.MonitorRegulatoryEventsUseCase;
 import com.wgblackmon.aihealthcare.domain.service.LegalBriefSectionBuilder;
 import com.wgblackmon.aihealthcare.domain.service.ReversalWatchSectionBuilder;
+import com.wgblackmon.aihealthcare.domain.service.WorkforceDisplacementSectionBuilder;
+import com.wgblackmon.aihealthcare.domain.port.outbound.WorkforceDisplacementPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WikiQueryPort;
 import com.wgblackmon.aihealthcare.domain.service.PromptEvaluationService;
 import com.wgblackmon.aihealthcare.domain.port.outbound.PipelineRunEventPort;
@@ -500,21 +502,25 @@ public class AppConfig {
                                                NewsletterRunPort newsletterRunPort,
                                                ArticleSearchPort searchPort,
                                                WikiQueryPort wikiQueryPort,
-                                               MonitorRegulatoryEventsUseCase regulatoryUseCase) {
-        log.debug("newsletterService() | ingestionPort={}, summarizationPort={}, newsletterRunPort={}, searchPort={}, wikiQueryPort={}, regulatoryUseCase={}",
+                                               MonitorRegulatoryEventsUseCase regulatoryUseCase,
+                                               WorkforceDisplacementPort workforceDisplacementPort) {
+        log.debug("newsletterService() | ingestionPort={}, summarizationPort={}, newsletterRunPort={}, searchPort={}, wikiQueryPort={}, regulatoryUseCase={}, workforceDisplacementPort={}",
                   ingestionPort.getClass().getSimpleName(),
                   summarizationPort.getClass().getSimpleName(),
                   newsletterRunPort.getClass().getSimpleName(),
                   searchPort.getClass().getSimpleName(),
                   wikiQueryPort.getClass().getSimpleName(),
-                  regulatoryUseCase.getClass().getSimpleName());
+                  regulatoryUseCase.getClass().getSimpleName(),
+                  workforceDisplacementPort.getClass().getSimpleName());
         NewsletterRenderer renderer = new NewsletterRenderer();
         ReversalWatchSectionBuilder reversalWatchBuilder = new ReversalWatchSectionBuilder();
         LegalBriefSectionBuilder legalBriefBuilder = new LegalBriefSectionBuilder(
                 ingestionPort, regulatoryUseCase, articleQualityFilter());
+        WorkforceDisplacementSectionBuilder workforceDisplacementBuilder =
+                new WorkforceDisplacementSectionBuilder(workforceDisplacementPort);
         NewsletterService result = new NewsletterService(
                 ingestionPort, summarizationPort, renderer, newsletterRunPort, searchPort,
-                wikiQueryPort, reversalWatchBuilder, legalBriefBuilder);
+                wikiQueryPort, reversalWatchBuilder, legalBriefBuilder, workforceDisplacementBuilder);
         log.debug("newsletterService() | return={}", result.getClass().getSimpleName());
         return result;
     }
