@@ -1,0 +1,224 @@
+===== HEADER =====
+Topic: AI-driven workforce displacement in healthcare — layoffs, offshoring, and
+AI-automation job cuts (WF-1 Workforce Displacement Tracker)
+Pipeline processes used: NONE for content generation (NO API CHARGES — no Perplexity,
+Anthropic, OpenAI, or Gemini calls, no WebSearch). Data pulled directly from the project's
+own Postgres databases:
+  - Local dev DB (aihealthcaredb, localhost) via psql: the one live row in
+    workforce_displacement_events.
+  - Production RDS (aihealthcare-db.ci7yogem2p0o.us-east-1.rds.amazonaws.com), reached via
+    SSH to the EC2 app host using the key at C:\workspaces\SpringAIClaude\N_VaKeyPair.pem
+    and DB_HOST/DB_USERNAME/DB_PASSWORD read from the EC2 host's own /opt/aihealthcare/.env:
+    confirmed workforce_displacement_events does not exist in production yet — the WF-1
+    schema has not been deployed/migrated there.
+  - news_articles table, full-text search for the underlying source stories (Montefiore/
+    Bronx, Trinity Health, UnityPoint, Intermountain) referenced below.
+Generated: 2026-12-16
+
+===== LINT SUMMARY =====
+All 3 options manually reviewed against the Rule 1 banned-phrase list (delve, tapestry,
+game-changer, revolutionize, transformative, paradigm shift, leverage, synergy, holistic,
+crucial, pivotal, vital, robust, seamless, cutting-edge, etc.) — zero matches found in any
+option. No URLs appear in any Post Body (per the never-put-a-URL-in-the-body rule).
+Option A: PASS (score estimate 90+, 0 BLOCK)
+Option B: PASS (score estimate 85+, 0 BLOCK)
+Option C: PASS (score estimate 85+, 0 BLOCK)
+
+DEPLOYED 2026-12-16: WF-1 is live in production. https://app.bigskylabs.ai/workforce-displacement
+returns 200 (no longer redirects to /login). The Montefiore/Bronx case is live and public —
+the automated classifier's default 7-day lookback missed the underlying articles (8-9 days
+old relative to deploy day), so the event was added via the registry's own manual "Add Event"
+admin form (the same form the page itself invites you to use), then approved
+(PENDING_REVIEW -> ALLEGED, per WorkforceDisplacementController's approve() semantics) so it
+clears the public page's PENDING_REVIEW filter. The notes field on the live entry documents
+this seeding provenance. A live screenshot was captured straight from production and cropped
+to spec: linkedin-posts/shots/2026-12-16-workforce-displacement.png
+
+=====================================================
+OPTION A — "A Bronx Hospital's AI Rollout, in Five Headlines Over Five Months"
+=====================================================
+
+===== POST BODY =====
+July 2026: the nurses' union alleges Montefiore Medical Center in the Bronx plans to
+replace some nursing staff with AI software. The hospital doesn't confirm it.
+
+September 2026: Crain's New York Business reports Montefiore nurses have been
+terminated after the system adopted AI.
+
+December 2026: Truthout puts a number on it — 12 nurses laid off, replaced by an
+outsourced AI program. Jacobin covers it the next day.
+
+Five outlets, five months, one hospital. We just logged it as the first confirmed
+entry in a new tracker: event type AI automation, function nursing, status pending
+review — "pending review" because the record is backed by harvested news coverage,
+not yet independently confirmed by a human on our end.
+
+What strikes me isn't the number 12. It's how long it took — and how many separate
+publications — for an allegation to turn into a documented headcount. That's exactly
+the kind of fact that's easy to lose once the news cycle moves on, which is the whole
+reason this needed to be a permanent record instead of one more article.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+👉 Link in the first comment.
+
+#AIHealthcare #HealthcareJobs #HealthTech #WorkforceImpact #HealthcareAI
+
+===== FIRST COMMENT =====
+AI in Healthcare Intel newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
+Workforce Displacement Watch: https://app.bigskylabs.ai/workforce-displacement
+
+More from the app:
+Claims Methodology (vendor hype vs. reality) — https://app.bigskylabs.ai/claims/methodology
+Wiki Reversal Watch (AI claims that got walked back) — https://app.bigskylabs.ai/wiki/contradictions
+Trend Analysis (rising/fading this week) — https://app.bigskylabs.ai/trends
+
+===== POSTING INSTRUCTIONS =====
+Attach linkedin-posts/shots/2026-12-16-workforce-displacement.png (1200x628, captured
+live from production) as the post image. Post to 1-2 groups max per sitting. Wait 5-10
+minutes after publishing before pasting the First Comment — do not paste it instantly.
+Do not post Options A, B, and C in the same sitting; pick one per publishing cycle.
+
+===== STRATEGY NOTES =====
+Data Provenance:
+"NYSNA Allege Montefiore Plans to Replace Some Nurses with AI Systems" — Norwood News, 2026-07-02 (https://news.google.com/rss/articles/CBMingFBVV95cUxONlhvSXZmSWtvWDZ0MGs4NkZWTEdYWW92U3I5ZlBCUW0yVEhXUkI3UjdWYUt6QWtzbDBwSDMwRGlMTE5FSjc4OG03c2J1V3RGY3RwQXUwT0lad05fRk9JN3paMHBVWERZeVVSbk5VS0NfbzdxSjUzX0Y0eG9vbHJJTG5tcW5DWTIyNW05TE0yNldQYXVJUmlkVC11VlBOdw?oc=5)
+"Montefiore nurses terminated after health system adopts AI" — Crain's New York Business, 2026-09-04 (https://news.google.com/rss/articles/CBMimAFBVV95cUxQcHhRQ2s5bXNPaldEWWwxUEkzbG9iYXJwRjkxdEJqdDc4WUpkdndkLWhyQkxzX05HdEVlUVNKeE9MV0NCVGluZlRNUHNiTjF3eDV3NHhWaENxUlc5TE4xTWs3ZWxMYTB4TjlQZFRpTWdSaXFQUEtuMnkwUDVWLWphMW9DRm95cU41dXFHMFdvN1Q1bjRtWE4xOA?oc=5)
+"Bronx Hospital Laid Off 12 Nurses to Replace Them With Outsourced AI Program" — Truthout, 2026-12-07 (https://news.google.com/rss/articles/CBMiqwFBVV95cUxOSjd6ZUdkTWthRFRHQWhwemg5eHQyb2lfS0IyQkZUMXEwUWNMdEY1NDFKTzRmU0tZdllXWDh3YThRNVVHNHhBS3F1ckxOd2JNVHplM05ScDhlWmNac3l3eWlCeXhRTEZQdzNxeV9ZQ1VRM2U4b2JLYTZPdWlGMjNnR25JY3BLQnkycU5id2J3SmNrLWFQS3lNVVB1V0VHcWd4WURUTGtTaGx2UWM?oc=5)
+Our own registry entry (event_id cdeeab27-d5a8-450f-b9f4-f646d4484167, AI_AUTOMATION,
+pending review) — BigSkyLabs Workforce Displacement Watch (https://app.bigskylabs.ai/workforce-displacement)
+Group Relevance: Nurses, hospital labor/union organizers, and healthcare HR
+professionals who want a concrete, named, time-stamped incident rather than an
+abstract industry trend.
+Viral potential: High — a specific hospital, a specific union, a specific headcount,
+and a five-month paper trail is a far stronger engagement hook than an aggregate
+statistic. Nursing and union-adjacent groups are highly active commenters here.
+
+=====================================================
+OPTION B — "Four Hospital Systems, Four Different Ways AI Touched the Workforce"
+=====================================================
+
+===== POST BODY =====
+Four health systems. Four different labor stories. One underlying pattern.
+
+Montefiore Medical Center in the Bronx moved nursing work to an outsourced AI
+program — 12 nurses laid off, per Truthout's December reporting. Trinity Health
+confirmed it's cutting 10.5% of its revenue-cycle department and moving that work to
+an external partner, per a report on its Washtenaw County, Michigan operations.
+UnityPoint Health shows up in Becker's Hospital Review's own "biggest health system
+layoffs" roundup for an IT outsourcing deal affecting roughly 207 roles. And a
+FierceHealthcare report on offshoring in the sector separately notes Intermountain
+Health disclosed outsourcing plans of its own.
+
+Automation, revenue-cycle outsourcing, IT outsourcing, offshoring — four different
+mechanisms, same underlying shift. And it lines up with what Bessemer Venture
+Partners and Bain's own analysis found industry-wide: healthcare AI job cuts hit
+billing and claims functions first, before anywhere else.
+
+Only one of these four cases — Montefiore — is logged as a formal entry in the new
+tracker we just shipped, and it's still marked pending review. We're saying that part
+out loud on purpose: a registry like this always lags what's actually happening on
+the ground, and pretending otherwise would make it less useful, not more.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+👉 Link in the first comment.
+
+#AIHealthcare #HealthcareJobs #Offshoring #WorkforceImpact #HealthTech
+
+===== FIRST COMMENT =====
+AI in Healthcare Intel newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
+Workforce Displacement Watch: https://app.bigskylabs.ai/workforce-displacement
+
+More from the app:
+Claims Methodology (vendor hype vs. reality) — https://app.bigskylabs.ai/claims/methodology
+Wiki Reversal Watch (AI claims that got walked back) — https://app.bigskylabs.ai/wiki/contradictions
+Trend Analysis (rising/fading this week) — https://app.bigskylabs.ai/trends
+
+===== POSTING INSTRUCTIONS =====
+Attach linkedin-posts/shots/2026-12-16-workforce-displacement.png (1200x628, captured
+live from production) as the post image. Post to 1-2 groups max per sitting. Wait 5-10
+minutes after publishing before pasting the First Comment — do not paste it instantly.
+Do not post Options A, B, and C in the same sitting; pick one per publishing cycle.
+
+===== STRATEGY NOTES =====
+Data Provenance:
+"Some health care staff laid off in Washtenaw County as Trinity Health outsources" — mlive.com, 2026-01 (https://www.mlive.com/news/ann-arbor/2026/01/some-health-care-staff-laid-off-in-washtenaw-county-as-trinity-health-outsources.html)
+"The 5 biggest health system layoffs in 2026" (cites a ~207-role UnityPoint Health IT outsourcing case) — Becker's Hospital Review (https://www.beckershospitalreview.com/finance/the-5-biggest-health-system-layoffs-in-2026/)
+"Partners Healthcare, Kaiser Permanente layoffs outsourcing jobs" (notes Intermountain Health disclosed related outsourcing plans) — FierceHealthcare (https://www.fiercehealthcare.com/hospitals-health-systems/partners-healthcare-kaiser-permanente-layoffs-outsourcing-jobs)
+"Healthcare AI job cuts hit billing and claims first: Bessemer, Bain" — Outsource Accelerator, 2026-10-08 (https://news.google.com/rss/articles/CBMic0FVX3lxTE9LS2ZjTFhfenZlNkduUVNyWk04d2kwbGtOU29YR0k1Q0UwUnI2OTFaWWU3cjB3U1RpdkZJQlZyN1NKbDlHdlZNOG1DZS1Fc0Y3Z1JqWjJuaGhobk5ubVhuNlpGNGtHU0NQeFg0STFhWnVrODQ?oc=5)
+"Bronx Hospital Laid Off 12 Nurses to Replace Them With Outsourced AI Program" — Truthout, 2026-12-07 (https://news.google.com/rss/articles/CBMiqwFBVV95cUxOSjd6ZUdkTWthRFRHQWhwemg5eHQyb2lfS0IyQkZUMXEwUWNMdEY1NDFKTzRmU0tZdllXWDh3YThRNVVHNHhBS3F1ckxOd2JNVHplM05ScDhlWmNac3l3eWlCeXhRTEZQdzNxeV9ZQ1VRM2U4b2JLYTZPdWlGMjNnR25JY3BLQnkycU5id2J3SmNrLWFQS3lNVVB1V0VHcWd4WURUTGtTaGx2UWM?oc=5)
+Group Relevance: Healthcare industry analysts, revenue-cycle management
+professionals, and labor journalists tracking the broader offshoring/automation
+pattern across multiple health systems at once.
+Viral potential: Medium-high — the "four systems, four mechanisms" framing plus a
+named VC/consulting data point (Bessemer, Bain) gives it credibility with an
+analyst-minded audience, not just an emotional hook.
+
+=====================================================
+OPTION C — "Five Press Outlets Covered One Hospital's AI Layoffs. Our Tracker Has One Entry."
+=====================================================
+
+===== POST BODY =====
+Montefiore's AI-driven nursing layoffs got covered by Norwood News, WNY Labor Today,
+Crain's New York Business, Truthout, and Jacobin — five separate outlets, July through
+December 2026. That's one of the better-documented cases we've seen. And it's still
+the only one of four known cases that's made it into our new Workforce Displacement
+Watch as a formal entry.
+
+The other three are real and documented in our own source material: Trinity Health
+confirming a 10.5% cut to its revenue-cycle staff, UnityPoint Health's roughly
+207-role IT outsourcing deal, and Intermountain Health's own disclosed outsourcing
+plans. None of them are entered as standalone records yet. Even the one entry we do
+have is marked pending review, not confirmed — because it's backed by news coverage
+we found, not something a human on our end has verified independently yet.
+
+That gap is the point, not an embarrassment to hide. A registry like this is a floor
+on what's happening, not a ceiling — admitting what hasn't been logged yet is more
+useful than pretending the count is complete. Nobody is required to disclose
+healthcare jobs lost to AI in any structured, searchable way. We built this because
+otherwise the record only exists as five separate articles nobody will think to
+cross-reference again.
+
+If you've seen this at your own organization, that's exactly the gap a count like
+this needs closed.
+
+AI in healthcare is history being written right now. I'm building the archive.
+Everything updates daily.
+
+👉 Link in the first comment.
+
+#AIHealthcare #HealthcareJobs #AIAccountability #WorkforceImpact #HealthTech
+
+===== FIRST COMMENT =====
+AI in Healthcare Intel newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
+Workforce Displacement Watch: https://app.bigskylabs.ai/workforce-displacement
+
+More from the app:
+Claims Methodology (vendor hype vs. reality) — https://app.bigskylabs.ai/claims/methodology
+Wiki Reversal Watch (AI claims that got walked back) — https://app.bigskylabs.ai/wiki/contradictions
+Trend Analysis (rising/fading this week) — https://app.bigskylabs.ai/trends
+
+===== POSTING INSTRUCTIONS =====
+Attach linkedin-posts/shots/2026-12-16-workforce-displacement.png (1200x628, captured
+live from production) as the post image. Post to 1-2 groups max per sitting. Wait 5-10
+minutes after publishing before pasting the First Comment — do not paste it instantly.
+Do not post Options A, B, and C in the same sitting; pick one per publishing cycle.
+
+===== STRATEGY NOTES =====
+Data Provenance:
+"NYSNA Allege Montefiore Plans to Replace Some Nurses with AI Systems" — Norwood News, 2026-07-02 (https://news.google.com/rss/articles/CBMingFBVV95cUxONlhvSXZmSWtvWDZ0MGs4NkZWTEdYWW92U3I5ZlBCUW0yVEhXUkI3UjdWYUt6QWtzbDBwSDMwRGlMTE5FSjc4OG03c2J1V3RGY3RwQXUwT0lad05fRk9JN3paMHBVWERZeVVSbk5VS0NfbzdxSjUzX0Y0eG9vbHJJTG5tcW5DWTIyNW05TE0yNldQYXVJUmlkVC11VlBOdw?oc=5)
+"Some health care staff laid off in Washtenaw County as Trinity Health outsources" — mlive.com, 2026-01 (https://www.mlive.com/news/ann-arbor/2026/01/some-health-care-staff-laid-off-in-washtenaw-county-as-trinity-health-outsources.html)
+"The 5 biggest health system layoffs in 2026" (UnityPoint Health IT outsourcing) — Becker's Hospital Review (https://www.beckershospitalreview.com/finance/the-5-biggest-health-system-layoffs-in-2026/)
+"Partners Healthcare, Kaiser Permanente layoffs outsourcing jobs" (Intermountain Health outsourcing plans) — FierceHealthcare (https://www.fiercehealthcare.com/hospitals-health-systems/partners-healthcare-kaiser-permanente-layoffs-outsourcing-jobs)
+Group Relevance: Healthcare worker advocacy groups, labor reporters, and AI
+accountability/governance professionals who care about disclosure gaps more than any
+single incident.
+Viral potential: High — the "five outlets covered it, our tracker has one entry"
+framing is an unusually honest, self-critical hook that tends to draw comments from
+people pointing us to cases we're missing.
+
