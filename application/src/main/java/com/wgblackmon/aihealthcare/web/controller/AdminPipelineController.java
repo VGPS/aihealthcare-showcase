@@ -34,6 +34,7 @@ import com.wgblackmon.aihealthcare.infrastructure.scheduler.PipelineAsyncRunner;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.PipelineHealthService;
 import com.wgblackmon.aihealthcare.infrastructure.delivery.OkfBundleExporterAdapter;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WikiEmbeddingScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.WorkforceDisplacementClassificationScheduler;
 
 import java.io.File;
 import java.io.IOException;
@@ -124,6 +125,7 @@ public class AdminPipelineController {
     private final WikiEmbeddingScheduler wikiEmbeddingScheduler;
     private final OkfBundleExporterAdapter okfBundleExporter;
     private final LiabilityClassificationScheduler liabilityClassificationScheduler;
+    private final WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler;
 
     public AdminPipelineController(PipelineHealthService healthService,
                                    PipelineAsyncRunner asyncRunner,
@@ -141,9 +143,10 @@ public class AdminPipelineController {
                                    LlmUsageSummaryService llmUsageSummaryService,
                                    WikiEmbeddingScheduler wikiEmbeddingScheduler,
                                    OkfBundleExporterAdapter okfBundleExporter,
-                                   LiabilityClassificationScheduler liabilityClassificationScheduler) {
-        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}",
-                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler);
+                                   LiabilityClassificationScheduler liabilityClassificationScheduler,
+                                   WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler) {
+        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}",
+                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler);
         this.healthService = healthService;
         this.asyncRunner = asyncRunner;
         this.newsletterScheduler = newsletterScheduler;
@@ -161,6 +164,7 @@ public class AdminPipelineController {
         this.wikiEmbeddingScheduler = wikiEmbeddingScheduler;
         this.okfBundleExporter = okfBundleExporter;
         this.liabilityClassificationScheduler = liabilityClassificationScheduler;
+        this.workforceDisplacementClassificationScheduler = workforceDisplacementClassificationScheduler;
     }
 
     /**
@@ -577,6 +581,25 @@ public class AdminPipelineController {
     }
 
     /**
+     * Manually triggers the workforce displacement classification scan — the same
+     * pipeline that runs automatically at 06:55 UTC daily. Scans COMPETITOR/INDUSTRY/
+     * PERPLEXITY-tier articles harvested within
+     * {@code aihealthcare.workforce-displacement.lookback-days} (default 7) for candidate
+     * layoffs, offshoring moves, and AI-automation job cuts, skips URLs already in the
+     * registry, and proposes new {@code PENDING_REVIEW} events via LLM classification for
+     * admin approval at {@code /admin/workforce-displacement}. Idempotent — re-running
+     * does not duplicate events already proposed from the same source URL.
+     *
+     * @return JSON acknowledgement; the scan runs in the background
+     */
+    @PostMapping("/workforce-displacement/classify")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> runWorkforceDisplacementClassification() {
+        log.debug("runWorkforceDisplacementClassification()");
+        return asyncRunner.runAsync("workforce-displacement-classify", workforceDisplacementClassificationScheduler::scanAndPropose);
+    }
+
+    /**
      * Exports the wiki knowledge base as an OKF v0.2 bundle — a directory of markdown
      * files with YAML frontmatter consumable by Obsidian, MkDocs, Hugo, raw git diff, etc.
      *
@@ -812,6 +835,16 @@ public class AdminPipelineController {
                 "(default 20) per execution. Idempotent — already-classified source URLs are skipped.",
                 "Daily 06:45 UTC", "LiabilityClassificationScheduler",
                 "/admin/pipelines/liability/classify", "POST", true, "~30 sec", "Medium (LLM)"));
+
+        list.add(new PipelineInfo("workforce-displacement-classify", "Workforce Displacement Classification",
+                "Scans COMPETITOR/INDUSTRY/PERPLEXITY-tier articles harvested in the last 7 days " +
+                "(aihealthcare.workforce-displacement.lookback-days), skips URLs already in the registry, and sends " +
+                "the rest to Claude Haiku to propose new layoff/offshoring/AI-automation events. Proposals are saved " +
+                "as PENDING_REVIEW for admin approval at /admin/workforce-displacement — nothing publishes to the " +
+                "public registry without review. Capped at aihealthcare.workforce-displacement.max-articles-per-run " +
+                "(default 20) per execution. Idempotent — already-classified source URLs are skipped.",
+                "Daily 06:55 UTC", "WorkforceDisplacementClassificationScheduler",
+                "/admin/pipelines/workforce-displacement/classify", "POST", true, "~30 sec", "Medium (LLM)"));
 
         list.add(new PipelineInfo("research-harvest", "Research Harvest (Perplexity)",
                 "Runs the COMBINED research pipeline (Perplexity + Google) for all configured topics. Persists new articles to DB.",
