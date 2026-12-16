@@ -20,6 +20,7 @@ import com.wgblackmon.aihealthcare.infrastructure.scheduler.PipelineHealthServic
 import com.wgblackmon.aihealthcare.infrastructure.delivery.OkfBundleExporterAdapter;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.LiabilityClassificationScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WikiEmbeddingScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.WorkforceDisplacementClassificationScheduler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -124,6 +125,9 @@ class AdminPipelineControllerTest {
     @MockitoBean
     private LiabilityClassificationScheduler liabilityClassificationScheduler;
 
+    @MockitoBean
+    private WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler;
+
     @BeforeEach
     void setUp() {
         when(llmCallUsagePort.findSince(any())).thenReturn(List.of());
@@ -177,7 +181,7 @@ class AdminPipelineControllerTest {
 
         mockMvc.perform(get("/admin/pipelines"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("pipelineCount", 30));
+                .andExpect(model().attribute("pipelineCount", 31));
     }
 
     @Test
