@@ -54,11 +54,12 @@ import java.util.Set;
  *
  * <p>After parsing, every compiled page is checked by {@link WikiFaithfulnessPort}
  * against the exact source excerpts it cites. A page whose check comes back
- * {@code UNSUPPORTED} is never persisted — a {@code [FAITHFULNESS]} warning is
- * recorded instead and the page is retried on the next compilation batch.
+ * {@code UNSUPPORTED} or {@code UNCHECKED} (judge call failed or didn't parse)
+ * is never persisted — a {@code [FAITHFULNESS]} warning is recorded instead and
+ * the page is retried on the next compilation batch.
  *
  * @author  Bill Blackmon
- * @version 1.3
+ * @version 1.4
  * @since   2026-07-04
  * @updated 2026-12-15 — W-FAITH: faithfulness gate before persist, full existing-page content on UPDATE
  */
@@ -195,12 +196,12 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
             FaithfulnessCheckResult faithResult = faithfulnessByLlmSlug.get(page.slug());
             FaithfulnessVerdict verdict = faithResult != null ? faithResult.verdict() : FaithfulnessVerdict.UNCHECKED;
 
-            if (verdict == FaithfulnessVerdict.UNSUPPORTED) {
+            if (verdict == FaithfulnessVerdict.UNSUPPORTED || verdict == FaithfulnessVerdict.UNCHECKED) {
                 warnings.add("[FAITHFULNESS] " + canonicalSlug + ": " + verdict
                         + (faithResult != null && faithResult.rationale() != null
                                 ? " — " + faithResult.rationale() : ""));
-                log.warn("compileNewSources() | skipping persist for page={} — UNSUPPORTED faithfulness verdict",
-                        canonicalSlug);
+                log.warn("compileNewSources() | skipping persist for page={} — {} faithfulness verdict",
+                        canonicalSlug, verdict);
                 continue;
             }
             if (verdict == FaithfulnessVerdict.MINOR_EXPANSION) {
