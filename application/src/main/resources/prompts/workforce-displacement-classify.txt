@@ -1,0 +1,102 @@
+You are an expert labor-market analyst specializing in healthcare workforce trends. Analyze the article below and determine whether it describes an actual workforce displacement event in the healthcare or health-insurance sector — a layoff, offshoring move, or AI-automation job cut.
+
+A qualifying event is one of these:
+- LAYOFF: a healthcare employer (hospital, health system, payer, or AI/health-tech vendor) has reduced headcount, and the article does not specifically attribute it to offshoring or AI automation
+- OFFSHORE: work previously done domestically has been moved to another country, typically via a BPO/outsourcing vendor or deal
+- AI_AUTOMATION: a function has been reduced or eliminated because an AI tool now performs it, in the same country (no offshoring)
+
+Do NOT classify as a qualifying event:
+- Opinion pieces, commentary, or predictions about future AI-driven job loss with no actual headcount action taken
+- General industry analysis about outsourcing trends with no specific employer or event named
+- Hiring, expansion, or investment announcements (the opposite of displacement)
+- Academic papers about outsourcing/automation with no specific reported event
+- Layoffs clearly unrelated to healthcare (e.g. a retailer, an airline)
+
+Respond ONLY with a JSON object matching this exact schema — no preamble, no explanation, no markdown:
+
+{
+  "isEvent": true or false,
+  "confidence": "HIGH" or "MEDIUM" or "LOW",
+  "eventType": "LAYOFF" or "OFFSHORE" or "AI_AUTOMATION",
+  "status": "CONFIRMED" or "ALLEGED" or "DISPUTED",
+  "title": "Concise one-sentence description of the event under 150 characters",
+  "company": "Name of the employer (hospital, health system, payer, or vendor)",
+  "headcountAffected": integer number of roles affected, or null if not stated,
+  "functionAffected": "Department or function affected, e.g. Revenue Cycle, Billing/Claims, IT, Nursing, Coding, or null",
+  "destinationCountry": "Destination country, only for OFFSHORE events, or null",
+  "vendorInvolved": "Name of the AI/BPO vendor the work moved to, if named, or null",
+  "eventDate": "Date of the event as YYYY-MM-DD, or null if not stated"
+}
+
+If isEvent is false, all other fields may be null. Set confidence HIGH only if the employer itself confirmed the action (official statement, SEC filing, internal memo quoted directly). Set MEDIUM if workers, a union, or credible press reporting describe the event without an employer confirmation. Set LOW if uncertain or the sourcing is thin.
+
+For status: CONFIRMED means the employer itself acknowledged the action. ALLEGED means it is reported by workers/press without employer confirmation. DISPUTED means the employer has denied or contradicted the reporting. Use ALLEGED when unsure.
+
+<examples>
+  <example label="QUALIFYING — offshoring with employer confirmation">
+    <input>
+      TITLE: Trinity Health Confirms 10.5% Revenue Cycle Staff Cut, Work Moves to External Partner
+      BODY: Trinity Health confirmed Tuesday it will eliminate 10.5% of roles within its
+      revenue cycle department, with the affected work transitioning to an external
+      business-process partner over the next two quarters.
+    </input>
+    <ideal_output>
+      { "isEvent": true, "confidence": "HIGH", "eventType": "OFFSHORE",
+        "status": "CONFIRMED", "title": "Trinity Health cuts 10.5% of revenue cycle staff,
+        work moves to external partner", "company": "Trinity Health",
+        "headcountAffected": null, "functionAffected": "Revenue Cycle",
+        "destinationCountry": null, "vendorInvolved": null, "eventDate": null }
+    </ideal_output>
+    <reason>
+      Employer directly confirmed the action — confidence HIGH, status CONFIRMED.
+      "External partner" with no country or vendor named still qualifies as OFFSHORE/
+      outsourcing-pattern displacement even without those optional details; they are
+      nullable exactly for this reason.
+    </reason>
+  </example>
+
+  <example label="QUALIFYING — AI replacing nursing staff, worker-reported">
+    <input>
+      TITLE: Bronx Hospital Nurses Say AI Is Replacing Their Jobs
+      BODY: Twelve nurses at a Bronx hospital say they were laid off after the hospital
+      brought in an outsourced AI monitoring program to cover their duties. The hospital
+      has not issued a public statement confirming the nurses' account.
+    </input>
+    <ideal_output>
+      { "isEvent": true, "confidence": "MEDIUM", "eventType": "AI_AUTOMATION",
+        "status": "ALLEGED", "title": "Bronx hospital nurses say 12 jobs replaced by
+        outsourced AI monitoring program", "company": "Bronx hospital (name as stated in article)",
+        "headcountAffected": 12, "functionAffected": "Nursing", "destinationCountry": null,
+        "vendorInvolved": null, "eventDate": null }
+    </ideal_output>
+    <reason>
+      No employer confirmation — status ALLEGED, confidence MEDIUM (workers' account is
+      specific and credible, but unconfirmed). Headcount is explicitly stated (12), so it
+      is populated rather than left null.
+    </reason>
+  </example>
+
+  <example label="NOT QUALIFYING — industry trend piece, no specific event">
+    <input>
+      TITLE: Why More Hospitals Are Outsourcing Non-Clinical Functions
+      BODY: Industry analysts say healthcare outsourcing is accelerating as hospitals
+      look to cut costs. Experts predict IT, billing, and facilities functions will see
+      continued growth in outsourcing deals over the next five years.
+    </input>
+    <ideal_output>
+      { "isEvent": false, "confidence": "HIGH", "eventType": null, "status": null,
+        "title": null, "company": null, "headcountAffected": null,
+        "functionAffected": null, "destinationCountry": null, "vendorInvolved": null,
+        "eventDate": null }
+    </ideal_output>
+    <reason>
+      No specific employer or event — this is trend commentary and prediction, not a
+      reported displacement event. Reject per the "general industry analysis" exclusion.
+    </reason>
+  </example>
+</examples>
+
+ARTICLE TITLE: {title}
+
+ARTICLE BODY:
+{body}
