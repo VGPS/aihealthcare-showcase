@@ -11,7 +11,7 @@
  *
  * Usage: <nav th:replace="~{fragments/public-nav :: public-nav('company-directory')}">
  *
- * activePage values: company-directory | wiki | legislation | liability | pricing | about | tour | privacy
+ * activePage values: company-directory | wiki | legislation | liability | payer-litigation | workforce-displacement | pricing | about | tour | privacy
  *
  * @author  Bill Blackmon
  * @version 1.1
@@ -49,6 +49,10 @@
     <a th:href="@{/payer-litigation}"
        th:classappend="${activePage == 'payer-litigation'} ? ' active'"
        class="nav-link">Payer AI Litigation</a>
+
+    <a th:href="@{/workforce-displacement}"
+       th:classappend="${activePage == 'workforce-displacement'} ? ' active'"
+       class="nav-link">Workforce Displacement</a>
 
     <a th:href="@{/about}"
        th:classappend="${activePage == 'about'} ? ' active'"

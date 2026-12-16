@@ -349,6 +349,19 @@ aihealthcare:
     max-articles-per-run: 20
 
   # ---------------------------------------------------------------------------
+  # WF-1 Workforce Displacement Classification — daily LLM scan of
+  # COMPETITOR + INDUSTRY + PERPLEXITY tier articles (the "Healthcare Outsourcing
+  # and Jobs Layoffs" topic and the Perplexity outsourcing research digest land
+  # under these tiers, not LEGAL). Runs at 06:55 UTC, right after the payer
+  # litigation scan and before EmbeddingScheduler at 07:00.
+  # ---------------------------------------------------------------------------
+  workforce-displacement:
+    classification-cron: "0 55 6 * * *"
+    classification-model: "claude-haiku-4-5-20251001"
+    lookback-days: 7
+    max-articles-per-run: 20
+
+  # ---------------------------------------------------------------------------
   # Market Analysis — weekly AI-healthcare market digest pipeline.
   # Changed from daily to weekly (Saturday 07:00 America/Chicago) to reduce
   # Perplexity + Claude API spend while no paying subscribers are active.
