@@ -8,7 +8,6 @@ import com.wgblackmon.aihealthcare.domain.port.outbound.HealthcareAiCompanyPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.time.Instant;
 import java.util.List;
@@ -105,11 +104,8 @@ public class H1bLcaHarvestAdapter implements H1bLcaHarvestPort {
             int fiscalQuarter = fiscalQuarterFrom(candidate.sourceFileVersion());
             Predicate<String> employerNameMatcher = buildEmployerNameMatcher();
 
-            List<H1bLcaRawAggregate> rawAggregates;
-            try (InputStream xlsxStream = Files.newInputStream(download.path())) {
-                rawAggregates = parser.parse(xlsxStream, fiscalYear, fiscalQuarter,
-                        properties.getHealthcareNaicsPrefixes(), employerNameMatcher);
-            }
+            List<H1bLcaRawAggregate> rawAggregates = parser.parse(download.path(), fiscalYear, fiscalQuarter,
+                    properties.getHealthcareNaicsPrefixes(), employerNameMatcher);
 
             Instant now = Instant.now();
             List<H1bLcaFilingSummary> summaries = rawAggregates.stream()
