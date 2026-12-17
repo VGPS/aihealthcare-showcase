@@ -96,3 +96,5 @@ app_start.log
 docs/gov-1-governance-cross-reference.md
 data_input/agentArchitecture.JPG
 data_input/lydiaHallieLecture.txt
+pom.xml
+application/src/main/resources/data.sql
