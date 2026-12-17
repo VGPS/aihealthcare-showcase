@@ -64,6 +64,46 @@ class H1bLcaAdapterTest {
     }
 
     @Test
+    void findByEmployerNameNormalizedMatchesShortCompanyNameAgainstLongerLegalEntityName() {
+        // Regression: a directory company's short name ("optum-like") must match the
+        // longer DOL legal-entity name the harvester actually stores — plain equality
+        // between the two misses every real row.
+        String legalEntityName = employerPrefix + "servicesinc";
+        adapter.saveAll(List.of(summary(UUID.randomUUID().toString(), legalEntityName, 66)));
+
+        List<H1bLcaFilingSummary> result = adapter.findByEmployerNameNormalized(employerPrefix);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).certifiedFilingCount()).isEqualTo(66);
+    }
+
+    @Test
+    void findByEmployerNameNormalizedNormalizesInputWithSpacesAndPunctuation() {
+        // Regression: callers (e.g. PublicCompanyController, WorkforceClassificationAdapter)
+        // pass a directory company's own nameNormalized verbatim, which is freely-seeded
+        // data that may still contain spaces/punctuation rather than already being in
+        // alphanumeric-only form (e.g. "unitedhealth group" instead of "unitedhealthgroup").
+        String uniqueWord = employerPrefix.replaceAll("[^a-zA-Z0-9]", "");
+        String legalEntityName = uniqueWord + "group" + "inc";
+        adapter.saveAll(List.of(summary(UUID.randomUUID().toString(), legalEntityName, 7)));
+
+        List<H1bLcaFilingSummary> result =
+                adapter.findByEmployerNameNormalized(uniqueWord + " group");
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).certifiedFilingCount()).isEqualTo(7);
+    }
+
+    @Test
+    void findByEmployerNameNormalizedReturnsEmptyForUnrelatedName() {
+        adapter.saveAll(List.of(summary(UUID.randomUUID().toString(), employerPrefix + "trinity", 10)));
+
+        List<H1bLcaFilingSummary> result = adapter.findByEmployerNameNormalized("totally-unrelated-company-xyz");
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
     void reSavingSameGroupUpsertsRatherThanDuplicates() {
         String employer = employerPrefix + "-unitypoint";
         adapter.saveAll(List.of(summary(UUID.randomUUID().toString(), employer, 10)));

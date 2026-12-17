@@ -5,14 +5,13 @@ import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
 import com.wgblackmon.aihealthcare.domain.port.outbound.H1bLcaHarvestPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.H1bLcaPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.HealthcareAiCompanyPort;
+import com.wgblackmon.aihealthcare.domain.service.EmployerNameNormalizer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Files;
 import java.time.Instant;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -122,32 +121,16 @@ public class H1bLcaHarvestAdapter implements H1bLcaHarvestPort {
 
     private Predicate<String> buildEmployerNameMatcher() {
         List<HealthcareAiCompany> companies = companyPort.findAll();
-        Set<String> directoryNormalizedNames = companies.stream()
+        List<String> directoryNames = companies.stream()
                 .map(HealthcareAiCompany::nameNormalized)
-                .filter(name -> name != null && !name.isBlank())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toList());
 
-        return employerNameRaw -> {
-            String normalized = normalizeEmployerName(employerNameRaw);
-            if (normalized.isBlank()) {
-                return false;
-            }
-            for (String directoryName : directoryNormalizedNames) {
-                if (normalized.equals(directoryName)
-                        || normalized.startsWith(directoryName)
-                        || directoryName.startsWith(normalized)) {
-                    return true;
-                }
-            }
-            return false;
-        };
+        return employerNameRaw -> directoryNames.stream()
+                .anyMatch(directoryName -> EmployerNameNormalizer.isMatch(employerNameRaw, directoryName));
     }
 
     private String normalizeEmployerName(String raw) {
-        if (raw == null) {
-            return "";
-        }
-        return raw.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return EmployerNameNormalizer.normalize(raw);
     }
 
     private H1bLcaFilingSummary toSummary(H1bLcaRawAggregate raw, String sourceFileVersion, Instant ingestedAt) {
