@@ -2,10 +2,14 @@ package com.wgblackmon.aihealthcare.infrastructure.ai;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wgblackmon.aihealthcare.domain.model.H1bLcaFilingSummary;
+import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.model.WorkforceDisplacementEvent;
 import com.wgblackmon.aihealthcare.domain.model.WorkforceEventStatus;
 import com.wgblackmon.aihealthcare.domain.model.WorkforceEventType;
+import com.wgblackmon.aihealthcare.domain.port.outbound.H1bLcaPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.HealthcareAiCompanyPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WorkforceClassificationPort;
 import com.wgblackmon.aihealthcare.domain.service.CompanyAliasResolver;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +24,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,21 +50,27 @@ public class WorkforceClassificationAdapter implements WorkforceClassificationPo
 
     static final int BODY_CHAR_LIMIT = 2000;
 
-    private final ChatClient   chatClient;
-    private final String       classificationModel;
-    private final String       promptTemplate;
-    private final ObjectMapper objectMapper;
+    private final ChatClient             chatClient;
+    private final String                 classificationModel;
+    private final String                 promptTemplate;
+    private final ObjectMapper           objectMapper;
+    private final H1bLcaPort             h1bLcaPort;
+    private final HealthcareAiCompanyPort companyPort;
 
     public WorkforceClassificationAdapter(
             ChatClient.Builder chatClientBuilder,
             @Value("${aihealthcare.workforce-displacement.classification-model:claude-haiku-4-5-20251001}") String classificationModel,
             @Value("classpath:prompts/workforce-displacement-classify.txt") Resource promptResource,
-            ObjectMapper objectMapper) throws IOException {
+            ObjectMapper objectMapper,
+            H1bLcaPort h1bLcaPort,
+            HealthcareAiCompanyPort companyPort) throws IOException {
         log.debug("WorkforceClassificationAdapter() | classificationModel={}", classificationModel);
         this.chatClient          = chatClientBuilder.build();
         this.classificationModel = classificationModel;
         this.promptTemplate      = StreamUtils.copyToString(promptResource.getInputStream(), StandardCharsets.UTF_8);
         this.objectMapper        = objectMapper;
+        this.h1bLcaPort          = h1bLcaPort;
+        this.companyPort         = companyPort;
     }
 
     @Override
@@ -70,7 +82,8 @@ public class WorkforceClassificationAdapter implements WorkforceClassificationPo
                 : "";
         String prompt = promptTemplate
                 .replace("{title}", article.title() != null ? article.title() : "")
-                .replace("{body}", body);
+                .replace("{body}", body)
+                .replace("{lcaContext}", buildLcaContext(article, body));
 
         String raw;
         try {
@@ -138,6 +151,50 @@ public class WorkforceClassificationAdapter implements WorkforceClassificationPo
         log.debug("classify() | return=event title={}, type={}, confidence={}",
                   event.title(), event.eventType(), response.confidence);
         return Optional.of(event);
+    }
+
+    /**
+     * Cheap, pre-LLM keyword match: scans the article title/body for any
+     * Company Directory name, and if found, looks up that company's DOL
+     * H-1B LCA filing summary to inject as corroborating context before the
+     * classifier decides whether H1B_SUBSTITUTION applies. A single extra
+     * LLM call to first extract the company name was deliberately avoided —
+     * this reuses the same keyword-match pattern already used elsewhere in
+     * this codebase (e.g. {@code WorkforceDisplacementPort#findRelatedArticles}).
+     */
+    private String buildLcaContext(NewsArticle article, String body) {
+        log.debug("buildLcaContext() | articleId={}", article.articleId());
+        String haystack = ((article.title() != null ? article.title() : "") + " " + body)
+                .toLowerCase(Locale.ROOT);
+
+        for (HealthcareAiCompany company : companyPort.findAll()) {
+            String companyName = company.name();
+            if (companyName == null || companyName.isBlank()) {
+                continue;
+            }
+            if (!haystack.contains(companyName.toLowerCase(Locale.ROOT))) {
+                continue;
+            }
+            List<H1bLcaFilingSummary> summaries = h1bLcaPort.findByEmployerNameNormalized(company.nameNormalized());
+            if (!summaries.isEmpty()) {
+                String context = describeFilings(companyName, summaries);
+                log.debug("buildLcaContext() | return={}", context);
+                return context;
+            }
+        }
+
+        log.debug("buildLcaContext() | return=no match");
+        return "No DOL H-1B filing data available for this employer.";
+    }
+
+    private String describeFilings(String companyName, List<H1bLcaFilingSummary> summaries) {
+        H1bLcaFilingSummary latest = summaries.get(0);
+        int totalSecondaryEntity = summaries.stream().mapToInt(H1bLcaFilingSummary::secondaryEntityFilingCount).sum();
+        return "DOL records show " + companyName + " filed " + latest.certifiedFilingCount()
+                + " certified H-1B LCAs in SOC " + latest.socCode() + " (" + latest.socTitle()
+                + ") in FY" + latest.fiscalYear() + " Q" + latest.fiscalQuarter()
+                + ", including " + totalSecondaryEntity
+                + " flagged as secondary-entity/client-site placements across all tracked quarters.";
     }
 
     private String extractJson(String raw) {
