@@ -58,4 +58,16 @@ class DolLcaFileResolverTest {
         assertThat(candidates).extracting(DolLcaFileResolver.DolLcaCandidate::sourceFileVersion)
                 .containsExactly("FY2026_Q4", "FY2026_Q3", "FY2026_Q2", "FY2026_Q1");
     }
+
+    @Test
+    void q1DateFallsBackAcrossFiscalYearBoundaryToPriorQ4() {
+        // Verified empirically against the live DOL site 2026-12-17: FY2027_Q1.xlsx
+        // 404s (quarter not yet closed/published) but FY2026_Q4.xlsx returns 200 —
+        // without this fallback, every October-December would find nothing.
+        DolLcaFileResolver resolver = resolverAt("2026-12-17T00:00:00Z");
+        List<DolLcaFileResolver.DolLcaCandidate> candidates = resolver.candidateUrlsNewestFirst();
+
+        assertThat(candidates).extracting(DolLcaFileResolver.DolLcaCandidate::sourceFileVersion)
+                .containsExactly("FY2027_Q1", "FY2026_Q4");
+    }
 }

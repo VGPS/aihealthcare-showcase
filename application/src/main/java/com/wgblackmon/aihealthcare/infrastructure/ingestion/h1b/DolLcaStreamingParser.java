@@ -2,7 +2,9 @@ package com.wgblackmon.aihealthcare.infrastructure.ingestion.h1b;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.openxml4j.opc.OPCPackage;
+import org.apache.poi.openxml4j.opc.PackageAccess;
 import org.apache.poi.ooxml.util.SAXHelper;
+import org.apache.poi.util.IOUtils;
 import org.apache.poi.xssf.eventusermodel.XSSFReader;
 import org.apache.poi.xssf.eventusermodel.XSSFSheetXMLHandler;
 import org.apache.poi.xssf.model.SharedStrings;
@@ -13,6 +15,7 @@ import org.xml.sax.InputSource;
 import org.xml.sax.XMLReader;
 
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,14 +42,43 @@ import java.util.function.Predicate;
  * fiscal years historically (see {@code docs/slice-wf2-h1b-lca-harvester.md}
  * §9).
  *
+ * <p>Raises POI's {@code IOUtils} zip-entry byte-array allocation guard
+ * ({@code MAX_RECORD_LENGTH}, default 100,000,000 bytes) on class load.
+ * That guard exists to stop a malicious/corrupt zip entry from exhausting
+ * heap via a single huge allocation (a "zip bomb" defense), but this
+ * source file is a trusted DOL government publication, not user upload,
+ * and its decompressed shared-strings XML part alone legitimately exceeds
+ * 500MB at ~700k rows — verified empirically against the real production
+ * file 2026-12-17, which failed to parse with the default limit
+ * ("Tried to allocate an array of length 534,518,661... maximum... is
+ * 100,000,000") despite downloading successfully.
+ *
+ * <p>{@link #parse(Path, int, int, List, Predicate)} opens the already-
+ * downloaded file by {@link Path}, not {@link InputStream} — {@code
+ * OPCPackage.open(InputStream)} reads the entire zip through {@code
+ * ZipInputStreamZipEntrySource}, which buffers every entry (including the
+ * 500MB+ shared-strings part) into an in-memory {@code byte[]} regardless
+ * of the SAX streaming API used downstream, defeating the whole point of
+ * this class. Verified empirically 2026-12-17: the real production file
+ * OOM'd the JVM heap at exactly that call site ({@code ZipPackage.<init>}
+ * → {@code ZipInputStreamZipEntrySource.<init>} → {@code
+ * ZipArchiveFakeEntry.<init>} → {@code IOUtils.toByteArray}) even after
+ * the allocation-guard fix above. Opening by path instead uses POI's
+ * random-access {@code ZipFile} entry source, which only materializes one
+ * sheet-XML stream at a time via {@link XSSFReader#getSheetsData()}.
+ *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.2
  * @since   2026-12-16
- * @updated 2026-12-16
+ * @updated 2026-12-17
  */
 @Slf4j
 @Component
 public class DolLcaStreamingParser {
+
+    static {
+        IOUtils.setByteArrayMaxOverride(700_000_000);
+    }
 
     private static final String COL_CASE_STATUS = "CASE_STATUS";
     private static final String COL_EMPLOYER_NAME = "EMPLOYER_NAME";
@@ -66,21 +98,21 @@ public class DolLcaStreamingParser {
      * whose employer name matches {@code employerNameMatcher}, and
      * aggregating certified-filing counts by (employer name, SOC code).
      *
-     * @param xlsxStream             the raw xlsx file content; closed by the caller
+     * @param xlsxPath               the already-downloaded xlsx file's local path; not deleted by this method
      * @param fiscalYear              fiscal year to stamp on every resulting aggregate (not a per-row column in the source file)
      * @param fiscalQuarter           fiscal quarter to stamp on every resulting aggregate
      * @param healthcareNaicsPrefixes NAICS code prefixes considered in-scope (e.g. "621", "622", "623")
      * @param employerNameMatcher     predicate over the raw EMPLOYER_NAME value; matches a directory company regardless of NAICS
      */
-    public List<H1bLcaRawAggregate> parse(InputStream xlsxStream, int fiscalYear, int fiscalQuarter,
+    public List<H1bLcaRawAggregate> parse(Path xlsxPath, int fiscalYear, int fiscalQuarter,
                                            List<String> healthcareNaicsPrefixes,
                                            Predicate<String> employerNameMatcher) throws Exception {
-        log.debug("parse() | fiscalYear={}, fiscalQuarter={}, healthcareNaicsPrefixes={}",
-                  fiscalYear, fiscalQuarter, healthcareNaicsPrefixes);
+        log.debug("parse() | xlsxPath={}, fiscalYear={}, fiscalQuarter={}, healthcareNaicsPrefixes={}",
+                  xlsxPath, fiscalYear, fiscalQuarter, healthcareNaicsPrefixes);
 
         Map<String, Aggregate> aggregates = new LinkedHashMap<>();
 
-        try (OPCPackage pkg = OPCPackage.open(xlsxStream)) {
+        try (OPCPackage pkg = OPCPackage.open(xlsxPath.toString(), PackageAccess.READ)) {
             XSSFReader reader = new XSSFReader(pkg);
             SharedStrings sharedStrings = reader.getSharedStringsTable();
             XMLReader xmlReader = SAXHelper.newXMLReader();
