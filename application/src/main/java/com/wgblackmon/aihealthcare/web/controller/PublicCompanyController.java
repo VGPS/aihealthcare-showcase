@@ -2,6 +2,7 @@ package com.wgblackmon.aihealthcare.web.controller;
 
 import com.wgblackmon.aihealthcare.domain.model.CompanySignal;
 import com.wgblackmon.aihealthcare.domain.model.DefendantType;
+import com.wgblackmon.aihealthcare.domain.model.H1bLcaFilingSummary;
 import com.wgblackmon.aihealthcare.domain.model.LawCategory;
 import com.wgblackmon.aihealthcare.domain.service.FrontierAnchorSlugResolver;
 import com.wgblackmon.aihealthcare.domain.service.PipeDelimitedUtils;
@@ -10,6 +11,7 @@ import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
 import com.wgblackmon.aihealthcare.domain.model.Subscriber;
 import com.wgblackmon.aihealthcare.domain.model.SubscriptionTier;
 import com.wgblackmon.aihealthcare.domain.port.inbound.BrowseCompaniesUseCase;
+import com.wgblackmon.aihealthcare.domain.port.outbound.H1bLcaPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.StateLawEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.StateLawRepository;
@@ -88,6 +90,7 @@ public class PublicCompanyController {
     private final WikiPageRepository wikiPageRepository;
     private final StateLawRepository stateLawRepository;
     private final CompanySentimentPort companySentimentPort;
+    private final H1bLcaPort h1bLcaPort;
     private final String baseUrl;
 
     public PublicCompanyController(BrowseCompaniesUseCase browseCompaniesUseCase,
@@ -96,15 +99,17 @@ public class PublicCompanyController {
                                     WikiPageRepository wikiPageRepository,
                                     StateLawRepository stateLawRepository,
                                     CompanySentimentPort companySentimentPort,
+                                    H1bLcaPort h1bLcaPort,
                                     @Value("${aihealthcare.base-url}") String baseUrl) {
         log.debug("PublicCompanyController() | browseCompaniesUseCase={}, subscriberPort={}, tierResolver={}, "
-                + "wikiPageRepository={}, stateLawRepository={}, companySentimentPort={}, baseUrl={}",
+                + "wikiPageRepository={}, stateLawRepository={}, companySentimentPort={}, h1bLcaPort={}, baseUrl={}",
                   browseCompaniesUseCase.getClass().getSimpleName(),
                   subscriberPort.getClass().getSimpleName(),
                   tierResolver.getClass().getSimpleName(),
                   wikiPageRepository.getClass().getSimpleName(),
                   stateLawRepository.getClass().getSimpleName(),
                   companySentimentPort.getClass().getSimpleName(),
+                  h1bLcaPort.getClass().getSimpleName(),
                   baseUrl);
         this.browseCompaniesUseCase = browseCompaniesUseCase;
         this.subscriberPort = subscriberPort;
@@ -112,6 +117,7 @@ public class PublicCompanyController {
         this.wikiPageRepository = wikiPageRepository;
         this.stateLawRepository = stateLawRepository;
         this.companySentimentPort = companySentimentPort;
+        this.h1bLcaPort = h1bLcaPort;
         this.baseUrl = baseUrl;
     }
 
@@ -324,6 +330,9 @@ public class PublicCompanyController {
         }
         log.debug("detail() | sentiment present={}", sentimentOpt.isPresent());
 
+        List<H1bLcaFilingSummary> h1bFilings = h1bLcaPort.findByEmployerNameNormalized(c.nameNormalized());
+        log.debug("detail() | h1bFilings count={}", h1bFilings.size());
+
         model.addAttribute("company", c);
         model.addAttribute("slug", slug);
         model.addAttribute("jsonLd", buildJsonLd(c));
@@ -331,6 +340,7 @@ public class PublicCompanyController {
         model.addAttribute("pageDescription", metaDesc);
         model.addAttribute("relatedWikiPages", relatedWikiPages);
         model.addAttribute("relevantLaws", findRelevantLaws(c));
+        model.addAttribute("h1bFilings", h1bFilings);
 
         log.debug("detail() | return=company-directory-detail, name={}", c.name());
         return "company-directory-detail";

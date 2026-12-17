@@ -192,6 +192,38 @@
         </div>
     </div>
 
+    <!-- H-1B Filing Activity (WF-2) — neutral filing-volume facts, not a displacement claim -->
+    <div th:if="${not #lists.isEmpty(h1bFilings)}" class="bg-white rounded-lg border border-outline-variant shadow-sm p-5 mb-6">
+        <h3 class="font-display font-semibold text-base text-on-surface mb-2">H-1B Filing Activity</h3>
+        <p class="text-xs text-on-surface-muted mb-3">
+            Filing a Labor Condition Application (LCA) for H-1B workers is a routine, lawful part of U.S.
+            immigration law and does not by itself indicate that any domestic worker was displaced. This panel
+            shows filing volume reported to the Department of Labor; it is not an allegation about this
+            employer's hiring practices. See the
+            <a href="/workforce-displacement" class="text-primary-600 hover:underline">Workforce Displacement
+            Watch</a> for specific, sourced displacement reports.
+        </p>
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-left text-xs text-on-surface-variant border-b border-outline-variant">
+                    <th class="py-1 pr-3">Fiscal Period</th>
+                    <th class="py-1 pr-3">SOC Occupation</th>
+                    <th class="py-1 pr-3 text-right">Certified Filings</th>
+                    <th class="py-1 text-right">Secondary-Entity Placements</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="filing : ${h1bFilings}" class="border-b border-gray-50">
+                    <td class="py-1 pr-3" th:text="'FY' + ${filing.fiscalYear()} + ' Q' + ${filing.fiscalQuarter()}">FY2026 Q2</td>
+                    <td class="py-1 pr-3" th:text="${filing.socTitle()} + ' (' + ${filing.socCode()} + ')'">SOC</td>
+                    <td class="py-1 pr-3 text-right" th:text="${filing.certifiedFilingCount()}">0</td>
+                    <td class="py-1 text-right" th:text="${filing.secondaryEntityFilingCount()}">0</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="text-xs text-on-surface-muted mt-2">Source: U.S. Department of Labor, OFLC LCA Disclosure Data.</p>
+    </div>
+
     <!-- Related content (T9 internal linking) -->
     <div th:if="${not #lists.isEmpty(relevantLaws)} or ${not #lists.isEmpty(relatedWikiPages)}" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div th:if="${not #lists.isEmpty(relevantLaws)}">

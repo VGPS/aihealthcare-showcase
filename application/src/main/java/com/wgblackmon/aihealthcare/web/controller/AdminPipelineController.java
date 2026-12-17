@@ -35,6 +35,7 @@ import com.wgblackmon.aihealthcare.infrastructure.scheduler.PipelineHealthServic
 import com.wgblackmon.aihealthcare.infrastructure.delivery.OkfBundleExporterAdapter;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WikiEmbeddingScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WorkforceDisplacementClassificationScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.H1bLcaHarvestScheduler;
 
 import java.io.File;
 import java.io.IOException;
@@ -126,6 +127,7 @@ public class AdminPipelineController {
     private final OkfBundleExporterAdapter okfBundleExporter;
     private final LiabilityClassificationScheduler liabilityClassificationScheduler;
     private final WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler;
+    private final H1bLcaHarvestScheduler h1bLcaHarvestScheduler;
 
     public AdminPipelineController(PipelineHealthService healthService,
                                    PipelineAsyncRunner asyncRunner,
@@ -144,9 +146,10 @@ public class AdminPipelineController {
                                    WikiEmbeddingScheduler wikiEmbeddingScheduler,
                                    OkfBundleExporterAdapter okfBundleExporter,
                                    LiabilityClassificationScheduler liabilityClassificationScheduler,
-                                   WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler) {
-        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}",
-                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler);
+                                   WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler,
+                                   H1bLcaHarvestScheduler h1bLcaHarvestScheduler) {
+        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}, h1bLcaHarvestScheduler={}",
+                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler, h1bLcaHarvestScheduler);
         this.healthService = healthService;
         this.asyncRunner = asyncRunner;
         this.newsletterScheduler = newsletterScheduler;
@@ -165,6 +168,7 @@ public class AdminPipelineController {
         this.okfBundleExporter = okfBundleExporter;
         this.liabilityClassificationScheduler = liabilityClassificationScheduler;
         this.workforceDisplacementClassificationScheduler = workforceDisplacementClassificationScheduler;
+        this.h1bLcaHarvestScheduler = h1bLcaHarvestScheduler;
     }
 
     /**
@@ -600,6 +604,23 @@ public class AdminPipelineController {
     }
 
     /**
+     * Manually triggers the H-1B LCA disclosure harvest — the same pipeline that
+     * runs automatically monthly. Resolves the current federal fiscal quarter's
+     * DOL OFLC Disclosure Data file, skips re-parsing if unchanged since the last
+     * run, and (if changed) streams, filters, and aggregates healthcare-sector/
+     * directory-matched filing counts into {@code h1b_lca_filing_summary}. No LLM
+     * calls — pure structured-data ingestion.
+     *
+     * @return JSON acknowledgement; the harvest runs in the background
+     */
+    @PostMapping("/h1b-lca/harvest")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> runH1bLcaHarvest() {
+        log.debug("runH1bLcaHarvest()");
+        return asyncRunner.runAsync("h1b-lca-harvest", h1bLcaHarvestScheduler::harvest);
+    }
+
+    /**
      * Exports the wiki knowledge base as an OKF v0.2 bundle — a directory of markdown
      * files with YAML frontmatter consumable by Obsidian, MkDocs, Hugo, raw git diff, etc.
      *
@@ -845,6 +866,18 @@ public class AdminPipelineController {
                 "(default 20) per execution. Idempotent — already-classified source URLs are skipped.",
                 "Daily 06:55 UTC", "WorkforceDisplacementClassificationScheduler",
                 "/admin/pipelines/workforce-displacement/classify", "POST", true, "~30 sec", "Medium (LLM)"));
+
+        list.add(new PipelineInfo("h1b-lca-harvest", "H-1B LCA Disclosure Harvest",
+                "Resolves the current federal fiscal quarter's DOL OFLC H-1B LCA Disclosure Data file, skips " +
+                "re-downloading/re-parsing if unchanged since the last run (SHA-256 content-hash gate), and — if " +
+                "changed — streams the 150-240MB .xlsx (Apache POI SAX reader, never materialized fully in memory), " +
+                "filters to Health Care/Social Assistance NAICS codes or employers already in the Company Directory, " +
+                "and aggregates certified-filing counts by employer/fiscal-quarter/SOC-code into " +
+                "h1b_lca_filing_summary. Surfaces as a neutral 'H-1B Filing Activity' fact panel on company pages and " +
+                "as corroboration context for the Workforce Displacement classifier's H1B_SUBSTITUTION type — never " +
+                "an automatic trigger on its own. No LLM calls.",
+                "Monthly, 1st @ 07:00 UTC", "H1bLcaHarvestScheduler",
+                "/admin/pipelines/h1b-lca/harvest", "POST", true, "Several min (large file)", "None (no LLM)"));
 
         list.add(new PipelineInfo("research-harvest", "Research Harvest (Perplexity)",
                 "Runs the COMBINED research pipeline (Perplexity + Google) for all configured topics. Persists new articles to DB.",

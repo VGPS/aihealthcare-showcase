@@ -7,13 +7,14 @@ package com.wgblackmon.aihealthcare.domain.model;
  * attributed to offshoring or AI automation. OFFSHORE covers work moved to
  * another country, typically via a BPO/outsourcing vendor. AI_AUTOMATION
  * covers a function reduced or eliminated by an AI tool, same country.
- * H1B_SUBSTITUTION covers a domestic worker replaced by H-1B/visa labor —
- * reserved for a future slice once a DOL H-1B LCA disclosure harvester
- * exists (see WF-1 plan doc, Phase 2); no classifier currently produces
- * this value.
+ * H1B_SUBSTITUTION covers a domestic worker replaced by H-1B/visa labor.
+ * Only produced by {@code WorkforceClassificationAdapter} when BOTH the
+ * article alleges substitution AND real DOL H-1B LCA filing data
+ * corroborates it (see WF-2 slice, {@code docs/slice-wf2-h1b-lca-harvester.md})
+ * — never from an uncorroborated allegation alone.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-16
  * @updated 2026-12-16
  */

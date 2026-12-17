@@ -4,6 +4,7 @@ A qualifying event is one of these:
 - LAYOFF: a healthcare employer (hospital, health system, payer, or AI/health-tech vendor) has reduced headcount, and the article does not specifically attribute it to offshoring or AI automation
 - OFFSHORE: work previously done domestically has been moved to another country, typically via a BPO/outsourcing vendor or deal
 - AI_AUTOMATION: a function has been reduced or eliminated because an AI tool now performs it, in the same country (no offshoring)
+- H1B_SUBSTITUTION: the article itself alleges that domestic workers were replaced by H-1B (or similar work) visa holders — use this ONLY when BOTH (a) the article makes that specific allegation, AND (b) the DOL FILING CONTEXT below shows real H-1B filing data for this employer corroborating it. If the article alleges H-1B substitution but the DOL FILING CONTEXT shows no matching data, classify it as LAYOFF or AI_AUTOMATION instead — an uncorroborated allegation is not enough on its own for this category.
 
 Do NOT classify as a qualifying event:
 - Opinion pieces, commentary, or predictions about future AI-driven job loss with no actual headcount action taken
@@ -17,7 +18,7 @@ Respond ONLY with a JSON object matching this exact schema — no preamble, no e
 {
   "isEvent": true or false,
   "confidence": "HIGH" or "MEDIUM" or "LOW",
-  "eventType": "LAYOFF" or "OFFSHORE" or "AI_AUTOMATION",
+  "eventType": "LAYOFF" or "OFFSHORE" or "AI_AUTOMATION" or "H1B_SUBSTITUTION",
   "status": "CONFIRMED" or "ALLEGED" or "DISPUTED",
   "title": "Concise one-sentence description of the event under 150 characters",
   "company": "Name of the employer (hospital, health system, payer, or vendor)",
@@ -76,6 +77,51 @@ For status: CONFIRMED means the employer itself acknowledged the action. ALLEGED
     </reason>
   </example>
 
+  <example label="QUALIFYING — H-1B substitution allegation corroborated by DOL filing context">
+    <input>
+      DOL FILING CONTEXT: DOL records show Example Health Corp filed 340 certified H-1B
+      LCAs in SOC 15-1211 (Computer Systems Analysts) in FY2026 Q2, including 210 flagged
+      as secondary-entity/client-site placements.
+      TITLE: Laid-Off IT Staff Say Example Health Replaced Them With H-1B Contractors
+      BODY: Former IT department employees at Example Health Corp say they were let go
+      and that their roles were filled by H-1B visa holders placed through a staffing
+      vendor. The company has not responded to requests for comment.
+    </input>
+    <ideal_output>
+      { "isEvent": true, "confidence": "MEDIUM", "eventType": "H1B_SUBSTITUTION",
+        "status": "ALLEGED", "title": "Former IT staff say Example Health replaced them
+        with H-1B contractors", "company": "Example Health Corp", "headcountAffected": null,
+        "functionAffected": "IT", "destinationCountry": null, "vendorInvolved": null,
+        "eventDate": null }
+    </ideal_output>
+    <reason>
+      The article makes a specific H-1B substitution allegation AND the DOL FILING CONTEXT
+      corroborates it with real certified-filing data for the same employer/function — both
+      conditions required for H1B_SUBSTITUTION are met.
+    </reason>
+  </example>
+
+  <example label="NOT QUALIFYING AS H1B_SUBSTITUTION — allegation without DOL corroboration, falls back to LAYOFF">
+    <input>
+      DOL FILING CONTEXT: No DOL H-1B filing data available for this employer.
+      TITLE: Workers Claim Example Clinic Replaced Staff With Visa Workers
+      BODY: Several former employees allege Example Clinic let them go and brought in
+      visa-sponsored workers to do the same jobs. No records could be found confirming
+      this.
+    </input>
+    <ideal_output>
+      { "isEvent": true, "confidence": "LOW", "eventType": "LAYOFF",
+        "status": "ALLEGED", "title": "Workers allege Example Clinic replaced staff with
+        visa workers", "company": "Example Clinic", "headcountAffected": null,
+        "functionAffected": null, "destinationCountry": null, "vendorInvolved": null,
+        "eventDate": null }
+    </ideal_output>
+    <reason>
+      The allegation alone, with no DOL FILING CONTEXT corroboration, is not enough for
+      H1B_SUBSTITUTION — fall back to the more general LAYOFF category instead.
+    </reason>
+  </example>
+
   <example label="NOT QUALIFYING — industry trend piece, no specific event">
     <input>
       TITLE: Why More Hospitals Are Outsourcing Non-Clinical Functions
@@ -95,6 +141,8 @@ For status: CONFIRMED means the employer itself acknowledged the action. ALLEGED
     </reason>
   </example>
 </examples>
+
+DOL FILING CONTEXT: {lcaContext}
 
 ARTICLE TITLE: {title}
 
