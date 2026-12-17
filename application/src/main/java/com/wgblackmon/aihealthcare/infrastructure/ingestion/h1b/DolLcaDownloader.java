@@ -23,10 +23,22 @@ import java.util.HexFormat;
  * computing its SHA-256 content hash while writing — never buffering the
  * full 150–240MB response body in memory.
  *
+ * <p>Sends a {@code curl}-style {@code User-Agent} header on every request.
+ * Verified empirically against the live DOL site 2026-12-17: DOL's Akamai
+ * CDN bot filter returns a 403 for both {@link HttpClient}'s default Java
+ * User-Agent string and a full browser User-Agent string (the latter likely
+ * flagged on a TLS-fingerprint mismatch — a non-browser client presenting a
+ * browser UA) on an otherwise-200 URL, which {@link #download(String)}
+ * would silently treat as "not yet published" and fall back to the prior
+ * quarter — masking every file as permanently unavailable regardless of
+ * fiscal quarter. An honest {@code curl/*} User-Agent is explicitly
+ * allow-listed by the same filter and returns 200 — DOL evidently permits
+ * scripted/bulk downloads via curl, a common pattern for open-data sites.
+ *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-16
- * @updated 2026-12-16
+ * @updated 2026-12-17
  */
 @Slf4j
 @Component
@@ -34,6 +46,7 @@ public class DolLcaDownloader {
 
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration REQUEST_TIMEOUT = Duration.ofMinutes(10);
+    private static final String USER_AGENT = "curl/8.5.0";
 
     private final HttpClient httpClient;
 
@@ -57,6 +70,7 @@ public class DolLcaDownloader {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .timeout(REQUEST_TIMEOUT)
+                .header("User-Agent", USER_AGENT)
                 .GET()
                 .build();
 

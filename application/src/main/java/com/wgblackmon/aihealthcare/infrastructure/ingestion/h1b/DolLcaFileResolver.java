@@ -13,17 +13,24 @@ import java.util.List;
  * Disclosure Data file for the current federal fiscal year/quarter.
  *
  * <p>DOL's federal fiscal year runs October 1 – September 30 (FY2026 =
- * Oct 2025–Sep 2026), and files are published at a predictable URL pattern
- * ({@code LCA_Disclosure_Data_FY{year}_Q{n}.xlsx}) on an irregular schedule
- * within each quarter — the latest quarter's file is sometimes not yet
- * published. {@link #candidateUrlsNewestFirst()} returns the current
- * quarter first, then falls back to the prior quarter(s) within the same
- * fiscal year, so the harvester can try each in order until one resolves.
+ * Oct 2025–Sep 2026), and files are published only after a quarter closes,
+ * typically with a multi-week lag — the quarter the calendar says we're
+ * "in" essentially never has a published file yet. {@link #candidateUrlsNewestFirst()}
+ * returns the current quarter first (in case it was already published),
+ * then falls back through earlier quarters, crossing one fiscal-year
+ * boundary into the prior year's Q4 if the current fiscal year has no
+ * earlier quarter to fall back to (i.e. we're in Q1) — otherwise every
+ * October–December would resolve to nothing, since FYn Q1 is always the
+ * newest quarter of FYn and is reliably unpublished for most of that
+ * window. Verified empirically against the live DOL site 2026-12-17: with
+ * today in FY2027 Q1, {@code FY2027_Q1.xlsx} 404s but {@code FY2026_Q4.xlsx}
+ * (this fallback) returns 200. Still Phase-1 scoped — no deeper
+ * prior-year backfill beyond this one-quarter boundary crossing.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-16
- * @updated 2026-12-16
+ * @updated 2026-12-17
  */
 @Slf4j
 @Component
@@ -44,10 +51,12 @@ public class DolLcaFileResolver {
     }
 
     /**
-     * Returns candidate (sourceFileVersion, url) pairs for the current
-     * federal fiscal year, newest quarter first, falling back through
-     * earlier quarters of the same fiscal year. Only the current fiscal
-     * year is considered — no prior-year backfill (Phase 1 scope).
+     * Returns candidate (sourceFileVersion, url) pairs, newest quarter
+     * first, falling back through earlier quarters of the current fiscal
+     * year, then — if the current fiscal year has no earlier quarter left
+     * to try (i.e. we started at Q1) — one final fallback to the prior
+     * fiscal year's Q4, since that is reliably the most recently published
+     * file for most of October–December every year.
      */
     public List<DolLcaCandidate> candidateUrlsNewestFirst() {
         log.debug("candidateUrlsNewestFirst()");
@@ -57,12 +66,19 @@ public class DolLcaFileResolver {
 
         List<DolLcaCandidate> candidates = new ArrayList<>();
         for (int quarter = currentQuarter; quarter >= 1; quarter--) {
-            String version = String.format("FY%d_Q%d", fiscalYear, quarter);
-            String url = String.format(URL_TEMPLATE, fiscalYear, quarter);
-            candidates.add(new DolLcaCandidate(version, url));
+            candidates.add(candidate(fiscalYear, quarter));
+        }
+        if (currentQuarter == 1) {
+            candidates.add(candidate(fiscalYear - 1, 4));
         }
         log.debug("candidateUrlsNewestFirst() | return={}", candidates.size());
         return candidates;
+    }
+
+    private DolLcaCandidate candidate(int fiscalYear, int fiscalQuarter) {
+        String version = String.format("FY%d_Q%d", fiscalYear, fiscalQuarter);
+        String url = String.format(URL_TEMPLATE, fiscalYear, fiscalQuarter);
+        return new DolLcaCandidate(version, url);
     }
 
     /** Federal fiscal year: Oct 1 of (year-1) through Sep 30 of (year). */

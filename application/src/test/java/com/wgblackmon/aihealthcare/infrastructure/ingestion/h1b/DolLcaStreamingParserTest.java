@@ -4,9 +4,9 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -14,16 +14,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Unit tests for {@link DolLcaStreamingParser} against small, synthetic
- * fixture workbooks built in-memory with {@code XSSFWorkbook} — no live DOL
- * download is used. Covers the filtering/aggregation rules described in
+ * fixture workbooks built with {@code XSSFWorkbook} and written to a temp
+ * file (matching {@link DolLcaStreamingParser#parse}'s path-based signature,
+ * not an in-memory stream) — no live DOL download is used. Covers the
+ * filtering/aggregation rules described in
  * {@code docs/slice-wf2-h1b-lca-harvester.md} §7: NAICS match, employer-name
  * match outside NAICS scope, non-matching rows excluded, denied/withdrawn
  * rows excluded, and secondary-entity counting.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-16
- * @updated 2026-12-16
+ * @updated 2026-12-17
  */
 class DolLcaStreamingParserTest {
 
@@ -34,7 +36,8 @@ class DolLcaStreamingParserTest {
 
     private final DolLcaStreamingParser parser = new DolLcaStreamingParser();
 
-    private InputStream fixture(String[][] rows) throws Exception {
+    private Path fixture(String[][] rows) throws Exception {
+        Path tempFile = Files.createTempFile("dol-lca-fixture-", ".xlsx");
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
             XSSFSheet sheet = workbook.createSheet("LCA_Data");
             org.apache.poi.ss.usermodel.Row headerRow = sheet.createRow(0);
@@ -47,15 +50,17 @@ class DolLcaStreamingParserTest {
                     row.createCell(c).setCellValue(rows[r][c]);
                 }
             }
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            workbook.write(out);
-            return new ByteArrayInputStream(out.toByteArray());
+            try (OutputStream out = Files.newOutputStream(tempFile)) {
+                workbook.write(out);
+            }
         }
+        tempFile.toFile().deleteOnExit();
+        return tempFile;
     }
 
     @Test
     void aggregatesHealthcareNaicsMatch() throws Exception {
-        InputStream xlsx = fixture(new String[][]{
+        Path xlsx = fixture(new String[][]{
                 {"CERTIFIED", "Trinity Health Corp", "622110", "29-1141", "Registered Nurses", "1", "N"}
         });
 
@@ -69,7 +74,7 @@ class DolLcaStreamingParserTest {
 
     @Test
     void excludesNonHealthcareNaicsWithNoNameMatch() throws Exception {
-        InputStream xlsx = fixture(new String[][]{
+        Path xlsx = fixture(new String[][]{
                 {"CERTIFIED", "Generic Tech Corp", "511210", "15-1211", "Computer Systems Analysts", "1", "N"}
         });
 
@@ -81,7 +86,7 @@ class DolLcaStreamingParserTest {
 
     @Test
     void includesNonHealthcareNaicsWhenEmployerNameMatches() throws Exception {
-        InputStream xlsx = fixture(new String[][]{
+        Path xlsx = fixture(new String[][]{
                 {"CERTIFIED", "Example Health Corp", "511210", "15-1211", "Computer Systems Analysts", "1", "N"}
         });
 
@@ -93,7 +98,7 @@ class DolLcaStreamingParserTest {
 
     @Test
     void excludesDeniedAndWithdrawnRows() throws Exception {
-        InputStream xlsx = fixture(new String[][]{
+        Path xlsx = fixture(new String[][]{
                 {"DENIED", "Trinity Health Corp", "622110", "29-1141", "Registered Nurses", "1", "N"},
                 {"WITHDRAWN", "Trinity Health Corp", "622110", "29-1141", "Registered Nurses", "1", "N"}
         });
@@ -106,7 +111,7 @@ class DolLcaStreamingParserTest {
 
     @Test
     void countsSecondaryEntityPlacementsSeparately() throws Exception {
-        InputStream xlsx = fixture(new String[][]{
+        Path xlsx = fixture(new String[][]{
                 {"CERTIFIED", "Trinity Health Corp", "622110", "29-1141", "Registered Nurses", "1", "Y"},
                 {"CERTIFIED", "Trinity Health Corp", "622110", "29-1141", "Registered Nurses", "1", "N"}
         });
@@ -121,7 +126,7 @@ class DolLcaStreamingParserTest {
 
     @Test
     void groupsByEmployerAndSocCodeSeparately() throws Exception {
-        InputStream xlsx = fixture(new String[][]{
+        Path xlsx = fixture(new String[][]{
                 {"CERTIFIED", "Trinity Health Corp", "622110", "29-1141", "Registered Nurses", "1", "N"},
                 {"CERTIFIED", "Trinity Health Corp", "622110", "15-1211", "Computer Systems Analysts", "1", "N"}
         });
