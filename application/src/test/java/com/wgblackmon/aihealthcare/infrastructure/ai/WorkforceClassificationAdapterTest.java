@@ -1,10 +1,14 @@
 package com.wgblackmon.aihealthcare.infrastructure.ai;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wgblackmon.aihealthcare.domain.model.H1bLcaFilingSummary;
+import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.model.WorkforceDisplacementEvent;
 import com.wgblackmon.aihealthcare.domain.model.WorkforceEventStatus;
 import com.wgblackmon.aihealthcare.domain.model.WorkforceEventType;
+import com.wgblackmon.aihealthcare.domain.port.outbound.H1bLcaPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.HealthcareAiCompanyPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +22,8 @@ import org.springframework.core.io.Resource;
 import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -56,9 +62,15 @@ class WorkforceClassificationAdapterTest {
     @Mock
     private Resource promptResource;
 
+    @Mock
+    private H1bLcaPort h1bLcaPort;
+
+    @Mock
+    private HealthcareAiCompanyPort companyPort;
+
     private WorkforceClassificationAdapter adapter;
 
-    private static final String PROMPT_TEMPLATE = "Classify: title={title} body={body}";
+    private static final String PROMPT_TEMPLATE = "Classify: title={title} body={body} lca={lcaContext}";
 
     @BeforeEach
     void setUp() throws Exception {
@@ -69,8 +81,10 @@ class WorkforceClassificationAdapterTest {
         when(requestSpec.options(any())).thenReturn(requestSpec);
         when(requestSpec.user(anyString())).thenReturn(requestSpec);
         when(requestSpec.call()).thenReturn(callSpec);
+        when(companyPort.findAll()).thenReturn(List.of());
         adapter = new WorkforceClassificationAdapter(
-                chatClientBuilder, "claude-haiku-4-5-20251001", promptResource, new ObjectMapper());
+                chatClientBuilder, "claude-haiku-4-5-20251001", promptResource, new ObjectMapper(),
+                h1bLcaPort, companyPort);
     }
 
     @Test
@@ -206,6 +220,46 @@ class WorkforceClassificationAdapterTest {
                 buildArticle("wf1-006", "Some article", "Some body."));
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void buildLcaContext_companyMatchWithFilings_injectsContextIntoPrompt() {
+        HealthcareAiCompany company = new HealthcareAiCompany(
+                "c1", "Example Health Corp", "examplehealthcorp", null, null, null, null,
+                null, null, null, null, null, null, List.of(), false, List.of(),
+                Instant.now(), null, null, null);
+        when(companyPort.findAll()).thenReturn(List.of(company));
+        when(h1bLcaPort.findByEmployerNameNormalized("examplehealthcorp")).thenReturn(List.of(
+                new H1bLcaFilingSummary("s1", "examplehealthcorp", "Example Health Corp",
+                        2026, 2, "15-1211", "Computer Systems Analysts", 340, 350, 210,
+                        "FY2026_Q2", Instant.now())));
+        when(callSpec.content()).thenReturn("""
+                { "isEvent": true, "confidence": "MEDIUM", "eventType": "H1B_SUBSTITUTION",
+                  "status": "ALLEGED", "title": "Former IT staff say Example Health replaced them with H-1B contractors",
+                  "company": "Example Health Corp",
+                  "headcountAffected": null, "functionAffected": "IT",
+                  "destinationCountry": null, "vendorInvolved": null, "eventDate": null }
+                """);
+
+        Optional<WorkforceDisplacementEvent> result = adapter.classify(
+                buildArticle("wf2-001", "Laid-Off IT Staff Say Example Health Corp Replaced Them",
+                        "Former IT employees at Example Health Corp allege they were replaced."));
+
+        assertThat(result).isPresent();
+        assertThat(result.get().eventType()).isEqualTo(WorkforceEventType.H1B_SUBSTITUTION);
+    }
+
+    @Test
+    void buildLcaContext_noCompanyMatch_doesNotCallH1bPort() {
+        when(companyPort.findAll()).thenReturn(List.of());
+        when(callSpec.content()).thenReturn("""
+                { "isEvent": false, "confidence": "HIGH", "eventType": null, "status": null,
+                  "title": null, "company": null }
+                """);
+
+        adapter.classify(buildArticle("wf2-002", "Unrelated article", "No company match here."));
+
+        org.mockito.Mockito.verifyNoInteractions(h1bLcaPort);
     }
 
     @Test

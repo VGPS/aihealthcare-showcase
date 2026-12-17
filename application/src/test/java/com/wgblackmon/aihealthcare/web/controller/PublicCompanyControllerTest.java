@@ -7,6 +7,7 @@ import com.wgblackmon.aihealthcare.domain.model.SubscriptionTier;
 import com.wgblackmon.aihealthcare.domain.port.inbound.BrowseCompaniesUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ApiKeyPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.CompanySentimentPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.H1bLcaPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
 import com.wgblackmon.aihealthcare.infrastructure.config.SecurityConfig;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.StateLawRepository;
@@ -65,6 +66,9 @@ class PublicCompanyControllerTest {
 
     @MockitoBean
     private CompanySentimentPort companySentimentPort;
+
+    @MockitoBean
+    private H1bLcaPort h1bLcaPort;
 
     @Test
     void directory_returnsOkWithCompanies() throws Exception {
@@ -277,6 +281,29 @@ class PublicCompanyControllerTest {
         mockMvc.perform(get("/directory/alphabet-inc-google"))
                .andExpect(status().isOk())
                .andExpect(model().attributeExists("sentiment"));
+    }
+
+    @Test
+    void detail_withH1bFilings_addsFilingsToModel() throws Exception {
+        HealthcareAiCompany c = sampleCompany();
+        when(browseCompaniesUseCase.getCompany("grelin-health")).thenReturn(Optional.of(c));
+        when(h1bLcaPort.findByEmployerNameNormalized(c.nameNormalized())).thenReturn(List.of(
+                new com.wgblackmon.aihealthcare.domain.model.H1bLcaFilingSummary(
+                        "s1", c.nameNormalized(), c.name(), 2026, 2, "15-1211",
+                        "Computer Systems Analysts", 12, 15, 4, "FY2026_Q2", Instant.now())));
+
+        mockMvc.perform(get("/directory/grelin-health"))
+               .andExpect(status().isOk())
+               .andExpect(model().attributeExists("h1bFilings"));
+    }
+
+    @Test
+    void detail_noH1bFilings_emptyFilingsList() throws Exception {
+        when(browseCompaniesUseCase.getCompany("grelin-health")).thenReturn(Optional.of(sampleCompany()));
+
+        mockMvc.perform(get("/directory/grelin-health"))
+               .andExpect(status().isOk())
+               .andExpect(model().attribute("h1bFilings", List.of()));
     }
 
     @Test
