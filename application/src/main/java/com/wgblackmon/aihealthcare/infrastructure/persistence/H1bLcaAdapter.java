@@ -2,6 +2,7 @@ package com.wgblackmon.aihealthcare.infrastructure.persistence;
 
 import com.wgblackmon.aihealthcare.domain.model.H1bLcaFilingSummary;
 import com.wgblackmon.aihealthcare.domain.port.outbound.H1bLcaPort;
+import com.wgblackmon.aihealthcare.domain.service.EmployerNameNormalizer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -22,10 +23,19 @@ import java.util.stream.Collectors;
  * table so a quarterly 150–240MB DOL file is never re-downloaded/re-parsed
  * when unchanged.
  *
+ * <p>{@link #findByEmployerNameNormalized} re-normalizes its input through
+ * {@link EmployerNameNormalizer} and does a bidirectional prefix match
+ * (see {@code H1bLcaFilingSummaryRepository.findByEmployerNameNormalizedMatching})
+ * rather than an exact match — a directory company's short name (e.g.
+ * {@code "optum"}) is always a prefix of the longer DOL legal-entity name
+ * (e.g. {@code "optumservicesinc"}), never equal to it, and the directory's
+ * own {@code nameNormalized} field is freely-seeded data that isn't
+ * guaranteed to already be in alphanumeric-only form.
+ *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-16
- * @updated 2026-12-16
+ * @updated 2026-12-17
  */
 @Slf4j
 @Component
@@ -47,16 +57,21 @@ public class H1bLcaAdapter implements H1bLcaPort {
     public void saveAll(List<H1bLcaFilingSummary> summaries) {
         log.debug("saveAll() | count={}", summaries.size());
         for (H1bLcaFilingSummary summary : summaries) {
+            // Normalize once here rather than trusting the caller — guarantees every
+            // stored row is in the alphanumeric-only form findByEmployerNameNormalized's
+            // prefix match assumes, regardless of what the harvester (or a future caller)
+            // passed in.
+            String normalizedEmployer = EmployerNameNormalizer.normalize(summary.employerNameNormalized());
             H1bLcaFilingSummaryEntity entity = summaryRepository
                     .findByEmployerNameNormalizedAndFiscalYearAndFiscalQuarterAndSocCode(
-                            summary.employerNameNormalized(), summary.fiscalYear(),
+                            normalizedEmployer, summary.fiscalYear(),
                             summary.fiscalQuarter(), summary.socCode())
                     .orElseGet(H1bLcaFilingSummaryEntity::new);
             boolean isNew = entity.getSummaryId() == null;
             if (isNew) {
                 entity.setSummaryId(summary.summaryId());
             }
-            entity.setEmployerNameNormalized(summary.employerNameNormalized());
+            entity.setEmployerNameNormalized(normalizedEmployer);
             entity.setEmployerNameRaw(summary.employerNameRaw());
             entity.setFiscalYear(summary.fiscalYear());
             entity.setFiscalQuarter(summary.fiscalQuarter());
@@ -75,11 +90,18 @@ public class H1bLcaAdapter implements H1bLcaPort {
     @Override
     public List<H1bLcaFilingSummary> findByEmployerNameNormalized(String employerNameNormalized) {
         log.debug("findByEmployerNameNormalized() | employerNameNormalized={}", employerNameNormalized);
-        List<H1bLcaFilingSummary> result = summaryRepository
-                .findByEmployerNameNormalizedOrderByFiscalYearDescFiscalQuarterDesc(employerNameNormalized)
-                .stream()
-                .map(this::toDomain)
-                .collect(Collectors.toList());
+        // Callers pass a directory company's own nameNormalized, whose format is
+        // freely-seeded data (often still containing spaces/punctuation) rather than
+        // the alphanumeric-only form H1bLcaHarvestAdapter stores — re-normalize here
+        // so the prefix match below actually lines up with the stored DOL names.
+        String normalized = EmployerNameNormalizer.normalize(employerNameNormalized);
+        List<H1bLcaFilingSummary> result = normalized.isBlank()
+                ? List.of()
+                : summaryRepository
+                    .findByEmployerNameNormalizedMatching(normalized)
+                    .stream()
+                    .map(this::toDomain)
+                    .collect(Collectors.toList());
         log.debug("findByEmployerNameNormalized() | return={}", result.size());
         return result;
     }

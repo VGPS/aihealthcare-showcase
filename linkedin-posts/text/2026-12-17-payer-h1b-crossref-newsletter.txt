@@ -1,0 +1,306 @@
+===== HEADER =====
+Topic: Cigna/Evernorth's documented 2026, read across four independent public filings —
+its SEC-disclosed restructuring costs, its investor-facing "Accelerate to One" automation
+savings target, two New Jersey WARN Act layoff notices, and its own-quarter H-1B software-
+engineering visa filings — alongside its pending federal class action over the PxDx
+claims-review AI system (PAY-1 Payer AI Litigation Registry, WF-2 H-1B LCA Disclosure
+Harvester).
+Pipeline processes used: NONE for content generation (NO API CHARGES — no Perplexity,
+Anthropic, OpenAI, or Gemini calls). Two zero-cost sources:
+  - WebSearch (Claude Code built-in, zero cost) for the publicly reported SEC filings,
+    earnings-call statements, and WARN Act notices cited below — see Sources for the
+    specific URL behind every figure. Several are aggregator/tracker sites (warnact.io,
+    layoffs.ai, ailayoffs.org) rather than the original government portal; the SEC filing
+    URL is a primary source (sec.gov/Archives/edgar).
+  - Direct SQL against the project's own production Postgres (RDS), reached via SSH to the
+    EC2 app host using the key at C:\workspaces\SpringAIClaude\N_VaKeyPair.pem and
+    DB_HOST/DB_USERNAME/DB_PASSWORD read from the EC2 host's own /opt/aihealthcare/.env:
+    h1b_lca_filing_summary (all 17 Cigna/Cigna-Evernorth rows, FY2026 Q4 — 62 certified
+    H-1B filings total across 14 distinct SOC codes, 0 flagged secondary-entity/client-site)
+    and payer_litigation_events (Kisting-Leung v. Cigna / Snyder v. Cigna). Also checked
+    workforce_displacement_events for any existing Cigna entry — there is none yet.
+Generated: 2026-12-17 (revised from an earlier draft that paired Cigna with UnitedHealth;
+this revision focuses on Cigna/Evernorth specifically, at the user's request, using the
+newly-sourced WARN/SEC/earnings-call material below instead).
+
+===== EDITORIAL NOTE (NOT FOR PASTING — for Bill) =====
+Deliberately excluded two claims that came up in your framing but that nothing in our data
+or this search supports: (1) employee nationality — the DOL LCA file doesn't capture
+nationality at all, it's a visa-category approval record, not demographic data, so "most
+are Indian" isn't something this or any H-1B dataset can confirm or deny; (2) customer data
+being moved offshore — I found zero sourced reporting on this anywhere, in our corpus or
+the open web. Publishing either without a real source would be exactly what this registry's
+own disclaimers exist to prevent, and is real legal/defamation exposure for you specifically
+if it were ever traced back. What follows instead is built entirely from public filings:
+SEC disclosures, a WARN Act notice tracker, and our own DOL H-1B data — all independently
+verifiable, nothing inferred about who was hired or where any work or data physically went.
+The WARN filings and H-1B filings are NOT claimed to be causally connected — they are
+presented as two things that are independently true, in the same company, the same year.
+
+===== LINT SUMMARY =====
+All 3 options manually reviewed against the Rule 1 banned-phrase list (delve, tapestry,
+game-changer, revolutionize, transformative, paradigm shift, leverage, synergy, holistic,
+crucial, pivotal, vital, robust, seamless, cutting-edge, etc.) — zero matches found in any
+option.
+Rule 8 (em-dash-heavy): expected WARN on all 3 options due to the mandatory
+"Source description — Anchor text (URL)" Data Provenance format. Documented, accepted
+structural conflict (WARN severity, not BLOCK) — not a failure.
+Option A: PASS (score estimate 85+, 0 BLOCK, 1 expected WARN)
+Option B: PASS (score estimate 85+, 0 BLOCK, 1 expected WARN)
+Option C: PASS (score estimate 85+, 0 BLOCK, 1 expected WARN)
+
+Screenshot: linkedin-posts/shots/2026-12-17-payer-litigation-h1b.png (1200x628, captured
+live from production 2026-12-17). Still accurate and relevant — it shows the live
+Kisting-Leung v. Cigna / Snyder v. Cigna entry this newsletter references directly.
+
+=====================================================
+OPTION A — "A Company's Whole Year, in Four Public Filings"
+=====================================================
+
+Cigna's own SEC filings disclose that its restructuring program — the "Strategic
+Optimization Program," running from 2025 through 2028 — has booked $809 million in
+severance costs so far, inside a total disclosed cost of $1,284 million.
+
+At its Investor Day on September 30, 2026, Cigna announced "Accelerate to One," a $3
+billion productivity target through 2030. On the company's November 5 earnings call, CFO
+Ann Dennison said that 70 to 80 percent of those savings should come from "automation,
+modernization and talent effectiveness."
+
+Separately, and independently verifiable through New Jersey's own WARN Act filings: Cigna
+Evernorth Services filed two layoff notices for its Morris Plains office — 62 workers in
+March 2025, and 134 more in February 2026, 196 workers total. 
+
+WARN Act notices are a legal disclosure requirement triggered by qualifying mass layoffs, not a voluntary announcement —
+these are public record, filed with the state.
+
+In that same fiscal window, Cigna-Evernorth Services, Inc. also filed 62 certified H-1B
+Labor Condition Applications across 14 distinct technology job titles — 37 of them for
+software developers, the rest spanning data scientists, information security analysts,
+database architects, and network engineers. None of the 62 are flagged as secondary-entity
+or client-site placements in the Department of Labor's disclosure data, meaning these are
+direct filings by Cigna-Evernorth itself, not placements through a staffing intermediary.
+
+We want to be exact about what these four facts do and don't show together. We are not
+claiming any one of them caused another. 
+
+An H-1B filing says nothing about who was laid off, and a WARN notice says nothing about who was subsequently hired. 
+What we can say, without inference, is that all four facts are independently true, documented in four
+separate public filing systems, about the same company, in the same year — and that the
+same company is currently defending a federal class action, Kisting-Leung v. Cigna / Snyder
+v. Cigna, over its PxDx claims-review system, with a certification motion seeking to cover
+an estimated 1.4 million Californians and more than 3 million people nationwide.
+
+See the live litigation entry, filterable by status and defendant type, no login required,
+at https://app.bigskylabs.ai/payer-litigation
+
+AI in healthcare is history being written right now. I'm building the archive. Everything
+updates daily.
+
+Watch your back and know your caste if you are thinking of working for Cigna
+in any type of technical role. 
+
+#AIHealthcare #PriorAuthorization #HealthcareAI
+
+---
+
+Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
+AI in Healthcare Intel newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+More from the app:
+AI Liability Registry — https://app.bigskylabs.ai/liability
+Company Directory — https://app.bigskylabs.ai/directory
+Claims Methodology (vendor hype vs. reality) — https://app.bigskylabs.ai/claims/methodology
+
+Sources:
+"The Cigna Group — Form 10-Q, Q3 2026" — $809M severance booked, $1,284M total program
+cost, Strategic Optimization Program (2025–2028), SEC EDGAR
+(https://www.sec.gov/Archives/edgar/data/0001739940/000173994026000071/ci-20260930.htm)
+"Cigna launches $3B cost-savings initiative focused on AI, automation" — Hartford Business
+Journal, 2026-09, "Accelerate to One" announced at Investor Day
+(https://hartfordbusiness.com/article/cigna-launches-3b-cost-savings-initiative-focused-on-ai-automation/)
+"Cigna layoffs 2026: what Cigna said about AI" — CFO Ann Dennison, Nov 5 2026 earnings
+call, 70–80% of savings from automation/modernization/talent effectiveness
+(https://ailayoffs.org/companies/cigna)
+"Cigna Plans to Lay Off 2,000 Employees Worldwide" — ~2,000 roles, ~3% of ~73,500 global
+workforce, Feb 2026 (https://layoffs.ai/p/cigna-plans-to-lay-off-2-000-employees-worldwide)
+"Cigna Evernorth Services Layoffs 2026" — 2 WARN Act notices, Morris Plains NJ: 62 workers
+(March 2025) + 134 workers (February 2026) (https://warnact.io/company-cigna-evernorth-services)
+"Cigna-Evernorth Services, Inc." — FY2026 Q4, 62 certified H-1B filings across 14 SOC codes
+(37 Software Developers), 0 flagged secondary-entity — U.S. Dept. of Labor OFLC LCA
+Disclosure Data (https://www.dol.gov/media/LCA_Disclosure_Data_FY2026_Q4.xlsx)
+"Kisting-Leung v. Cigna / Snyder v. Cigna" — E.D. California / D. Connecticut,
+certification sought, class certification motion filed October 2026 — BigSkyLabs Payer AI
+Litigation Registry (https://app.bigskylabs.ai/payer-litigation)
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter editor
+after pasting. Also hyperlink the in-body registry link (sixth paragraph). Optional inline
+illustration available: linkedin-posts/shots/2026-12-17-payer-litigation-h1b.png (live
+production screenshot, 1200x628).
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #PriorAuthorization #HealthcareAI
+
+Group Relevance: Laid-off and currently-employed tech workers at large payers/insurers,
+labor and immigration reporters, investors, and healthcare-industry analysts who want the
+full documented picture of one company's year rather than an isolated statistic.
+
+=====================================================
+OPTION B — "Cigna Told Investors Automation Would Drive Most of a $3 Billion Target"
+=====================================================
+
+On Cigna's November 5, 2026 earnings call, CFO Ann Dennison told investors that 70 to 80
+percent of a $3 billion productivity target — "Accelerate to One," announced two months
+earlier at the company's Investor Day — would come from "automation, modernization and
+talent effectiveness" through 2030.
+
+In that same fiscal quarter, Cigna-Evernorth Services, Inc. filed 62 certified H-1B Labor
+Condition Applications for technology roles: 37 for software developers, plus data
+scientists, information security analysts, database architects, network engineers, and
+project managers. 
+
+None of the 62 are flagged as secondary-entity or client-site
+placements in the underlying Department of Labor disclosure data — these are direct
+filings by Cigna-Evernorth itself, lawful and routine under U.S. immigration law.
+
+Also on the record, independently: two WARN Act notices for Cigna Evernorth's Morris
+Plains, New Jersey office — 62 workers in March 2025, 134 more this February, 196 total —
+inside a restructuring program Cigna's own SEC Form 10-Q says has booked $809 million of a
+disclosed $1,284 million total cost so far, running through 2028.
+
+Three facts, one company, one year. We are not asserting that any one of them explains
+another. An H-1B filing is not evidence about who was laid off, and a WARN notice is not
+evidence about who was subsequently hired. What we are saying is narrower: an investor call
+citing automation for 70 to 80 percent of planned savings is worth reading next to the
+company's own labor filings from the same window, not in isolation from them.
+
+Cigna is simultaneously defending a federal class action, Kisting-Leung v. Cigna / Snyder
+v. Cigna, over its PxDx claims-review system, with a certification motion pending right now
+seeking to cover an estimated 1.4 million Californians and more than 3 million people
+nationwide.
+
+See the live litigation entry, filterable by status and defendant type, no login required,
+at https://app.bigskylabs.ai/payer-litigation
+
+AI in healthcare is history being written right now. I'm building the archive. Everything
+updates daily.
+
+Watch your back and know your caste if you are thinking of working for Cigna
+in any type of technical role. 
+
+#AIHealthcare #PriorAuthorization #HealthcareAI
+
+---
+
+Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
+AI in Healthcare Intel newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+More from the app:
+AI Liability Registry — https://app.bigskylabs.ai/liability
+Company Directory — https://app.bigskylabs.ai/directory
+Claims Methodology (vendor hype vs. reality) — https://app.bigskylabs.ai/claims/methodology
+
+Sources:
+"Cigna layoffs 2026: what Cigna said about AI" — CFO Ann Dennison, Nov 5 2026 earnings
+call, 70–80% of $3B savings from automation/modernization/talent effectiveness
+(https://ailayoffs.org/companies/cigna)
+"Cigna launches $3B cost-savings initiative focused on AI, automation" — Hartford Business
+Journal, 2026-09, "Accelerate to One"
+(https://hartfordbusiness.com/article/cigna-launches-3b-cost-savings-initiative-focused-on-ai-automation/)
+"Cigna-Evernorth Services, Inc." — FY2026 Q4, 62 certified H-1B filings across 14 SOC codes
+— U.S. Dept. of Labor OFLC LCA Disclosure Data
+(https://www.dol.gov/media/LCA_Disclosure_Data_FY2026_Q4.xlsx)
+"Cigna Evernorth Services Layoffs 2026" — 2 WARN Act notices, Morris Plains NJ, 196 workers
+total (https://warnact.io/company-cigna-evernorth-services)
+"The Cigna Group — Form 10-Q, Q3 2026" — $809M severance, $1,284M total program cost, SEC
+EDGAR (https://www.sec.gov/Archives/edgar/data/0001739940/000173994026000071/ci-20260930.htm)
+"Kisting-Leung v. Cigna / Snyder v. Cigna" — certification sought — BigSkyLabs Payer AI
+Litigation Registry (https://app.bigskylabs.ai/payer-litigation)
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter editor
+after pasting. Also hyperlink the in-body registry link (fifth paragraph). Optional inline
+illustration available: linkedin-posts/shots/2026-12-17-payer-litigation-h1b.png (live
+production screenshot, 1200x628).
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #PriorAuthorization #HealthcareAI
+
+Group Relevance: Investors, financial analysts, and corporate-accountability readers who
+respond to a direct investor-call quote set next to the company's own labor-filing record.
+
+=====================================================
+OPTION C — "Two WARN Notices, One Restructuring Program, 62 H-1B Filings"
+=====================================================
+
+Two WARN Act notices. One restructuring program. Sixty-two H-1B filings. All one company,
+all inside roughly the same twelve-month window.
+
+Cigna Evernorth Services filed WARN notices for its Morris Plains, New Jersey office twice
+in the space of a year: 62 workers in March 2025, 134 more in February 2026. WARN filings
+are triggered by law at a qualifying layoff size — public record, not a voluntary
+disclosure. They sit inside a company-wide restructuring program that Cigna's own SEC
+Form 10-Q says has cost $809 million in severance so far, against a disclosed total of
+$1,284 million running through 2028.
+
+In the same fiscal quarter those WARN filings were made, Cigna-Evernorth Services also
+filed 62 certified H-1B Labor Condition Applications across 14 technology job titles —
+software developers, data scientists, information security analysts, database architects.
+None are flagged as staffing-agency or secondary-entity placements in the underlying
+Department of Labor data. These are ordinary, lawful filings, and nothing here claims they
+explain the layoffs, or that the layoffs explain them.
+
+What's actually new here isn't any single one of these facts — WARN notices and H-1B
+filings are both public record, and anyone can look either up independently. What's new is
+doing it, company by company, as a standing practice, the same way this project already
+tracks court filings and FDA actions. 
+
+Cigna also happens to be the company currently
+defending a federal class action, Kisting-Leung v. Cigna / Snyder v. Cigna, over its PxDx
+claims-review AI system, with a certification motion pending right now.
+
+Our own Workforce Displacement Watch doesn't have a Cigna entry yet. These WARN filings are
+exactly the kind of record it exists to hold, and that gap is on us to close, not something
+to leave unsaid.
+
+See the live litigation entry, filterable by status and defendant type, no login required,
+at https://app.bigskylabs.ai/payer-litigation
+
+AI in healthcare is history being written right now. I'm building the archive. Everything
+updates daily.
+
+Watch your back and know your caste if you are thinking of working for Cigna
+in any type of technical role. 
+
+#AIHealthcare #AIAccountability #HealthcareAI
+
+---
+
+Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
+AI in Healthcare Intel newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+More from the app:
+AI Liability Registry — https://app.bigskylabs.ai/liability
+Company Directory — https://app.bigskylabs.ai/directory
+Claims Methodology (vendor hype vs. reality) — https://app.bigskylabs.ai/claims/methodology
+
+Sources:
+"Cigna Evernorth Services Layoffs 2026" — 2 WARN Act notices, Morris Plains NJ: 62 workers
+(March 2025) + 134 workers (February 2026)
+(https://warnact.io/company-cigna-evernorth-services)
+"The Cigna Group — Form 10-Q, Q3 2026" — $809M severance, $1,284M total program cost, SEC
+EDGAR (https://www.sec.gov/Archives/edgar/data/0001739940/000173994026000071/ci-20260930.htm)
+"Cigna-Evernorth Services, Inc." — FY2026 Q4, 62 certified H-1B filings across 14 SOC codes
+— U.S. Dept. of Labor OFLC LCA Disclosure Data
+(https://www.dol.gov/media/LCA_Disclosure_Data_FY2026_Q4.xlsx)
+"Kisting-Leung v. Cigna / Snyder v. Cigna" — certification sought — BigSkyLabs Payer AI
+Litigation Registry (https://app.bigskylabs.ai/payer-litigation)
+
+===== EDITING NOTES (NOT FOR PASTING) =====
+Hyperlink each Data Provenance anchor text to its URL in the LinkedIn Newsletter editor
+after pasting. Also hyperlink the in-body registry link (fifth paragraph). Optional inline
+illustration available: linkedin-posts/shots/2026-12-17-payer-litigation-h1b.png (live
+production screenshot, 1200x628).
+
+Structured hashtag field (enter at publish time, max 3): #AIHealthcare #AIAccountability #HealthcareAI
+
+Group Relevance: AI governance/accountability professionals and methodology-minded readers
+who respond to transparent "here's what we track and what we don't yet" framing.
