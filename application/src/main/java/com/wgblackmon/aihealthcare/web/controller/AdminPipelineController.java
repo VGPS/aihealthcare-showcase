@@ -36,6 +36,8 @@ import com.wgblackmon.aihealthcare.infrastructure.delivery.OkfBundleExporterAdap
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WikiEmbeddingScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WorkforceDisplacementClassificationScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.H1bLcaHarvestScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.MaudeAllowlistRefreshScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.MaudeHarvestScheduler;
 
 import java.io.File;
 import java.io.IOException;
@@ -82,10 +84,13 @@ import java.util.Map;
  * {@code COMPETITOR}-tier sources that have re-ingested the same article
  * title repeatedly within a 90-day window — see {@link NoisySourceEntry}.
  *
+ * <p>MD-1 adds a manual "Run Now" for the FDA MAUDE AI/ML device adverse-event
+ * harvest ({@code POST /admin/pipelines/maude/harvest}).
+ *
  * @author  Bill Blackmon
- * @version 3.4
+ * @version 3.5
  * @since   2026-07-30
- * @updated 2026-12-10
+ * @updated 2026-12-19
  */
 @Slf4j
 @Controller
@@ -128,6 +133,8 @@ public class AdminPipelineController {
     private final LiabilityClassificationScheduler liabilityClassificationScheduler;
     private final WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler;
     private final H1bLcaHarvestScheduler h1bLcaHarvestScheduler;
+    private final MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler;
+    private final MaudeHarvestScheduler maudeHarvestScheduler;
 
     public AdminPipelineController(PipelineHealthService healthService,
                                    PipelineAsyncRunner asyncRunner,
@@ -147,9 +154,11 @@ public class AdminPipelineController {
                                    OkfBundleExporterAdapter okfBundleExporter,
                                    LiabilityClassificationScheduler liabilityClassificationScheduler,
                                    WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler,
-                                   H1bLcaHarvestScheduler h1bLcaHarvestScheduler) {
-        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}, h1bLcaHarvestScheduler={}",
-                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler, h1bLcaHarvestScheduler);
+                                   H1bLcaHarvestScheduler h1bLcaHarvestScheduler,
+                                   MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler,
+                                   MaudeHarvestScheduler maudeHarvestScheduler) {
+        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}, h1bLcaHarvestScheduler={}, maudeAllowlistRefreshScheduler={}, maudeHarvestScheduler={}",
+                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler, h1bLcaHarvestScheduler, maudeAllowlistRefreshScheduler, maudeHarvestScheduler);
         this.healthService = healthService;
         this.asyncRunner = asyncRunner;
         this.newsletterScheduler = newsletterScheduler;
@@ -169,6 +178,8 @@ public class AdminPipelineController {
         this.liabilityClassificationScheduler = liabilityClassificationScheduler;
         this.workforceDisplacementClassificationScheduler = workforceDisplacementClassificationScheduler;
         this.h1bLcaHarvestScheduler = h1bLcaHarvestScheduler;
+        this.maudeAllowlistRefreshScheduler = maudeAllowlistRefreshScheduler;
+        this.maudeHarvestScheduler = maudeHarvestScheduler;
     }
 
     /**
@@ -621,6 +632,28 @@ public class AdminPipelineController {
     }
 
     /**
+     * Manually triggers the FDA MAUDE AI/ML device adverse-event harvest (MD-1) —
+     * the same pipeline that runs automatically weekly. Refreshes the FDA AI/ML
+     * device clearance-number allowlist first (otherwise only refreshed monthly, so
+     * a first manual run on a fresh deploy would find an empty allowlist), then
+     * pulls the lookback window's Death/Injury MAUDE reports from openFDA, keeps
+     * those for allowlisted devices, skips reports already proposed, and saves the
+     * rest as {@code PENDING_REVIEW} liability incidents for admin approval at
+     * {@code /admin/liability}. No LLM calls.
+     *
+     * @return JSON acknowledgement; the harvest runs in the background
+     */
+    @PostMapping("/maude/harvest")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> runMaudeHarvest() {
+        log.debug("runMaudeHarvest()");
+        return asyncRunner.runAsync("maude-harvest", () -> {
+            maudeAllowlistRefreshScheduler.refresh();
+            maudeHarvestScheduler.harvest();
+        });
+    }
+
+    /**
      * Exports the wiki knowledge base as an OKF v0.2 bundle — a directory of markdown
      * files with YAML frontmatter consumable by Obsidian, MkDocs, Hugo, raw git diff, etc.
      *
@@ -878,6 +911,19 @@ public class AdminPipelineController {
                 "an automatic trigger on its own. No LLM calls.",
                 "Monthly, 1st @ 07:00 UTC", "H1bLcaHarvestScheduler",
                 "/admin/pipelines/h1b-lca/harvest", "POST", true, "Several min (large file)", "None (no LLM)"));
+
+        list.add(new PipelineInfo("maude-harvest", "FDA MAUDE AI/ML Device Adverse Events",
+                "Refreshes the allowlist of FDA authorization numbers on FDA's own AI-Enabled Medical Devices list, " +
+                "then pulls every Death/Injury report received in the last 35 days " +
+                "(aihealthcare.maude.lookback-days) from openFDA's MAUDE device/event API, keeps only reports whose " +
+                "pma_pmn_number is on that allowlist (exact match, no name guessing), skips reports already proposed, " +
+                "and saves the rest as PENDING_REVIEW incidents (FDA Flag / Device Malfunction) for admin approval " +
+                "at /admin/liability — nothing publishes to /liability without review. A match means a mandatory " +
+                "adverse-event report exists for an FDA-listed AI/ML device, not that the AI caused the harm; it " +
+                "does not cover non-FDA-cleared software such as consumer chatbots. Pages through tens of thousands " +
+                "of openFDA reports per run (faster with aihealthcare.maude.api-key set). No LLM calls.",
+                "Weekly Wed 07:30 UTC (allowlist: monthly, 1st @ 06:15 UTC)", "MaudeHarvestScheduler",
+                "/admin/pipelines/maude/harvest", "POST", true, "Several min (paged openFDA pull)", "None (no LLM)"));
 
         list.add(new PipelineInfo("research-harvest", "Research Harvest (Perplexity)",
                 "Runs the COMBINED research pipeline (Perplexity + Google) for all configured topics. Persists new articles to DB.",
