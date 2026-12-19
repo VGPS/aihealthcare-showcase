@@ -10,13 +10,17 @@ package com.wgblackmon.aihealthcare.domain.model;
  * covers cases where AI-generated clinical notes misled subsequent care.
  * DELAYED_CARE covers harm from AI reassurance that caused a patient to defer care.
  * PRIVACY_BREACH covers harm from unauthorized exposure or disclosure of patient
- * health information via an AI system or AI vendor's systems. OTHER is a catch-all
- * for incidents that do not fit the above categories.
+ * health information via an AI system or AI vendor's systems. DEVICE_MALFUNCTION
+ * covers a patient death or injury reported to FDA's mandatory MAUDE adverse-event
+ * database for an FDA-cleared AI/ML-enabled medical device — it records that the
+ * report exists, not that the AI function itself caused the harm (MD-1; used for
+ * every MAUDE-sourced proposal, both Death and Injury event types). OTHER is a
+ * catch-all for incidents that do not fit the above categories.
  *
  * @author  Bill Blackmon
- * @version 1.2
+ * @version 1.3
  * @since   2026-11-16
- * @updated 2026-12-04
+ * @updated 2026-12-19
  */
 public enum HarmType {
     MISDIAGNOSIS("Misdiagnosis"),
@@ -25,6 +29,7 @@ public enum HarmType {
     DOCUMENTATION_TRAP("Documentation Trap"),
     DELAYED_CARE("Delayed Care"),
     PRIVACY_BREACH("Privacy Breach"),
+    DEVICE_MALFUNCTION("Device Malfunction"),
     OTHER("Other");
 
     private final String displayName;

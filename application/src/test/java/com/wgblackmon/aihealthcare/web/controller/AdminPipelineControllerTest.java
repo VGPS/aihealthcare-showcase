@@ -21,6 +21,9 @@ import com.wgblackmon.aihealthcare.infrastructure.delivery.OkfBundleExporterAdap
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.LiabilityClassificationScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WikiEmbeddingScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WorkforceDisplacementClassificationScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.H1bLcaHarvestScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.MaudeAllowlistRefreshScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.MaudeHarvestScheduler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,9 +63,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * MockMvc tests for {@link AdminPipelineController}.
  *
  * @author  Bill Blackmon
- * @version 3.6
+ * @version 3.7
  * @since   2026-07-30
- * @updated 2026-10-26
+ * @updated 2026-12-19
  */
 @Import(SecurityConfig.class)
 @WebMvcTest(AdminPipelineController.class)
@@ -128,6 +131,15 @@ class AdminPipelineControllerTest {
     @MockitoBean
     private WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler;
 
+    @MockitoBean
+    private H1bLcaHarvestScheduler h1bLcaHarvestScheduler;
+
+    @MockitoBean
+    private MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler;
+
+    @MockitoBean
+    private MaudeHarvestScheduler maudeHarvestScheduler;
+
     @BeforeEach
     void setUp() {
         when(llmCallUsagePort.findSince(any())).thenReturn(List.of());
@@ -181,7 +193,7 @@ class AdminPipelineControllerTest {
 
         mockMvc.perform(get("/admin/pipelines"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("pipelineCount", 31));
+                .andExpect(model().attribute("pipelineCount", 33));
     }
 
     @Test
@@ -543,6 +555,32 @@ class AdminPipelineControllerTest {
     @WithMockUser(roles = "USER")
     void runLiabilityClassificationReturns403ForNonAdmin() throws Exception {
         mockMvc.perform(post("/admin/pipelines/liability/classify").with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    // --- FDA MAUDE harvest endpoint (MD-1) ---
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void runMaudeHarvestReturns202AndRunsAllowlistRefreshThenHarvest() throws Exception {
+        ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
+        when(asyncRunner.runAsync(eq("maude-harvest"), runnableCaptor.capture()))
+                .thenReturn(accepted202("maude-harvest"));
+
+        mockMvc.perform(post("/admin/pipelines/maude/harvest").with(csrf()))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.pipelineId").value("maude-harvest"));
+
+        runnableCaptor.getValue().run();
+        org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(maudeAllowlistRefreshScheduler, maudeHarvestScheduler);
+        inOrder.verify(maudeAllowlistRefreshScheduler).refresh();
+        inOrder.verify(maudeHarvestScheduler).harvest();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void runMaudeHarvestReturns403ForNonAdmin() throws Exception {
+        mockMvc.perform(post("/admin/pipelines/maude/harvest").with(csrf()))
                 .andExpect(status().isForbidden());
     }
 
