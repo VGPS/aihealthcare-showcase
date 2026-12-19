@@ -797,6 +797,52 @@
         </div>
     </div>
 
+    <!-- Notable Today -->
+    <div class="bg-white rounded-lg shadow-sm p-6 mt-6">
+        <div class="border-b-2 border-gray-100 pb-3 mb-5">
+            <h2 class="font-display text-lg font-semibold text-on-surface">Notable Today</h2>
+            <p class="text-xs text-gray-500 mt-1">
+                Items from the last 24 hours across the Frontier Claim Tracker, Liability Registry,
+                Payer Litigation, and Workforce Displacement trackers that would likely draw a
+                layman's attention — severe marketing hype, a wrongful-death lawsuit, a device
+                malfunction or privacy-breach harm claim, or a freshly proposed litigation/
+                displacement event. Reads fields those trackers' own classifiers already set; no
+                new LLM call is made here. Items marked <span class="font-semibold text-amber-600">Pending
+                Review</span> are unreviewed LLM proposals — follow the link to confirm or reject
+                before treating them as fact.
+            </p>
+        </div>
+
+        <div th:if="${notableCount == 0}" class="text-center py-8 text-gray-400 text-sm">
+            Nothing notable in the last 24 hours.
+        </div>
+
+        <div th:if="${notableCount > 0}" class="space-y-5">
+            <div th:each="reasonEntry : ${notableByReason}">
+                <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2"
+                    th:text="${reasonEntry.key.displayName()}">Severe Marketing Hype</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <tbody>
+                        <tr th:each="item, iterStat : ${reasonEntry.value}"
+                            class="border-b border-gray-100"
+                            th:classappend="${iterStat.even} ? 'bg-gray-50/50' : ''">
+                            <td class="p-2 text-xs text-gray-700" th:text="${item.headline()}">Company — Claim Type</td>
+                            <td class="p-2 text-xs text-gray-500" th:text="${notableOccurredAt.get(item.sourceId())}">Dec 19, 2026</td>
+                            <td class="p-2 text-xs">
+                                <span th:if="${item.pendingReview()}" class="font-semibold text-amber-600">Pending Review</span>
+                            </td>
+                            <td class="p-2 text-xs text-right">
+                                <a th:href="${item.detailPath()}" class="text-primary-600 font-semibold hover:underline">Review &rarr;</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Pipeline Run History -->
     <div class="bg-white rounded-lg shadow-sm p-6 mt-6">
         <div class="border-b-2 border-gray-100 pb-3 mb-5">

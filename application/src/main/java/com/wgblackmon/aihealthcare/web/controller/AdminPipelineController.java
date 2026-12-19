@@ -22,11 +22,14 @@ import com.wgblackmon.aihealthcare.domain.port.inbound.DeliverNewsletterUseCase;
 import com.wgblackmon.aihealthcare.domain.port.inbound.DetectTrendsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.inbound.TrackFrontierClaimsUseCase;
 import com.wgblackmon.aihealthcare.domain.model.NoisySourceEntry;
+import com.wgblackmon.aihealthcare.domain.model.NotableItem;
+import com.wgblackmon.aihealthcare.domain.model.NotableReason;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleStoragePort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.LlmCallUsagePort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.PipelinePausePort;
 import com.wgblackmon.aihealthcare.domain.service.LlmUsageSummaryService;
+import com.wgblackmon.aihealthcare.domain.service.NotableTodayService;
 import com.wgblackmon.aihealthcare.domain.service.OutreachSyncService;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.LiabilityClassificationScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.NewsletterGenerationScheduler;
@@ -106,6 +109,9 @@ public class AdminPipelineController {
     /** A source/title pair repeated more than this many times in the window is flagged. */
     private static final int NOISY_SOURCE_MIN_OCCURRENCES = 2;
 
+    /** Lookback window for the Notable Today panel. */
+    private static final Duration NOTABLE_TODAY_LOOKBACK = Duration.ofHours(24);
+
     private static final DateTimeFormatter DISPLAY_FMT =
             DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm:ss z")
                     .withZone(ZoneId.of("America/New_York"));
@@ -135,6 +141,7 @@ public class AdminPipelineController {
     private final H1bLcaHarvestScheduler h1bLcaHarvestScheduler;
     private final MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler;
     private final MaudeHarvestScheduler maudeHarvestScheduler;
+    private final NotableTodayService notableTodayService;
 
     public AdminPipelineController(PipelineHealthService healthService,
                                    PipelineAsyncRunner asyncRunner,
@@ -156,9 +163,10 @@ public class AdminPipelineController {
                                    WorkforceDisplacementClassificationScheduler workforceDisplacementClassificationScheduler,
                                    H1bLcaHarvestScheduler h1bLcaHarvestScheduler,
                                    MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler,
-                                   MaudeHarvestScheduler maudeHarvestScheduler) {
-        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}, h1bLcaHarvestScheduler={}, maudeAllowlistRefreshScheduler={}, maudeHarvestScheduler={}",
-                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler, h1bLcaHarvestScheduler, maudeAllowlistRefreshScheduler, maudeHarvestScheduler);
+                                   MaudeHarvestScheduler maudeHarvestScheduler,
+                                   NotableTodayService notableTodayService) {
+        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}, h1bLcaHarvestScheduler={}, maudeAllowlistRefreshScheduler={}, maudeHarvestScheduler={}, notableTodayService={}",
+                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler, h1bLcaHarvestScheduler, maudeAllowlistRefreshScheduler, maudeHarvestScheduler, notableTodayService);
         this.healthService = healthService;
         this.asyncRunner = asyncRunner;
         this.newsletterScheduler = newsletterScheduler;
@@ -180,6 +188,7 @@ public class AdminPipelineController {
         this.h1bLcaHarvestScheduler = h1bLcaHarvestScheduler;
         this.maudeAllowlistRefreshScheduler = maudeAllowlistRefreshScheduler;
         this.maudeHarvestScheduler = maudeHarvestScheduler;
+        this.notableTodayService = notableTodayService;
     }
 
     /**
@@ -280,8 +289,26 @@ public class AdminPipelineController {
         model.addAttribute("noisySourceLastSeen", noisySourceLastSeen);
         model.addAttribute("noisySourceLookbackDays", NOISY_SOURCE_LOOKBACK_DAYS);
 
-        log.debug("pipelines() | return=admin-pipelines, count={}, recentEvents={}, digestPaused={}, enterprisePushPaused={}, cascadePaused={}, usageCalls={}, noisySources={}",
-                  pipelineList.size(), recentEvents.size(), digestPaused, enterprisePushPaused, cascadePaused, recentUsage.size(), noisySources.size());
+        // Notable Today — merges severe-hype claims, wrongful-death/device-malfunction/
+        // privacy-breach liability incidents, and newly proposed payer-litigation/workforce-
+        // displacement events from the last 24h, grouped by reason for the template. Reads
+        // fields each tracker's own classifier already populated; no new LLM call is made.
+        List<NotableItem> notableItems =
+                notableTodayService.findNotableSince(Instant.now().minus(NOTABLE_TODAY_LOOKBACK));
+        Map<NotableReason, List<NotableItem>> notableByReason = new LinkedHashMap<>();
+        for (NotableItem item : notableItems) {
+            notableByReason.computeIfAbsent(item.reason(), r -> new ArrayList<>()).add(item);
+        }
+        Map<String, String> notableOccurredAt = new LinkedHashMap<>();
+        for (NotableItem item : notableItems) {
+            notableOccurredAt.put(item.sourceId(), SHORT_FMT.format(item.occurredAt()));
+        }
+        model.addAttribute("notableByReason", notableByReason);
+        model.addAttribute("notableOccurredAt", notableOccurredAt);
+        model.addAttribute("notableCount", notableItems.size());
+
+        log.debug("pipelines() | return=admin-pipelines, count={}, recentEvents={}, digestPaused={}, enterprisePushPaused={}, cascadePaused={}, usageCalls={}, noisySources={}, notableItems={}",
+                  pipelineList.size(), recentEvents.size(), digestPaused, enterprisePushPaused, cascadePaused, recentUsage.size(), noisySources.size(), notableItems.size());
         return "admin-pipelines";
     }
 
