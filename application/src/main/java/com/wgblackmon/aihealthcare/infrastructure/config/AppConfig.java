@@ -1887,6 +1887,22 @@ public class AppConfig {
     }
 
     @Bean
+    public com.wgblackmon.aihealthcare.domain.service.NotableTodayService notableTodayService(
+            com.wgblackmon.aihealthcare.domain.port.outbound.FrontierClaimPort claimPort,
+            com.wgblackmon.aihealthcare.domain.port.outbound.LiabilityIncidentPort liabilityPort,
+            com.wgblackmon.aihealthcare.domain.port.outbound.PayerLitigationPort payerLitigationPort,
+            com.wgblackmon.aihealthcare.domain.port.outbound.WorkforceDisplacementPort workforceDisplacementPort) {
+        log.debug("notableTodayService() | claimPort={}, liabilityPort={}, payerLitigationPort={}, workforceDisplacementPort={}",
+                  claimPort.getClass().getSimpleName(), liabilityPort.getClass().getSimpleName(),
+                  payerLitigationPort.getClass().getSimpleName(), workforceDisplacementPort.getClass().getSimpleName());
+        com.wgblackmon.aihealthcare.domain.service.NotableTodayService result =
+                new com.wgblackmon.aihealthcare.domain.service.NotableTodayService(
+                        claimPort, liabilityPort, payerLitigationPort, workforceDisplacementPort);
+        log.debug("notableTodayService() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
+
+    @Bean
     public com.wgblackmon.aihealthcare.domain.service.RoiEvidenceService roiEvidenceService(
             com.wgblackmon.aihealthcare.domain.port.outbound.RoiSourcePort sourcePort,
             com.wgblackmon.aihealthcare.domain.port.outbound.RoiClaimPort claimPort) {
