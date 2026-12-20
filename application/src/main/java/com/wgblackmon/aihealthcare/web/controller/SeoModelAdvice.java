@@ -28,9 +28,13 @@ import java.util.Set;
  * filter params) keeps a self-referencing canonical and stays indexable.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-09-10
- * @updated 2026-09-30 — T3 SEO: canonical/noindex handling for filtered + paginated list pages
+ * @updated 2026-12-20 — added /liability, /payer-litigation, /workforce-displacement,
+ *          /claims/methodology, and /dashboard/weekly-roundup to PUBLIC_PREFIXES; these
+ *          public registries (LT-1/PAY-1/WF-1/CT-1) were shipped after this allow-list was
+ *          last updated and were incorrectly served noindex,nofollow despite being linked
+ *          from the sitemap (Search Console: "Excluded by noindex tag")
  */
 @Slf4j
 @ControllerAdvice
@@ -44,7 +48,8 @@ public class SeoModelAdvice {
             "/", "/about", "/pricing", "/press", "/login", "/register",
             "/directory", "/wiki", "/legislation", "/trends", "/developer", "/privacy",
             "/tour", "/choose-path", "/forgot-password", "/reset-password", "/error",
-            "/insights"
+            "/insights", "/liability", "/payer-litigation", "/workforce-displacement",
+            "/claims/methodology", "/dashboard/weekly-roundup"
     );
 
     /** Query params that identify a filtered (not merely paginated) list view across all list pages. */
