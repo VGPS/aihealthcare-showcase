@@ -36,6 +36,7 @@ EXCLUDE_PATHS=(
   "docs/AIGovernance_Legal_tie_in.txt"
   "pom.xml"
   "application/src/main/resources/data.sql"
+  "application/src/main/resources/application.yml"
 )
 
 cd "$SHOWCASE_DIR"
