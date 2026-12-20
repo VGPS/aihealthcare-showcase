@@ -14,6 +14,36 @@
 set -euo pipefail
 
 SHOWCASE_DIR="C:/workspaces/SpringAIClaude/aihealthcare-showcase"
+SHOWCASE_REMOTE_URL="git@github.com:VGPS/aihealthcare-showcase.git"
+
+# One-time full-history purge mode: scripts/sync-showcase.sh --scrub-history <path>
+# Rewrites every branch/ref on the public showcase remote to permanently remove
+# a path from its entire history (not just the current tip), via git-filter-repo
+# against a fresh mirror clone, then force-mirror-pushes the rewritten history
+# back. Added 2026-12-19 to purge application/src/main/resources/application.yml
+# (the full RSS/feed source list) after deciding the source list should never
+# have been public -- a normal sync only strips the file going forward, it does
+# not rewrite already-pushed history on any branch.
+if [ "${1:-}" = "--scrub-history" ]; then
+  SCRUB_PATH="${2:?usage: sync-showcase.sh --scrub-history <path-to-purge>}"
+  WORK_DIR="$(mktemp -d)"
+  MIRROR_DIR="$WORK_DIR/aihealthcare-showcase-mirror.git"
+
+  echo "[sync-showcase --scrub-history] cloning mirror of public showcase repo..."
+  git clone --mirror "$SHOWCASE_REMOTE_URL" "$MIRROR_DIR"
+
+  cd "$MIRROR_DIR"
+  echo "[sync-showcase --scrub-history] purging '$SCRUB_PATH' from all history on all refs..."
+  git filter-repo --path "$SCRUB_PATH" --invert-paths --force
+
+  echo "[sync-showcase --scrub-history] force-pushing rewritten history (mirror push)..."
+  git push --force --mirror
+
+  echo "[sync-showcase --scrub-history] done. Cleaning up temp mirror clone."
+  cd /
+  rm -rf "$WORK_DIR"
+  exit 0
+fi
 
 # Files that must never be public. See feedback_showcase_mirror memory for
 # the incident history behind each entry.
