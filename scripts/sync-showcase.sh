@@ -29,6 +29,8 @@ if [ "${1:-}" = "--scrub-history" ]; then
   WORK_DIR="$(mktemp -d)"
   MIRROR_DIR="$WORK_DIR/aihealthcare-showcase-mirror.git"
 
+  export GIT_SSH_COMMAND="C:/Windows/System32/OpenSSH/ssh.exe"
+
   echo "[sync-showcase --scrub-history] cloning mirror of public showcase repo..."
   git clone --mirror "$SHOWCASE_REMOTE_URL" "$MIRROR_DIR"
 
