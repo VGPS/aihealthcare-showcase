@@ -49,8 +49,12 @@ import java.util.Map;
  * request.
  *
  * @author  Bill Blackmon
- * @version 2.2
+ * @version 2.3
  * @since   2026-09-10
+ * @updated 2026-12-20 — robotsTxt() carves out an explicit {@code Allow: /dashboard/weekly-roundup}
+ *          ahead of the blanket {@code Disallow: /dashboard}, which was blocking Googlebot from
+ *          crawling that one public page entirely regardless of its own meta robots tag
+ *          (Search Console: "URL is not available to Google" even after a live re-test)
  * @updated 2026-12-20 — sitemapPages adds /payer-litigation, /workforce-displacement, /press,
  *          and /dashboard/weekly-roundup, which were never added when those public pages
  *          shipped (Search Console had zero discovery path for the first two)
@@ -129,6 +133,8 @@ public class SeoController {
                 Allow: /pricing
                 Allow: /developer
                 Allow: /privacy
+                # Public page carved out of the broader /dashboard disallow below
+                Allow: /dashboard/weekly-roundup
                 Disallow: /dashboard
                 Disallow: /admin
                 Disallow: /api/
