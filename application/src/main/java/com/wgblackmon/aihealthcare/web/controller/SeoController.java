@@ -49,9 +49,11 @@ import java.util.Map;
  * request.
  *
  * @author  Bill Blackmon
- * @version 2.1
+ * @version 2.2
  * @since   2026-09-10
- * @updated 2026-10-07 — sitemapWiki deduplicates by normalised title before building XML
+ * @updated 2026-12-20 — sitemapPages adds /payer-litigation, /workforce-displacement, /press,
+ *          and /dashboard/weekly-roundup, which were never added when those public pages
+ *          shipped (Search Console had zero discovery path for the first two)
  */
 @Slf4j
 @Controller
@@ -191,12 +193,16 @@ public class SeoController {
         addUrl(sb, "/wiki/contradictions", today);
         addUrl(sb, "/legislation", today);
         addUrl(sb, "/liability", today);
+        addUrl(sb, "/payer-litigation", today);
+        addUrl(sb, "/workforce-displacement", today);
         addUrl(sb, "/claims/methodology", today);
         addUrl(sb, "/insights/", today);
         addUrl(sb, "/privacy", today);
+        addUrl(sb, "/press", today);
+        addUrl(sb, "/dashboard/weekly-roundup", today);
         sb.append("</urlset>\n");
         String result = sb.toString();
-        log.debug("sitemapPages() | return=sitemap with 11 static pages");
+        log.debug("sitemapPages() | return=sitemap with 15 static pages");
         return result;
     }
 

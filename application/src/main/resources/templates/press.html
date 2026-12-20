@@ -6,7 +6,9 @@
  *
  * @author  Bill Blackmon
  * @since   2026-08-15
- * @updated 2026-08-15
+ * @updated 2026-12-20 — added a canonical tag (this page never used fragments/head, so it had
+ *          no canonical signal at all; showed up in Search Console as "Duplicate without
+ *          user-selected canonical")
  */
 -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
@@ -14,6 +16,11 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>AIHealthcare — Built with Claude Code</title>
+
+    <!-- Canonical URL — this page doesn't use fragments/head (custom OG copy below), so it
+         needs its own tag. Missing here was showing up in Search Console as
+         "Duplicate without user-selected canonical". -->
+    <link rel="canonical" href="https://app.bigskylabs.ai/press"/>
 
     <!-- Open Graph — Facebook / LinkedIn preview card -->
     <meta property="og:type"        content="website"/>
