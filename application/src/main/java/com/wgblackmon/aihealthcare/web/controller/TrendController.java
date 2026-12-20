@@ -6,7 +6,9 @@ import com.wgblackmon.aihealthcare.domain.model.TrendDirection;
 import com.wgblackmon.aihealthcare.domain.model.TrendSignal;
 import com.wgblackmon.aihealthcare.domain.model.SubscriptionTier;
 import com.wgblackmon.aihealthcare.domain.model.TrendSnapshot;
+import com.wgblackmon.aihealthcare.domain.model.TopicVolumePoint;
 import com.wgblackmon.aihealthcare.domain.port.inbound.DetectTrendsUseCase;
+import com.wgblackmon.aihealthcare.domain.port.inbound.GetAnalyticsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort;
 import com.wgblackmon.aihealthcare.domain.service.TrendDetectionService;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,6 +57,12 @@ public class TrendController {
 
     private static final int FREE_RISING_LIMIT = 5;
     private static final int DEFAULT_FALLBACK_DAYS = 7;
+    private static final int TOPIC_VOLUME_TOPIC_LIMIT = 8;
+
+    private static final String[] CHART_PALETTE = {
+            "#27ae60", "#2980b9", "#8e44ad", "#d35400",
+            "#c0392b", "#16a085", "#2c3e50", "#f39c12"
+    };
 
     private static final String SCORING_RUBRIC =
             "1-3: Noise (passing mention, opinion) | " +
@@ -65,17 +74,20 @@ public class TrendController {
     private final ArticleIngestionPort articleIngestionPort;
     private final TierResolver tierResolver;
     private final TrendDetectionService trendDetectionService;
+    private final GetAnalyticsUseCase getAnalyticsUseCase;
 
     public TrendController(DetectTrendsUseCase detectTrendsUseCase,
                            ArticleIngestionPort articleIngestionPort,
                            TierResolver tierResolver,
-                           TrendDetectionService trendDetectionService) {
-        log.debug("TrendController() | detectTrendsUseCase={}, articleIngestionPort={}, tierResolver={}, trendDetectionService={}",
-                  detectTrendsUseCase, articleIngestionPort, tierResolver, trendDetectionService);
+                           TrendDetectionService trendDetectionService,
+                           GetAnalyticsUseCase getAnalyticsUseCase) {
+        log.debug("TrendController() | detectTrendsUseCase={}, articleIngestionPort={}, tierResolver={}, trendDetectionService={}, getAnalyticsUseCase={}",
+                  detectTrendsUseCase, articleIngestionPort, tierResolver, trendDetectionService, getAnalyticsUseCase);
         this.detectTrendsUseCase = detectTrendsUseCase;
         this.articleIngestionPort = articleIngestionPort;
         this.tierResolver = tierResolver;
         this.trendDetectionService = trendDetectionService;
+        this.getAnalyticsUseCase = getAnalyticsUseCase;
     }
 
     /**
@@ -217,8 +229,71 @@ public class TrendController {
             model.addAttribute("toParam", to != null ? to : "");
         }
 
+        addTopicVolumeModel(model);
+
         log.debug("trends() | return=trends");
         return "trends";
+    }
+
+    /**
+     * Adds the "Topic Volume Over Time" chart/table model attributes — a pure
+     * SQL month-by-topic aggregate (via {@link GetAnalyticsUseCase}), with no
+     * LLM involvement. Applies regardless of which branch of {@link #trends}
+     * ran above, since it shows all-time volume, not a rolling window.
+     */
+    private void addTopicVolumeModel(Model model) {
+        List<TopicVolumePoint> points = getAnalyticsUseCase.getTopicVolumeByMonth(TOPIC_VOLUME_TOPIC_LIMIT);
+
+        // Distinct, sorted month labels across every topic — the shared x-axis.
+        Set<String> monthSet = new java.util.TreeSet<>();
+        for (TopicVolumePoint point : points) {
+            monthSet.add(point.month());
+        }
+        List<String> months = new ArrayList<>(monthSet);
+
+        // Per-topic counts keyed by month, plus running totals for the table below.
+        Map<String, Map<String, Long>> countsByTopic = new LinkedHashMap<>();
+        Map<String, Long> totalByTopic = new LinkedHashMap<>();
+        Map<String, String> firstSeenByTopic = new LinkedHashMap<>();
+        for (TopicVolumePoint point : points) {
+            countsByTopic.computeIfAbsent(point.topic(), t -> new HashMap<>()).put(point.month(), point.count());
+            totalByTopic.merge(point.topic(), point.count(), Long::sum);
+            firstSeenByTopic.merge(point.topic(), point.month(), (existing, candidate) ->
+                    candidate.compareTo(existing) < 0 ? candidate : existing);
+        }
+
+        // Order topics by total volume descending for both the chart legend and the table.
+        List<String> orderedTopics = new ArrayList<>(totalByTopic.keySet());
+        orderedTopics.sort((a, b) -> Long.compare(totalByTopic.get(b), totalByTopic.get(a)));
+
+        List<Map<String, Object>> datasets = new ArrayList<>();
+        for (int i = 0; i < orderedTopics.size(); i++) {
+            String topic = orderedTopics.get(i);
+            Map<String, Long> monthly = countsByTopic.get(topic);
+            List<Long> data = new ArrayList<>();
+            for (String month : months) {
+                data.add(monthly.getOrDefault(month, 0L));
+            }
+            Map<String, Object> dataset = new LinkedHashMap<>();
+            dataset.put("label", topic);
+            dataset.put("data", data);
+            dataset.put("color", CHART_PALETTE[i % CHART_PALETTE.length]);
+            datasets.add(dataset);
+        }
+
+        List<Map<String, Object>> topicTable = new ArrayList<>();
+        for (String topic : orderedTopics) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("topic", topic);
+            row.put("firstSeen", firstSeenByTopic.get(topic));
+            row.put("total", totalByTopic.get(topic));
+            topicTable.add(row);
+        }
+
+        model.addAttribute("topicVolumeHasData", !points.isEmpty());
+        model.addAttribute("topicVolumeMonths", months);
+        model.addAttribute("topicVolumeDatasets", datasets);
+        model.addAttribute("topicVolumeTable", topicTable);
     }
 
     private List<TrendSignal> limitList(List<TrendSignal> signals, int limit) {

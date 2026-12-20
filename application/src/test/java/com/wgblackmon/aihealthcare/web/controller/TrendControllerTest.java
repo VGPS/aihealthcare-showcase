@@ -8,6 +8,7 @@ import java.security.Principal;
 import com.wgblackmon.aihealthcare.domain.model.TrendSignal;
 import com.wgblackmon.aihealthcare.domain.model.TrendSnapshot;
 import com.wgblackmon.aihealthcare.domain.port.inbound.DetectTrendsUseCase;
+import com.wgblackmon.aihealthcare.domain.port.inbound.GetAnalyticsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
 import com.wgblackmon.aihealthcare.domain.service.TrendDetectionService;
@@ -60,6 +61,9 @@ class TrendControllerTest {
 
     @MockitoBean
     private TierResolver tierResolver;
+
+    @MockitoBean
+    private GetAnalyticsUseCase getAnalyticsUseCase;
 
     @Test
     @WithMockUser

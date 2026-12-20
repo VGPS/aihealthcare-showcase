@@ -37,8 +37,15 @@
             <p class="text-primary-200 text-sm font-semibold uppercase tracking-widest mb-2">Built by</p>
             <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight mb-3">Bill Blackmon</h2>
             <p class="text-primary-100 text-lg">Senior AI Platform Engineer</p>
+            <p class="font-display text-white text-xl md:text-2xl font-semibold mt-5">
+                The Bloomberg Terminal for AI-in-Healthcare
+            </p>
             <p class="text-white/70 text-base italic mt-4 mb-1">
                 "AI in healthcare is history being written right now. I'm building the archive."
+            </p>
+            <p th:if="${curatorSinceLabel}" class="text-primary-200 text-sm font-semibold uppercase tracking-widest mt-3">
+                Curating AI in Healthcare since <span th:text="${curatorSinceLabel}">June 2026</span>
+                &nbsp;&mdash;&nbsp; <span th:text="${#numbers.formatInteger(totalArticlesTracked, 1, 'COMMA')}">0</span> articles tracked
             </p>
             <p class="text-primary-200 text-sm mt-4 max-w-2xl mx-auto leading-relaxed">
                 I built AIHealthcare from the ground up to demonstrate what a single engineer can deliver

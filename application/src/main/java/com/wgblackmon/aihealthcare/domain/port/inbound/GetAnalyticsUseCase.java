@@ -4,6 +4,7 @@ import com.wgblackmon.aihealthcare.domain.model.CountByLabel;
 import com.wgblackmon.aihealthcare.domain.model.EvaluationAnalytics;
 import com.wgblackmon.aihealthcare.domain.model.IngestionAnalytics;
 import com.wgblackmon.aihealthcare.domain.model.RunAnalytics;
+import com.wgblackmon.aihealthcare.domain.model.TopicVolumePoint;
 
 import java.util.List;
 
@@ -64,4 +65,14 @@ public interface GetAnalyticsUseCase {
      * @return list of [topic, count] entries ordered by count descending
      */
     List<CountByLabel> getTopicDistribution(int limit);
+
+    /**
+     * Returns monthly article counts broken down by topic, across the full
+     * history on record, limited to the top {@code topicLimit} topics by
+     * total article count.
+     *
+     * @param topicLimit maximum number of distinct topics to include
+     * @return list of (topic, month, count) data points
+     */
+    List<TopicVolumePoint> getTopicVolumeByMonth(int topicLimit);
 }

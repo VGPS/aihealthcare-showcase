@@ -4,6 +4,7 @@ import com.wgblackmon.aihealthcare.domain.model.CountByLabel;
 import com.wgblackmon.aihealthcare.domain.model.EvaluationAnalytics;
 import com.wgblackmon.aihealthcare.domain.model.IngestionAnalytics;
 import com.wgblackmon.aihealthcare.domain.model.RunAnalytics;
+import com.wgblackmon.aihealthcare.domain.model.TopicVolumePoint;
 import com.wgblackmon.aihealthcare.domain.model.VariantScore;
 import com.wgblackmon.aihealthcare.domain.port.inbound.GetAnalyticsUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.AnalyticsPort;
@@ -97,6 +98,15 @@ public class AnalyticsService implements GetAnalyticsUseCase {
     @Override
     public List<CountByLabel> getTopicDistribution(int limit) {
         List<CountByLabel> result = analyticsPort.getTopicDistribution(limit);
+        return result;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<TopicVolumePoint> getTopicVolumeByMonth(int topicLimit) {
+        List<TopicVolumePoint> result = analyticsPort.getTopicVolumeByMonth(topicLimit);
         return result;
     }
 }
