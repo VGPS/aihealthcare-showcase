@@ -185,6 +185,21 @@ public interface NewsArticleRepository extends JpaRepository<NewsArticleEntity, 
     java.util.Optional<Instant> findEarliestCreatedAt();
 
     /**
+     * Counts articles per (topic, calendar year, calendar month) based on
+     * {@code publishedAt}, across all history. Used to render a topic-volume-
+     * over-time view with zero LLM involvement — pure SQL aggregation.
+     *
+     * @return list of [topic, year, month, count] rows, ordered by topic then
+     *         chronologically; year/month come back as {@code Double} since
+     *         JPQL {@code EXTRACT} returns a numeric type on Postgres
+     */
+    @Query("SELECT n.topic, EXTRACT(YEAR FROM n.publishedAt), EXTRACT(MONTH FROM n.publishedAt), COUNT(n) "
+         + "FROM NewsArticleEntity n WHERE n.publishedAt IS NOT NULL AND n.topic IS NOT NULL "
+         + "GROUP BY n.topic, EXTRACT(YEAR FROM n.publishedAt), EXTRACT(MONTH FROM n.publishedAt) "
+         + "ORDER BY n.topic ASC, EXTRACT(YEAR FROM n.publishedAt) ASC, EXTRACT(MONTH FROM n.publishedAt) ASC")
+    List<Object[]> countByTopicAndMonthGrouped();
+
+    /**
      * Returns up to 25 recent articles (by publishedAt) for the given topic keyword,
      * published on or after {@code cutoff}, using a lightweight projection that excludes
      * {@code bodyText}. Spring Data generates a column-specific SELECT for performance.

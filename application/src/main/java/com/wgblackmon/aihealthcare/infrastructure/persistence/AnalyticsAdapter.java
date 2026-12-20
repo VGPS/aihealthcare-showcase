@@ -4,6 +4,7 @@ import com.wgblackmon.aihealthcare.domain.model.CountByLabel;
 import com.wgblackmon.aihealthcare.domain.model.EvaluationAnalytics;
 import com.wgblackmon.aihealthcare.domain.model.IngestionAnalytics;
 import com.wgblackmon.aihealthcare.domain.model.RunAnalytics;
+import com.wgblackmon.aihealthcare.domain.model.TopicVolumePoint;
 import com.wgblackmon.aihealthcare.domain.model.NewsletterRunStatus;
 import com.wgblackmon.aihealthcare.domain.model.VariantScore;
 import com.wgblackmon.aihealthcare.domain.port.outbound.AnalyticsPort;
@@ -213,6 +214,49 @@ public class AnalyticsAdapter implements AnalyticsPort {
         }
 
         log.debug("getTopicDistribution() | return={} entries", result.size());
+        return result;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<TopicVolumePoint> getTopicVolumeByMonth(int topicLimit) {
+        log.debug("getTopicVolumeByMonth() | topicLimit={}", topicLimit);
+
+        List<Object[]> rows = articleRepository.countByTopicAndMonthGrouped();
+
+        // First pass: total per topic, so the top-N trim is by overall volume,
+        // not by whichever months happen to sort first.
+        Map<String, Long> totalByTopic = new LinkedHashMap<>();
+        for (Object[] row : rows) {
+            String topic = String.valueOf(row[0]);
+            long count = ((Number) row[3]).longValue();
+            totalByTopic.merge(topic, count, Long::sum);
+        }
+
+        List<Map.Entry<String, Long>> sortedTopics = new ArrayList<>(totalByTopic.entrySet());
+        sortedTopics.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));
+        java.util.Set<String> topTopics = new java.util.HashSet<>();
+        int cap = Math.min(sortedTopics.size(), topicLimit);
+        for (int i = 0; i < cap; i++) {
+            topTopics.add(sortedTopics.get(i).getKey());
+        }
+
+        List<TopicVolumePoint> result = new ArrayList<>();
+        for (Object[] row : rows) {
+            String topic = String.valueOf(row[0]);
+            if (!topTopics.contains(topic)) {
+                continue;
+            }
+            int year = ((Number) row[1]).intValue();
+            int month = ((Number) row[2]).intValue();
+            long count = ((Number) row[3]).longValue();
+            String monthLabel = String.format("%04d-%02d", year, month);
+            result.add(new TopicVolumePoint(topic, monthLabel, count));
+        }
+
+        log.debug("getTopicVolumeByMonth() | return={} points across {} topics", result.size(), topTopics.size());
         return result;
     }
 
