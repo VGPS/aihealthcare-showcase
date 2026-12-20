@@ -39,7 +39,8 @@ if [ "${1:-}" = "--scrub-history" ]; then
   git filter-repo --path "$SCRUB_PATH" --invert-paths --force
 
   echo "[sync-showcase --scrub-history] force-pushing rewritten history (mirror push)..."
-  git push --force --mirror
+  git remote add origin "$SHOWCASE_REMOTE_URL"
+  git push --force --mirror origin
 
   echo "[sync-showcase --scrub-history] done. Cleaning up temp mirror clone."
   cd /
