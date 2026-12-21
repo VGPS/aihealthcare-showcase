@@ -52,6 +52,17 @@ public interface NewsArticleRepository extends JpaRepository<NewsArticleEntity, 
     boolean existsByUrl(String url);
 
     /**
+     * Finds an article by its exact URL. Used by the graph leg of hybrid
+     * search to resolve a {@code CompanyRelationship.evidenceArticleId()} —
+     * which is the article's URL when one exists, falling back to the
+     * article ID only when it doesn't (see {@code RelationshipClassificationAdapter}).
+     *
+     * @param url the article URL as a string
+     * @return the matching entity, or empty if no article has this URL
+     */
+    Optional<NewsArticleEntity> findByUrl(String url);
+
+    /**
      * Finds all articles belonging to the given topic name.
      *
      * @param topic the topic name to filter by (e.g. the feed source name)

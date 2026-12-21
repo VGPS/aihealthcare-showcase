@@ -1,7 +1,11 @@
 package com.wgblackmon.aihealthcare.infrastructure.ai;
 
+import com.wgblackmon.aihealthcare.domain.model.CompanyRelationship;
+import com.wgblackmon.aihealthcare.domain.model.HealthcareAiCompany;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleSearchPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.CompanyRelationshipPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.HealthcareAiCompanyPort;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -14,26 +18,40 @@ import org.springframework.stereotype.Component;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
  * Spring AI adapter implementing {@link ArticleSearchPort} via hybrid search:
- * a {@link VectorStore} semantic leg combined with a Postgres full-text
- * lexical leg.
+ * a {@link VectorStore} semantic leg, a Postgres full-text lexical leg, and a
+ * {@link CompanyRelationship} graph leg, merged with Reciprocal Rank Fusion.
  *
  * <p>Pure embedding similarity search blurs exact lexical detail (names,
  * codes, IDs) in favor of semantic gist, and always returns the closest-K
- * candidates even when nothing in the store is a genuine match. This adapter
- * runs both legs — vector similarity (via {@link VectorStore}) and Postgres
+ * candidates even when nothing in the store is a genuine match. Lexical
+ * search fixes the exact-match gap but still only finds articles that
+ * literally mention the query's terms — it has no notion that an article
+ * about a company *related to* the one named in the query might be relevant
+ * even without sharing any words with the query. The graph leg closes that
+ * third gap: when the query names a company in the directory, its 1-hop
+ * neighbors in the {@link CompanyRelationship} graph (partners, acquirers,
+ * vendors, competitors — see {@link CompanyRelationshipPort#findByCompany})
+ * contribute their evidence articles as additional candidates, ranked by
+ * relationship confidence.
+ *
+ * <p>All three legs — vector similarity (via {@link VectorStore}), Postgres
  * {@code tsvector}/{@code ts_rank} full-text search (via
- * {@link NewsArticleRepository#searchArticleIdsByFullText}) — and merges
- * their rankings with Reciprocal Rank Fusion (RRF), so an exact keyword/ID hit
- * that embedding search ranks poorly (or misses under the similarity
- * threshold entirely) can still surface.
+ * {@link NewsArticleRepository#searchArticleIdsByFullText}), and the
+ * relationship-graph leg (via {@link CompanyRelationshipPort#findByCompany})
+ * — are merged with Reciprocal Rank Fusion (RRF), so a result strong in any
+ * one retrieval mechanism — or, best case, more than one — surfaces.
  *
  * <p>Each {@link Document} returned by the vector store carries the originating
  * {@code articleId} in its metadata; this adapter resolves every fused ID back
@@ -42,35 +60,44 @@ import java.util.stream.Collectors;
  *
  * <p>If the vector store is unavailable (e.g., the
  * {@link com.wgblackmon.aihealthcare.infrastructure.scheduler.EmbeddingScheduler}
- * has not yet run, or the OpenAI API key is invalid) or the full-text query
- * fails, that leg contributes zero candidates rather than failing the whole
- * search — {@link #findSimilar} only returns empty when both legs do.
+ * has not yet run, or the OpenAI API key is invalid), the full-text query
+ * fails, or no company from the directory is mentioned in the query, that leg
+ * simply contributes zero candidates rather than failing the whole search —
+ * {@link #findSimilar} only returns empty when every leg does.
  *
  * <p>Documents/IDs that cannot be resolved back to a {@link NewsArticleEntity}
  * are silently skipped and logged at {@code WARN} level.
  *
  * @author  Bill Blackmon
- * @version 2.0
+ * @version 2.1
  * @since   2026-04-11
- * @updated 2026-12-20 (added the full-text lexical leg + RRF merge — hybrid search)
+ * @updated 2026-12-20 (added the company-relationship graph leg as a third RRF input)
  */
 @Slf4j
 @Component
 public class VectorStoreArticleSearchAdapter implements ArticleSearchPort {
 
-    private final VectorStore            vectorStore;
-    private final NewsArticleRepository  repository;
-    private final double                 similarityThreshold;
+    private final VectorStore               vectorStore;
+    private final NewsArticleRepository     repository;
+    private final HealthcareAiCompanyPort   companyPort;
+    private final CompanyRelationshipPort   relationshipPort;
+    private final double                    similarityThreshold;
 
     public VectorStoreArticleSearchAdapter(ObjectProvider<VectorStore> vectorStoreProvider,
                                            NewsArticleRepository repository,
+                                           HealthcareAiCompanyPort companyPort,
+                                           CompanyRelationshipPort relationshipPort,
                                            @Value("${aihealthcare.search.similarity-threshold:0.7}") double similarityThreshold) {
         this.vectorStore          = vectorStoreProvider.getIfAvailable();
         this.repository           = repository;
+        this.companyPort          = companyPort;
+        this.relationshipPort     = relationshipPort;
         this.similarityThreshold  = similarityThreshold;
-        log.debug("VectorStoreArticleSearchAdapter() | vectorStore={}, repository={}, similarityThreshold={}",
+        log.debug("VectorStoreArticleSearchAdapter() | vectorStore={}, repository={}, companyPort={}, relationshipPort={}, similarityThreshold={}",
                   vectorStore != null ? vectorStore.getClass().getSimpleName() : "NULL (not configured)",
                   repository.getClass().getSimpleName(),
+                  companyPort.getClass().getSimpleName(),
+                  relationshipPort.getClass().getSimpleName(),
                   similarityThreshold);
     }
 
@@ -84,13 +111,15 @@ public class VectorStoreArticleSearchAdapter implements ArticleSearchPort {
         int candidatePoolSize = Math.max(topK * 3, 20);
         List<String> vectorRankedIds   = vectorSearchArticleIds(query, candidatePoolSize);
         List<String> fullTextRankedIds = fullTextSearchArticleIds(query, candidatePoolSize);
+        List<String> graphRankedIds    = graphSearchArticleIds(query, candidatePoolSize);
 
-        if (vectorRankedIds.isEmpty() && fullTextRankedIds.isEmpty()) {
-            log.debug("findSimilar() | return=0 articles (no hits from either retrieval leg)");
+        if (vectorRankedIds.isEmpty() && fullTextRankedIds.isEmpty() && graphRankedIds.isEmpty()) {
+            log.debug("findSimilar() | return=0 articles (no hits from any retrieval leg)");
             return List.of();
         }
 
-        List<String> fusedIds = reciprocalRankFusion(vectorRankedIds, fullTextRankedIds, topK);
+        List<String> fusedIds = reciprocalRankFusion(
+                List.of(vectorRankedIds, fullTextRankedIds, graphRankedIds), topK);
 
         List<NewsArticle> result = new ArrayList<>();
         for (String articleId : fusedIds) {
@@ -162,19 +191,101 @@ public class VectorStoreArticleSearchAdapter implements ArticleSearchPort {
     }
 
     /**
-     * Merges two independently-ranked ID lists via Reciprocal Rank Fusion:
-     * each list contributes {@code 1 / (RRF_K + rank + 1)} per article ID
-     * (rank is 0-based), summed across lists, then sorted descending. An ID
-     * present in both lists outranks one present in only the stronger single
-     * list — the point of combining a semantic and a lexical retrieval leg.
+     * Resolves any company names mentioned in {@code query} against the
+     * company directory, then returns up to {@code limit} evidence article
+     * IDs from their 1-hop neighbors in the {@link CompanyRelationship}
+     * graph, ranked by relationship confidence descending. An article never
+     * has to mention the query's terms at all to surface here — it only has
+     * to be evidence for a relationship involving a company the query names.
+     * Contributes zero candidates (not an error) when the query names no
+     * directory company, or a company has no recorded relationships.
      */
-    private List<String> reciprocalRankFusion(List<String> vectorRankedIds, List<String> fullTextRankedIds, int topK) {
-        log.debug("reciprocalRankFusion() | vectorCount={}, fullTextCount={}, topK={}",
-                  vectorRankedIds.size(), fullTextRankedIds.size(), topK);
+    private List<String> graphSearchArticleIds(String query, int limit) {
+        log.debug("graphSearchArticleIds() | query={}, limit={}", query, limit);
+
+        List<String> mentionedCompanies;
+        List<CompanyRelationship> neighbors;
+        try {
+            String haystack = query.toLowerCase(Locale.ROOT);
+            mentionedCompanies = new ArrayList<>();
+            for (HealthcareAiCompany company : companyPort.findAll()) {
+                String name = company.name();
+                if (name != null && !name.isBlank() && haystack.contains(name.toLowerCase(Locale.ROOT))) {
+                    mentionedCompanies.add(name);
+                }
+            }
+
+            if (mentionedCompanies.isEmpty()) {
+                log.debug("graphSearchArticleIds() | return=0 ids (no directory company mentioned in query)");
+                return List.of();
+            }
+
+            neighbors = new ArrayList<>();
+            for (String company : mentionedCompanies) {
+                neighbors.addAll(relationshipPort.findByCompany(company));
+            }
+        } catch (Exception ex) {
+            log.warn("graphSearchArticleIds() | Graph search failed: {}", ex.getMessage());
+            log.debug("graphSearchArticleIds() | return=0 ids (search exception)");
+            return List.of();
+        }
+        neighbors.sort(Comparator.comparingDouble(CompanyRelationship::confidence).reversed());
+
+        List<String> ids = new ArrayList<>();
+        Set<String> seenArticleIds = new HashSet<>();
+        for (CompanyRelationship relationship : neighbors) {
+            if (ids.size() >= limit) {
+                break;
+            }
+            String articleId = resolveEvidenceArticleId(relationship.evidenceArticleId());
+            if (articleId == null || !seenArticleIds.add(articleId)) {
+                continue;
+            }
+            ids.add(articleId);
+        }
+
+        log.debug("graphSearchArticleIds() | return={} ids (from {} mentioned companies, {} relationships)",
+                  ids.size(), mentionedCompanies.size(), neighbors.size());
+        return ids;
+    }
+
+    /**
+     * {@code CompanyRelationship.evidenceArticleId()} is the article's URL
+     * when one exists, falling back to the article ID only when it doesn't
+     * (see {@code RelationshipClassificationAdapter}) — so for RSS-harvested
+     * articles, whose {@code articleId} is itself usually the URL, a direct
+     * ID lookup typically resolves on the first try; the URL lookup is the
+     * fallback for the rarer case where the two genuinely differ.
+     */
+    private String resolveEvidenceArticleId(String evidenceArticleId) {
+        if (evidenceArticleId == null || evidenceArticleId.isBlank()) {
+            return null;
+        }
+        if (repository.findById(evidenceArticleId).isPresent()) {
+            return evidenceArticleId;
+        }
+        return repository.findByUrl(evidenceArticleId)
+                .map(NewsArticleEntity::getArticleId)
+                .orElse(null);
+    }
+
+    /**
+     * Merges any number of independently-ranked ID lists via Reciprocal Rank
+     * Fusion: each list contributes {@code 1 / (RRF_K + rank + 1)} per
+     * article ID (rank is 0-based), summed across lists, then sorted
+     * descending. An ID present in more than one list outranks one present in
+     * only the strongest single list — the point of combining multiple
+     * retrieval mechanisms (semantic, lexical, graph) instead of trusting any
+     * one of them alone.
+     */
+    private List<String> reciprocalRankFusion(List<List<String>> rankedLists, int topK) {
+        log.debug("reciprocalRankFusion() | legCount={}, legSizes={}, topK={}",
+                  rankedLists.size(), rankedLists.stream().map(List::size).collect(Collectors.toList()), topK);
 
         Map<String, Double> scores = new LinkedHashMap<>();
-        addRankScores(scores, vectorRankedIds);
-        addRankScores(scores, fullTextRankedIds);
+        for (List<String> rankedIds : rankedLists) {
+            addRankScores(scores, rankedIds);
+        }
 
         List<String> fused = scores.entrySet().stream()
                 .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
