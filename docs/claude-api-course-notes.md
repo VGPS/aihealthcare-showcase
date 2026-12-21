@@ -770,3 +770,90 @@ app still returns the `topK` nearest neighbors and feeds them to Claude as "cont
 indistinguishable in code from the lesson's confident 0.983 match. Logged as item #6 in
 `CLAUDE.local.md`'s chunking/RAG ToDo — add a tuned `.similarityThreshold(...)` (start
 around 0.7, validate empirically) to both call sites.
+
+---
+
+## Implementing the RAG Flow (Lesson 36)
+
+The hands-on counterpart to "The Full RAG Flow" above — same five steps, now as runnable
+code against a sample `report.md`: `chunk_by_section()` → `generate_embedding()` (batch) →
+`store.add_vector(embedding, {"content": chunk})` → embed the query → `store.search(query,
+k)` → cosine distance, lower = more similar.
+
+### The one new detail not already covered: chunking strategy used
+`chunk_by_section()` splits the sample document by its section headers — structure-based
+chunking, the category this app's own notes (see "Text Chunking Strategies" above) already
+flagged as **not implemented** despite `.md` being an offered Document Library upload type
+(`PlainTextParser` treats `.md` identically to raw `.txt`). The lesson's own example data
+is a Markdown report with clean `##` section headers — literally the shape the earlier
+notes said would be "a near-zero-cost, directly-applicable win for Markdown specifically."
+Nothing new to conclude here beyond what was already logged in `CLAUDE.local.md` item #5 —
+just confirms the course itself treats structure-based chunking as the default for
+well-formatted Markdown, not an advanced technique.
+
+### Everything else in this lesson was already mapped
+Batch embedding generation, storing original text alongside the vector, and cosine-distance
+scoring are all already covered 1:1 by the "The Full RAG Flow" section above
+(`vectorStore.add(documents)` batches; Spring AI's `Document` stores text + metadata next to
+the embedding; pgvector's cosine-distance operator is Spring AI's unconfigured default). No
+gap found that wasn't already on record.
+
+### Forward pointer — next lesson is BM25 lexical search
+The lesson closes with its own admission: *"the basic implementation works for simple cases
+but can fall short in others"* — and the next lesson is BM25 (keyword/lexical search), i.e.
+the course is about to teach hybrid search. That lines up directly with two things already
+on record: (1) `findSimilar()` has no `.similarityThreshold(...)` (pure "accept everything"
+vector search, logged in CLAUDE.local.md item #6), and (2) the CCAR-P cert guide's own RAG
+table names hybrid search as the correct strategy for "exact codes, names, error strings" —
+a case this app's pure-embedding search handles worse than it should. Worth treating the
+next lesson as directly actionable rather than 101 review, once reached.
+
+---
+
+## A Multi-Index RAG Pipeline (Lesson 38) — implemented in this app, same session
+
+Course content: a `Retriever` class wraps an arbitrary number of `SearchIndex`-shaped
+backends (`*indexes: SearchIndex`, N-ary), forwards each query to all of them, and merges
+their rankings via Reciprocal Rank Fusion — `RRF_score(d) = Σ(1/(k + rank_i(d)))`, k=60
+default (k=1 only in their worked example, to keep the arithmetic legible on the page).
+Their worked example searches for an exact incident ID, `"INC-2023-Q4-011"`: vector-only
+search ranks a topically-similar-but-wrong section above the section actually containing
+the code; the BM25/lexical leg's exact-token match pulls the right section back up once
+merged.
+
+### Built the real fix the same day, before reading this lesson
+The gap this lesson teaches — pure embedding search has no exact-match guarantee and can
+rank a semantically-similar wrong answer above the lexically-correct one — is the exact
+concern raised about this app's own RAG path (`VectorStoreArticleSearchAdapter`, pure
+pgvector, no lexical leg). Fixed directly in production code this session, not as a course
+exercise:
+
+- `NewsArticleRepository.searchArticleIdsByFullText()` — new native query, Postgres
+  `to_tsvector`/`ts_rank` over title + body (computed on the fly, no stored column or GIN
+  index yet — fine at current article volume).
+- `VectorStoreArticleSearchAdapter.findSimilar()` — now runs the pgvector leg and the new
+  full-text leg in parallel, merges with RRF (`RRF_K = 60`, matching the course's real
+  default, not its simplified k=1 example), returns the fused top-K. Zero interface or
+  caller changes — `AiSearchService` and `NewsletterService` both call the same
+  `ArticleSearchPort.findSimilar()` signature, unaware the implementation is now hybrid.
+- Candidate pool widened to `max(topK * 3, 20)` per leg before fusion, since RRF needs a
+  wider pool than the final result size to have enough signal to re-rank from.
+
+### Where the real implementation deliberately diverges from the lesson
+The course's `Retriever` is a generic N-ary wrapper (`*indexes: SearchIndex`) designed for
+an open set of pluggable search backends. This app only ever has two legs — pgvector and
+Postgres full-text — so the fusion logic lives directly inside
+`VectorStoreArticleSearchAdapter` rather than behind a new generic `Retriever` abstraction.
+Matched the algorithm (RRF, same constant), not the class shape — a third search backend
+has never been a requirement here, and building for one would be exactly the kind of
+premature abstraction this project's conventions warn against.
+
+### Tests
+Added 5 new cases to `VectorStoreArticleSearchAdapterTest` (full-text-only match, full-text
+leg throwing without failing the whole search, an ID present in both legs not duplicating,
+both legs empty, result truncated to the caller's `topK`) and updated 2 existing ones for
+the new widened-candidate-pool request shape. One real bug caught by the first test run:
+an `UnnecessaryStubbingException` on the truncation test — RRF truncates to `topK` *before*
+resolving IDs against the DB, so the lowest-ranked of three candidates was never looked up,
+and its `findById` stub was dead code. Fixed by removing that stub rather than loosening
+Mockito's strictness. 15/15 passing after the fix.
