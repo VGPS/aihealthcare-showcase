@@ -3,6 +3,7 @@ package com.wgblackmon.aihealthcare.infrastructure.persistence;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
@@ -10,13 +11,27 @@ import java.time.Instant;
 /**
  * JPA entity representing a row in the {@code company_relationships} table.
  *
+ * <p>{@code idx_company_relationships_source}/{@code _target} are plain
+ * btree indexes on the raw columns. They do not by themselves accelerate
+ * {@link CompanyRelationshipRepository#findBySourceCompanyIgnoreCaseOrTargetCompanyIgnoreCase}
+ * — Hibernate renders {@code IgnoreCase} as {@code upper(column) = upper(?)}
+ * (confirmed against the generated SQL, not assumed), which a plain-column
+ * index can't satisfy. The matching {@code upper(source_company)}/
+ * {@code upper(target_company)} expression indexes that the RAG-1 graph
+ * search leg actually needs are created via raw DDL in {@code data.sql}
+ * (not expressible through {@code @Index}).
+ *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-04
- * @updated 2026-08-04
+ * @updated 2026-12-20
  */
 @Entity
-@Table(name = "company_relationships")
+@Table(name = "company_relationships",
+       indexes = {
+           @Index(name = "idx_company_relationships_source", columnList = "source_company"),
+           @Index(name = "idx_company_relationships_target", columnList = "target_company")
+       })
 public class CompanyRelationshipEntity {
 
     @Id
