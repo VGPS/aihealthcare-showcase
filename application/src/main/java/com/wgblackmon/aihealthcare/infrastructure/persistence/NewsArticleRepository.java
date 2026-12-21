@@ -3,6 +3,7 @@ package com.wgblackmon.aihealthcare.infrastructure.persistence;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.List;
@@ -20,10 +21,16 @@ import java.util.Optional;
  * {@link com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort#fetchArticles},
  * replacing the stub that previously returned an empty list.
  *
+ * <p>{@code searchArticleIdsByFullText} backs the lexical leg of
+ * {@code VectorStoreArticleSearchAdapter}'s hybrid search — Postgres native
+ * {@code tsvector}/{@code ts_rank} full-text ranking over title + body, computed
+ * on the fly (no stored {@code tsvector} column or GIN index yet; fine at the
+ * current article volume, worth indexing if it grows large enough to matter).
+ *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-04-11
- * @updated 2026-09-05
+ * @updated 2026-12-20
  */
 public interface NewsArticleRepository extends JpaRepository<NewsArticleEntity, String>,
                 JpaSpecificationExecutor<NewsArticleEntity> {
@@ -249,4 +256,26 @@ public interface NewsArticleRepository extends JpaRepository<NewsArticleEntity, 
      * @return matching entities; order is not significant for this use
      */
     List<NewsArticleEntity> findByPublishedAtBetween(Instant from, Instant to);
+
+    /**
+     * Ranks articles by Postgres full-text relevance (title + body) against
+     * {@code query}, using {@code plainto_tsquery} so the raw query string is
+     * safely tokenized (bind parameter — not string concatenation, no SQL
+     * injection risk). This is the keyword/lexical leg of hybrid search: it
+     * matches exact tokens (codes, names, IDs) that embedding similarity search
+     * can miss or blur.
+     *
+     * @param query the natural-language or keyword query to rank against
+     * @param limit maximum number of article IDs to return
+     * @return article IDs ordered by descending {@code ts_rank}; empty if no
+     *         row's tokens match the query
+     */
+    @Query(value = "SELECT article_id FROM news_articles "
+            + "WHERE to_tsvector('english', coalesce(title, '') || ' ' || coalesce(body_text, '')) "
+            + "@@ plainto_tsquery('english', :query) "
+            + "ORDER BY ts_rank(to_tsvector('english', coalesce(title, '') || ' ' || coalesce(body_text, '')), "
+            + "plainto_tsquery('english', :query)) DESC "
+            + "LIMIT :limit",
+            nativeQuery = true)
+    List<String> searchArticleIdsByFullText(@Param("query") String query, @Param("limit") int limit);
 }

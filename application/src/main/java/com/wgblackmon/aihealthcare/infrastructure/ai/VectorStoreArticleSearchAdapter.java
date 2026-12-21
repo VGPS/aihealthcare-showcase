@@ -14,30 +14,45 @@ import org.springframework.stereotype.Component;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
- * Spring AI adapter implementing {@link ArticleSearchPort} via a {@link VectorStore}.
+ * Spring AI adapter implementing {@link ArticleSearchPort} via hybrid search:
+ * a {@link VectorStore} semantic leg combined with a Postgres full-text
+ * lexical leg.
  *
- * <p>Translates a natural-language or topic-name query into a vector similarity
- * search using the configured {@link VectorStore} (a
- * {@code PgVectorStore} backed by PostgreSQL + pgvector).
- * Each {@link Document} returned by the vector store carries the originating
- * {@code articleId} in its metadata; this adapter resolves that ID back to a
- * full {@link NewsArticle} domain record by querying {@link NewsArticleRepository}.
+ * <p>Pure embedding similarity search blurs exact lexical detail (names,
+ * codes, IDs) in favor of semantic gist, and always returns the closest-K
+ * candidates even when nothing in the store is a genuine match. This adapter
+ * runs both legs — vector similarity (via {@link VectorStore}) and Postgres
+ * {@code tsvector}/{@code ts_rank} full-text search (via
+ * {@link NewsArticleRepository#searchArticleIdsByFullText}) — and merges
+ * their rankings with Reciprocal Rank Fusion (RRF), so an exact keyword/ID hit
+ * that embedding search ranks poorly (or misses under the similarity
+ * threshold entirely) can still surface.
  *
- * <p>If the vector store is empty (e.g., the {@link com.wgblackmon.aihealthcare.infrastructure.scheduler.EmbeddingScheduler} has not
- * yet run, or the OpenAI API key is invalid), {@link #findSimilar} returns an
- * empty list — callers must handle this gracefully.
+ * <p>Each {@link Document} returned by the vector store carries the originating
+ * {@code articleId} in its metadata; this adapter resolves every fused ID back
+ * to a full {@link NewsArticle} domain record by querying
+ * {@link NewsArticleRepository}.
  *
- * <p>Documents whose {@code articleId} metadata cannot be resolved in the
- * database are silently skipped and logged at {@code WARN} level.
+ * <p>If the vector store is unavailable (e.g., the
+ * {@link com.wgblackmon.aihealthcare.infrastructure.scheduler.EmbeddingScheduler}
+ * has not yet run, or the OpenAI API key is invalid) or the full-text query
+ * fails, that leg contributes zero candidates rather than failing the whole
+ * search — {@link #findSimilar} only returns empty when both legs do.
+ *
+ * <p>Documents/IDs that cannot be resolved back to a {@link NewsArticleEntity}
+ * are silently skipped and logged at {@code WARN} level.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 2.0
  * @since   2026-04-11
- * @updated 2026-11-23
+ * @updated 2026-12-20 (added the full-text lexical leg + RRF merge — hybrid search)
  */
 @Slf4j
 @Component
@@ -59,42 +74,29 @@ public class VectorStoreArticleSearchAdapter implements ArticleSearchPort {
                   similarityThreshold);
     }
 
+    /** Reciprocal Rank Fusion constant — standard default (Cormack et al.), not tuned. */
+    private static final int RRF_K = 60;
+
     @Override
     public List<NewsArticle> findSimilar(String query, int topK) {
         log.debug("findSimilar() | query={}, topK={}", query, topK);
 
-        if (vectorStore == null) {
-            log.warn("findSimilar() | VectorStore not available — returning empty list");
-            log.debug("findSimilar() | return=0 articles (no vector store)");
+        int candidatePoolSize = Math.max(topK * 3, 20);
+        List<String> vectorRankedIds   = vectorSearchArticleIds(query, candidatePoolSize);
+        List<String> fullTextRankedIds = fullTextSearchArticleIds(query, candidatePoolSize);
+
+        if (vectorRankedIds.isEmpty() && fullTextRankedIds.isEmpty()) {
+            log.debug("findSimilar() | return=0 articles (no hits from either retrieval leg)");
             return List.of();
         }
 
-        List<Document> docs;
-        try {
-            SearchRequest request = SearchRequest.builder()
-                    .query(query)
-                    .topK(topK)
-                    .similarityThreshold(similarityThreshold)
-                    .build();
-            docs = vectorStore.similaritySearch(request);
-        } catch (Exception ex) {
-            log.warn("findSimilar() | Vector search failed (vector store may be empty or API key invalid): {}",
-                     ex.getMessage());
-            log.debug("findSimilar() | return=0 articles (search exception)");
-            return List.of();
-        }
+        List<String> fusedIds = reciprocalRankFusion(vectorRankedIds, fullTextRankedIds, topK);
 
         List<NewsArticle> result = new ArrayList<>();
-        for (Document doc : docs) {
-            Object articleIdObj = doc.getMetadata().get("articleId");
-            if (articleIdObj == null) {
-                log.warn("findSimilar() | Document {} has no articleId metadata, skipping", doc.getId());
-                continue;
-            }
-            String articleId = articleIdObj.toString();
+        for (String articleId : fusedIds) {
             Optional<NewsArticleEntity> entity = repository.findById(articleId);
             if (entity.isEmpty()) {
-                log.warn("findSimilar() | articleId={} from vector store not found in DB, skipping",
+                log.warn("findSimilar() | articleId={} from hybrid search not found in DB, skipping",
                          articleId);
                 continue;
             }
@@ -103,6 +105,91 @@ public class VectorStoreArticleSearchAdapter implements ArticleSearchPort {
 
         log.debug("findSimilar() | return={} articles", result.size());
         return result;
+    }
+
+    private List<String> vectorSearchArticleIds(String query, int limit) {
+        log.debug("vectorSearchArticleIds() | query={}, limit={}", query, limit);
+
+        if (vectorStore == null) {
+            log.warn("vectorSearchArticleIds() | VectorStore not available — contributing 0 candidates");
+            log.debug("vectorSearchArticleIds() | return=0 ids (no vector store)");
+            return List.of();
+        }
+
+        List<Document> docs;
+        try {
+            SearchRequest request = SearchRequest.builder()
+                    .query(query)
+                    .topK(limit)
+                    .similarityThreshold(similarityThreshold)
+                    .build();
+            docs = vectorStore.similaritySearch(request);
+        } catch (Exception ex) {
+            log.warn("vectorSearchArticleIds() | Vector search failed (vector store may be empty or API key invalid): {}",
+                     ex.getMessage());
+            log.debug("vectorSearchArticleIds() | return=0 ids (search exception)");
+            return List.of();
+        }
+
+        List<String> ids = new ArrayList<>();
+        for (Document doc : docs) {
+            Object articleIdObj = doc.getMetadata().get("articleId");
+            if (articleIdObj == null) {
+                log.warn("vectorSearchArticleIds() | Document {} has no articleId metadata, skipping", doc.getId());
+                continue;
+            }
+            ids.add(articleIdObj.toString());
+        }
+
+        log.debug("vectorSearchArticleIds() | return={} ids", ids.size());
+        return ids;
+    }
+
+    private List<String> fullTextSearchArticleIds(String query, int limit) {
+        log.debug("fullTextSearchArticleIds() | query={}, limit={}", query, limit);
+
+        List<String> ids;
+        try {
+            ids = repository.searchArticleIdsByFullText(query, limit);
+        } catch (Exception ex) {
+            log.warn("fullTextSearchArticleIds() | Full-text search failed: {}", ex.getMessage());
+            log.debug("fullTextSearchArticleIds() | return=0 ids (search exception)");
+            return List.of();
+        }
+
+        log.debug("fullTextSearchArticleIds() | return={} ids", ids.size());
+        return ids;
+    }
+
+    /**
+     * Merges two independently-ranked ID lists via Reciprocal Rank Fusion:
+     * each list contributes {@code 1 / (RRF_K + rank + 1)} per article ID
+     * (rank is 0-based), summed across lists, then sorted descending. An ID
+     * present in both lists outranks one present in only the stronger single
+     * list — the point of combining a semantic and a lexical retrieval leg.
+     */
+    private List<String> reciprocalRankFusion(List<String> vectorRankedIds, List<String> fullTextRankedIds, int topK) {
+        log.debug("reciprocalRankFusion() | vectorCount={}, fullTextCount={}, topK={}",
+                  vectorRankedIds.size(), fullTextRankedIds.size(), topK);
+
+        Map<String, Double> scores = new LinkedHashMap<>();
+        addRankScores(scores, vectorRankedIds);
+        addRankScores(scores, fullTextRankedIds);
+
+        List<String> fused = scores.entrySet().stream()
+                .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
+                .map(Map.Entry::getKey)
+                .limit(topK)
+                .collect(Collectors.toList());
+
+        log.debug("reciprocalRankFusion() | return={} fused ids", fused.size());
+        return fused;
+    }
+
+    private void addRankScores(Map<String, Double> scores, List<String> rankedIds) {
+        for (int rank = 0; rank < rankedIds.size(); rank++) {
+            scores.merge(rankedIds.get(rank), 1.0 / (RRF_K + rank + 1), Double::sum);
+        }
     }
 
     private NewsArticle toDomain(NewsArticleEntity entity) {

@@ -21,23 +21,27 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for {@link VectorStoreArticleSearchAdapter}.
  *
- * <p>Verifies the adapter's contract: a natural-language query is forwarded to
- * the {@link VectorStore}, resulting documents are resolved to full
- * {@link NewsArticle} domain records via {@link NewsArticleRepository}, and
- * edge cases (empty result, missing metadata, DB lookup miss, search exception)
- * are handled gracefully.  No Spring context is loaded — all dependencies are
- * Mockito mocks.
+ * <p>Verifies the adapter's hybrid-search contract: a query is forwarded to
+ * both the {@link VectorStore} (semantic leg) and
+ * {@link NewsArticleRepository#searchArticleIdsByFullText} (lexical leg),
+ * both legs' rankings are merged via Reciprocal Rank Fusion, resolved to full
+ * {@link NewsArticle} domain records, and edge cases (either leg empty,
+ * either leg throwing, missing metadata, DB lookup miss, an ID present in
+ * both legs) are handled gracefully.  No Spring context is loaded — all
+ * dependencies are Mockito mocks.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 2.0
  * @since   2026-04-13
- * @updated 2026-11-23
+ * @updated 2026-12-20
  */
 @ExtendWith(MockitoExtension.class)
 class VectorStoreArticleSearchAdapterTest {
@@ -99,7 +103,7 @@ class VectorStoreArticleSearchAdapterTest {
     }
 
     @Test
-    void findSimilar_forwardsQueryAndTopKToVectorStore() {
+    void findSimilar_forwardsQueryAndWidenedCandidatePoolToVectorStore() {
         when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of());
 
         adapter.findSimilar("robot surgery", 10);
@@ -109,7 +113,19 @@ class VectorStoreArticleSearchAdapterTest {
 
         SearchRequest req = captor.getValue();
         assertThat(req.getQuery()).isEqualTo("robot surgery");
-        assertThat(req.getTopK()).isEqualTo(10);
+        // Hybrid search pulls a wider candidate pool per leg (topK * 3) before
+        // RRF-merging and truncating to the caller's requested topK.
+        assertThat(req.getTopK()).isEqualTo(30);
+    }
+
+    @Test
+    void findSimilar_forwardsQueryAndLimitToFullTextSearch() {
+        when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of());
+        when(repository.searchArticleIdsByFullText(anyString(), anyInt())).thenReturn(List.of());
+
+        adapter.findSimilar("XJ-4471-B", 5);
+
+        verify(repository).searchArticleIdsByFullText("XJ-4471-B", 20);
     }
 
     @Test
@@ -195,5 +211,74 @@ class VectorStoreArticleSearchAdapterTest {
         assertThat(captor.getValue().getSimilarityThreshold())
                 .as("Similarity threshold must be > 0 to filter irrelevant results")
                 .isGreaterThan(0.0);
+    }
+
+    // -------------------------------------------------------------------------
+    // findSimilar() — hybrid search: full-text leg + RRF merge
+    // -------------------------------------------------------------------------
+
+    @Test
+    void findSimilar_fullTextOnlyMatch_vectorEmpty_stillReturnsArticle() {
+        when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of());
+        when(repository.searchArticleIdsByFullText(anyString(), anyInt()))
+                .thenReturn(List.of("a-exact-id"));
+        when(repository.findById("a-exact-id")).thenReturn(Optional.of(entityFor("a-exact-id")));
+
+        List<NewsArticle> result = adapter.findSimilar("XJ-4471-B", 5);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).articleId()).isEqualTo("a-exact-id");
+    }
+
+    @Test
+    void findSimilar_fullTextSearchThrows_vectorResultsStillReturned() {
+        when(vectorStore.similaritySearch(any(SearchRequest.class)))
+                .thenReturn(List.of(docWithArticleId("a-001")));
+        when(repository.findById("a-001")).thenReturn(Optional.of(entityFor("a-001")));
+        when(repository.searchArticleIdsByFullText(anyString(), anyInt()))
+                .thenThrow(new RuntimeException("DB unavailable"));
+
+        List<NewsArticle> result = adapter.findSimilar("query", 5);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).articleId()).isEqualTo("a-001");
+    }
+
+    @Test
+    void findSimilar_idInBothLegs_appearsOnceNotDuplicated() {
+        when(vectorStore.similaritySearch(any(SearchRequest.class)))
+                .thenReturn(List.of(docWithArticleId("a-001")));
+        when(repository.searchArticleIdsByFullText(anyString(), anyInt()))
+                .thenReturn(List.of("a-001"));
+        when(repository.findById("a-001")).thenReturn(Optional.of(entityFor("a-001")));
+
+        List<NewsArticle> result = adapter.findSimilar("query", 5);
+
+        assertThat(result).hasSize(1);
+    }
+
+    @Test
+    void findSimilar_bothLegsEmpty_returnsEmptyList() {
+        when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of());
+        when(repository.searchArticleIdsByFullText(anyString(), anyInt())).thenReturn(List.of());
+
+        List<NewsArticle> result = adapter.findSimilar("nothing matches", 5);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findSimilar_resultTruncatedToRequestedTopK() {
+        // RRF truncates to topK before resolving IDs against the DB, so a-003
+        // (lowest-ranked of the three) is never looked up — only a-001/a-002
+        // need a findById stub.
+        when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(
+                docWithArticleId("a-001"), docWithArticleId("a-002"), docWithArticleId("a-003")));
+        when(repository.findById("a-001")).thenReturn(Optional.of(entityFor("a-001")));
+        when(repository.findById("a-002")).thenReturn(Optional.of(entityFor("a-002")));
+
+        List<NewsArticle> result = adapter.findSimilar("query", 2);
+
+        assertThat(result).hasSize(2);
     }
 }
