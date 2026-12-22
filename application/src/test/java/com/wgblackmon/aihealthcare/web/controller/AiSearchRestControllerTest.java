@@ -3,9 +3,14 @@ package com.wgblackmon.aihealthcare.web.controller;
 import com.wgblackmon.aihealthcare.domain.model.AiSearchResult;
 import com.wgblackmon.aihealthcare.domain.model.AiSearchSynthesis;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import com.wgblackmon.aihealthcare.domain.model.SubscriptionTier;
+import com.wgblackmon.aihealthcare.domain.model.UsageRecord;
 import com.wgblackmon.aihealthcare.domain.port.inbound.ConductAiSearchUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ApiKeyPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.UsageTrackingPort;
+import com.wgblackmon.aihealthcare.domain.service.TierGatingService;
 import com.wgblackmon.aihealthcare.infrastructure.config.SecurityConfig;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -20,7 +25,7 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
-import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -33,12 +38,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * MockMvc slice tests for {@link AiSearchRestController}.
  *
  * <p>Covers the {@code GET /api/v1/search/ai} REST endpoint — successful searches,
- * empty results, missing query parameter, and authentication requirements.
+ * empty results, missing query parameter, authentication requirements, and tier/
+ * credit gating.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-06-02
- * @updated 2026-08-25
+ * @updated 2026-12-21 — tier/credit gating added to the controller (parity with
+ *          the Thymeleaf AiSearchController); success-path tests default to an
+ *          admin principal (unmetered, bypasses tier checks) via
+ *          {@link #defaultToAdminPrincipal()}, with dedicated new tests for the
+ *          FREE-tier 403 and credit-limit 429 cases this fix introduced
  */
 @Import(SecurityConfig.class)
 @WebMvcTest(AiSearchRestController.class)
@@ -52,6 +62,22 @@ class AiSearchRestControllerTest {
     @MockitoBean
     private ConductAiSearchUseCase aiSearchUseCase;
 
+    @MockitoBean
+    private TierResolver tierResolver;
+
+    @MockitoBean
+    private TierGatingService tierGatingService;
+
+    @MockitoBean
+    private UsageTrackingPort usageTrackingPort;
+
+    @BeforeEach
+    void defaultToAdminPrincipal() {
+        // Admins are unmetered and skip tier/credit checks entirely — the default
+        // for tests that are really exercising search behavior, not gating.
+        when(tierResolver.isAdmin(any())).thenReturn(true);
+    }
+
     // -------------------------------------------------------------------------
     // Fixtures
     // -------------------------------------------------------------------------
@@ -64,7 +90,7 @@ class AiSearchRestControllerTest {
     }
 
     // -------------------------------------------------------------------------
-    // Successful search
+    // Successful search (admin principal — unmetered)
     // -------------------------------------------------------------------------
 
     @Test
@@ -152,5 +178,77 @@ class AiSearchRestControllerTest {
     void aiSearch_noAuth_redirectsToLogin() throws Exception {
         mockMvc.perform(get("/api/v1/search/ai").param("q", "test"))
                 .andExpect(status().is3xxRedirection());
+    }
+
+    // -------------------------------------------------------------------------
+    // Tier/credit gating (2026-12-21 fix regression coverage)
+    // -------------------------------------------------------------------------
+
+    @Test
+    @WithMockUser
+    void aiSearch_freeTier_returns403AndNeverCallsSearch() throws Exception {
+        when(tierResolver.isAdmin(any())).thenReturn(false);
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.FREE);
+
+        mockMvc.perform(get("/api/v1/search/ai").param("q", "test"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code", is("FORBIDDEN")));
+
+        org.mockito.Mockito.verifyNoInteractions(aiSearchUseCase);
+    }
+
+    @Test
+    @WithMockUser
+    void aiSearch_subscriberOverCreditLimit_returns429() throws Exception {
+        when(tierResolver.isAdmin(any())).thenReturn(false);
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.SUBSCRIBER);
+        UsageRecord usage = new UsageRecord("user", "2026-12", 100, 100);
+        when(usageTrackingPort.getOrCreateUsage(any(), any())).thenReturn(usage);
+        when(tierGatingService.canQueryWithCost(eq(usage), org.mockito.ArgumentMatchers.anyInt())).thenReturn(false);
+
+        mockMvc.perform(get("/api/v1/search/ai").param("q", "test"))
+                .andExpect(status().is(429))
+                .andExpect(jsonPath("$.code", is("LIMIT_REACHED")));
+
+        org.mockito.Mockito.verifyNoInteractions(aiSearchUseCase);
+    }
+
+    @Test
+    @WithMockUser
+    void aiSearch_subscriberUnderCreditLimit_succeedsAndIncrementsUsage() throws Exception {
+        when(tierResolver.isAdmin(any())).thenReturn(false);
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.SUBSCRIBER);
+        UsageRecord usage = new UsageRecord("user", "2026-12", 0, 100);
+        when(usageTrackingPort.getOrCreateUsage(any(), any())).thenReturn(usage);
+        when(tierGatingService.canQueryWithCost(eq(usage), org.mockito.ArgumentMatchers.anyInt())).thenReturn(true);
+
+        AiSearchResult result = new AiSearchResult(
+                "search-4", "test", List.of(), List.of(), List.of(), Instant.now());
+        when(aiSearchUseCase.search(eq("test"), eq(10), isNull())).thenReturn(result);
+
+        mockMvc.perform(get("/api/v1/search/ai").param("q", "test"))
+                .andExpect(status().isOk());
+
+        org.mockito.Mockito.verify(usageTrackingPort)
+                .incrementByCredits(any(), any(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
+    @WithMockUser
+    void aiSearch_subscriberTier_topKCappedAt20() throws Exception {
+        when(tierResolver.isAdmin(any())).thenReturn(false);
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.SUBSCRIBER);
+        UsageRecord usage = new UsageRecord("user", "2026-12", 0, 100);
+        when(usageTrackingPort.getOrCreateUsage(any(), any())).thenReturn(usage);
+        when(tierGatingService.canQueryWithCost(eq(usage), org.mockito.ArgumentMatchers.anyInt())).thenReturn(true);
+
+        AiSearchResult result = new AiSearchResult(
+                "search-5", "test", List.of(), List.of(), List.of(), Instant.now());
+        when(aiSearchUseCase.search(eq("test"), eq(20), isNull())).thenReturn(result);
+
+        mockMvc.perform(get("/api/v1/search/ai").param("q", "test").param("topK", "50"))
+                .andExpect(status().isOk());
+
+        org.mockito.Mockito.verify(aiSearchUseCase).search("test", 20, null);
     }
 }

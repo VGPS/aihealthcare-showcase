@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -26,9 +27,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * MockMvc tests for {@link NewsletterRunController}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-06
- * @updated 2026-08-06
+ * @updated 2026-12-21 — mock TierResolver (controller now gates full content
+ *          behind tier access); full-access stubbed true by default so existing
+ *          cases keep asserting 200 with full content
  */
 @WebMvcTest(NewsletterRunController.class)
 @Import(SecurityConfig.class)
@@ -43,6 +46,14 @@ class NewsletterRunControllerTest {
 
     @MockitoBean
     private ApiKeyPort apiKeyPort;
+
+    @MockitoBean
+    private TierResolver tierResolver;
+
+    @org.junit.jupiter.api.BeforeEach
+    void setUpDefaultTierAccess() {
+        when(tierResolver.hasFullAccess(any())).thenReturn(true);
+    }
 
     @Test
     void listRuns_returnsAllRuns() throws Exception {
@@ -98,5 +109,14 @@ class NewsletterRunControllerTest {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].runId").value("run-a"))
                 .andExpect(jsonPath("$[1].runId").value("run-b"));
+    }
+
+    @Test
+    void getRunDetail_tierLacksFullAccess_returnsForbidden() throws Exception {
+        when(tierResolver.hasFullAccess(any())).thenReturn(false);
+
+        mockMvc.perform(get("/api/v1/runs/run-2"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 }

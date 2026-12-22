@@ -34,9 +34,10 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
  * session exists ({@code /api/**}, {@code /monitoring/**}, {@code /stripe/**}).
  *
  * @author  Bill Blackmon
- * @version 1.8
+ * @version 1.9
  * @since   2026-05-28
- * @updated 2026-11-30 — Google OAuth2 login
+ * @updated 2026-12-21 — ADMIN-gated 3 previously-unrestricted pipeline-trigger
+ *          endpoints (claims/detect, deals/detect, sentiment/analyze)
  */
 @Slf4j
 @Configuration
@@ -96,6 +97,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/subscribers").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/subscribers/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/documents/**").hasRole("ADMIN")
+                // Expensive/admin-only pipeline triggers (fixed 2026-12-21 — these were
+                // previously reachable by any authenticated user under the generic
+                // /api/** -> authenticated() fallback below, letting a non-admin force
+                // repeated, costly LLM classification/analysis runs)
+                .requestMatchers(HttpMethod.POST, "/api/v1/claims/detect").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/deals/detect").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/sentiment/analyze").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .requestMatchers("/monitoring/**").hasRole("ADMIN")
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()

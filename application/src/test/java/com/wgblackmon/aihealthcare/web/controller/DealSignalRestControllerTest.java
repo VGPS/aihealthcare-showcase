@@ -40,9 +40,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * MockMvc tests for {@link DealSignalRestController}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-04
- * @updated 2026-09-08
+ * @updated 2026-12-21 — POST /api/v1/deals/detect is now ADMIN-only
+ *          (SecurityConfig fix); triggerDetection_returnsCount uses an
+ *          admin-rolled principal
  */
 @Import(SecurityConfig.class)
 @WebMvcTest(DealSignalRestController.class)
@@ -110,7 +112,7 @@ class DealSignalRestControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/v1/deals/detect triggers detection")
     void triggerDetection_returnsCount() throws Exception {
         DealSignal signal = new DealSignal("s1", "a1", "IPO News",

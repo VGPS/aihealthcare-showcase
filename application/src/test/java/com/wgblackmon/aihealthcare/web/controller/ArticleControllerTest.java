@@ -31,14 +31,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * MockMvc slice tests for {@link ArticleController}.
  *
- * <p>Covers {@code GET /api/v1/articles} with archive depth gating
- * based on the {@code X-Subscriber-Email} header.  FREE tier subscribers
- * receive date-limited results; SUBSCRIBER tier receives unlimited results.
+ * <p>Covers {@code GET /api/v1/articles} with archive depth gating based on
+ * the authenticated {@link java.security.Principal} resolved by
+ * {@link TierResolver}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-05-30
- * @updated 2026-05-30
+ * @updated 2026-12-21 — tier is resolved from the authenticated Principal, not
+ *          a client-supplied X-Subscriber-Email header (header let any caller
+ *          claim another subscriber's tier); tests updated accordingly
  */
 @Import(SecurityConfig.class)
 @WithMockUser
@@ -70,8 +72,8 @@ class ArticleControllerTest {
     }
 
     @Test
-    void listArticles_noHeader_defaultsToFreeTierGating() throws Exception {
-        when(tierResolver.resolveTier((String) null)).thenReturn(SubscriptionTier.FREE);
+    void listArticles_freeTier_usesArchiveLimit() throws Exception {
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.FREE);
         when(tierGatingService.archiveDaysFor(SubscriptionTier.FREE)).thenReturn(7);
         when(ingestionPort.fetchByTopicWithArchiveLimit(eq("AI Healthcare"), eq(7)))
                 .thenReturn(List.of(sampleArticle("a1", "Article 1")));
@@ -85,31 +87,13 @@ class ArticleControllerTest {
     }
 
     @Test
-    void listArticles_freeSubscriber_usesArchiveLimit() throws Exception {
-        when(tierResolver.resolveTier("free@test.com")).thenReturn(SubscriptionTier.FREE);
-        when(tierGatingService.archiveDaysFor(SubscriptionTier.FREE)).thenReturn(7);
-        when(ingestionPort.fetchByTopicWithArchiveLimit(eq("AI Healthcare"), eq(7)))
-                .thenReturn(List.of(sampleArticle("a1", "Recent Article")));
-
-        mockMvc.perform(get("/api/v1/articles")
-                        .param("topic", "AI Healthcare")
-                        .header("X-Subscriber-Email", "free@test.com"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)));
-
-        verify(ingestionPort).fetchByTopicWithArchiveLimit("AI Healthcare", 7);
-    }
-
-    @Test
     void listArticles_subscriberTier_usesUnlimitedArchive() throws Exception {
-        when(tierResolver.resolveTier("subscriber@test.com")).thenReturn(SubscriptionTier.SUBSCRIBER);
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.SUBSCRIBER);
         when(tierGatingService.archiveDaysFor(SubscriptionTier.SUBSCRIBER)).thenReturn(0);
         when(ingestionPort.fetchArticles(eq("AI Healthcare"), eq(20)))
                 .thenReturn(List.of(sampleArticle("a1", "All Articles")));
 
-        mockMvc.perform(get("/api/v1/articles")
-                        .param("topic", "AI Healthcare")
-                        .header("X-Subscriber-Email", "subscriber@test.com"))
+        mockMvc.perform(get("/api/v1/articles").param("topic", "AI Healthcare"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)));
 
@@ -118,7 +102,7 @@ class ArticleControllerTest {
 
     @Test
     void listArticles_freeTier_respectsLimitParam() throws Exception {
-        when(tierResolver.resolveTier((String) null)).thenReturn(SubscriptionTier.FREE);
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.FREE);
         when(tierGatingService.archiveDaysFor(SubscriptionTier.FREE)).thenReturn(7);
         when(ingestionPort.fetchByTopicWithArchiveLimit(eq("AI Healthcare"), eq(7)))
                 .thenReturn(List.of(
@@ -134,18 +118,23 @@ class ArticleControllerTest {
     }
 
     @Test
-    void listArticles_unknownEmail_defaultsToFree() throws Exception {
-        when(tierResolver.resolveTier("unknown@test.com")).thenReturn(SubscriptionTier.FREE);
+    void listArticles_headerIsIgnored_tierComesFromPrincipalOnly() throws Exception {
+        // Regression test for the 2026-12-21 fix: a caller cannot widen their own
+        // archive access by sending an X-Subscriber-Email header naming a
+        // higher-tier subscriber. The header must have no effect at all.
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.FREE);
         when(tierGatingService.archiveDaysFor(SubscriptionTier.FREE)).thenReturn(7);
         when(ingestionPort.fetchByTopicWithArchiveLimit(eq("AI Healthcare"), eq(7)))
-                .thenReturn(List.of());
+                .thenReturn(List.of(sampleArticle("a1", "Article 1")));
 
         mockMvc.perform(get("/api/v1/articles")
                         .param("topic", "AI Healthcare")
-                        .header("X-Subscriber-Email", "unknown@test.com"))
+                        .header("X-Subscriber-Email", "some-other-subscriber@test.com"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(jsonPath("$", hasSize(1)));
 
+        // Still called with the FREE-tier archive window, never the unlimited one
         verify(ingestionPort).fetchByTopicWithArchiveLimit("AI Healthcare", 7);
+        verify(ingestionPort, org.mockito.Mockito.never()).fetchArticles(any(), org.mockito.ArgumentMatchers.anyInt());
     }
 }
