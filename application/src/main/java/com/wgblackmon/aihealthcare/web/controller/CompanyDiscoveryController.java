@@ -11,10 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,14 +28,16 @@ import java.util.Map;
  * classifies companies, deduplicates, persists as articles, and
  * returns the categorized company list with newsletter markdown.
  *
- * <p>This is a <strong>Subscriber-only</strong> feature. Callers must
- * supply an {@code X-Subscriber-Email} header for a SUBSCRIBER-tier
- * subscriber, or the request is rejected with HTTP 403.
+ * <p>This is a <strong>Subscriber-only</strong> feature, gated on the tier of the
+ * authenticated caller; non-qualifying tiers are rejected with HTTP 403.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-06-07
- * @updated 2026-09-23
+ * @updated 2026-12-22 — tier is resolved from the authenticated
+ *          {@link Principal}, not a client-supplied {@code X-Subscriber-Email}
+ *          header (the header let any caller claim another subscriber's tier
+ *          to pass this gate).
  */
 @Slf4j
 @RestController
@@ -58,22 +60,22 @@ public class CompanyDiscoveryController {
     /**
      * Triggers the full company discovery pipeline.
      *
-     * <p>Requires a SUBSCRIBER-tier subscriber. Pass the subscriber's email
-     * via the {@code X-Subscriber-Email} header.
+     * <p>Requires a SUBSCRIBER-tier (or above) caller, resolved from the
+     * authenticated principal.
      *
-     * @param subscriberEmail subscriber email from header (required)
+     * @param principal the authenticated caller, used for tier gating
      * @return discovery result with companies, markdown, and summary counts
      */
     @PostMapping("/discover")
-    public ResponseEntity<?> discover(
-            @RequestHeader(value = "X-Subscriber-Email", required = false) String subscriberEmail) {
-        log.debug("discover() | subscriberEmail={}", subscriberEmail);
+    public ResponseEntity<?> discover(Principal principal) {
+        log.debug("discover() | principal={}", principal != null ? principal.getName() : "null");
 
         // Tier gating — SUBSCRIBER and ENTERPRISE
-        SubscriptionTier tier = tierResolver.resolveTier(subscriberEmail);
+        SubscriptionTier tier = tierResolver.resolveTier(principal);
         if (tier == SubscriptionTier.FREE || tier == SubscriptionTier.FREE_PENDING
                 || tier == SubscriptionTier.DEMO) {
-            log.warn("discover() | access denied — tier={} for email={}", tier, LogSanitizer.maskEmail(subscriberEmail));
+            log.warn("discover() | access denied — tier={} for principal={}", tier,
+                    principal != null ? LogSanitizer.maskEmail(principal.getName()) : "null");
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("error", "Company discovery is a Subscriber-only feature");
             body.put("tier", tier.name());

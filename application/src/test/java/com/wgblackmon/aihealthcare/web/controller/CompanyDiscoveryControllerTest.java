@@ -11,15 +11,15 @@ import com.wgblackmon.aihealthcare.infrastructure.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.security.Principal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -29,12 +29,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * MockMvc slice tests for {@link CompanyDiscoveryController}.
  *
  * <p>Covers the {@code POST /api/v1/companies/discover} endpoint including
- * SUBSCRIBER tier gating via the {@code X-Subscriber-Email} header.
+ * SUBSCRIBER tier gating resolved from the authenticated principal.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-06-07
- * @updated 2026-06-07
+ * @updated 2026-12-22 — tier is resolved from the authenticated Principal,
+ *          not a client-supplied X-Subscriber-Email header (the header let
+ *          any caller claim another subscriber's tier); tests updated
+ *          accordingly, plus a regression test proving the header has no effect
  */
 @Import(SecurityConfig.class)
 @WithMockUser
@@ -43,20 +46,20 @@ class CompanyDiscoveryControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private ApiKeyPort apiKeyPort;
 
-    @MockBean
+    @MockitoBean
     private DiscoverCompaniesUseCase discoverCompaniesUseCase;
 
-    @MockBean
+    @MockitoBean
     private SubscriberPort subscriberPort;
 
-    @MockBean
+    @MockitoBean
     private TierResolver tierResolver;
 
-    private void stubSubscriberTier(String email) {
-        when(tierResolver.resolveTier(email)).thenReturn(SubscriptionTier.SUBSCRIBER);
+    private void stubSubscriberTier() {
+        when(tierResolver.resolveTier(any(Principal.class))).thenReturn(SubscriptionTier.SUBSCRIBER);
     }
 
     // -------------------------------------------------------------------------
@@ -64,8 +67,8 @@ class CompanyDiscoveryControllerTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void discover_noHeader_returns403() throws Exception {
-        when(tierResolver.resolveTier(isNull(String.class))).thenReturn(SubscriptionTier.FREE);
+    void discover_freeTier_returns403() throws Exception {
+        when(tierResolver.resolveTier(any(Principal.class))).thenReturn(SubscriptionTier.FREE);
 
         mockMvc.perform(post("/api/v1/companies/discover"))
                 .andExpect(status().isForbidden())
@@ -74,22 +77,14 @@ class CompanyDiscoveryControllerTest {
     }
 
     @Test
-    void discover_freeSubscriber_returns403() throws Exception {
-        when(tierResolver.resolveTier("free@example.com")).thenReturn(SubscriptionTier.FREE);
+    void discover_headerIsIgnored_tierComesFromPrincipalOnly() throws Exception {
+        // Regression test for the 2026-12-21 fix: a caller cannot widen their
+        // own access by sending an X-Subscriber-Email header naming a
+        // higher-tier subscriber. The header must have no effect at all.
+        when(tierResolver.resolveTier(any(Principal.class))).thenReturn(SubscriptionTier.FREE);
 
         mockMvc.perform(post("/api/v1/companies/discover")
-                        .header("X-Subscriber-Email", "free@example.com"))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error").value("Company discovery is a Subscriber-only feature"))
-                .andExpect(jsonPath("$.tier").value("FREE"));
-    }
-
-    @Test
-    void discover_unknownEmail_returns403() throws Exception {
-        when(tierResolver.resolveTier("unknown@example.com")).thenReturn(SubscriptionTier.FREE);
-
-        mockMvc.perform(post("/api/v1/companies/discover")
-                        .header("X-Subscriber-Email", "unknown@example.com"))
+                        .header("X-Subscriber-Email", "some-subscriber-tier-account@test.com"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.tier").value("FREE"));
     }
@@ -100,7 +95,7 @@ class CompanyDiscoveryControllerTest {
 
     @Test
     void discover_returns200WithCompanies() throws Exception {
-        stubSubscriberTier("subscriber@example.com");
+        stubSubscriberTier();
 
         Company company = new Company("ScribeBot", "YC Health Tech",
                 "https://yc.com/scribebot", "https://scribebot.com",
@@ -112,8 +107,7 @@ class CompanyDiscoveryControllerTest {
 
         when(discoverCompaniesUseCase.discover()).thenReturn(result);
 
-        mockMvc.perform(post("/api/v1/companies/discover")
-                        .header("X-Subscriber-Email", "subscriber@example.com"))
+        mockMvc.perform(post("/api/v1/companies/discover"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalScraped").value(10))
                 .andExpect(jsonPath("$.afterDedup").value(8))
@@ -127,15 +121,14 @@ class CompanyDiscoveryControllerTest {
 
     @Test
     void discover_emptyResult_returns200() throws Exception {
-        stubSubscriberTier("subscriber@example.com");
+        stubSubscriberTier();
 
         CompanyDiscoveryResult result = new CompanyDiscoveryResult(
                 List.of(), "No companies found.", 0, 0, 0);
 
         when(discoverCompaniesUseCase.discover()).thenReturn(result);
 
-        mockMvc.perform(post("/api/v1/companies/discover")
-                        .header("X-Subscriber-Email", "subscriber@example.com"))
+        mockMvc.perform(post("/api/v1/companies/discover"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalScraped").value(0))
                 .andExpect(jsonPath("$.companies").isEmpty());
@@ -143,7 +136,7 @@ class CompanyDiscoveryControllerTest {
 
     @Test
     void discover_multipleCompanies_returnsAll() throws Exception {
-        stubSubscriberTier("subscriber@example.com");
+        stubSubscriberTier();
 
         Company c1 = new Company("ScribeBot", "YC Health Tech",
                 "https://yc.com/sb", null, "AI scribe.",
@@ -157,8 +150,7 @@ class CompanyDiscoveryControllerTest {
 
         when(discoverCompaniesUseCase.discover()).thenReturn(result);
 
-        mockMvc.perform(post("/api/v1/companies/discover")
-                        .header("X-Subscriber-Email", "subscriber@example.com"))
+        mockMvc.perform(post("/api/v1/companies/discover"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.companies.length()").value(2))
                 .andExpect(jsonPath("$.companies[0].name").value("ScribeBot"))
@@ -168,7 +160,7 @@ class CompanyDiscoveryControllerTest {
 
     @Test
     void discover_companyTagsFlattened() throws Exception {
-        stubSubscriberTier("subscriber@example.com");
+        stubSubscriberTier();
 
         Company company = new Company("OmniHealth", "anchor",
                 "https://omni.com", "https://omni.com",
@@ -180,8 +172,7 @@ class CompanyDiscoveryControllerTest {
 
         when(discoverCompaniesUseCase.discover()).thenReturn(result);
 
-        mockMvc.perform(post("/api/v1/companies/discover")
-                        .header("X-Subscriber-Email", "subscriber@example.com"))
+        mockMvc.perform(post("/api/v1/companies/discover"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.companies[0].scribe").value(true))
                 .andExpect(jsonPath("$.companies[0].agent").value(true))

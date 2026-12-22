@@ -2,8 +2,10 @@ package com.wgblackmon.aihealthcare.web.controller;
 
 import com.wgblackmon.aihealthcare.domain.model.ArticleSearchCriteria;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import com.wgblackmon.aihealthcare.domain.model.SubscriptionTier;
 import com.wgblackmon.aihealthcare.domain.port.inbound.SearchArticlesUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ApiKeyPort;
+import com.wgblackmon.aihealthcare.domain.service.TierGatingService;
 import com.wgblackmon.aihealthcare.infrastructure.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -34,9 +36,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * parameters mapped to {@link ArticleSearchCriteria}.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-06-01
- * @updated 2026-06-06
+ * @updated 2026-12-21 — tier/TierGatingService mocks added (controller now
+ *          clamps publishedFrom to the caller's archive depth); unstubbed
+ *          archiveDaysFor() defaults to 0 (unlimited) so prior assertions are
+ *          unaffected, plus one new test asserting the clamp itself
  */
 @Import(SecurityConfig.class)
 @WithMockUser
@@ -50,6 +55,12 @@ class ArticleSearchControllerTest {
 
     @MockitoBean
     private SearchArticlesUseCase searchUseCase;
+
+    @MockitoBean
+    private TierResolver tierResolver;
+
+    @MockitoBean
+    private TierGatingService tierGatingService;
 
     private NewsArticle sampleArticle(String title) {
         return new NewsArticle(
@@ -136,5 +147,26 @@ class ArticleSearchControllerTest {
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].title").value("Article One"))
                 .andExpect(jsonPath("$[1].title").value("Article Two"));
+    }
+
+    @Test
+    void search_freeTier_clampsPublishedFromToArchiveWindow() throws Exception {
+        // Regression test for the 2026-12-21 fix: a FREE-tier caller omitting
+        // publishedFrom (or sending one older than their allowed window) must
+        // not be able to retrieve the full historical archive.
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.FREE);
+        when(tierGatingService.archiveDaysFor(SubscriptionTier.FREE)).thenReturn(7);
+        when(searchUseCase.search(any(ArticleSearchCriteria.class))).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/v1/articles/search")
+                        .param("publishedFrom", "2020-01-01T00:00:00Z"))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<ArticleSearchCriteria> captor =
+                ArgumentCaptor.forClass(ArticleSearchCriteria.class);
+        verify(searchUseCase).search(captor.capture());
+        Instant clamped = captor.getValue().publishedFrom();
+        assertThat(clamped).isAfter(Instant.parse("2020-01-01T00:00:00Z"));
+        assertThat(clamped).isAfter(Instant.now().minus(java.time.Duration.ofDays(8)));
     }
 }

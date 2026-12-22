@@ -19,10 +19,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -36,10 +36,11 @@ import java.util.Map;
  * {@link ResearchRequest}, delegates to {@link ConductResearchUseCase}, and maps the
  * resulting {@link ResearchAnswer} back to a {@link ResearchAnswerDto} for the response.
  *
- * <p>When the optional {@code X-Subscriber-Email} header is present, the controller
- * checks the subscriber's monthly AI query usage against their tier limit.  If the
- * limit is reached, HTTP 429 (Too Many Requests) is returned with usage details.
- * Without the header, requests are allowed anonymously (backwards-compatible).
+ * <p>This endpoint sits behind the generic {@code /api/**} -> authenticated() rule in
+ * {@code SecurityConfig}, so an authenticated {@link Principal} is always present —
+ * the controller checks the caller's own monthly AI query usage against their tier
+ * limit, returning HTTP 429 (Too Many Requests) with usage details if the limit is
+ * reached.
  *
  * <p>Validation rules applied here:
  * <ul>
@@ -49,9 +50,13 @@ import java.util.Map;
  * </ul>
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-05-04
- * @updated 2026-08-07
+ * @updated 2026-12-22 — replaced the optional, client-supplied
+ *          {@code X-Subscriber-Email} header with the authenticated
+ *          {@link Principal}. The header let a caller either omit it to skip
+ *          usage metering entirely, or supply a different subscriber's email
+ *          to burn their quota instead of its own.
  */
 @Slf4j
 @RestController
@@ -89,40 +94,38 @@ public class ResearchController {
     /**
      * Conduct a research query and return a structured answer.
      *
-     * @param dto             Incoming request body; {@code query} is required.
-     * @param subscriberEmail Optional subscriber email for usage metering.
+     * @param dto       Incoming request body; {@code query} is required.
+     * @param principal The authenticated caller, used for usage metering.
      * @return HTTP 200 with a {@link ResearchAnswerDto}, HTTP 400 if validation fails,
-     *         or HTTP 429 if the subscriber's monthly query limit is reached.
+     *         or HTTP 429 if the caller's monthly query limit is reached.
      */
     @PostMapping
     public ResponseEntity<?> research(
             @RequestBody ResearchRequestDto dto,
-            @RequestHeader(value = "X-Subscriber-Email", required = false) String subscriberEmail) {
-        log.debug("research() | dto={}, subscriberEmail={}", dto, subscriberEmail);
+            Principal principal) {
+        log.debug("research() | dto={}, principal={}", dto, principal != null ? principal.getName() : "null");
 
         if (dto == null || dto.query() == null || dto.query().isBlank()) {
             log.warn("research() | request rejected: query is blank");
             throw new IllegalArgumentException("query must not be blank");
         }
 
-        // Usage gating — check monthly limit if subscriber email is provided
-        if (subscriberEmail != null && !subscriberEmail.isBlank()) {
-            String currentMonth = YearMonth.now().toString();
-            UsageRecord usage = usageTrackingPort.getOrCreateUsage(subscriberEmail, currentMonth);
+        String email = principal.getName();
+        String currentMonth = YearMonth.now().toString();
+        UsageRecord usage = usageTrackingPort.getOrCreateUsage(email, currentMonth);
 
-            if (!tierGatingService.canQuery(usage)) {
-                log.warn("research() | Monthly query limit reached: email={}, used={}, limit={}",
-                         LogSanitizer.maskEmail(subscriberEmail), usage.queryCount(), usage.queryLimit());
-                Map<String, Object> body = new LinkedHashMap<>();
-                body.put("error", "Monthly query limit reached");
-                body.put("used", usage.queryCount());
-                body.put("limit", usage.queryLimit());
-                return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(body);
-            }
-
-            // Increment usage before executing the query
-            usageTrackingPort.incrementAndGet(subscriberEmail, currentMonth);
+        if (!tierGatingService.canQuery(usage)) {
+            log.warn("research() | Monthly query limit reached: email={}, used={}, limit={}",
+                     LogSanitizer.maskEmail(email), usage.queryCount(), usage.queryLimit());
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("error", "Monthly query limit reached");
+            body.put("used", usage.queryCount());
+            body.put("limit", usage.queryLimit());
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(body);
         }
+
+        // Increment usage before executing the query
+        usageTrackingPort.incrementAndGet(email, currentMonth);
 
         ResearchMode mode = parseMode(dto.mode());
         int maxSources    = resolveMaxSources(dto.maxSources());

@@ -6,10 +6,12 @@ import com.wgblackmon.aihealthcare.domain.model.ResearchMode;
 import com.wgblackmon.aihealthcare.domain.model.ResearchRequest;
 import com.wgblackmon.aihealthcare.domain.model.ResearchSection;
 import com.wgblackmon.aihealthcare.domain.model.SourceCitation;
+import com.wgblackmon.aihealthcare.domain.model.UsageRecord;
 import com.wgblackmon.aihealthcare.domain.port.inbound.ConductResearchUseCase;
 import com.wgblackmon.aihealthcare.domain.port.outbound.UsageTrackingPort;
 import com.wgblackmon.aihealthcare.domain.service.TierGatingService;
 import com.wgblackmon.aihealthcare.web.dto.ResearchRequestDto;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,9 +40,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * MockMvc tests for {@link ResearchController}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-05-04
- * @updated 2026-05-26
+ * @updated 2026-12-22 — usage is now metered against the authenticated
+ *          Principal on every request (not just when an X-Subscriber-Email
+ *          header was present); happy-path tests stub a default
+ *          under-the-limit UsageRecord so the gate doesn't 429 by default,
+ *          plus a new test asserting the limit-reached 429 case still works
  */
 @Import(SecurityConfig.class)
 @WithMockUser
@@ -63,6 +69,13 @@ class ResearchControllerTest {
 
     @MockitoBean
     private TierGatingService tierGatingService;
+
+    @BeforeEach
+    void defaultToUnderQuota() {
+        UsageRecord usage = new UsageRecord("user", "2026-12", 0, 100);
+        when(usageTrackingPort.getOrCreateUsage(any(), any())).thenReturn(usage);
+        when(tierGatingService.canQuery(any())).thenReturn(true);
+    }
 
     // -------------------------------------------------------------------------
     // POST /api/v1/research — happy path
@@ -161,6 +174,47 @@ class ResearchControllerTest {
                         {"mode": "LEGACY_GOOGLE"}
                         """))
                 .andExpect(status().isBadRequest());
+    }
+
+    // -------------------------------------------------------------------------
+    // Usage gating (2026-12-21 fix regression coverage)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void research_overMonthlyLimit_returns429AndNeverConducts() throws Exception {
+        UsageRecord usage = new UsageRecord("user", "2026-12", 100, 100);
+        when(usageTrackingPort.getOrCreateUsage(any(), any())).thenReturn(usage);
+        when(tierGatingService.canQuery(usage)).thenReturn(false);
+
+        mockMvc.perform(post("/api/v1/research")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"query": "AI in clinical diagnostics"}
+                        """))
+                .andExpect(status().is(429))
+                .andExpect(jsonPath("$.error").value("Monthly query limit reached"));
+
+        org.mockito.Mockito.verifyNoInteractions(conductResearchUseCase);
+    }
+
+    @Test
+    void research_usageMeteredByAuthenticatedPrincipal_notByHeader() throws Exception {
+        // Regression test for the 2026-12-21 fix: a caller cannot skip usage
+        // metering (omit the header) or spend another subscriber's quota
+        // (spoof the header) — usage is always metered on the authenticated
+        // principal ("user", from the class-level @WithMockUser).
+        when(conductResearchUseCase.conduct(any())).thenReturn(sampleAnswer("AI test"));
+
+        mockMvc.perform(post("/api/v1/research")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("X-Subscriber-Email", "someone-else@test.com")
+                .content("""
+                        {"query": "AI in clinical diagnostics"}
+                        """))
+                .andExpect(status().isOk());
+
+        verify(usageTrackingPort).getOrCreateUsage("user", java.time.YearMonth.now().toString());
+        verify(usageTrackingPort).incrementAndGet("user", java.time.YearMonth.now().toString());
     }
 
     // -------------------------------------------------------------------------
