@@ -68,7 +68,7 @@ An automated AI-powered newsletter, research, and competitive intelligence platf
 | **PubMed Historical Backfill** | E-utilities API integration retrieves years of academic articles to build longitudinal knowledge depth |
 | **Prompt Evaluation Framework** | LLM-as-judge scoring across 5 quality dimensions with A/B variant comparison for prompt optimization |
 | **Vendor Competitive Analysis** | AI-driven strengths/weaknesses assessment with Doc Frequency and TF-IDF relevance scoring |
-| **Company Discovery Pipeline** | Scrapes YC and startup directories, classifies by healthcare AI subcategory, deduplicates, and renders reports |
+| **Company Discovery Pipeline** | Scrapes YC and startup directories, classifies by healthcare AI subcategory, deduplicates, and renders reports; weekly scheduler also runs discovery from FDA 510(k)/De Novo/PMA manufacturer names (scraped into the MD-1 MAUDE allowlist) and from Crunchbase News funding-roundup headlines (`VC_FUNDING` feed tier), both funneled through the same dedup → extract → cross-validate → persist pipeline as the primary Perplexity discovery run |
 | **Vector Semantic Search** | PGVector-powered similarity search across the full article archive for contextual retrieval |
 | **RAG-Enhanced Summarization** | Retrieval-augmented generation enriches newsletter sections with relevant archived context |
 | **Webhook Notifications** | Configurable webhook channels (Slack, Teams, custom) for pipeline events, deal signals, and regulatory alerts |
@@ -86,7 +86,7 @@ An automated AI-powered newsletter, research, and competitive intelligence platf
 | **PII Masking** | LogSanitizer utility masks email addresses in log statements to prevent PII exposure in production logs |
 | **Branded Error Handling** | Custom error pages replacing Spring Boot's Whitelabel Error Page with consistent branded UI |
 | **Document Library** | Admin-managed document upload (PDF/DOCX/TXT/MD, 50MB limit) with vector store embedding for RAG search and public wiki page generation |
-| **SEO & Social** | Sitemap index with 6 real-lastmod child sitemaps (pages, wiki, directory, legislation, trends, insights), robots.txt, Open Graph meta tags; public `/trends/{date}` pages with bar chart + Analysis boxes + subscribe CTA — indexed by Google, no login required; per-page `<title>` + `metaDescription` on wiki, legislation, and company detail pages; JSON-LD structured data (Organization + WebSite on home, Legislation schema on law detail pages, paywall schema on wiki detail); 404 on missing slugs; branded 404 error page; `/insights/` public hub page linking to all insight articles; wiki sitemap deduplicated by normalised title (suppresses LLM slug-drift duplicates from inflating the sitemap); Market Digest launch infographic at `/insights/2026-10-08-market-digest-launch.html` |
+| **SEO & Social** | Sitemap index with 6 real-lastmod child sitemaps (pages, wiki, directory, legislation, trends, insights), robots.txt, Open Graph meta tags; public `/trends/{date}` pages with bar chart + Analysis boxes + subscribe CTA — indexed by Google, no login required; per-page `<title>` + `metaDescription` on wiki, legislation, and company detail pages; JSON-LD structured data (Organization + WebSite on home, Legislation schema on law detail pages, paywall schema on wiki detail); 404 on missing slugs; branded 404 error page; `/insights/` public hub page linking to all insight articles; wiki sitemap deduplicated by normalised title (suppresses LLM slug-drift duplicates from inflating the sitemap); Market Digest launch infographic at `/insights/2026-10-08-market-digest-launch.html`; `NewsArticle` JSON-LD (`datePublished`/`headline`/`author`/`publisher`) on the Kaiser Permanente AI-strike analysis at `/insights/2026-12-22-kaiser-nurses-ai-strike.html` |
 | **Weekly Intel Roundup** | Saturday weekly roundup generator — fetches 7-day LEGAL + COMPETITOR articles, deduplicates, caps at 10, generates LinkedIn post (body + first comment), Substack markdown article, and standalone infographic HTML with Playwright screenshot |
 | **LinkedIn/Facebook/Substack Post Library** | Structured post archive with per-topic txt files (LinkedIn body + first comment + Facebook + Substack + posting instructions), Playwright-generated screenshots, and character-count validation — covers regulatory, legislation, market, and AI paradox angles |
 | **93-Page Thymeleaf UI** | Dashboard, wiki, research, newsletter editor, admin panel, search, pricing, trends, regulatory, legislation, watchlist, sentiment, frameworks, deals, market enrichment, company pages, public company directory, enterprise data console, LinkedIn feature post rotation, combined social post generator + draft editor, weekly intel roundup, SSO provider management, and public insights hub |
@@ -381,7 +381,7 @@ POST /api/v1/research  (or ResearchHarvestScheduler daily at 04:00 UTC)
 | Security Testing | spring-security-test (@WithMockUser) | — |
 | Web Testing | MockMvc (@WebMvcTest slices) | — |
 | Persistence Testing | @DataJpaTest (H2 in-memory) | — |
-| Coverage | 3,674 tests across 442 test classes | — |
+| Coverage | 3,689 tests across 442 test classes | — |
 
 ### Infrastructure & DevOps
 | Component | Technology | Version |
@@ -786,7 +786,7 @@ aihealthcare:
 
 ## Testing
 
-3,674 tests across 442 test classes — all pass with no live AI or network calls.
+3,689 tests across 442 test classes — all pass with no live AI or network calls.
 
 ```bash
 # Run all unit tests (no AI calls, uses H2 in-memory DB for @DataJpaTest)

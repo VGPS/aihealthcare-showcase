@@ -43,9 +43,10 @@ import java.util.regex.Pattern;
  * surfaces as a failed run (OPS-1 alert) instead of a zero-row "success".
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-19
- * @updated 2026-12-19
+ * @updated 2026-12-22 — also extracts the manufacturer/applicant name (one more
+ *          cell after the device-name cell) for company-discovery wiring
  */
 @Slf4j
 @Component
@@ -105,7 +106,8 @@ public class FdaAiDeviceListScraper {
                 continue;
             }
             String number = matcher.group(1).toUpperCase(Locale.ROOT);
-            byNumber.putIfAbsent(number, new MaudeAiDeviceClearance(number, deviceNameFor(link), seenAt));
+            byNumber.putIfAbsent(number,
+                    new MaudeAiDeviceClearance(number, deviceNameFor(link), companyNameFor(link), seenAt));
         }
         List<MaudeAiDeviceClearance> result = new ArrayList<>(byNumber.values());
         log.debug("parse() | return={}", result.size());
@@ -113,15 +115,33 @@ public class FdaAiDeviceListScraper {
     }
 
     private String deviceNameFor(Element link) {
-        Element cell = link.closest("td");
-        if (cell == null) {
-            return null;
-        }
-        Element next = cell.nextElementSibling();
+        Element next = deviceCellFor(link);
         if (next == null) {
             return null;
         }
         String text = next.text().trim();
         return text.isEmpty() ? null : text;
+    }
+
+    /** Company/manufacturer cell is one more hop after the device-name cell. */
+    private String companyNameFor(Element link) {
+        Element deviceCell = deviceCellFor(link);
+        if (deviceCell == null) {
+            return null;
+        }
+        Element companyCell = deviceCell.nextElementSibling();
+        if (companyCell == null) {
+            return null;
+        }
+        String text = companyCell.text().trim();
+        return text.isEmpty() ? null : text;
+    }
+
+    private Element deviceCellFor(Element link) {
+        Element cell = link.closest("td");
+        if (cell == null) {
+            return null;
+        }
+        return cell.nextElementSibling();
     }
 }

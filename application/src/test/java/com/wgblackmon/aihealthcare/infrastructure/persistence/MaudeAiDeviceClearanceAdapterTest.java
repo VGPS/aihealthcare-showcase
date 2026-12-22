@@ -22,9 +22,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * against the shared Postgres test DB rather than an empty isolated instance.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-19
- * @updated 2026-12-19
+ * @updated 2026-12-22 — constructor gained companyName; added allCompanyNames() coverage
  */
 @DataJpaTest
 class MaudeAiDeviceClearanceAdapterTest {
@@ -46,8 +46,8 @@ class MaudeAiDeviceClearanceAdapterTest {
     void savesAndReturnsClearanceNumbers() {
         Instant seen = Instant.parse("2026-12-01T06:15:00Z");
         adapter.saveAll(List.of(
-                new MaudeAiDeviceClearance(prefix + "K1", "QUANTRA", seen),
-                new MaudeAiDeviceClearance(prefix + "DEN1", null, seen)));
+                new MaudeAiDeviceClearance(prefix + "K1", "QUANTRA", "Acme Medical", seen),
+                new MaudeAiDeviceClearance(prefix + "DEN1", null, null, seen)));
 
         assertThat(adapter.allClearanceNumbers()).contains(prefix + "K1", prefix + "DEN1");
     }
@@ -55,10 +55,10 @@ class MaudeAiDeviceClearanceAdapterTest {
     @Test
     void reSavingSameClearanceNumberUpsertsRatherThanDuplicates() {
         String number = prefix + "K2";
-        adapter.saveAll(List.of(new MaudeAiDeviceClearance(number, "Old Name",
+        adapter.saveAll(List.of(new MaudeAiDeviceClearance(number, "Old Name", "Old Co",
                 Instant.parse("2026-11-01T06:15:00Z"))));
         Instant later = Instant.parse("2026-12-01T06:15:00Z");
-        adapter.saveAll(List.of(new MaudeAiDeviceClearance(number, "New Name", later)));
+        adapter.saveAll(List.of(new MaudeAiDeviceClearance(number, "New Name", "New Co", later)));
 
         long rowsForNumber = repository.findAll().stream()
                 .filter(e -> e.getClearanceNumber().equals(number))
@@ -66,6 +66,7 @@ class MaudeAiDeviceClearanceAdapterTest {
         MaudeAiDeviceClearanceEntity entity = repository.findById(number).orElseThrow();
         assertThat(rowsForNumber).isEqualTo(1);
         assertThat(entity.getDeviceName()).isEqualTo("New Name");
+        assertThat(entity.getCompanyName()).isEqualTo("New Co");
         assertThat(entity.getLastSeenOnFdaList()).isEqualTo(later);
     }
 
@@ -73,12 +74,23 @@ class MaudeAiDeviceClearanceAdapterTest {
     void clearanceMissingFromALaterScrapeIsKept() {
         Instant first = Instant.parse("2026-11-01T06:15:00Z");
         adapter.saveAll(List.of(
-                new MaudeAiDeviceClearance(prefix + "K3", "Kept Device", first),
-                new MaudeAiDeviceClearance(prefix + "K4", "Other Device", first)));
-        adapter.saveAll(List.of(new MaudeAiDeviceClearance(prefix + "K4", "Other Device",
+                new MaudeAiDeviceClearance(prefix + "K3", "Kept Device", "Kept Co", first),
+                new MaudeAiDeviceClearance(prefix + "K4", "Other Device", "Other Co", first)));
+        adapter.saveAll(List.of(new MaudeAiDeviceClearance(prefix + "K4", "Other Device", "Other Co",
                 Instant.parse("2026-12-01T06:15:00Z"))));
 
         assertThat(adapter.allClearanceNumbers()).contains(prefix + "K3", prefix + "K4");
         assertThat(repository.findById(prefix + "K3").orElseThrow().getLastSeenOnFdaList()).isEqualTo(first);
+    }
+
+    @Test
+    void allCompanyNamesReturnsDistinctNonBlankNames() {
+        Instant seen = Instant.parse("2026-12-01T06:15:00Z");
+        adapter.saveAll(List.of(
+                new MaudeAiDeviceClearance(prefix + "K5", "Device A", "Acme Medical", seen),
+                new MaudeAiDeviceClearance(prefix + "K6", "Device B", "Acme Medical", seen),
+                new MaudeAiDeviceClearance(prefix + "K7", "Device C", null, seen)));
+
+        assertThat(adapter.allCompanyNames()).contains("Acme Medical");
     }
 }
