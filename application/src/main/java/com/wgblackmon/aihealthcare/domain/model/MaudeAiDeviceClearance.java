@@ -17,16 +17,19 @@ import java.time.Instant;
  * @param clearanceNumber   FDA authorization number, upper-case (e.g. "K203365", "DEN250057",
  *                          or a PMA supplement such as "P980016S939" kept verbatim); primary key
  * @param deviceName        device name as listed on the FDA page, for display/debugging; nullable
+ * @param companyName       manufacturer/applicant name as listed on the FDA page; nullable —
+ *                          feeds {@code PerplexityCompanyDiscoveryService.runDiscoveryCycleForNames()}
  * @param lastSeenOnFdaList timestamp of the most recent scrape that found this number on the page
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-19
- * @updated 2026-12-19
+ * @updated 2026-12-22 — added companyName (manufacturer) field for company-discovery wiring
  */
 public record MaudeAiDeviceClearance(
         String clearanceNumber,
         String deviceName,
+        String companyName,
         Instant lastSeenOnFdaList
 ) {
 

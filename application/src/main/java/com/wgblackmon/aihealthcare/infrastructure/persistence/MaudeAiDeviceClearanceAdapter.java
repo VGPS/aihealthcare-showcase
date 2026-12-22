@@ -19,15 +19,16 @@ import java.util.Set;
  * the allowlist only ever grows.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-19
- * @updated 2026-12-19
+ * @updated 2026-12-22 — persists companyName; added allCompanyNames()
  */
 @Slf4j
 @Component
 public class MaudeAiDeviceClearanceAdapter implements MaudeAiDeviceClearancePort {
 
     private static final int DEVICE_NAME_MAX = 500;
+    private static final int COMPANY_NAME_MAX = 500;
 
     private final MaudeAiDeviceClearanceRepository repository;
 
@@ -44,6 +45,7 @@ public class MaudeAiDeviceClearanceAdapter implements MaudeAiDeviceClearancePort
                     .orElseGet(MaudeAiDeviceClearanceEntity::new);
             entity.setClearanceNumber(clearance.clearanceNumber());
             entity.setDeviceName(truncate(clearance.deviceName(), DEVICE_NAME_MAX));
+            entity.setCompanyName(truncate(clearance.companyName(), COMPANY_NAME_MAX));
             entity.setLastSeenOnFdaList(clearance.lastSeenOnFdaList());
             repository.save(entity);
         }
@@ -55,6 +57,14 @@ public class MaudeAiDeviceClearanceAdapter implements MaudeAiDeviceClearancePort
         log.debug("allClearanceNumbers()");
         Set<String> result = new HashSet<>(repository.findAllClearanceNumbers());
         log.debug("allClearanceNumbers() | return={}", result.size());
+        return result;
+    }
+
+    @Override
+    public Set<String> allCompanyNames() {
+        log.debug("allCompanyNames()");
+        Set<String> result = new HashSet<>(repository.findDistinctCompanyNames());
+        log.debug("allCompanyNames() | return={}", result.size());
         return result;
     }
 

@@ -26,9 +26,9 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
  * for the FDA site.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-19
- * @updated 2026-12-19
+ * @updated 2026-12-22 — added coverage for company-name (manufacturer) extraction
  */
 class FdaAiDeviceListScraperTest {
 
@@ -76,6 +76,15 @@ class FdaAiDeviceListScraperTest {
 
         assertThat(result.get(0).deviceName()).isEqualTo("PCWP Analysis Software");
         assertThat(result.get(1).deviceName()).isEqualTo("QUANTRA");
+    }
+
+    @Test
+    void parseTakesCompanyNameFromTheCellAfterTheDeviceName() {
+        List<MaudeAiDeviceClearance> result = scraper.parse(FIXTURE, Instant.now());
+
+        assertThat(result.get(0).companyName()).isEqualTo("Cardiosense, Inc.");
+        assertThat(result.get(1).companyName()).isEqualTo("HOLOGIC, INC.");
+        assertThat(result.get(2).companyName()).isEqualTo("IMBIO LLC");
     }
 
     @Test

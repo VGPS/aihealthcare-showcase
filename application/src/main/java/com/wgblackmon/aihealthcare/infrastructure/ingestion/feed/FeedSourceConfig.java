@@ -45,9 +45,9 @@ package com.wgblackmon.aihealthcare.infrastructure.ingestion.feed;
  *                    deleting its configuration entry (see {@code NoisySourceEntry}).
  *
  * @author  Bill Blackmon
- * @version 1.3
+ * @version 1.4
  * @since   2026-04-10
- * @updated 2026-12-10
+ * @updated 2026-12-22 — added VC_FUNDING tier (Crunchbase News)
  */
 public record FeedSourceConfig(
         Long topicId,
@@ -101,6 +101,8 @@ public record FeedSourceConfig(
         ACADEMIC,
         /** Trade news and industry publications. Harvested every few hours. */
         INDUSTRY,
+        /** Venture-capital/funding news (e.g. Crunchbase News). Harvested daily; feeds company discovery. */
+        VC_FUNDING,
         /** Competitor web pages monitored for content changes. Harvested daily. */
         COMPETITOR,
         /** Perplexity Sonar API — deep-research harvest. Harvested daily when API key present. */

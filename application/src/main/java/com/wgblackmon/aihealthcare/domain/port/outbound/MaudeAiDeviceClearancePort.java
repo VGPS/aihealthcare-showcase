@@ -14,9 +14,9 @@ import java.util.Set;
  * page-structure hiccup on FDA's side can never silently shrink coverage.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-19
- * @updated 2026-12-19
+ * @updated 2026-12-22 — added allCompanyNames() for company-discovery wiring
  */
 public interface MaudeAiDeviceClearancePort {
 
@@ -25,4 +25,7 @@ public interface MaudeAiDeviceClearancePort {
 
     /** Return every clearance number currently in the allowlist, for in-memory set-membership filtering. */
     Set<String> allClearanceNumbers();
+
+    /** Return every distinct, non-blank manufacturer/applicant name in the allowlist. */
+    Set<String> allCompanyNames();
 }

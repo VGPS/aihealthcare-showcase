@@ -31,9 +31,12 @@ import java.util.UUID;
  * </ol>
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-02
- * @updated 2026-12-11
+ * @updated 2026-12-22 — extracted shared persistNewCandidates() dedup/extract/
+ *          validate/persist loop; added runDiscoveryCycleForNames() (FDA
+ *          manufacturer names) and runDiscoveryCycleFromArticleText()
+ *          (Crunchbase News headline extraction)
  */
 public class PerplexityCompanyDiscoveryService {
 
@@ -92,9 +95,86 @@ public class PerplexityCompanyDiscoveryService {
         logCitations(null, discovery.citations(), CompanyCallType.DISCOVERY,
                 discovery.rawContent());
 
-        // Phase 2: Dedup — filter out companies already in DB
+        return persistNewCandidates(discovery.companyNames());
+    }
+
+    /**
+     * Runs discovery against a caller-supplied list of candidate company names,
+     * skipping the broad discovery LLM call entirely — same dedup → extract →
+     * cross-validate → persist pipeline as {@link #runDiscoveryCycle()}.
+     *
+     * <p>Used by sources that already name specific companies without needing an
+     * LLM to find them, e.g. FDA 510(k)/De Novo manufacturer names.
+     *
+     * @return number of new companies persisted
+     */
+    public int runDiscoveryCycleForNames(List<String> candidateNames) {
+        if (!researchPort.isAvailable() || candidateNames == null || candidateNames.isEmpty()) {
+            return 0;
+        }
+        return persistNewCandidates(candidateNames);
+    }
+
+    /**
+     * Runs discovery grounded in real harvested article text (e.g. Crunchbase News
+     * funding-roundup headlines) rather than the broad {@link #DISCOVERY_PROMPT}.
+     * Builds a prompt asking the LLM to extract company names mentioned in the
+     * supplied excerpts, then follows the same dedup → extract → cross-validate →
+     * persist pipeline as {@link #runDiscoveryCycle()}.
+     *
+     * @return number of new companies persisted
+     */
+    public int runDiscoveryCycleFromArticleText(List<String> articleExcerpts) {
+        if (!researchPort.isAvailable() || articleExcerpts == null || articleExcerpts.isEmpty()) {
+            return 0;
+        }
+
+        String prompt = buildArticleGroundedPrompt(articleExcerpts);
+        CompanyResearchPort.DiscoveryResult discovery = researchPort.discoverCompanies(prompt);
+
+        logCitations(null, discovery.citations(), CompanyCallType.DISCOVERY,
+                discovery.rawContent());
+
+        return persistNewCandidates(discovery.companyNames());
+    }
+
+    /** Caps how many excerpts are embedded in the article-grounded prompt. */
+    private static final int MAX_ARTICLE_EXCERPTS = 25;
+    /** Caps each excerpt's length so the prompt stays bounded. */
+    private static final int MAX_EXCERPT_LENGTH = 200;
+
+    private String buildArticleGroundedPrompt(List<String> articleExcerpts) {
+        StringBuilder sb = new StringBuilder(
+                "The following are recent healthcare/AI funding-news headlines. " +
+                "Identify every distinct company named in them that operates in AI-powered " +
+                "healthcare (clinical AI, diagnostics, digital health, medical imaging AI, " +
+                "healthcare infrastructure AI, etc). For each company, provide the company " +
+                "name and a one-sentence description. Cite your sources.\n\nHeadlines:\n");
+        int count = 0;
+        for (String excerpt : articleExcerpts) {
+            if (count >= MAX_ARTICLE_EXCERPTS || excerpt == null || excerpt.isBlank()) {
+                continue;
+            }
+            String trimmed = excerpt.trim();
+            if (trimmed.length() > MAX_EXCERPT_LENGTH) {
+                trimmed = trimmed.substring(0, MAX_EXCERPT_LENGTH);
+            }
+            sb.append("- ").append(trimmed).append('\n');
+            count++;
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Shared dedup → cap → extract → cross-validate → persist loop used by every
+     * discovery entry point, regardless of where the candidate names came from.
+     *
+     * @return number of new companies persisted
+     */
+    private int persistNewCandidates(List<String> candidateNames) {
+        // Dedup — filter out companies already in DB
         List<String> newNames = new ArrayList<>();
-        for (String name : discovery.companyNames()) {
+        for (String name : candidateNames) {
             String normalized = normalizeName(name);
             if (!companyPort.existsByNameOrDomain(normalized, null)) {
                 newNames.add(name);
@@ -106,7 +186,7 @@ public class PerplexityCompanyDiscoveryService {
             newNames = new ArrayList<>(newNames.subList(0, maxCompaniesPerRun));
         }
 
-        // Phases 3-5: Extract, validate, and persist each new company
+        // Extract, validate, and persist each new company
         int persisted = 0;
         for (String name : newNames) {
             try {
@@ -123,7 +203,7 @@ public class PerplexityCompanyDiscoveryService {
                 }
             } catch (Exception e) {
                 log.log(System.Logger.Level.WARNING,
-                        () -> "runDiscoveryCycle() | failed to process/persist company '" + name
+                        () -> "persistNewCandidates() | failed to process/persist company '" + name
                                 + "' — skipping. cause=" + e.getMessage());
             }
         }

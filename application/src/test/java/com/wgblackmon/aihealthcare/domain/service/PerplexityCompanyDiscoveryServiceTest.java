@@ -24,9 +24,11 @@ import static org.mockito.Mockito.when;
  * Unit tests for {@link PerplexityCompanyDiscoveryService}.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-02
- * @updated 2026-12-11
+ * @updated 2026-12-22 — added coverage for runDiscoveryCycleForNames() and
+ *          runDiscoveryCycleFromArticleText(), both backed by the newly
+ *          extracted persistNewCandidates() shared loop
  */
 class PerplexityCompanyDiscoveryServiceTest {
 
@@ -271,6 +273,102 @@ class PerplexityCompanyDiscoveryServiceTest {
         assertThat(service.normalizeName("Amazon")).isEqualTo("amazon web services");
         assertThat(service.normalizeName("Amazon (aws)")).isEqualTo("amazon web services");
         assertThat(service.normalizeName("Amazon Web Services")).isEqualTo("amazon web services");
+    }
+
+    // -------------------------------------------------------------------------
+    // runDiscoveryCycleForNames() — FDA manufacturer names
+    // -------------------------------------------------------------------------
+
+    @Test
+    void runDiscoveryCycleForNames_apiNotAvailable_returnsZero() {
+        when(researchPort.isAvailable()).thenReturn(false);
+
+        int result = service.runDiscoveryCycleForNames(List.of("Acme Medical"));
+
+        assertThat(result).isZero();
+        verify(researchPort, never()).extractCompanyFields(anyString());
+    }
+
+    @Test
+    void runDiscoveryCycleForNames_nullOrEmptyNames_returnsZero() {
+        when(researchPort.isAvailable()).thenReturn(true);
+
+        assertThat(service.runDiscoveryCycleForNames(null)).isZero();
+        assertThat(service.runDiscoveryCycleForNames(List.of())).isZero();
+        verify(researchPort, never()).discoverCompanies(anyString());
+    }
+
+    @Test
+    void runDiscoveryCycleForNames_skipsTheDiscoveryCallAndPersistsNewCompanies() {
+        when(researchPort.isAvailable()).thenReturn(true);
+        when(companyPort.existsByNameOrDomain(anyString(), any())).thenReturn(false);
+        when(researchPort.extractCompanyFields("Acme Medical")).thenReturn(
+                new CompanyResearchPort.ExtractionResult(
+                        Map.of("name", "Acme Medical", "description", "AI device maker"),
+                        List.of("https://acme.com")));
+        when(researchPort.crossValidate("Acme Medical")).thenReturn(
+                new CompanyResearchPort.ValidationResult(true, List.of("https://cb.com"), "YES"));
+
+        int result = service.runDiscoveryCycleForNames(List.of("Acme Medical"));
+
+        assertThat(result).isEqualTo(1);
+        verify(researchPort, never()).discoverCompanies(anyString());
+        verify(companyPort).save(any(HealthcareAiCompany.class));
+    }
+
+    @Test
+    void runDiscoveryCycleForNames_skipsExistingCompanies() {
+        when(researchPort.isAvailable()).thenReturn(true);
+        when(companyPort.existsByNameOrDomain("existingco", null)).thenReturn(true);
+
+        int result = service.runDiscoveryCycleForNames(List.of("ExistingCo"));
+
+        assertThat(result).isZero();
+        verify(researchPort, never()).extractCompanyFields(anyString());
+    }
+
+    // -------------------------------------------------------------------------
+    // runDiscoveryCycleFromArticleText() — Crunchbase News headlines
+    // -------------------------------------------------------------------------
+
+    @Test
+    void runDiscoveryCycleFromArticleText_apiNotAvailable_returnsZero() {
+        when(researchPort.isAvailable()).thenReturn(false);
+
+        int result = service.runDiscoveryCycleFromArticleText(List.of("Acme Health raises $20M"));
+
+        assertThat(result).isZero();
+        verify(researchPort, never()).discoverCompanies(anyString());
+    }
+
+    @Test
+    void runDiscoveryCycleFromArticleText_nullOrEmptyExcerpts_returnsZero() {
+        when(researchPort.isAvailable()).thenReturn(true);
+
+        assertThat(service.runDiscoveryCycleFromArticleText(null)).isZero();
+        assertThat(service.runDiscoveryCycleFromArticleText(List.of())).isZero();
+        verify(researchPort, never()).discoverCompanies(anyString());
+    }
+
+    @Test
+    void runDiscoveryCycleFromArticleText_buildsGroundedPromptAndPersistsResults() {
+        when(researchPort.isAvailable()).thenReturn(true);
+        when(researchPort.discoverCompanies(anyString())).thenReturn(
+                new CompanyResearchPort.DiscoveryResult(
+                        List.of("Acme Health"), List.of("https://news.crunchbase.com/x"), "raw"));
+        when(companyPort.existsByNameOrDomain(anyString(), any())).thenReturn(false);
+        when(researchPort.extractCompanyFields("Acme Health")).thenReturn(
+                new CompanyResearchPort.ExtractionResult(
+                        Map.of("name", "Acme Health", "description", "desc"), List.of()));
+        when(researchPort.crossValidate("Acme Health")).thenReturn(
+                new CompanyResearchPort.ValidationResult(true, List.of(), "YES"));
+
+        int result = service.runDiscoveryCycleFromArticleText(List.of("Acme Health raises $20M Series A"));
+
+        assertThat(result).isEqualTo(1);
+        ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
+        verify(researchPort).discoverCompanies(promptCaptor.capture());
+        assertThat(promptCaptor.getValue()).contains("Acme Health raises $20M Series A");
     }
 
     @Test

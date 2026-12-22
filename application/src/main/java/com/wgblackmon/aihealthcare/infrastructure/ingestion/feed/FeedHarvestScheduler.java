@@ -44,7 +44,7 @@ import java.util.List;
  *
  * <p>Tier cadences (configurable via {@code application.yml}):
  * <ul>
- *   <li><b>ACADEMIC + REGULATORY</b> – daily via {@link #harvestDailyFeeds()}</li>
+ *   <li><b>ACADEMIC + REGULATORY + VC_FUNDING</b> – daily via {@link #harvestDailyFeeds()}</li>
  *   <li><b>INDUSTRY</b>              – every N ms via {@link #harvestIndustryFeeds()}</li>
  * </ul>
  *
@@ -69,9 +69,10 @@ import java.util.List;
  * duplicated here.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-04-10
- * @updated 2026-11-02
+ * @updated 2026-12-22 — daily storage filter also keeps VC_FUNDING-tier
+ *          articles (Crunchbase News), feeding CompanyDiscoveryScheduler
  */
 @Slf4j
 @Component
@@ -187,12 +188,13 @@ public class FeedHarvestScheduler {
             List<NewsArticle> dailyArticles = new ArrayList<>();
             for (NewsArticle article : all) {
                 if ("ACADEMIC".equals(article.sourceTier()) ||
-                    "REGULATORY".equals(article.sourceTier())) {
+                    "REGULATORY".equals(article.sourceTier()) ||
+                    "VC_FUNDING".equals(article.sourceTier())) {
                     dailyArticles.add(article);
                 }
             }
 
-            log.info("harvestDailyFeeds() | {} ACADEMIC/REGULATORY articles harvested", dailyArticles.size());
+            log.info("harvestDailyFeeds() | {} ACADEMIC/REGULATORY/VC_FUNDING articles harvested", dailyArticles.size());
             routeForProcessing(dailyArticles);
             generateTopicSummaries();
             // Wiki compilation/gap analysis run here on the full harvested set (all tiers,

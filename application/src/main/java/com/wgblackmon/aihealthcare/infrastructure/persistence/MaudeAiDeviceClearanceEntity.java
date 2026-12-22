@@ -17,9 +17,9 @@ import java.time.Instant;
  * deleted (the allowlist only grows — MD-1 decision).
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-19
- * @updated 2026-12-19
+ * @updated 2026-12-22 — added companyName (manufacturer) column for company-discovery wiring
  */
 @Entity
 @Table(name = "maude_ai_device_clearance")
@@ -32,6 +32,9 @@ public class MaudeAiDeviceClearanceEntity {
     @Column(name = "device_name", length = 500)
     private String deviceName;
 
+    @Column(name = "company_name", length = 500)
+    private String companyName;
+
     @Column(name = "last_seen_on_fda_list", nullable = false)
     private Instant lastSeenOnFdaList;
 
@@ -42,6 +45,9 @@ public class MaudeAiDeviceClearanceEntity {
 
     public String  getDeviceName()                     { return deviceName; }
     public void    setDeviceName(String v)             { this.deviceName = v; }
+
+    public String  getCompanyName()                    { return companyName; }
+    public void    setCompanyName(String v)            { this.companyName = v; }
 
     public Instant getLastSeenOnFdaList()              { return lastSeenOnFdaList; }
     public void    setLastSeenOnFdaList(Instant v)     { this.lastSeenOnFdaList = v; }
