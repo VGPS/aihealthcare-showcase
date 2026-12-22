@@ -69,12 +69,27 @@ The combined-file format replaces this.
 
 ### First Comment — required content and ORDER
 
-1. LinkedIn Newsletter subscribe link FIRST (auto-linkified on its own line):
-   `https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/`
-2. Free app email newsletter sign-up link SECOND (on its own line):
-   `https://app.bigskylabs.ai/register`
-3. **Relevant public page deep link THIRD** (if the post topic matches a public page):
-   e.g. `https://app.bigskylabs.ai/liability` — see Public Page Deep Links rule above.
+**Reordered 2026-12-21** — "More from the app" now leads instead of the subscribe pitch, and
+an **"App Data" field** (added same day) leads *that*, so the very first thing a viewer sees
+is a link to the live page the attached screenshot illustrates.
+**Every link below is its own distinct line**, format `<Feature>: <URL>` — never merge
+two links onto one line.
+
+1. **"App Data" field FIRST — permanent, conditional entry.** A single line,
+   `App Data: <Title> — <URL>`, linking to the exact public page this post's mandatory
+   Playwright screenshot (see Public Page Deep Links rule above) illustrates — e.g.
+   `App Data: AI Healthcare Intelligence Workforce Displacement Watch — https://app.bigskylabs.ai/workforce-displacement`.
+   This is a standing field in every post's First Comment template, but it only **displays**
+   when this post actually has a screenshotted/illustrated reference page. If the topic has
+   no matching public page (no screenshot was captured), omit the field entirely — do not
+   leave a blank placeholder line.
+2. **"More from the app" block SECOND** — 3 rotating links per the Public Page Directory
+   Footer rule below, each on its own line, format `<Feature>: <URL>`.
+   Skip any entry here that duplicates the App Data link above (see duplicate-link guard
+   below).
+3. **Subscribe links THIRD, each on its own line:**
+   `Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register`
+   `Subscribe to the LinkedIn Newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/`
 
 No exceptions. This applies to every feed post and every group post.
 
@@ -83,8 +98,15 @@ No exceptions. This applies to every feed post and every group post.
 - **Never put a URL in the Post Body.** LinkedIn suppresses reach for posts containing URLs.
 - **Include the positioning statement verbatim** somewhere in the Post Body:
   *"AI in healthcare is history being written right now. I'm building the archive. Everything updates daily."*
-- **Include a pointer to the First Comment** near the end of the body, before closing
-  question/hashtags: `👉 Link in the first comment.`
+- **Include a pointer to the First Comment** near the end of the body, before the optional
+  closing question: `👉 Link in the first comment.`
+- **No hashtags in the Post Body** (clarified 2026-12-21) — hashtags are a documented
+  mechanism for Newsletters only (structured field + body hashtags, see Newsletter Hashtags
+  rule below). Feed Posts have no hashtag field and real posted precedent doesn't use them;
+  don't add them.
+- **Optional closing discussion question** after the First Comment pointer — a deliberate
+  comment-driving hook (e.g. "Should X count as Y, or is it Z?"). Writer's discretion, not a
+  required template field — use it for debate-style options, skip it for others.
 - If the post references a specific app feature or page, the link to that feature goes
   in the First Comment — not the body.
 
@@ -97,8 +119,10 @@ Every feed post draft must use this exact structure:
 [content]
 
 ===== FIRST COMMENT =====
-[LinkedIn Newsletter link first]
-[App signup link second]
+[App Data field first — "App Data: <Title> — <URL>" — ONLY if this post has a
+ screenshotted/illustrated reference page; omit entirely otherwise]
+[More from the app block second — each feature on its own line, "<Feature>: <URL>"]
+[Subscribe links third — digest and LinkedIn Newsletter, each on its own line]
 
 ===== POSTING INSTRUCTIONS =====
 [1-2 groups max per sitting, 5-10 min delay before First Comment]
@@ -171,11 +195,18 @@ Posted drafts: move to `linkedin-posts/posted/` with `STATUS: POSTED`, strip Pos
   article reach for containing URLs.
 - Do NOT use a "First Comment" section for links in newsletters.
 - Do NOT include `👉 Links in the first comment.` in the newsletter body.
-- Place these links at the **bottom** of the pasteable body, each on its own line,
-  after the hashtags and the `---` separator:
-  1. App link: `https://app.bigskylabs.ai/register`
-  2. LinkedIn Newsletter subscribe link:
-     `https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/`
+- Place these links at the **bottom** of the pasteable body, after the hashtags and the
+  `---` separator, in this order (**reordered 2026-12-21** — "More from the app" leads,
+  Data Provenance now trails at the very bottom instead of living earlier in the body).
+  **Every link is its own distinct line**, format `<Feature>: <URL>` — never merge two
+  links onto one line:
+  1. "More from the app" block FIRST — 3 rotating links per the Public Page Directory
+     Footer rule below, each on its own line.
+  2. **Subscribe links SECOND, each on its own line:**
+     `Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register`
+     `Subscribe to the LinkedIn Newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/`
+  3. **Data Provenance THIRD, at the very bottom of the footer** — see Data Provenance
+     rule below. It is still part of the pasteable body and counts toward the 8,000-char cap.
 
 ### Hashtags
 
@@ -198,8 +229,16 @@ Always include `#AIHealthcare` in both locations. Add others relevant to the spe
 
 ---
 
+More from the app:
+Claims Methodology (vendor hype vs. reality): https://app.bigskylabs.ai/claims/methodology
+Wiki Reversal Watch (AI claims that got walked back): https://app.bigskylabs.ai/wiki/contradictions
+Trend Analysis (rising/fading this week): https://app.bigskylabs.ai/trends
+
 Free weekly AI Healthcare Intelligence digest: https://app.bigskylabs.ai/register
-...
+Subscribe to the LinkedIn Newsletter: https://www.linkedin.com/newsletters/ai-in-healthcare-intel-7514083468184805377/
+
+Source description — Anchor text (URL)
+Source description — Anchor text (URL)
 ```
 
 The EDITING NOTES block must specify the 3 structured field tags separately:
@@ -216,7 +255,9 @@ Group Relevance: [audience note]
 
 ### Data Provenance — required format
 
-Every newsletter option must include a Data Provenance section. Format each entry as:
+Every newsletter option must include a Data Provenance section, placed at the **very bottom
+of the pasteable body** — after the "More from the app" block and the subscribe links (see
+Links in newsletters above). Format each entry as:
 
 ```
 Source description — Anchor text (URL)
@@ -225,6 +266,21 @@ Source description — Anchor text (URL)
 The URL is visible in the `.txt` file so it can be hyperlinked manually in the LinkedIn
 WYSIWYG editor. This applies to every newsletter option in every batch.
 The hyperlink instruction belongs in the EDITING NOTES block (see below), not the pasteable body.
+
+**Data Provenance is part of the pasteable body and counts toward the 8,000-char cap.**
+External source URLs (news articles, studies) are often long and can push an option over the
+cap on their own. When a Data Provenance URL is long enough to risk the cap:
+
+- **Shorten it** using TinyURL's free, no-signup legacy endpoint — zero cost, no API key:
+  `curl "http://tinyurl.com/api-create.php?url=<long-URL>"` returns a short redirect URL.
+  **Verify it actually redirects to the right page** (`curl -I <short-url>`, check the
+  `location` header) before using it — never paste an unverified short link.
+- Only shorten **external source URLs** this way. Never shorten the app's own
+  `https://app.bigskylabs.ai/...` links, the LinkedIn Newsletter subscribe link, or any link
+  in "More from the app" — those stay as full, recognizable, branded URLs.
+- Note the original full URL in the EDITING NOTES block (not pasteable) alongside the short
+  link, so the source is still auditable later even though the pasteable line only shows the
+  short form.
 
 ### EDITING NOTES block — not pasteable
 
@@ -287,8 +343,10 @@ pages, you **MUST**:
    but you must still capture it live from the running app — do not reuse old screenshots.
 
 **Where to place the link:**
-- **Feed Posts:** The deep link goes in the **First Comment** (after the Newsletter subscribe
-  link and register link). Never in the post body — LinkedIn suppresses reach for body URLs.
+- **Feed Posts:** The deep link goes in the **First Comment**, as the **"App Data" field —
+  now FIRST** in the comment (reordered 2026-12-21; see First Comment order above), labeled
+  `App Data: <Title> — <URL>` so it leads the viewer straight to the live page the attached
+  screenshot illustrates. Never in the post body — LinkedIn suppresses reach for body URLs.
 - **Newsletters:** The deep link goes **directly in the newsletter body** as a hyperlinked
   anchor (newsletters allow inline URLs without reach penalty).
 
@@ -329,6 +387,62 @@ All screenshots saved to `linkedin-posts/shots/` **must be cropped to 1200x628 p
 app's data page are content marketing without a funnel. The deep link gives readers a reason
 to visit. The screenshot proves the data exists and shows them what they'll get — it's visual
 proof, not just a claim. Every post should drive traffic to the application.
+
+---
+
+## Public Page Directory Footer (MANDATORY — added 2026-12-13)
+
+Every generated Post First Comment and every generated Newsletter option must include a short
+"More from the app" directory of 3 public pages, in addition to the required links above
+(Newsletter subscribe link, app register link, topic deep link). This is separate from the
+topic-specific deep link rule above — it surfaces the app's breadth, not just the one page
+relevant to this week's story.
+
+**Ground truth:** only pages actually in `SecurityConfig`'s `permitAll()` block are eligible —
+verify against the live file, not this doc, if it has been a while since last checked.
+
+**The 6-page rotation pool** (selected 2026-12-13 for broad "everyday reader" appeal and
+discovery value — narrative/browsable pages over static/institutional ones):
+
+| # | Title | URL |
+|---|-------|-----|
+| 1 | AI Liability Registry | `https://app.bigskylabs.ai/liability` |
+| 2 | Payer AI Litigation Registry | `https://app.bigskylabs.ai/payer-litigation` |
+| 3 | Company Directory | `https://app.bigskylabs.ai/directory` |
+| 4 | Claims Methodology (vendor hype vs. reality) | `https://app.bigskylabs.ai/claims/methodology` |
+| 5 | Wiki Reversal Watch (AI claims that got walked back) | `https://app.bigskylabs.ai/wiki/contradictions` |
+| 6 | Trend Analysis (rising/fading this week) | `https://app.bigskylabs.ai/trends` |
+
+**Rotation rule:** show 3 of the 6 per footer, picked by day-of-month parity so the footer
+stays skimmable instead of a 6-link wall, while every page still surfaces every other day:
+
+- **Odd day-of-month** → #1, #2, #3 (Liability, Payer Litigation, Directory)
+- **Even day-of-month** → #4, #5, #6 (Claims Methodology, Reversal Watch, Trends)
+
+**Duplicate-link guard:** if the post/newsletter's own topic deep link (from the rule above)
+is already one of that day's 3 rotated pages, drop it from the footer list and promote the
+next unused page in the full 6-item order (wrapping from #6 back to #1) so the footer never
+repeats a link the reader already saw higher up.
+
+**Placement (reordered 2026-12-21 — "More from the app" now leads instead of trailing, and
+the conditional "App Data" field leads *that* when this post has a screenshotted page):**
+- **Feed Posts:** First Comment order is App Data (conditional) → `More from the app:` block →
+  subscribe links (see First Comment order above).
+- **Newsletters:** lead the bottom-of-body footer with this block, labeled
+  `More from the app:`, followed by the subscribe links (app register + Newsletter subscribe
+  — see Links in newsletters above). Newsletters allow inline body links freely, so no
+  first-comment workaround is needed here.
+
+**Every line in this footer is distinct — never merge two features/links onto one line.**
+Format each entry `<Feature>: <URL>` (colon separator, not em-dash).
+
+**Format (both contexts):**
+```
+More from the app:
+<Title>: <URL>
+<Title>: <URL>
+<Title>: <URL>
+```
 
 ---
 
