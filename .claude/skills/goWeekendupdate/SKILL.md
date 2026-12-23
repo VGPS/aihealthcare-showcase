@@ -17,8 +17,8 @@ Run this every Saturday morning.
 IP="100.61.13.237"
 KEY="/c/Users/Administrator/.ollama/.ssh/aihealthcare-kp.pem"
 SITE="https://app.bigskylabs.ai"
-GEN_TEXT_DIR="C:/workspaces/SpringAIClaude/AIHealthcare/linkedin-posts/text"
-GEN_IMAGE_DIR="C:/workspaces/SpringAIClaude/AIHealthcare/linkedin-posts/shots"
+GEN_TEXT_DIR="C:/workspaces/MiscFiles/linkedin-posts/text"
+GEN_IMAGE_DIR="C:/workspaces/MiscFiles/linkedin-posts/shots"
 ```
 
 ## Pre-flight check
@@ -185,11 +185,11 @@ If any static files (insights page, images) were added, rebuild and deploy:
 
 ## Step 7 — Commit and push
 
-Stage only the generated output files and any new static resources:
+`linkedin-posts/` lives outside the git repo (`C:/workspaces/MiscFiles/linkedin-posts/`,
+moved 2026-12-22, gitignored) — nothing there needs staging. Stage only the generated
+static resources that actually live inside the project:
 
 ```bash
-git add linkedin-posts/text/$DATE-weekly-intel-roundup-*.txt
-git add linkedin-posts/shots/$DATE-weekly-intel-roundup.png
 git add application/src/main/resources/static/insights/$DATE-weekly-intel-roundup.html
 git add application/src/main/resources/static/images/$DATE-weekly-intel-roundup.png
 ```
@@ -202,11 +202,13 @@ git commit -m "Add $DATE weekly intel roundup: LinkedIn/Facebook/Substack posts
 Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
 ```
 
-Push to both remotes:
+Push to the private remote, then sync the public showcase via the script
+(never `git push showcase ...` directly — it would publish unstripped private history):
 
 ```bash
 git push AIHealthcare_Origin <current-branch>
-git push showcase <current-branch>
+bash scripts/sync-showcase.sh --dry-run
+bash scripts/sync-showcase.sh
 ```
 
 ## Step 8 — Report results
@@ -222,9 +224,9 @@ Report to the user:
 **Substack article:** [char count]
 
 **Output files:**
-- LinkedIn/FB post: linkedin-posts/text/$DATE-weekly-intel-roundup-linkedin.txt
-- Substack article: linkedin-posts/text/$DATE-weekly-intel-roundup-substack.txt
-- Infographic: linkedin-posts/shots/$DATE-weekly-intel-roundup.png
+- LinkedIn/FB post: C:/workspaces/MiscFiles/linkedin-posts/text/$DATE-weekly-intel-roundup-linkedin.txt
+- Substack article: C:/workspaces/MiscFiles/linkedin-posts/text/$DATE-weekly-intel-roundup-substack.txt
+- Infographic: C:/workspaces/MiscFiles/linkedin-posts/shots/$DATE-weekly-intel-roundup.png
 - Hosted page: https://app.bigskylabs.ai/insights/$DATE-weekly-intel-roundup.html
 
 **Next steps:**

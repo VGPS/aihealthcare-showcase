@@ -59,25 +59,17 @@ git push AIHealthcare_Origin master
 
 Note: the remote is named `AIHealthcare_Origin`, not `origin`.
 
-### 6. Push to showcase (public) repo — ALWAYS
+### 6. Sync the showcase (public) repo — via the script ONLY
 
-The showcase repo at `C:/workspaces/SpringAIClaude/aihealthcare-showcase` is always kept
-in sync. After every push to the private repo, also push to the public showcase.
+After every push to the private repo, run:
 
-**Sync the resume** if `docs/William_Blackmon_Resume.docx` changed in this commit:
 ```bash
-cp C:/workspaces/SpringAIClaude/AIHealthcare/docs/William_Blackmon_Resume.docx \
-   C:/workspaces/SpringAIClaude/aihealthcare-showcase/William_Blackmon_Resume.docx
+bash scripts/sync-showcase.sh --dry-run   # verify the stripped tree, push nothing
+bash scripts/sync-showcase.sh             # fast-forward push of one new public commit
 ```
 
-Then commit and push in the showcase repo with a matching summary message:
-```bash
-cd C:/workspaces/SpringAIClaude/aihealthcare-showcase
-git add William_Blackmon_Resume.docx   # and any other files you synced
-git commit -m "<same summary as private repo commit>"
-git push origin master
-cd C:/workspaces/SpringAIClaude/AIHealthcare
-```
-
-If no showcase-relevant files changed (resume, README, domain layer), still note in the
-report that the showcase is current (no sync needed this commit).
+Never run git commands against `C:/workspaces/SpringAIClaude/aihealthcare-showcase` by hand
+(no `reset --hard private/master`, no manual commits, no force-push) — that pattern
+re-published the entire private history, sale/outreach files included (2026-12-22). If the
+commit adds a new sensitive file or directory, add it to `EXCLUDE_PATHS` in
+`scripts/sync-showcase.sh` in the same commit. If the script aborts, stop and report.

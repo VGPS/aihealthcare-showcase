@@ -95,39 +95,32 @@ git push AIHealthcare_Origin master
 
 If the push fails (e.g. rejected), **STOP** and report. Do not force-push.
 
-### 4a. Push to showcase (public) repo — ALWAYS
+### 4a. Sync the showcase (public) repo — ALWAYS, via the script ONLY
 
-The showcase at `C:/workspaces/SpringAIClaude/aihealthcare-showcase` is kept in sync after
-every private push. Do this step before building the JAR.
+Never run git commands against `C:/workspaces/SpringAIClaude/aihealthcare-showcase` by hand.
+The only sanctioned path is:
 
-**Resume sync** — always copy if `docs/William_Blackmon_Resume.docx` is present:
 ```bash
-cp C:/workspaces/SpringAIClaude/AIHealthcare/docs/William_Blackmon_Resume.docx \
-   C:/workspaces/SpringAIClaude/aihealthcare-showcase/William_Blackmon_Resume.docx
+bash scripts/sync-showcase.sh --dry-run   # builds + verifies the stripped tree, pushes nothing
+bash scripts/sync-showcase.sh             # fast-forward push of one new public commit
 ```
 
-Commit and push in the showcase repo:
-```bash
-cd C:/workspaces/SpringAIClaude/aihealthcare-showcase
-git rm --cached pom.xml 2>/dev/null || true
-git rm --cached application/src/main/resources/data.sql 2>/dev/null || true
-grep -qxF 'pom.xml' .gitignore || echo 'pom.xml' >> .gitignore
-grep -qxF 'application/src/main/resources/data.sql' .gitignore || echo 'application/src/main/resources/data.sql' >> .gitignore
-git add .gitignore William_Blackmon_Resume.docx
-git diff --cached --quiet || git commit -m "<same short summary as private commit>"
-git push origin master
-cd C:/workspaces/SpringAIClaude/AIHealthcare
-```
+Run the dry run first, read its diff summary, then the real run. The script publishes
+ONE new commit whose tree is private/master minus every path in its `EXCLUDE_PATHS` array,
+parented on the previous PUBLIC commit (never a private commit), pushed as a plain
+fast-forward. It aborts if any excluded path survives stripping, or if the raw private
+tip is already reachable from public history. It never force-pushes.
 
-(`git diff --cached --quiet || git commit` skips the commit if nothing changed, so you
-never get an empty commit even when the resume hasn't changed.)
+**Do NOT** reset/merge/cherry-pick private history into the showcase repo, copy files into
+it, or edit its `.gitignore`. That pattern (`git reset --hard private/master` + strip on top
++ force-push) re-published the whole private history, including every sale/outreach file
+ever committed, and undid a multi-hour `git filter-repo` scrub (2026-12-22). A leak found
+there needs `scripts/sync-showcase.sh --scrub-history <path>...`, not a manual fix.
 
-**Two files are permanently excluded from the showcase:**
-- `pom.xml` — reveals full dependency blueprint (Spring AI versions, pgvector, MCP, SAML2, Stripe)
-- `application/src/main/resources/data.sql` — contains real account emails and bcrypt password hashes
+If a new sensitive file/dir is added to the private repo, add it to `EXCLUDE_PATHS` in
+`scripts/sync-showcase.sh` in the SAME commit, before the next sync.
 
-The `git rm --cached` + `.gitignore` lines above re-enforce both exclusions on every sync
-because `git reset --hard FETCH_HEAD` would otherwise restore them from AIHealthcare history.
+If the script aborts, **STOP** and report — do not work around it.
 
 ### 5. Build JAR
 

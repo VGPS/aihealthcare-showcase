@@ -45,7 +45,7 @@
           },
           {
             "type": "command",
-            "command": "if echo \"$CLAUDE_TOOL_INPUT\" | grep -qi 'sync-showcase\\.sh'; then exit 0; fi; if echo \"$CLAUDE_TOOL_INPUT\" | grep -qi 'showcase' && echo \"$CLAUDE_TOOL_INPUT\" | grep -qiE 'push|--force'; then echo 'Blocked: direct push/force touching the showcase repo. Run scripts/sync-showcase.sh instead -- it strips sale-sensitive files before pushing. See feedback_showcase_mirror memory for why.' && exit 2; fi"
+            "command": "INPUT=\"${CLAUDE_TOOL_INPUT:-}\"; if [ -z \"$INPUT\" ] && [ ! -t 0 ]; then INPUT=\"$(cat)\"; fi; if echo \"$INPUT\" | grep -qi 'sync-showcase\\.sh'; then exit 0; fi; if echo \"$INPUT\" | grep -qi 'showcase' && echo \"$INPUT\" | grep -qiE 'push|--force|reset --hard|commit-tree'; then echo 'Blocked: direct git operation touching the showcase repo. Run scripts/sync-showcase.sh instead -- it strips sale-sensitive files and appends one commit to PUBLIC history. See feedback_showcase_mirror memory for why.' >&2; exit 2; fi"
           }
         ]
       }
