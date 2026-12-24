@@ -79,6 +79,9 @@ class WikiCompilationAdapterTest {
     @Mock
     private WikiFaithfulnessPort faithfulnessPort;
 
+    @Mock
+    private com.wgblackmon.aihealthcare.domain.port.outbound.CompilationReportPort compilationReportPort;
+
     private WikiCompilationAdapter adapter;
 
     private static final String PROMPT_TEMPLATE =
@@ -157,7 +160,8 @@ class WikiCompilationAdapterTest {
                 searchEngineNotificationPort,
                 newsArticleRepository,
                 "https://app.bigskylabs.ai",
-                faithfulnessPort
+                faithfulnessPort,
+                compilationReportPort
         );
     }
 
@@ -510,5 +514,29 @@ class WikiCompilationAdapterTest {
 
         assertThat(prompt).contains("CURRENT CONTENT:");
         assertThat(prompt).contains("This is the full prior content that must be preserved.");
+    }
+
+    @Test
+    void compileNewSources_persistsTheReport() {
+        mockChatResponse(LLM_RESPONSE_WITH_PAGE);
+        when(pageRepository.findAll()).thenReturn(List.of());
+        when(pageRepository.existsById("fda-ai-device")).thenReturn(false);
+
+        CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
+
+        org.mockito.Mockito.verify(compilationReportPort).save(report);
+    }
+
+    @Test
+    void compileNewSources_reportSaveFailureDoesNotFailTheCompile() {
+        mockChatResponse(LLM_RESPONSE_WITH_PAGE);
+        when(pageRepository.findAll()).thenReturn(List.of());
+        when(pageRepository.existsById("fda-ai-device")).thenReturn(false);
+        org.mockito.Mockito.doThrow(new RuntimeException("db down"))
+                .when(compilationReportPort).save(any());
+
+        CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
+
+        assertThat(report.pagesCreated()).containsExactly("fda-ai-device");
     }
 }
