@@ -8,6 +8,7 @@ import com.wgblackmon.aihealthcare.domain.model.FaithfulnessVerdict;
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
 import com.wgblackmon.aihealthcare.domain.model.SourceRef;
 import com.wgblackmon.aihealthcare.domain.model.WikiPage;
+import com.wgblackmon.aihealthcare.domain.port.outbound.CompilationReportPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.KnowledgeCompilationPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SearchEngineNotificationPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WikiFaithfulnessPort;
@@ -88,6 +89,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
     private final NewsArticleRepository newsArticleRepository;
     private final String baseUrl;
     private final WikiFaithfulnessPort faithfulnessPort;
+    private final CompilationReportPort compilationReportPort;
 
     public WikiCompilationAdapter(ChatClient.Builder chatClientBuilder,
                                    WikiPageRepository pageRepository,
@@ -101,7 +103,8 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
                                    SearchEngineNotificationPort searchEngineNotificationPort,
                                    NewsArticleRepository newsArticleRepository,
                                    String baseUrl,
-                                   WikiFaithfulnessPort faithfulnessPort) {
+                                   WikiFaithfulnessPort faithfulnessPort,
+                                   CompilationReportPort compilationReportPort) {
         log.debug("WikiCompilationAdapter() | constructing with prompt length={}, classificationModel={}",
                 wikiCompilePrompt != null ? wikiCompilePrompt.length() : 0, classificationModel);
         this.chatClient = chatClientBuilder.build();
@@ -117,6 +120,7 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         this.newsArticleRepository = newsArticleRepository;
         this.baseUrl = baseUrl;
         this.faithfulnessPort = faithfulnessPort;
+        this.compilationReportPort = compilationReportPort;
         log.debug("WikiCompilationAdapter() | return=void");
     }
 
@@ -298,6 +302,13 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
 
         log.info("compileNewSources() | created={}, updated={}, contradictions={}, warnings={}",
                 createdSlugs.size(), updatedSlugs.size(), persistedContradictions.size(), warnings.size());
+        // Persist the run so dropped pages and warnings leave an audit trail. A failure to
+        // save the report must never undo the compile itself.
+        try {
+            compilationReportPort.save(report);
+        } catch (RuntimeException e) {
+            log.warn("compileNewSources() | could not persist compilation report: {}", e.getMessage());
+        }
         log.debug("compileNewSources() | return={}", report);
         return report;
     }

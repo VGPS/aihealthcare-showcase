@@ -99,3 +99,13 @@ data_input/lydiaHallieLecture.txt
 
 ### Non-project reference notes (Claude Code session discussions, not part of the app) ###
 notes/
+
+### Moved to C:/workspaces/MiscFiles/ (2026-12-22) — physically relocated out of the
+### project, was previously tracked. Already-committed history stays in git; untracked
+### here (via git rm --cached) so future commits don't record it as deleted.
+### (NotebookLMDirectory/ was already covered above.) ###
+linkedin-posts/
+
+# Outreach working files (private; never commit)
+data_input/cto_outreach_messages.txt
+data_input/outreach_cli.js

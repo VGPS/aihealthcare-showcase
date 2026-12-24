@@ -50,8 +50,8 @@ not only, moreover, furthermore, additionally, embark, foster
 ### Combined output files (new standard as of 2026-11-15)
 
 All 3 options go in **one combined file** per content type:
-- `linkedin-posts/text/YYYY-MM-DD-<slug>-newsletter.txt` — all 3 newsletter options
-- `linkedin-posts/text/YYYY-MM-DD-<slug>-post.txt` — all 3 post options
+- `C:/workspaces/MiscFiles/linkedin-posts/text/YYYY-MM-DD-<slug>-newsletter.txt` — all 3 newsletter options
+- `C:/workspaces/MiscFiles/linkedin-posts/text/YYYY-MM-DD-<slug>-post.txt` — all 3 post options
 
 Each combined file must begin with:
 1. A header block naming the pipeline processes used to produce the content
@@ -162,8 +162,8 @@ Every generated Post option must include both:
 
 Feed post drafts: `<group_slug>_option<N>_<YYYY-MM-DD>.txt`
 Combined post file: `YYYY-MM-DD-<slug>-post.txt`
-Unposted drafts: `linkedin-posts/text/`
-Posted drafts: move to `linkedin-posts/posted/` with `STATUS: POSTED`, strip Posting Instructions.
+Unposted drafts: `C:/workspaces/MiscFiles/linkedin-posts/text/`
+Posted drafts: move to `C:/workspaces/MiscFiles/linkedin-posts/posted/` with `STATUS: POSTED`, strip Posting Instructions.
 
 ---
 
@@ -310,7 +310,7 @@ Subscriber emails are **lightly-formatted HTML files** (`.html` extension):
 - Structure: dark navy header bar (`#1a1a2e`), Georgia serif body, anchor-text hyperlinks,
   positioning statement in a left-border blockquote, sign-off, footer with LinkedIn
   Newsletter subscribe link.
-- Reference `linkedin-posts/text/2026-11-09-subscriber-email-app-invite.html` as the
+- Reference `C:/workspaces/MiscFiles/linkedin-posts/text/2026-11-09-subscriber-email-app-invite.html` as the
   established template.
 
 ---
@@ -351,12 +351,12 @@ pages, you **MUST**:
   anchor (newsletters allow inline URLs without reach penalty).
 
 **Where to save the screenshot:**
-- Save to `linkedin-posts/shots/YYYY-MM-DD-<slug>.png`
+- Save to `C:/workspaces/MiscFiles/linkedin-posts/shots/YYYY-MM-DD-<slug>.png`
 - Reference the screenshot filename in the POSTING INSTRUCTIONS or EDITING NOTES block so
   the publisher knows which image to attach.
 
 **Screenshot Cropping (MANDATORY):**
-All screenshots saved to `linkedin-posts/shots/` **must be cropped to 1200x628 pixels**
+All screenshots saved to `C:/workspaces/MiscFiles/linkedin-posts/shots/` **must be cropped to 1200x628 pixels**
 (LinkedIn's optimal 1.91:1 landscape ratio) before being considered ready for posting.
 
 - Use Pillow (`PIL.Image`) to crop and resize after Playwright capture.
