@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
  * @author  Bill Blackmon
  * @version 1.3
  * @since   2026-10-05
- * @updated 2026-12-11
+ * @updated 2026-12-24 - broader sentinel-company filter (No_extractable_claims, N/A, ...)
  */
 @Slf4j
 @Component
@@ -275,7 +275,7 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
 
             try {
                 String company = CompanyAliasResolver.canonicalizeWithTitleCaseFallback(parts[0].trim());
-                if (company.toLowerCase().startsWith("no_qualifying") || company.equalsIgnoreCase("none")) {
+                if (isSentinelCompany(company)) {
                     log.debug("parseResponse() | skipping sentinel company: {}", company);
                     continue;
                 }
@@ -398,4 +398,15 @@ public class ClaimClassifierAdapter implements ClaimClassifierPort {
         return t.isEmpty() ? null : t;
     }
 
+
+    /**
+     * True when the model used the COMPANY column to say "nothing found" instead of naming a company
+     * (e.g. No_qualifying_claims, No_extractable_claims, None, N/A). Such rows must never be stored.
+     */
+    static boolean isSentinelCompany(String company) {
+        String k = company == null ? "" : company.toLowerCase().replaceAll("[^a-z]", "");
+        return k.isEmpty() || k.startsWith("noqualifying") || k.startsWith("noextractable")
+                || k.startsWith("noclaims") || k.equals("none") || k.equals("na")
+                || k.equals("unknown") || k.equals("null");
+    }
 }
