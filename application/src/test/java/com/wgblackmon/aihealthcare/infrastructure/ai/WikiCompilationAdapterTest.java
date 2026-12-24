@@ -277,6 +277,20 @@ class WikiCompilationAdapterTest {
     }
 
     @Test
+    void compileNewSources_neverPersistsPageWhoseSourcesAllFailToResolve() {
+        mockChatResponse(pageResponse("fda-ai-device", "made-up-1|made-up-2"));
+        when(pageRepository.findAll()).thenReturn(List.of());
+        when(newsArticleRepository.existsById(anyString())).thenReturn(false);
+
+        CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
+
+        assertThat(report.pagesCreated()).isEmpty();
+        assertThat(report.warnings()).anyMatch(w -> w.contains("no cited source resolves to a real article"));
+        verify(pageRepository, never()).save(any(WikiPageEntity.class));
+        verify(sourceRefRepository, never()).save(any(WikiSourceRefEntity.class));
+    }
+
+    @Test
     void compileNewSources_keepsOlderArticleIdsThatExistInNewsArticles() {
         mockChatResponse(pageResponse("fda-ai-device", "older-real-article"));
         when(pageRepository.findAll()).thenReturn(List.of());

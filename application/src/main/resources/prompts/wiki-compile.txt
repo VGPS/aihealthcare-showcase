@@ -26,7 +26,7 @@ TITLE: {title}
 TYPE: {ENTITY|CONCEPT|COMPARISON|OVERVIEW}
 TAGS: {comma-separated tags}
 STATUS: {CREATED|UPDATED}
-SOURCES: {pipe-separated articleIds that support this page}
+SOURCES: {pipe-separated article NUMBERS (the N in "[N]") of the articles above that support this page, e.g. 3|7|12 — use the short number, never retype the long ID}
 RELATED: {pipe-separated slugs of related pages}
 CONTENT:
 {markdown content}
@@ -35,13 +35,13 @@ CONTENT:
 PRIOR_CLAIM: {text of the prior claim}
 NEW_CLAIM: {text of the new contradicting claim}
 PRIOR_SOURCES: {pipe-separated articleIds}
-NEW_SOURCES: {pipe-separated articleIds}
+NEW_SOURCES: {pipe-separated article NUMBERS (the N in "[N]") of the new articles that support the new claim}
 
 ### WARNING: {message}
 
 ## Rules
 - Use kebab-case for all slugs (e.g. fda-ai-device-guidance)
-- Each page must have at least one source article ID
+- Each page must cite at least one source article number from the list above. A page with no valid source is discarded.
 - Only flag contradictions when claims genuinely conflict, not when information is merely supplementary
 - Keep page content concise and factual — 3-5 paragraphs maximum
 - Use TYPE values exactly as shown: ENTITY, CONCEPT, COMPARISON, or OVERVIEW
