@@ -127,6 +127,9 @@ class AdminPipelineControllerTest {
     private OkfBundleExporterAdapter okfBundleExporter;
 
     @MockitoBean
+    private com.wgblackmon.aihealthcare.infrastructure.ai.WikiFaithfulnessRecheckAdapter wikiFaithfulnessRecheck;
+
+    @MockitoBean
     private LiabilityClassificationScheduler liabilityClassificationScheduler;
 
     @MockitoBean

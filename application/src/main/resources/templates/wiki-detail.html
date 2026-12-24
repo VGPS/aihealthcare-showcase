@@ -7,7 +7,7 @@
  * @author  Bill Blackmon
  * @version 1.1
  * @since   2026-04-15
- * @updated 2026-12-15 — add synthesized-data disclaimer to anonymous preview block
+ * @updated 2026-12-24 — per-status source-check wording (grounded / beyond sources / unsupported / none / unchecked)
  */
 -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
@@ -109,15 +109,27 @@
         </div>
     </div>
 
-    <!-- Faithfulness disclaimer -->
+    <!-- Faithfulness status: says exactly what has and has not been checked for THIS page -->
     <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-xs text-amber-800 leading-relaxed"
          th:if="${fullAccess}">
-        <strong>What this page is:</strong> compiled by an AI system from the cited source articles below,
-        then checked by a second automated pass for unsupported claims — not a substitute for reading the
-        original sources. <strong>What it is not:</strong> a guarantee of perfect accuracy.
-        <span th:if="${page.faithfulnessStatus().name() != 'GROUNDED'}">
-            This page has an open faithfulness flag from its last compilation — some wording may be
-            stronger or broader than the cited sources support. See the compilation report below.
+        <strong>What this page is:</strong> a synthesis written by an AI system from harvested news articles.
+        It is not original reporting and not a substitute for the cited sources.
+        <strong>Source check:</strong>
+        <span th:if="${page.faithfulnessStatus().name() == 'GROUNDED'}">
+            a second automated pass found every claim traceable to the cited source text.
+        </span>
+        <span th:if="${page.faithfulnessStatus().name() == 'MINOR_EXPANSION'}">
+            a second automated pass found this page includes framing or analysis beyond what its cited sources
+            state. Treat the core facts as sourced and the surrounding commentary as unverified.
+        </span>
+        <span th:if="${page.faithfulnessStatus().name() == 'UNSUPPORTED'}">
+            a second automated pass flagged claims on this page that its cited sources do not support.
+        </span>
+        <span th:if="${page.faithfulnessStatus().name() == 'UNCHECKED' and displaySources.isEmpty()}">
+            none. This page has no sources on record, so its claims cannot be traced.
+        </span>
+        <span th:if="${page.faithfulnessStatus().name() == 'UNCHECKED' and !displaySources.isEmpty()}">
+            not yet checked against its sources.
         </span>
     </div>
 
