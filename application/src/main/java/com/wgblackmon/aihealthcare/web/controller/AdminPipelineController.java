@@ -35,6 +35,7 @@ import com.wgblackmon.aihealthcare.infrastructure.scheduler.LiabilityClassificat
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.NewsletterGenerationScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.PipelineAsyncRunner;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.PipelineHealthService;
+import com.wgblackmon.aihealthcare.infrastructure.ai.WikiFaithfulnessRecheckAdapter;
 import com.wgblackmon.aihealthcare.infrastructure.delivery.OkfBundleExporterAdapter;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WikiEmbeddingScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WorkforceDisplacementClassificationScheduler;
@@ -93,7 +94,7 @@ import java.util.Map;
  * @author  Bill Blackmon
  * @version 3.5
  * @since   2026-07-30
- * @updated 2026-12-19
+ * @updated 2026-12-24 - wiki faithfulness re-check trigger
  */
 @Slf4j
 @Controller
@@ -142,6 +143,7 @@ public class AdminPipelineController {
     private final MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler;
     private final MaudeHarvestScheduler maudeHarvestScheduler;
     private final NotableTodayService notableTodayService;
+    private final WikiFaithfulnessRecheckAdapter wikiFaithfulnessRecheck;
 
     public AdminPipelineController(PipelineHealthService healthService,
                                    PipelineAsyncRunner asyncRunner,
@@ -164,11 +166,13 @@ public class AdminPipelineController {
                                    H1bLcaHarvestScheduler h1bLcaHarvestScheduler,
                                    MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler,
                                    MaudeHarvestScheduler maudeHarvestScheduler,
-                                   NotableTodayService notableTodayService) {
+                                   NotableTodayService notableTodayService,
+                                   WikiFaithfulnessRecheckAdapter wikiFaithfulnessRecheck) {
         log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}, h1bLcaHarvestScheduler={}, maudeAllowlistRefreshScheduler={}, maudeHarvestScheduler={}, notableTodayService={}",
                   healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler, h1bLcaHarvestScheduler, maudeAllowlistRefreshScheduler, maudeHarvestScheduler, notableTodayService);
         this.healthService = healthService;
         this.asyncRunner = asyncRunner;
+        this.wikiFaithfulnessRecheck = wikiFaithfulnessRecheck;
         this.newsletterScheduler = newsletterScheduler;
         this.marketDigestService = marketDigestService;
         this.deliverUseCase = deliverUseCase;
@@ -699,6 +703,19 @@ public class AdminPipelineController {
             log.info("exportWikiOkfBundle() | exported {} pages, {} contradictions to {}",
                     result.pageCount(), result.contradictionCount(), result.bundleDir());
         });
+    }
+
+    /**
+     * Re-runs the wiki faithfulness judge over a limited number of still-unchecked pages (LLM cost:
+     * roughly one Sonnet call per 5 pages). Start small, e.g. {@code limit=25}, and read the logged summary.
+     */
+    @PostMapping("/wiki-faithfulness/recheck")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> recheckWikiFaithfulness(
+            @RequestParam(defaultValue = "25") int limit) {
+        log.debug("recheckWikiFaithfulness() | limit={}", limit);
+        int capped = Math.max(1, Math.min(limit, 200));
+        return asyncRunner.runAsync("wiki-faithfulness-recheck", () -> wikiFaithfulnessRecheck.recheckUnchecked(capped));
     }
 
     /**

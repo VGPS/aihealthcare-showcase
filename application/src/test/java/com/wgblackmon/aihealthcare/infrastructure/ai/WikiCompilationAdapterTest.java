@@ -88,7 +88,9 @@ class WikiCompilationAdapterTest {
     private static final NewsArticle ARTICLE = new NewsArticle(
             "article-001", "FDA Clears New AI Device",
             URI.create("https://example.com/fda-ai"),
-            "The FDA has cleared a new AI diagnostic device for radiology.",
+            "The FDA has cleared a new AI diagnostic device for radiology. " + "The agency said the device analyses chest images and flags suspected findings for a radiologist to review. "
+            + "It is intended as a second reader, not a replacement, and the maker must report performance data after launch. "
+            + "Hospitals can begin deploying it this quarter.",
             "FDA News", "Jane Doe", null, "FDA.gov", "REGULATORY", 0.9,
             Instant.parse("2026-07-01T00:00:00Z"));
 
@@ -258,10 +260,31 @@ class WikiCompilationAdapterTest {
     }
 
     @Test
+    void compileNewSources_skipsPageWhoseOnlySourceIsHeadlineOnly() {
+        NewsArticle headline = new NewsArticle("article-002", "Some Headline",
+                URI.create("https://example.com/h"), "Short teaser.",
+                "FDA News", "Jane Doe", null, "FDA.gov", "REGULATORY", 0.9,
+                Instant.parse("2026-07-01T00:00:00Z"));
+        mockChatResponse(pageResponse("fda-ai-device", "article-002"));
+        when(pageRepository.findAll()).thenReturn(List.of());
+
+        CompilationReport report = adapter.compileNewSources(List.of(headline));
+
+        assertThat(report.pagesCreated()).isEmpty();
+        assertThat(report.warnings()).anyMatch(w -> w.contains("headline-only"));
+        verify(pageRepository, never()).save(any(WikiPageEntity.class));
+        verify(faithfulnessPort, never()).checkFaithfulness(any(), any());
+    }
+
+    @Test
     void compileNewSources_keepsOlderArticleIdsThatExistInNewsArticles() {
         mockChatResponse(pageResponse("fda-ai-device", "older-real-article"));
         when(pageRepository.findAll()).thenReturn(List.of());
         when(newsArticleRepository.existsById("older-real-article")).thenReturn(true);
+        com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleEntity older =
+                new com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleEntity();
+        older.setBodyText("x".repeat(400));
+        when(newsArticleRepository.findById("older-real-article")).thenReturn(java.util.Optional.of(older));
 
         adapter.compileNewSources(List.of(ARTICLE));
 

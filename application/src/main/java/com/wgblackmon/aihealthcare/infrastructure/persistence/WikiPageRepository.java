@@ -127,4 +127,12 @@ public interface WikiPageRepository extends JpaRepository<WikiPageEntity, String
     /** All page slugs (primary keys only — avoids loading full entities). */
     @Query("SELECT w.slug FROM WikiPageEntity w")
     List<String> findAllSlugs();
+
+    /**
+     * Pages still {@code UNCHECKED} that have not already been ruled "Not checkable" by a re-check run.
+     * Ordered by slug so repeated runs walk the table deterministically.
+     */
+    @Query("SELECT w FROM WikiPageEntity w WHERE w.faithfulnessStatus = 'UNCHECKED' "
+            + "AND (w.faithfulnessNote IS NULL OR (w.faithfulnessNote NOT LIKE 'Not checkable%' AND w.faithfulnessNote NOT LIKE 'Re-check in progress%')) ORDER BY w.slug")
+    List<WikiPageEntity> findRecheckCandidates(org.springframework.data.domain.Pageable pageable);
 }

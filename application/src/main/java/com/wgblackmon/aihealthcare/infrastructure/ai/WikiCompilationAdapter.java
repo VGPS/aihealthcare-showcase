@@ -61,13 +61,19 @@ import java.util.Set;
  * @author  Bill Blackmon
  * @version 1.4
  * @since   2026-07-04
- * @updated 2026-12-24 — W-FAITH fix: populate SourceRef excerpts from real article bodies so the judge sees source text
+ * @updated 2026-12-24 — W-FAITH fix: populate SourceRef excerpts from real article bodies; skip pages whose cited sources are all headline-only
  */
 @Slf4j
 public class WikiCompilationAdapter implements KnowledgeCompilationPort {
 
     /** Total chars of existing-page full content shown to the LLM, newest-updated first. */
     static final int MAX_EXISTING_CONTENT_CHARS = 40000;
+
+    /**
+     * A source with less body text than this is a headline, not evidence. A page whose cited sources are
+     * all below it is skipped: the model can only invent what the headline does not say.
+     */
+    static final int MIN_SOURCE_BODY_CHARS = 300;
 
     private final ChatClient chatClient;
     private final WikiPageRepository pageRepository;
@@ -173,10 +179,24 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
             resolvedSourcesByLlmSlug.put(page.slug(), validSources);
         }
 
+        // 2e-2. Headline-only gate: a page whose cited sources have no real body text cannot be grounded.
+        Set<String> headlineOnlySlugs = new HashSet<>();
+        List<WikiPage> pagesToCheck = new ArrayList<>();
+        for (WikiPage page : pages) {
+            if (isHeadlineOnly(resolvedSourcesByLlmSlug.getOrDefault(page.slug(), List.of()))) {
+                headlineOnlySlugs.add(page.slug());
+                warnings.add("[SOURCES] " + page.slug() + ": skipped, every cited source is headline-only (under "
+                        + MIN_SOURCE_BODY_CHARS + " chars of body text)");
+                log.warn("compileNewSources() | skipping page={} — all cited sources are headline-only", page.slug());
+            } else {
+                pagesToCheck.add(page);
+            }
+        }
+
         // 2f. Faithfulness check — one call for the whole batch, keyed by the LLM's own slug
         Map<String, FaithfulnessCheckResult> faithfulnessByLlmSlug = new HashMap<>();
-        if (!pages.isEmpty()) {
-            for (FaithfulnessCheckResult result : faithfulnessPort.checkFaithfulness(pages, resolvedSourcesByLlmSlug)) {
+        if (!pagesToCheck.isEmpty()) {
+            for (FaithfulnessCheckResult result : faithfulnessPort.checkFaithfulness(pagesToCheck, resolvedSourcesByLlmSlug)) {
                 faithfulnessByLlmSlug.put(result.pageSlug(), result);
             }
         }
@@ -185,6 +205,9 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         List<String> createdSlugs = new ArrayList<>();
         List<String> updatedSlugs = new ArrayList<>();
         for (WikiPage page : pages) {
+            if (headlineOnlySlugs.contains(page.slug())) {
+                continue;
+            }
             // Resolve canonical slug — map to existing slug when LLM drifted to a new one
             String normalizedTitle = normalizeTitle(page.title());
             String canonicalSlug = normalizedTitleToSlug.getOrDefault(normalizedTitle, page.slug());
@@ -442,6 +465,22 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         String excerpt = truncateBody(body);
         log.debug("excerptFor() | return length={}", excerpt.length());
         return excerpt;
+    }
+
+    /**
+     * True when the page cites at least one source but none carries {@link #MIN_SOURCE_BODY_CHARS} of body text.
+     * A page with no resolved sources at all is left to the faithfulness judge, which will not pass it.
+     */
+    static boolean isHeadlineOnly(List<SourceRef> sources) {
+        if (sources.isEmpty()) {
+            return false;
+        }
+        for (SourceRef source : sources) {
+            if (source.excerpt() != null && source.excerpt().length() >= MIN_SOURCE_BODY_CHARS) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static WikiPage withSources(WikiPage page, List<SourceRef> sources, FaithfulnessVerdict verdict) {
