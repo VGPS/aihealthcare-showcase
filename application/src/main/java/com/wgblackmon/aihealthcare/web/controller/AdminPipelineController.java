@@ -36,6 +36,7 @@ import com.wgblackmon.aihealthcare.infrastructure.scheduler.NewsletterGeneration
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.PipelineAsyncRunner;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.PipelineHealthService;
 import com.wgblackmon.aihealthcare.infrastructure.ai.WikiFaithfulnessRecheckAdapter;
+import com.wgblackmon.aihealthcare.infrastructure.ai.WikiSourceReattachAdapter;
 import com.wgblackmon.aihealthcare.infrastructure.delivery.OkfBundleExporterAdapter;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WikiEmbeddingScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WorkforceDisplacementClassificationScheduler;
@@ -144,6 +145,7 @@ public class AdminPipelineController {
     private final MaudeHarvestScheduler maudeHarvestScheduler;
     private final NotableTodayService notableTodayService;
     private final WikiFaithfulnessRecheckAdapter wikiFaithfulnessRecheck;
+    private final WikiSourceReattachAdapter wikiSourceReattach;
 
     public AdminPipelineController(PipelineHealthService healthService,
                                    PipelineAsyncRunner asyncRunner,
@@ -167,12 +169,14 @@ public class AdminPipelineController {
                                    MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler,
                                    MaudeHarvestScheduler maudeHarvestScheduler,
                                    NotableTodayService notableTodayService,
-                                   WikiFaithfulnessRecheckAdapter wikiFaithfulnessRecheck) {
+                                   WikiFaithfulnessRecheckAdapter wikiFaithfulnessRecheck,
+                                   WikiSourceReattachAdapter wikiSourceReattach) {
         log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}, h1bLcaHarvestScheduler={}, maudeAllowlistRefreshScheduler={}, maudeHarvestScheduler={}, notableTodayService={}",
                   healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler, h1bLcaHarvestScheduler, maudeAllowlistRefreshScheduler, maudeHarvestScheduler, notableTodayService);
         this.healthService = healthService;
         this.asyncRunner = asyncRunner;
         this.wikiFaithfulnessRecheck = wikiFaithfulnessRecheck;
+        this.wikiSourceReattach = wikiSourceReattach;
         this.newsletterScheduler = newsletterScheduler;
         this.marketDigestService = marketDigestService;
         this.deliverUseCase = deliverUseCase;
@@ -703,6 +707,19 @@ public class AdminPipelineController {
             log.info("exportWikiOkfBundle() | exported {} pages, {} contradictions to {}",
                     result.pageCount(), result.contradictionCount(), result.bundleDir());
         });
+    }
+
+    /**
+     * Re-attaches source articles to wiki pages that have none: nearest articles by vector similarity,
+     * verified by the faithfulness judge before any source ref is saved. LLM cost: one Sonnet call per 5 pages.
+     */
+    @PostMapping("/wiki-sources/reattach")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> reattachWikiSources(
+            @RequestParam(defaultValue = "25") int limit) {
+        log.debug("reattachWikiSources() | limit={}", limit);
+        int capped = Math.max(1, Math.min(limit, 300));
+        return asyncRunner.runAsync("wiki-sources-reattach", () -> wikiSourceReattach.reattach(capped));
     }
 
     /**
