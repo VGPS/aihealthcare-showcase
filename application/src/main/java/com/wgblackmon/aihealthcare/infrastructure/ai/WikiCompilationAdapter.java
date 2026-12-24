@@ -61,7 +61,7 @@ import java.util.Set;
  * @author  Bill Blackmon
  * @version 1.4
  * @since   2026-07-04
- * @updated 2026-12-24 — W-FAITH fix: populate SourceRef excerpts from real article bodies; skip pages whose cited sources are all headline-only
+ * @updated 2026-12-24 — W-FAITH fix: populate SourceRef excerpts from real article bodies; never persist a page without a resolvable, body-bearing source article
  */
 @Slf4j
 public class WikiCompilationAdapter implements KnowledgeCompilationPort {
@@ -183,11 +183,14 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
         Set<String> headlineOnlySlugs = new HashSet<>();
         List<WikiPage> pagesToCheck = new ArrayList<>();
         for (WikiPage page : pages) {
-            if (isHeadlineOnly(resolvedSourcesByLlmSlug.getOrDefault(page.slug(), List.of()))) {
+            List<SourceRef> pageSources = resolvedSourcesByLlmSlug.getOrDefault(page.slug(), List.of());
+            if (lacksUsableSource(pageSources)) {
                 headlineOnlySlugs.add(page.slug());
-                warnings.add("[SOURCES] " + page.slug() + ": skipped, every cited source is headline-only (under "
-                        + MIN_SOURCE_BODY_CHARS + " chars of body text)");
-                log.warn("compileNewSources() | skipping page={} — all cited sources are headline-only", page.slug());
+                String why = pageSources.isEmpty()
+                        ? "no cited source resolves to a real article"
+                        : "every cited source is headline-only (under " + MIN_SOURCE_BODY_CHARS + " chars of body text)";
+                warnings.add("[SOURCES] " + page.slug() + ": skipped, " + why);
+                log.warn("compileNewSources() | skipping page={} — {}", page.slug(), why);
             } else {
                 pagesToCheck.add(page);
             }
@@ -468,13 +471,11 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
     }
 
     /**
-     * True when the page cites at least one source but none carries {@link #MIN_SOURCE_BODY_CHARS} of body text.
-     * A page with no resolved sources at all is left to the faithfulness judge, which will not pass it.
+     * Provenance invariant: a page may be saved only if at least one of its cited sources resolves to a real
+     * article that carries {@link #MIN_SOURCE_BODY_CHARS} of body text. No sources, or headline-only sources,
+     * means the page cannot be traced to or checked against anything.
      */
-    static boolean isHeadlineOnly(List<SourceRef> sources) {
-        if (sources.isEmpty()) {
-            return false;
-        }
+    static boolean lacksUsableSource(List<SourceRef> sources) {
         for (SourceRef source : sources) {
             if (source.excerpt() != null && source.excerpt().length() >= MIN_SOURCE_BODY_CHARS) {
                 return false;
