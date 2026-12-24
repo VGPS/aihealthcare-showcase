@@ -482,7 +482,8 @@ public class LinkedInPostController {
      * NotebookLM research summary (HTML) rather than today's live article feed.
      *
      * <p>Reads the executive summary and numbered source list from
-     * {@code NotebookLMDirectory/summaries/yyyy_MM_dd.html} via
+     * the configured {@code aihealthcare.notebooklm.summaries-directory}
+     * (e.g. {@code .../summaries/yyyy_MM_dd.html}) via
      * {@link DailySummaryPort#findMostRecentSummaryDate()} →
      * {@link DailySummaryPort#getHtmlSummary(java.time.LocalDate)}.
      * Falls back gracefully when no summary file is available.

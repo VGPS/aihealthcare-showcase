@@ -243,6 +243,21 @@ class WikiCompilationAdapterTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void compileNewSources_passesRealArticleBodyAsExcerptToFaithfulnessCheck() {
+        mockChatResponse(pageResponse("fda-ai-device", "article-001"));
+        when(pageRepository.findAll()).thenReturn(List.of());
+
+        adapter.compileNewSources(List.of(ARTICLE));
+
+        ArgumentCaptor<java.util.Map<String, List<com.wgblackmon.aihealthcare.domain.model.SourceRef>>> captor =
+                ArgumentCaptor.forClass(java.util.Map.class);
+        verify(faithfulnessPort).checkFaithfulness(any(), captor.capture());
+        assertThat(captor.getValue().get("fda-ai-device")).singleElement()
+                .satisfies(ref -> assertThat(ref.excerpt()).contains("cleared a new AI diagnostic device"));
+    }
+
+    @Test
     void compileNewSources_keepsOlderArticleIdsThatExistInNewsArticles() {
         mockChatResponse(pageResponse("fda-ai-device", "older-real-article"));
         when(pageRepository.findAll()).thenReturn(List.of());

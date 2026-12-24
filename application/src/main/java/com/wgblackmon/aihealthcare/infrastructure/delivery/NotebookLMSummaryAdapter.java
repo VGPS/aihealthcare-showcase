@@ -24,7 +24,7 @@ import java.util.Optional;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-20
- * @updated 2026-07-21
+ * @updated 2026-12-22
  */
 @Slf4j
 @Component
@@ -36,7 +36,7 @@ public class NotebookLMSummaryAdapter implements DailySummaryPort {
     private final String summariesDirectory;
 
     public NotebookLMSummaryAdapter(
-            @Value("${aihealthcare.notebooklm.summaries-directory:NotebookLMDirectory/summaries}") String summariesDirectory) {
+            @Value("${aihealthcare.notebooklm.summaries-directory:C:/workspaces/MiscFiles/NotebookLMDirectory/summaries}") String summariesDirectory) {
         log.debug("NotebookLMSummaryAdapter() | summariesDirectory={}", summariesDirectory);
         this.summariesDirectory = summariesDirectory;
     }
