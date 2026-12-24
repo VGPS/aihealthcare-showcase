@@ -158,7 +158,7 @@ public class WikiFaithfulnessRecheckAdapter {
             String body = newsArticleRepository.findById(ref.getArticleId())
                     .map(a -> a.getBodyText())
                     .orElse(null);
-            if (body == null || body.length() < WikiCompilationAdapter.MIN_SOURCE_BODY_CHARS) {
+            if (!WikiCompilationAdapter.hasUsableText(body)) {
                 continue;
             }
             String excerpt = body.length() > EXCERPT_CAP ? body.substring(0, EXCERPT_CAP) + "..." : body;

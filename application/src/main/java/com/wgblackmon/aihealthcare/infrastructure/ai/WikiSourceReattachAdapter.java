@@ -179,7 +179,7 @@ public class WikiSourceReattachAdapter {
             }
             NewsArticleEntity article = newsArticleRepository.findById(articleId).orElse(null);
             if (article == null || article.getBodyText() == null
-                    || article.getBodyText().length() < WikiCompilationAdapter.MIN_SOURCE_BODY_CHARS) {
+                    || !WikiCompilationAdapter.hasUsableText(article.getBodyText())) {
                 continue;
             }
             String body = article.getBodyText();
