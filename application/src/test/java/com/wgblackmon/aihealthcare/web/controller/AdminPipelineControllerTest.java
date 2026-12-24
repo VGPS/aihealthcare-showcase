@@ -130,6 +130,9 @@ class AdminPipelineControllerTest {
     private com.wgblackmon.aihealthcare.infrastructure.ai.WikiFaithfulnessRecheckAdapter wikiFaithfulnessRecheck;
 
     @MockitoBean
+    private com.wgblackmon.aihealthcare.infrastructure.ai.WikiSourceReattachAdapter wikiSourceReattach;
+
+    @MockitoBean
     private LiabilityClassificationScheduler liabilityClassificationScheduler;
 
     @MockitoBean

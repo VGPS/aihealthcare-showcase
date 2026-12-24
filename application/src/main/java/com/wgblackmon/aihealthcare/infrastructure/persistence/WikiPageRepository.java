@@ -135,4 +135,12 @@ public interface WikiPageRepository extends JpaRepository<WikiPageEntity, String
     @Query("SELECT w FROM WikiPageEntity w WHERE w.faithfulnessStatus = 'UNCHECKED' "
             + "AND (w.faithfulnessNote IS NULL OR (w.faithfulnessNote NOT LIKE 'Not checkable%' AND w.faithfulnessNote NOT LIKE 'Re-check in progress%')) ORDER BY w.slug")
     List<WikiPageEntity> findRecheckCandidates(org.springframework.data.domain.Pageable pageable);
+
+    /**
+     * Pages with no source ref at all that a re-attach run has not already handled. Ordered by slug.
+     */
+    @Query("SELECT w FROM WikiPageEntity w WHERE w.faithfulnessStatus = 'UNCHECKED' "
+            + "AND NOT EXISTS (SELECT 1 FROM WikiSourceRefEntity r WHERE r.pageSlug = w.slug) "
+            + "AND (w.faithfulnessNote IS NULL OR w.faithfulnessNote NOT LIKE 'Reattach%') ORDER BY w.slug")
+    List<WikiPageEntity> findReattachCandidates(org.springframework.data.domain.Pageable pageable);
 }
