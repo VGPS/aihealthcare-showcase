@@ -23,7 +23,7 @@ import java.util.List;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-07-29
- * @updated 2026-07-29
+ * @updated 2026-12-24 - LLM failure now throws instead of returning an empty list
  */
 @Slf4j
 @Component
@@ -64,15 +64,15 @@ public class TrendExtractionAdapter implements TrendTopicExtractionPort {
         try {
             response = chatClient.prompt(prompt).call().content();
         } catch (Exception e) {
-            log.warn("extractTopics() | LLM call failed: {}", e.getMessage());
-            log.debug("extractTopics() | return=[] (LLM error)");
-            return List.of();
+            // An empty list means "no trends"; an LLM failure is not that. Throwing lets the
+            // scheduler record FAILED (and alert) instead of saving an empty snapshot as success.
+            log.error("extractTopics() | LLM call failed: {}", e.getMessage());
+            throw new IllegalStateException("Trend topic extraction LLM call failed: " + e.getMessage(), e);
         }
 
         if (response == null || response.isBlank()) {
-            log.warn("extractTopics() | Empty LLM response");
-            log.debug("extractTopics() | return=[] (empty response)");
-            return List.of();
+            log.error("extractTopics() | Empty LLM response");
+            throw new IllegalStateException("Trend topic extraction returned an empty LLM response");
         }
 
         log.debug("extractTopics() | LLM response length={} chars", response.length());

@@ -335,4 +335,14 @@ class ClaimClassifierAdapterTest {
         return new NewsArticle(id, "AI News", URI.create("https://example.com/" + id),
                 "Body text", "AI", null, 1L, "Source", "INDUSTRY", 0.5, null);
     }
+
+    @org.junit.jupiter.api.Test
+    void isSentinelCompany_catchesPlaceholderNamesButNotRealCompanies() {
+        for (String s : new String[]{"No_extractable_claims", "No_qualifying_claims", "N/a", "N/A", "None", "unknown", ""}) {
+            org.assertj.core.api.Assertions.assertThat(ClaimClassifierAdapter.isSentinelCompany(s)).as(s).isTrue();
+        }
+        for (String s : new String[]{"OpenAI", "Anthropic", "Nuance", "Nabla"}) {
+            org.assertj.core.api.Assertions.assertThat(ClaimClassifierAdapter.isSentinelCompany(s)).as(s).isFalse();
+        }
+    }
 }

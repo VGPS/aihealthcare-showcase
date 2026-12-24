@@ -9,6 +9,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -28,12 +29,13 @@ class TrendExtractionAdapterTest {
 
     private PromptLoaderService promptLoaderService;
     private TrendExtractionAdapter adapter;
+    private ChatClient chatClient;
 
     @BeforeEach
     void setUp() {
         promptLoaderService = mock(PromptLoaderService.class);
         ChatClient.Builder builder = mock(ChatClient.Builder.class);
-        ChatClient chatClient = mock(ChatClient.class);
+        chatClient = mock(ChatClient.class);
         when(builder.build()).thenReturn(chatClient);
         adapter = new TrendExtractionAdapter(builder, promptLoaderService);
     }
@@ -130,5 +132,15 @@ class TrendExtractionAdapterTest {
     void extractTopicsReturnsEmptyForEmptyInput() {
         List<ExtractedTrend> result = adapter.extractTopics(List.of(), 10);
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void extractTopicsThrowsWhenLlmCallFails() {
+        when(promptLoaderService.load("trend-extract.txt")).thenReturn("{numberedTitles}");
+        when(chatClient.prompt(anyString())).thenThrow(new RuntimeException("usage limit reached"));
+
+        assertThatThrownBy(() -> adapter.extractTopics(List.of("a title"), 5))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("usage limit reached");
     }
 }
