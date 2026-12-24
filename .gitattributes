@@ -1,0 +1,3 @@
+# Shell scripts must stay LF on every platform: a CRLF "#!/usr/bin/env bash" or "set -e"
+# breaks them in Git Bash and on EC2 (core.autocrlf=true on this machine converts on checkout).
+*.sh text eol=lf

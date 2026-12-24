@@ -12,6 +12,7 @@ import com.wgblackmon.aihealthcare.domain.port.outbound.ArticleIngestionPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.LlmCallUsagePort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.PipelinePausePort;
 import com.wgblackmon.aihealthcare.domain.service.LlmUsageSummaryService;
+import com.wgblackmon.aihealthcare.domain.service.NotableTodayService;
 import com.wgblackmon.aihealthcare.domain.service.OutreachSyncService;
 import com.wgblackmon.aihealthcare.infrastructure.config.SecurityConfig;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.NewsletterGenerationScheduler;
@@ -139,6 +140,9 @@ class AdminPipelineControllerTest {
 
     @MockitoBean
     private MaudeHarvestScheduler maudeHarvestScheduler;
+
+    @MockitoBean
+    private NotableTodayService notableTodayService;
 
     @BeforeEach
     void setUp() {

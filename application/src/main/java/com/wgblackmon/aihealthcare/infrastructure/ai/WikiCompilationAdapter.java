@@ -61,7 +61,7 @@ import java.util.Set;
  * @author  Bill Blackmon
  * @version 1.4
  * @since   2026-07-04
- * @updated 2026-12-15 — W-FAITH: faithfulness gate before persist, full existing-page content on UPDATE
+ * @updated 2026-12-24 — W-FAITH fix: populate SourceRef excerpts from real article bodies so the judge sees source text
  */
 @Slf4j
 public class WikiCompilationAdapter implements KnowledgeCompilationPort {
@@ -158,13 +158,17 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
             batchIdByPosition.put(String.valueOf(position++), article.articleId());
             batchIds.add(article.articleId());
         }
+        Map<String, String> bodyByBatchId = new HashMap<>();
+        for (NewsArticle article : newArticles) {
+            bodyByBatchId.put(article.articleId(), article.bodyText());
+        }
         Map<String, String> slugRedirects = new HashMap<>();
 
         // 2e. Resolve sources up front — the faithfulness check needs the real excerpt
         // text before it can judge whether a page's content is grounded in it.
         Map<String, List<SourceRef>> resolvedSourcesByLlmSlug = new HashMap<>();
         for (WikiPage page : pages) {
-            List<SourceRef> validSources = resolveSources(page.sources(), batchIdByPosition, batchIds,
+            List<SourceRef> validSources = resolveSources(page.sources(), batchIdByPosition, batchIds, bodyByBatchId,
                     "page " + page.slug(), warnings);
             resolvedSourcesByLlmSlug.put(page.slug(), validSources);
         }
@@ -242,8 +246,8 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
                 continue;
             }
             Contradiction resolved = new Contradiction(slug, c.priorClaim(), c.newClaim(),
-                    resolveSources(c.priorSources(), batchIdByPosition, batchIds, "contradiction " + slug + " prior", warnings),
-                    resolveSources(c.newSources(), batchIdByPosition, batchIds, "contradiction " + slug + " new", warnings),
+                    resolveSources(c.priorSources(), batchIdByPosition, batchIds, bodyByBatchId, "contradiction " + slug + " prior", warnings),
+                    resolveSources(c.newSources(), batchIdByPosition, batchIds, bodyByBatchId, "contradiction " + slug + " new", warnings),
                     c.detectedAt());
             persistContradiction(resolved);
             persistedContradictions.add(resolved);
@@ -389,7 +393,8 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
      * Anything else is invented and discarded, with a warning, so provenance never points at nothing.
      */
     private List<SourceRef> resolveSources(List<SourceRef> raw, Map<String, String> batchIdByPosition,
-                                           Set<String> batchIds, String owner, List<String> warnings) {
+                                           Set<String> batchIds, Map<String, String> bodyByBatchId,
+                                           String owner, List<String> warnings) {
         List<SourceRef> resolved = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         int dropped = 0;
@@ -406,7 +411,8 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
             if (realId == null) {
                 dropped++;
             } else if (seen.add(realId)) {
-                resolved.add(new SourceRef(realId, ref.sourceName(), ref.harvestedOn(), ref.excerpt()));
+                String excerpt = ref.excerpt() != null ? ref.excerpt() : excerptFor(realId, bodyByBatchId);
+                resolved.add(new SourceRef(realId, ref.sourceName(), ref.harvestedOn(), excerpt));
             }
         }
         if (dropped > 0) {
@@ -414,6 +420,28 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
             log.warn("resolveSources() | {}: dropped {} unresolvable source id(s)", owner, dropped);
         }
         return resolved;
+    }
+
+    /**
+     * Real article text for the faithfulness judge. The compile prompt only asks the model for article ids,
+     * so a parsed SourceRef never carries an excerpt; without this the judge verifies against nothing.
+     * Capped like the compile prompt (2,000 chars). Returns null when the article has no body text.
+     */
+    private String excerptFor(String articleId, Map<String, String> bodyByBatchId) {
+        log.debug("excerptFor() | articleId={}", articleId);
+        String body = bodyByBatchId.get(articleId);
+        if (body == null) {
+            body = newsArticleRepository.findById(articleId)
+                    .map(com.wgblackmon.aihealthcare.infrastructure.persistence.NewsArticleEntity::getBodyText)
+                    .orElse(null);
+        }
+        if (body == null || body.isBlank()) {
+            log.debug("excerptFor() | return=null");
+            return null;
+        }
+        String excerpt = truncateBody(body);
+        log.debug("excerptFor() | return length={}", excerpt.length());
+        return excerpt;
     }
 
     private static WikiPage withSources(WikiPage page, List<SourceRef> sources, FaithfulnessVerdict verdict) {

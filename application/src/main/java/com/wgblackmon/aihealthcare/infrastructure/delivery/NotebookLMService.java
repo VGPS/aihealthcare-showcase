@@ -62,18 +62,20 @@ import java.util.Set;
  * filesystem is an outbound infrastructure concern.  It carries no business logic —
  * the caller decides which articles to pass in and what title to use.
  *
- * <p>Directory paths are read from {@code application.yml}:
+ * <p>Directory paths are read from {@code application.yml} (local) / {@code
+ * application-aws.yml} (EC2), each pointing at an environment-appropriate absolute
+ * path since the export directory lives outside the project (moved 2026-12-22):
  * <pre>{@code
  * aihealthcare:
  *   notebooklm:
- *     directory: NotebookLMDirectory
- *     summaries-directory: NotebookLMDirectory/summaries
+ *     directory: C:/workspaces/MiscFiles/NotebookLMDirectory
+ *     summaries-directory: C:/workspaces/MiscFiles/NotebookLMDirectory/summaries
  * }</pre>
  *
  * @author  Bill Blackmon
  * @version 8.0
  * @since   2026-04-13
- * @updated 2026-09-12
+ * @updated 2026-12-22
  */
 @Slf4j
 @Service
@@ -100,12 +102,14 @@ public class NotebookLMService {
      *
      * @param exportDirectory    Path to the directory where individual article files
      *                           are written.  Resolved from
-     *                           {@code aihealthcare.notebooklm.directory};
-     *                           defaults to {@code NotebookLMDirectory} if unset.
+     *                           {@code aihealthcare.notebooklm.directory}; always set
+     *                           explicitly per-environment (application.yml for local,
+     *                           application-aws.yml for EC2) — the fallback default
+     *                           below is a last resort only.
      * @param summariesDirectory Path to the directory where date-stamped summary
      *                           files are written.  Resolved from
      *                           {@code aihealthcare.notebooklm.summaries-directory};
-     *                           defaults to {@code NotebookLMDirectory/summaries}.
+     *                           same explicit-per-environment note as above.
      * @param sourceOrderCsv     Comma-separated list of source names specifying the
      *                           display order of source blocks in the HTML summary.
      *                           Sources not in this list appear alphabetically after
@@ -116,8 +120,8 @@ public class NotebookLMService {
      * @param digestSummaryPort  Optional LLM-based digest summary generation (null disables).
      */
     public NotebookLMService(
-            @Value("${aihealthcare.notebooklm.directory:NotebookLMDirectory}") String exportDirectory,
-            @Value("${aihealthcare.notebooklm.summaries-directory:NotebookLMDirectory/summaries}") String summariesDirectory,
+            @Value("${aihealthcare.notebooklm.directory:C:/workspaces/MiscFiles/NotebookLMDirectory}") String exportDirectory,
+            @Value("${aihealthcare.notebooklm.summaries-directory:C:/workspaces/MiscFiles/NotebookLMDirectory/summaries}") String summariesDirectory,
             @Value("${aihealthcare.notebooklm.source-order:}") String sourceOrderCsv,
             ArticleContentEnricher contentEnricher,
             @Autowired(required = false) ArticleScoringPort articleScoringPort,

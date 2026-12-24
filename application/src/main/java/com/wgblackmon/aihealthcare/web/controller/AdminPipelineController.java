@@ -711,8 +711,8 @@ public class AdminPipelineController {
      * <ol>
      *   <li>SSH-creates a tar of all article files and the summaries directory on EC2.</li>
      *   <li>SCPs the tar to the local machine's temp directory.</li>
-     *   <li>Extracts into {@code NotebookLMDirectory} — never overwriting files already
-     *       present locally ({@code --keep-old-files}).</li>
+     *   <li>Extracts into {@code C:/workspaces/MiscFiles/NotebookLMDirectory} —
+     *       never overwriting files already present locally ({@code --keep-old-files}).</li>
      *   <li>Removes the temp tar from both sides.</li>
      * </ol>
      *
@@ -744,7 +744,7 @@ public class AdminPipelineController {
         String ssh      = "C:/Windows/System32/OpenSSH/ssh.exe";
         String scp      = "C:/Windows/System32/OpenSSH/scp.exe";
         String tmpTar   = System.getProperty("java.io.tmpdir").replace('\\', '/') + "/notebooklm_full.tar.gz";
-        String localDir = "NotebookLMDirectory";
+        String localDir = "C:/workspaces/MiscFiles/NotebookLMDirectory";
 
         return asyncRunner.runAsync("notebooklm-sync", () -> {
             try {
@@ -1067,7 +1067,7 @@ public class AdminPipelineController {
                 "continuously writing article .txt files and date-stamped summaries into /opt/aihealthcare/NotebookLMDirectory. " +
                 "This pipeline: (1) SSH-tars all EC2 article files and the summaries/ directory into /tmp/notebooklm_full.tar.gz, " +
                 "(2) SCPs the tar to this machine's temp dir, " +
-                "(3) extracts into local NotebookLMDirectory — never overwriting files already present locally, " +
+                "(3) extracts into C:/workspaces/MiscFiles/NotebookLMDirectory — never overwriting files already present locally, " +
                 "(4) removes /tmp artifacts from both sides. " +
                 "Run this after the local app has been dark for several days, or before uploading to Google NotebookLM. " +
                 "LOCAL-ONLY: returns 503 when triggered from EC2 (PEM key not present there). " +

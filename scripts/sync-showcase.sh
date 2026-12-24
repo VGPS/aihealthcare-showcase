@@ -53,6 +53,8 @@ EXCLUDE_PATHS=(
   "acquire"
   "linkedin-posts"
   "docs/AIGovernance_Legal_tie_in.txt"
+  "data_input/cto_outreach_messages.txt"
+  "data_input/outreach_cli.js"
   "pom.xml"
   "application/src/main/resources/data.sql"
   "application/src/main/resources/application.yml"

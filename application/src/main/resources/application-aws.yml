@@ -68,6 +68,17 @@ aihealthcare:
     from-address: ${NEWSLETTER_FROM_ADDRESS:noreply@health.bigskylabs.ai}
   documents:
     upload-dir: /opt/aihealthcare/documents
+  wiki:
+    # The base default is ${user.home}/wiki-bundle (/home/ec2-user/...), which the systemd
+    # unit's ProtectHome=yes makes unreachable, so the OKF export failed with
+    # "Cannot create bundle directory". /opt/aihealthcare is in the unit's ReadWritePaths.
+    okf-export-dir: /opt/aihealthcare/wiki-bundle
+  notebooklm:
+    # Explicit override — the base application.yml value now points at a Windows
+    # dev-machine path (C:/workspaces/MiscFiles/NotebookLMDirectory), which isn't
+    # valid on this host. Matches the path deploy/setup-ec2.sh creates.
+    directory: /opt/aihealthcare/NotebookLMDirectory
+    summaries-directory: /opt/aihealthcare/NotebookLMDirectory/summaries
   enterprise:
     data:
       artifact-directory: /var/lib/aihealthcare/data-exports
