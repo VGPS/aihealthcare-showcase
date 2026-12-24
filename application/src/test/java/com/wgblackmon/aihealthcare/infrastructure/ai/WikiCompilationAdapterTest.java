@@ -539,4 +539,19 @@ class WikiCompilationAdapterTest {
 
         assertThat(report.pagesCreated()).containsExactly("fda-ai-device");
     }
+
+    @Test
+    void hasUsableText_googleNewsAnchorWrapperIsHeadlineOnly() {
+        String wrapper = "<a href=\"https://news.google.com/rss/articles/" + "X".repeat(400)
+                + "?oc=5\" target=\"_blank\">Short headline</a>&nbsp;&nbsp;<font color=\"#6f6f6f\">Outlet</font>";
+        assertThat(wrapper.length()).isGreaterThan(WikiCompilationAdapter.MIN_SOURCE_BODY_CHARS);
+        assertThat(WikiCompilationAdapter.hasUsableText(wrapper)).isFalse();
+    }
+
+    @Test
+    void hasUsableText_realBodyWithMarkupCounts() {
+        String body = "<p>" + "A real sentence about a real event. ".repeat(12) + "</p>";
+        assertThat(WikiCompilationAdapter.hasUsableText(body)).isTrue();
+        assertThat(WikiCompilationAdapter.hasUsableText(null)).isFalse();
+    }
 }

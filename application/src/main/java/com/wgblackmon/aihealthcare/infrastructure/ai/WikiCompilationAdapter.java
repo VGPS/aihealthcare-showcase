@@ -486,9 +486,22 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
      * article that carries {@link #MIN_SOURCE_BODY_CHARS} of body text. No sources, or headline-only sources,
      * means the page cannot be traced to or checked against anything.
      */
+    /**
+     * True when the body carries at least {@link #MIN_SOURCE_BODY_CHARS} of real text once HTML markup is
+     * removed. Google News items store only an anchor tag wrapping the headline and a long redirect URL, which
+     * is over 400 characters of markup but under 100 of text: a headline, not evidence.
+     */
+    static boolean hasUsableText(String body) {
+        if (body == null) {
+            return false;
+        }
+        String text = body.replaceAll("<[^>]*>", " ").replaceAll("&[#a-zA-Z0-9]+;", " ").replaceAll("\s+", " ").trim();
+        return text.length() >= MIN_SOURCE_BODY_CHARS;
+    }
+
     static boolean lacksUsableSource(List<SourceRef> sources) {
         for (SourceRef source : sources) {
-            if (source.excerpt() != null && source.excerpt().length() >= MIN_SOURCE_BODY_CHARS) {
+            if (hasUsableText(source.excerpt())) {
                 return false;
             }
         }
