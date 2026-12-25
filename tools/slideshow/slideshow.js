@@ -10,7 +10,7 @@
  * SUBSCRIBER sees, since the resulting video is meant for prospects. Keeps
  * its own saved Playwright session (.auth/subscriber.json under this
  * folder) so it's fully self-contained and doesn't depend on the e2e/ test
- * suite. That session file is gitignored (linkedin-posts/misc/slideshow/.auth/
+ * suite. That session file is gitignored (tools/slideshow/.auth/
  * in .gitignore) — it holds a live cookie for whatever BASE_URL it was last
  * run against, so it must never be committed. It's a disposable local cache:
  * delete it any time and the script re-logs-in and regenerates it.
@@ -20,9 +20,9 @@
  *
  * Usage (run from repo root):
  *   npx playwright install chromium   (one-time, if not already installed)
- *   node linkedin-posts/misc/slideshow/slideshow.js                            # localhost:8080
- *   BASE_URL=https://app.bigskylabs.ai node linkedin-posts/misc/slideshow/slideshow.js
- *   SLIDE_SECONDS=4 node linkedin-posts/misc/slideshow/slideshow.js            # slower pacing
+ *   node tools/slideshow/slideshow.js                            # localhost:8080
+ *   BASE_URL=https://app.bigskylabs.ai node tools/slideshow/slideshow.js
+ *   SLIDE_SECONDS=4 node tools/slideshow/slideshow.js            # slower pacing
  *
  * Requires SLIDESHOW_EMAIL / SLIDESHOW_PASSWORD in .env (falls back to
  * SLIDESHOW_EMAIL=showcase-subscriber@bigskylabs.ai if unset).
@@ -60,7 +60,7 @@ const SLIDE_SECONDS = Number(process.env.SLIDE_SECONDS || 6);
 const STORAGE_STATE = path.join(__dirname, '.auth', 'subscriber.json');
 const ENTERPRISE_STORAGE_STATE = path.join(__dirname, '.auth', 'enterprise.json');
 const FRAMES_DIR = path.join(__dirname, 'frames');
-const OUTPUT_DIR = process.env.OUTPUT_DIR || 'C:/workspaces/slideshow';
+const OUTPUT_DIR = process.env.OUTPUT_DIR || path.join(__dirname, 'output');
 const OUTPUT_FILE = path.join(OUTPUT_DIR, 'app-walkthrough.mp4');
 
 // Mirrors templates/fragments/nav.html, in visual left-to-right / dropdown order.
