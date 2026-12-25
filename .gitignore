@@ -109,3 +109,11 @@ linkedin-posts/
 # Outreach working files (private; never commit)
 data_input/cto_outreach_messages.txt
 data_input/outreach_cli.js
+
+# Acquire.com sale documents (private; never commit)
+**/[Aa]cquire*
+
+### Slideshow tooling (tools/slideshow) ###
+tools/slideshow/.auth/
+tools/slideshow/frames/
+tools/slideshow/output/

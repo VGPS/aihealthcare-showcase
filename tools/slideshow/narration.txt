@@ -1,0 +1,131 @@
+Slide 1 - Enterprise: Enterprise Data Console  (/enterprise/data)
+Ask for data in plain English or pick a feed. Async export jobs run with live progress, a log tail and a downloadable artifact. Schedules deliver exports by email on a cron.
+
+Slide 2 - Dashboard: Dashboard  (/dashboard)
+One-screen overview: article volume, pipeline runs, evaluation scores and trend charts across every source the platform harvests.
+
+Slide 3 - Content: Frontier Claim Tracker  (/dashboard/claims)
+LLM-extracted claims by AI vendors, each tagged with a verdict (verified, hype, contradicted), a severity and a deployment context, linked to the source article.
+
+Slide 4 - Content: ROI Watch  (/dashboard/roi)
+Longitudinal ROI claims per company: what each vendor said it would deliver, how claims escalated over time, and how much was verified.
+
+Slide 5 - Content: Claims Methodology  (/claims/methodology)
+How claims are extracted and judged: verdict definitions, live counts and the rules behind each label. Public, no login.
+
+Slide 6 - Content: Deal Signals  (/dashboard/deals)
+Funding rounds, acquisitions and partnerships detected from the news, cross-referenced with sentiment, regulatory and framework data.
+
+Slide 7 - Content: Market Digest  (/dashboard/market)
+Daily ranked digest of market-moving AI-in-healthcare news, with affected tickers and impact direction.
+
+Slide 8 - Content: Market Enrichment  (/dashboard/market/enrichment)
+Price and guidance context attached to each digest entry.
+
+Slide 9 - Content: Market History  (/dashboard/market/history)
+Browse any past digest by date range.
+
+Slide 10 - Content: News Listing  (/dashboard/news)
+Every harvested article grouped by topic, with a three-sentence AI summary per topic.
+
+Slide 11 - Content: Trend History  (/dashboard/trends/history)
+Multi-line chart of how keyword momentum moved week over week.
+
+Slide 12 - Content: Trends  (/dashboard/trends)
+Weekly keyword analysis: what is rising, fading or new in AI-in-healthcare coverage.
+
+Slide 13 - Research: AI Search  (/research/ai-search)
+Ask a question; get a cited answer synthesized from the article archive. Hybrid retrieval: semantic, full-text and company-relationship search merged.
+
+Slide 14 - Research: Find Articles  (/dashboard/search)
+Multi-field search over the archive by keyword, source, topic and date.
+
+Slide 15 - Research: Framework Analysis  (/dashboard/frameworks)
+Six-dimension LLM scoring of each frontier-model company, shown as a radar chart.
+
+Slide 16 - Research: Intel Reports  (/research/intel)
+Generated intelligence reports on companies and themes, with citations.
+
+Slide 17 - Research: Research Runs  (/research/runs)
+Audit trail of every research run: query, mode, sources and citations.
+
+Slide 18 - Research: Vendor Compare  (/research/vendors)
+Side-by-side vendor assessment: strengths, weaknesses and relevance.
+
+Slide 19 - Legal: Legal Timeline  (/dashboard/legal)
+Legal articles, regulatory events and payer litigation merged into one chronological view.
+
+Slide 20 - Legal: Legal Trends  (/dashboard/legal/trends)
+Which legal themes are growing: privacy, liability, payer denials.
+
+Slide 21 - Legal: Regulatory Alerts  (/dashboard/regulatory)
+FDA 510(k) and De Novo clearances plus CMS rules, matched against subscriber watchlists.
+
+Slide 22 - Legal: State Legislation  (/legislation)
+Searchable registry of state AI-in-healthcare laws with sources and change tracking.
+
+Slide 23 - Legal: AI Liability Registry  (/liability)
+Public registry of AI harm and liability incidents, from court filings and from FDA MAUDE device reports that need no lawsuit. A floor, not a ceiling.
+
+Slide 24 - Legal: Payer Litigation  (/payer-litigation)
+Cases over insurer and utilization-review AI, such as nH Predict and PxDx denials, with status and defendant type.
+
+Slide 25 - Legal: Workforce Displacement  (/workforce-displacement)
+Layoffs, offshoring and AI-automation job cuts, each linked to its sources. H-1B filing data from the Department of Labor adds neutral context.
+
+Slide 26 - Reference: Clinical Trials  (/dashboard/clinical-trials)
+AI clinical trials being tracked.
+
+Slide 27 - Reference: Companies  (/dashboard/companies)
+Company discovery results awaiting review.
+
+Slide 28 - Reference: Company Directory  (/directory)
+Public directory of AI healthcare companies with sector filters, signal scores and sourced profiles.
+
+Slide 29 - Reference: Company Profile with H-1B Filing Activity  (/directory/oracle-health)
+A sourced company profile with clickable citations. The H-1B panel shows Department of Labor filing counts as neutral context, not as a displacement claim.
+
+Slide 30 - Reference: Relationships  (/dashboard/relationships)
+Company relationship graph: partnerships, investments and acquisitions, with evidence articles.
+
+Slide 31 - Reference: Sentiment and Risk  (/dashboard/risk)
+LLM sentiment and risk scoring per company, built from recent coverage.
+
+Slide 32 - Reference: Wiki  (/wiki)
+A knowledge base compiled by an LLM from the archive. Every live page cites a source article with real text and shows how it was checked.
+
+Slide 33 - Reference: Wiki Page with Source Check  (/wiki/community-health-network-oracle-health-digital-chief)
+Each wiki page names its source article and states how it was checked: grounded in the source, or beyond it. Pages that cannot be traced to a real article are removed.
+
+Slide 34 - Reference: Reversal Watch  (/wiki/contradictions)
+Where new reporting contradicts an earlier claim, both versions are shown side by side with their sources.
+
+Slide 35 - Account: Social Posts  (/dashboard/social)
+Generates LinkedIn and Facebook posts from the market digest.
+
+Slide 36 - Account: Post Drafts  (/dashboard/social/drafts)
+Saved drafts ready to edit and publish.
+
+Slide 37 - Account: Weekly Roundup  (/dashboard/weekly-roundup)
+A weekly narrative of the biggest stories.
+
+Slide 38 - Account: About  (/about)
+What the platform is and how it is built.
+
+Slide 39 - Account: Notes  (/notes)
+Analyst notes and release notes.
+
+Slide 40 - Account: Pricing  (/pricing)
+Tier comparison with Stripe checkout.
+
+Slide 41 - Account: Watchlist  (/watchlist)
+Track companies, keywords and topics; matches surface from every harvest.
+
+Slide 42 - Account: Developer  (/developer)
+API keys and REST documentation.
+
+Slide 43 - Account: Profile  (/profile)
+Tier, usage meter and billing portal.
+
+Slide 44 - Account: Webhooks  (/settings/webhooks)
+Push alerts to your own systems.
