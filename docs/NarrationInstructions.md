@@ -1,7 +1,9 @@
 # Slideshow Narration — How To Edit and Re-Merge
 
-Everything lives in `C:\workspaces\MiscFiles\linkedin-posts\misc\slideshow\`
-(outside the repo; these notes live here so they are not lost).
+Everything lives in `C:\workspaces\MiscFiles\slideshow\slideshow\`
+(outside the repo; these notes live here so they are not lost). A reference copy of the
+scripts is committed at `tools/slideshow/`. The scripts find their own folder, so they work
+from any location; only `package.json` scripts and the commands below hold the path.
 
 ```
 slideshow\
@@ -30,9 +32,9 @@ Editing `narration.txt` never changes the on-screen captions; captions are pixel
 From the repo root:
 
 ```bash
-cp "C:/workspaces/MiscFiles/linkedin-posts/misc/slideshow/output/app-walkthrough-narrated.mp4" \
-   "C:/workspaces/MiscFiles/linkedin-posts/misc/slideshow/output/app-walkthrough-narrated.previous.mp4"   # optional backup
-python C:/workspaces/MiscFiles/linkedin-posts/misc/slideshow/tools/add_voice.py   # add --voice NAME to change voice
+cp "C:/workspaces/MiscFiles/slideshow/slideshow/output/app-walkthrough-narrated.mp4" \
+   "C:/workspaces/MiscFiles/slideshow/slideshow/output/app-walkthrough-narrated.previous.mp4"   # optional backup
+python C:/workspaces/MiscFiles/slideshow/slideshow/tools/add_voice.py   # add --voice NAME to change voice
 ```
 
 - Output: `output\app-walkthrough-narrated.mp4` (overwritten).
@@ -52,11 +54,11 @@ python C:/workspaces/MiscFiles/linkedin-posts/misc/slideshow/tools/add_voice.py 
 ```bash
 cd C:/workspaces/SpringAIClaude/AIHealthcare
 set -a && source .env && set +a
-OUTPUT_DIR="C:/workspaces/MiscFiles/linkedin-posts/misc/slideshow/output" \
+OUTPUT_DIR="C:/workspaces/MiscFiles/slideshow/slideshow/output" \
 NODE_PATH="C:/workspaces/SpringAIClaude/AIHealthcare/node_modules" \
 BASE_URL=https://app.bigskylabs.ai SLIDE_SECONDS=7 \
-node C:/workspaces/MiscFiles/linkedin-posts/misc/slideshow/slideshow.js
-python C:/workspaces/MiscFiles/linkedin-posts/misc/slideshow/tools/add_voice.py
+node C:/workspaces/MiscFiles/slideshow/slideshow/slideshow.js
+python C:/workspaces/MiscFiles/slideshow/slideshow/tools/add_voice.py
 ```
 
 - A capture **does not overwrite `narration.txt`** (it is only created if missing). It rewrites `narration.generated.txt`.
@@ -74,7 +76,7 @@ Choose with `--voice` (default `zira`). All run offline; nothing leaves the mach
 | `piper-lessac`, `piper-amy`, `piper-ryan`, `piper-alan` | Piper neural (installed at `C:\workspaces\piper\`, models in `voices\`) |
 
 ```bash
-python C:/workspaces/MiscFiles/linkedin-posts/misc/slideshow/tools/add_voice.py --voice piper-ryan
+python C:/workspaces/MiscFiles/slideshow/slideshow/tools/add_voice.py --voice piper-ryan
 ```
 
 - `zira` writes `outputpp-walkthrough-narrated.mp4`; any other voice writes `outputpp-walkthrough-narrated-<voice>.mp4`, so voices never overwrite each other. Use `--out FILE` to choose a path.
