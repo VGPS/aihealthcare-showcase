@@ -126,6 +126,9 @@ public class TrendPublicController {
 
         boolean anonymous = principal == null;
         populateModel(target, date, anonymous, model);
+        // Weekly snapshots are near-duplicate thin pages: crawlable, not indexed, not in the sitemap
+        model.addAttribute("robotsDirective", SeoModelAdvice.NOINDEX_FOLLOW);
+        model.addAttribute("noIndex", true);
 
         log.debug("detail() | return=trends-public-detail, anonymous={}", anonymous);
         return "trends-public-detail";

@@ -104,7 +104,7 @@ class SeoControllerTest {
                 .andExpect(content().string(containsString("sitemap-wiki.xml")))
                 .andExpect(content().string(containsString("sitemap-directory.xml")))
                 .andExpect(content().string(containsString("sitemap-legislation.xml")))
-                .andExpect(content().string(containsString("sitemap-trends.xml")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("sitemap-trends.xml"))))
                 .andExpect(content().string(containsString("sitemap-insights.xml")));
     }
 
@@ -123,12 +123,17 @@ class SeoControllerTest {
     void sitemapDirectory_includesCompanyUrls() throws Exception {
         HealthcareAiCompanyEntity company = new HealthcareAiCompanyEntity();
         company.setSlug("ada-health");
+        company.setValidated(true);
         company.setDiscoveredAt(Instant.now());
-        when(companyRepository.findAll()).thenReturn(List.of(company));
+        HealthcareAiCompanyEntity unvalidated = new HealthcareAiCompanyEntity();
+        unvalidated.setSlug("not-validated-co");
+        unvalidated.setDiscoveredAt(Instant.now());
+        when(companyRepository.findAll()).thenReturn(List.of(company, unvalidated));
 
         mockMvc.perform(get("/sitemap-directory.xml"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("/directory/ada-health")));
+                .andExpect(content().string(containsString("/directory/ada-health")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("not-validated-co"))));
     }
 
     @Test
@@ -147,12 +152,20 @@ class SeoControllerTest {
     void sitemapWiki_includesWikiUrls() throws Exception {
         WikiPageEntity wiki = new WikiPageEntity();
         wiki.setSlug("fda-ai-guidance");
+        wiki.setTitle("FDA AI guidance");
+        wiki.setContentMarkdown("x".repeat(SeoModelAdvice.MIN_INDEXABLE_WIKI_CHARS));
         wiki.setCreatedAt(Instant.now());
-        when(wikiPageRepository.findAll()).thenReturn(List.of(wiki));
+        WikiPageEntity thin = new WikiPageEntity();
+        thin.setSlug("thin-page");
+        thin.setTitle("Thin page");
+        thin.setContentMarkdown("short");
+        thin.setCreatedAt(Instant.now());
+        when(wikiPageRepository.findAll()).thenReturn(List.of(wiki, thin));
 
         mockMvc.perform(get("/sitemap-wiki.xml"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("/wiki/fda-ai-guidance")));
+                .andExpect(content().string(containsString("/wiki/fda-ai-guidance")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("thin-page"))));
     }
 
     @Test

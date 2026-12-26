@@ -4,8 +4,6 @@ import com.wgblackmon.aihealthcare.infrastructure.persistence.HealthcareAiCompan
 import com.wgblackmon.aihealthcare.infrastructure.persistence.HealthcareAiCompanyRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.StateLawEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.StateLawRepository;
-import com.wgblackmon.aihealthcare.infrastructure.persistence.TrendSnapshotEntity;
-import com.wgblackmon.aihealthcare.infrastructure.persistence.TrendSnapshotRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiPageEntity;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiPageRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +49,8 @@ import java.util.Map;
  * @author  Bill Blackmon
  * @version 2.3
  * @since   2026-09-10
+ * @updated 2026-12-26 — directory sitemap lists validated companies only; trends sitemap removed
+ *          (snapshots are noindex); wiki sitemap skips thin pages (see SeoModelAdvice.MIN_INDEXABLE_WIKI_CHARS)
  * @updated 2026-12-20 — robotsTxt() carves out an explicit {@code Allow: /dashboard/weekly-roundup}
  *          ahead of the blanket {@code Disallow: /dashboard}, which was blocking Googlebot from
  *          crawling that one public page entirely regardless of its own meta robots tag
@@ -69,20 +69,17 @@ public class SeoController {
     private final HealthcareAiCompanyRepository companyRepository;
     private final StateLawRepository stateLawRepository;
     private final WikiPageRepository wikiPageRepository;
-    private final TrendSnapshotRepository trendSnapshotRepository;
     private final String indexNowKey;
 
     public SeoController(@Value("${aihealthcare.base-url}") String baseUrl,
                           HealthcareAiCompanyRepository companyRepository,
                           StateLawRepository stateLawRepository,
                           WikiPageRepository wikiPageRepository,
-                          TrendSnapshotRepository trendSnapshotRepository,
                           @Value("${aihealthcare.indexnow.key}") String indexNowKey) {
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         this.companyRepository = companyRepository;
         this.stateLawRepository = stateLawRepository;
         this.wikiPageRepository = wikiPageRepository;
-        this.trendSnapshotRepository = trendSnapshotRepository;
         this.indexNowKey = indexNowKey;
         log.debug("SeoController() | baseUrl={}", this.baseUrl);
     }
@@ -166,7 +163,7 @@ public class SeoController {
         StringBuilder sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.append("<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-        for (String section : List.of("pages", "wiki", "directory", "legislation", "trends", "insights")) {
+        for (String section : List.of("pages", "wiki", "directory", "legislation", "insights")) {
             sb.append("  <sitemap>\n");
             sb.append("    <loc>").append(baseUrl).append("/sitemap-").append(section).append(".xml</loc>\n");
             sb.append("    <lastmod>").append(today).append("</lastmod>\n");
@@ -174,7 +171,7 @@ public class SeoController {
         }
         sb.append("</sitemapindex>\n");
         String result = sb.toString();
-        log.debug("sitemapIndex() | return=sitemapindex (6 children)");
+        log.debug("sitemapIndex() | return=sitemapindex (5 children)");
         return result;
     }
 
@@ -227,6 +224,7 @@ public class SeoController {
         // Deduplicate by normalised title — keep highest revision, then shortest slug
         Map<String, WikiPageEntity> canonicalByTitle = new LinkedHashMap<>();
         for (WikiPageEntity page : allPages) {
+            if (SeoModelAdvice.isThinWikiContent(page.getContentMarkdown())) continue;
             String nt = normalizeTitle(page.getTitle());
             WikiPageEntity existing = canonicalByTitle.get(nt);
             if (existing == null) {
@@ -258,7 +256,11 @@ public class SeoController {
     @Cacheable(value = "sitemap", key = "'directory'")
     public String sitemapDirectory() {
         log.debug("sitemapDirectory()");
-        List<HealthcareAiCompanyEntity> companies = companyRepository.findAll();
+        // Only validated companies: the detail page 404s on unvalidated rows, so listing
+        // them here fed Search Console ~176 "Not found (404)" URLs.
+        List<HealthcareAiCompanyEntity> companies = companyRepository.findAll().stream()
+                .filter(HealthcareAiCompanyEntity::isValidated)
+                .toList();
         StringBuilder sb = startUrlset();
         for (HealthcareAiCompanyEntity company : companies) {
             Instant ts = company.getLastValidatedAt() != null
@@ -287,27 +289,6 @@ public class SeoController {
         sb.append("</urlset>\n");
         String result = sb.toString();
         log.debug("sitemapLegislation() | return=sitemap with {} laws", laws.size());
-        return result;
-    }
-
-    /**
-     * Trends sitemap — one entry per snapshot date, lastmod from snapshot timestamp.
-     * The bare {@code /trends} URL is excluded because it 302-redirects.
-     */
-    @GetMapping(value = "/sitemap-trends.xml", produces = MediaType.APPLICATION_XML_VALUE)
-    @ResponseBody
-    @Cacheable(value = "sitemap", key = "'trends'")
-    public String sitemapTrends() {
-        log.debug("sitemapTrends()");
-        List<TrendSnapshotEntity> snapshots = trendSnapshotRepository.findAllByOrderByGeneratedAtDesc();
-        StringBuilder sb = startUrlset();
-        for (TrendSnapshotEntity snapshot : snapshots) {
-            String dateSlug = toDate(snapshot.getGeneratedAt());
-            addUrl(sb, "/trends/" + dateSlug, dateSlug);
-        }
-        sb.append("</urlset>\n");
-        String result = sb.toString();
-        log.debug("sitemapTrends() | return=sitemap with {} trend snapshots", snapshots.size());
         return result;
     }
 

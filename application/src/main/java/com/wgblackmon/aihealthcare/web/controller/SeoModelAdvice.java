@@ -59,6 +59,19 @@ public class SeoModelAdvice {
 
     private static final String PAGE_PARAM = "page";
 
+    /**
+     * Wiki pages with less markdown than this are thin content: left out of the sitemap and
+     * served {@code noindex, follow} (Search Console: "Crawled - currently not indexed").
+     */
+    public static final int MIN_INDEXABLE_WIKI_CHARS = 1200;
+
+    /** Directive for pages that stay crawlable but should not be indexed. */
+    public static final String NOINDEX_FOLLOW = "noindex, follow";
+
+    public static boolean isThinWikiContent(String markdown) {
+        return markdown == null || markdown.length() < MIN_INDEXABLE_WIKI_CHARS;
+    }
+
     private final String baseUrl;
 
     public SeoModelAdvice(@Value("${aihealthcare.base-url}") String baseUrl) {

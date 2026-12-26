@@ -375,6 +375,11 @@ public class WikiController {
         model.addAttribute("returnUrl", "/wiki/" + slug);
         model.addAttribute("fullAccess", fullAccess);
         model.addAttribute("pageDescription", metaDescription);
+        if (SeoModelAdvice.isThinWikiContent(page.contentMarkdown())) {
+            // Overrides the SeoModelAdvice defaults: thin page stays crawlable but unindexed
+            model.addAttribute("robotsDirective", SeoModelAdvice.NOINDEX_FOLLOW);
+            model.addAttribute("noIndex", true);
+        }
 
         log.debug("wikiPage() | return=wiki-detail (slug={}, sources={}, contradictions={}, notes={}, fullAccess={})",
                 slug, page.sources().size(), contradictions.size(), analystNotes.size(), fullAccess);
