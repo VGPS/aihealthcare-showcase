@@ -1,0 +1,66 @@
+{
+  "name": "jan1-state-laws",
+  "outDir": "C:/workspaces/MiscFiles/linkedin-posts/misc/youTube/videos",
+  "slides": [
+    {
+      "type": "card",
+      "kicker": "JANUARY 1, 2027",
+      "stat": "8",
+      "title": "state AI health laws take effect",
+      "points": ["I read six of them in full"],
+      "seconds": 7,
+      "narration": "Eight state AI health laws take effect January 1. I read six of them in full."
+    },
+    {
+      "type": "card",
+      "kicker": "INSURERS: WHO DECIDES",
+      "title": "Three laws put a person on the denial",
+      "points": [
+        "Georgia SB 444: a clinical peer takes part in the review",
+        "Colorado HB 26-1139: a licensed clinician approves; audit logs kept",
+        "Utah SB 319: AI use disclosed; reviewer uses independent medical judgment"
+      ],
+      "seconds": 21,
+      "narration": "Three laws cover insurers. Georgia says software can't issue an adverse determination until a natural person conducts a review in which a clinical peer participates. Colorado requires a licensed clinician to approve a denial based on medical necessity, and requires audit logs. Utah requires insurers to disclose AI use, and the reviewer must use independent medical judgment."
+    },
+    {
+      "type": "card",
+      "kicker": "CHATBOTS: WHAT IT SAYS",
+      "title": "Oregon, Washington, Rhode Island share a template",
+      "points": [
+        "A notice that the user is talking to software",
+        "A protocol that refers self-harm to crisis services",
+        "Reporting on how the protocol is used"
+      ],
+      "seconds": 14,
+      "narration": "The chatbot laws I read are in Oregon, Washington and Rhode Island. A covered chatbot must say it isn't human, run a protocol that refers self-harm to crisis services, and report on how that protocol is used."
+    },
+    {
+      "type": "card",
+      "kicker": "ENFORCEMENT",
+      "title": "Real penalties, different enforcers",
+      "points": [
+        "Oregon: greater of actual damages or $1,000 per violation",
+        "Rhode Island: attorney general, up to $15,000 a day",
+        "Washington: unfair or deceptive act under the Consumer Protection Act"
+      ],
+      "seconds": 14,
+      "narration": "The penalties are real. In Oregon, an injured user can sue for the greater of actual damages or one thousand dollars per violation. Rhode Island's attorney general can seek up to fifteen thousand dollars a day. In Washington, a violation is an unfair or deceptive act."
+    },
+    {
+      "type": "card",
+      "kicker": "WHAT THE TEXTS DO NOT SAY",
+      "title": "In the three chatbot laws I read, no clinician appears",
+      "points": ["None requires a licensed person to review what a chatbot says"],
+      "seconds": 10,
+      "narration": "But in those three chatbot laws, no clinician appears. None requires a licensed person to review what a chatbot says."
+    },
+    {
+      "type": "page",
+      "url": "https://app.bigskylabs.ai/legislation/upcoming",
+      "caption": "State laws with a January 1, 2027 effective date: app.bigskylabs.ai/legislation/upcoming",
+      "seconds": 12,
+      "narration": "The full list, including the two I didn't read in full, is on the live page. Which should regulators ask first: what did it say, or who is accountable? Link in the description."
+    }
+  ]
+}

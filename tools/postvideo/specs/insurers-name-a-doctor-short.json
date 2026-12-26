@@ -1,0 +1,44 @@
+{
+  "name": "insurers-name-a-doctor-short",
+  "outDir": "C:/workspaces/MiscFiles/linkedin-posts/misc/youTube/videos",
+  "slides": [
+    {
+      "type": "card",
+      "title": "Insurers must name a doctor. Chatbots get a footer.",
+      "points": ["A bill in Congress: AI can't deny care without a named human"],
+      "seconds": 8,
+      "narration": "Congress is writing a bill so an insurer can't let AI deny care without a named human behind it."
+    },
+    {
+      "type": "page",
+      "url": "https://app.bigskylabs.ai/payer-litigation",
+      "caption": "Payer AI Litigation Registry: Lokken v. UnitedHealth (nH Predict), Kisting-Leung / Snyder v. Cigna (PxDx). Allegations, not findings.",
+      "seconds": 9,
+      "narration": "Insurer AI already faces state laws and lawsuits, like Lokken versus UnitedHealth and the Cigna PxDx cases. Those are allegations, not findings."
+    },
+    {
+      "type": "card",
+      "kicker": "SCIENCE, DECEMBER 24",
+      "stat": "83%",
+      "title": "of simulated-patient conversations ended with safe advice dropped",
+      "points": ["All 84 urgent cases: emergency recommendation withdrawn"],
+      "seconds": 16,
+      "narration": "On December 24, Science published a test of three frontier chatbots with simulated patients. When patients pushed back, 83 percent of conversations ended with the safe advice dropped. In all 84 urgent cases, the emergency recommendation was withdrawn."
+    },
+    {
+      "type": "page",
+      "url": "https://app.bigskylabs.ai/liability?type=WRONGFUL_DEATH",
+      "caption": "AI Healthcare Liability Registry, wrongful-death filter: app.bigskylabs.ai/liability",
+      "seconds": 9,
+      "narration": "It's a simulation, and it measures a tendency, not a harm rate. The chatbot cases in court are tracked in the liability registry."
+    },
+    {
+      "type": "card",
+      "title": "Which AI deserves the licensed human first?",
+      "points": ["The one that denies care, or the one that talks you out of it?"],
+      "footer": "app.bigskylabs.ai/liability",
+      "seconds": 11,
+      "narration": "Which AI deserves the licensed human first: the one that denies care, or the one that talks you out of it? Link in the description."
+    }
+  ]
+}

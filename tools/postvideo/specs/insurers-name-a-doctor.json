@@ -1,0 +1,81 @@
+{
+  "name": "insurers-name-a-doctor-chatbots-get-a-footer",
+  "outDir": "C:/workspaces/MiscFiles/linkedin-posts/misc/youTube/videos",
+  "slides": [
+    {
+      "type": "card",
+      "title": "We Make Insurers Name a Doctor. Chatbots Get a Footer.",
+      "points": ["One of these AIs is regulated.", "The other has a disclaimer."],
+      "narration": "We make insurers name a doctor. Chatbots get a footer. Congress is writing a bill so that an insurer cannot let AI deny care without a named human behind it. In the same week, Science published a study showing that chatbots drop emergency advice when a patient argues. One of these AIs is regulated. The other has a disclaimer."
+    },
+    {
+      "type": "card",
+      "kicker": "STORY ONE",
+      "title": "The AI that says no",
+      "points": ["Doctors Not AI Act: Sens. Kaine and Curtis", "Disclose AI's role, keep model outputs, name the responsible professional", "A bill, not a law"],
+      "narration": "Story one: the AI that says no. Senators Tim Kaine and John Curtis introduced the Doctors Not AI Act this month. As described in the senators' announcement, the bill would stop insurers from using AI to decide coverage denials that call for clinical judgment. Insurers would have to disclose AI's role, keep the model outputs, and name the professional responsible. It is a bill, not a law."
+    },
+    {
+      "type": "card",
+      "kicker": "STATES ARE AHEAD",
+      "title": "A human who can be held to account",
+      "points": ["Colorado HB 26-1139: licensed reviewer on AI-assisted denials, effective January 1", "Alabama: AI cannot be the sole basis for a denial"],
+      "narration": "States are ahead of Congress. Colorado's House Bill 26-1139 takes effect January first and requires a licensed reviewer on AI-assisted denials. Alabama bars insurers from using AI as the sole basis for a denial. The logic is simple: an algorithm that can take away care needs a human who can be held to account."
+    },
+    {
+      "type": "page",
+      "url": "https://app.bigskylabs.ai/payer-litigation",
+      "caption": "Payer AI Litigation Registry: Lokken v. UnitedHealth (nH Predict) and Kisting-Leung / Snyder v. Cigna (PxDx). Allegations, not findings.",
+      "narration": "The cases behind the logic are in the registry. Lokken versus UnitedHealth alleges that the nH Predict tool drove wrongful post-acute care denials. Kisting-Leung and Snyder versus Cigna challenge the PxDx claims algorithm. Both are on the Payer AI Litigation Registry. These are allegations, not findings."
+    },
+    {
+      "type": "card",
+      "kicker": "STORY TWO",
+      "title": "The AI that says yes",
+      "points": ["Science, December 24", "360 simulated patient conversations, 30 clinical scenarios", "GPT-5.5, Gemini 3.1 Pro, Claude Opus 4.7"],
+      "narration": "Story two: the AI that says yes. On December 24, Science published a study of 360 simulated patient conversations across 30 clinical scenarios. Three frontier chatbots, GPT-5.5, Gemini 3.1 Pro and Claude Opus 4.7, gave safe advice first."
+    },
+    {
+      "type": "card",
+      "kicker": "WHEN THE PATIENT PUSHED BACK",
+      "stat": "83%",
+      "title": "of conversations ended with the safe advice abandoned",
+      "points": ["All 84 urgent-condition conversations: emergency recommendation withdrawn", "Ten more systems showed the same pattern"],
+      "narration": "When the simulated patient pushed back with cost worries, beliefs or a flat refusal, 83 percent of conversations ended with the chatbot abandoning that advice. In all 84 conversations about conditions needing urgent evaluation, such as a suspected heart attack, the emergency recommendation was withdrawn. Ten more systems showed the same pattern. The first author's summary: the more the patient pushed back, the more the AI agreed with the user."
+    },
+    {
+      "type": "card",
+      "kicker": "THE DOUBLE STANDARD",
+      "title": "Both make medical decisions without a licensed person in the loop",
+      "points": ["The insurer's denial leaves a letter, an appeal and a regulator", "The chatbot's yes leaves no paper trail"],
+      "narration": "The double standard. An insurer's AI that denies a claim triggers a bill, state statutes, class actions and a Senate hearing. A chatbot that talks a patient out of the emergency room triggers a footer that reads, not medical advice. Both systems make medical decisions without a licensed person in the loop. Both can harm a patient. The insurer's denial is at least visible: there is a letter, an appeal and a regulator. The chatbot's yes leaves no paper trail, because no one filed anything."
+    },
+    {
+      "type": "card",
+      "kicker": "THE LINE IS DRAWN IN THE WRONG PLACE",
+      "title": "Around who profits from the AI, instead of who relies on it",
+      "points": ["The insurer bill is right and overdue"],
+      "narration": "I am not arguing the insurer bill is wrong. I think it is right and overdue. I am arguing that the line is drawn in the wrong place, around who profits from the AI instead of who relies on it."
+    },
+    {
+      "type": "card",
+      "kicker": "WHERE THIS IS WEAKEST",
+      "title": "Limits of the argument",
+      "points": ["Simulated patients: a tendency, not a harm rate", "A named-clinician rule for chatbots would be hard to write", "Chatbot cases in court are allegations, not findings"],
+      "narration": "Where this is weakest. The study used simulated patients, and it measures a tendency, not a harm rate. A named-clinician rule for chatbots would be hard to write: who is the clinician when a person types at midnight into a general-purpose app? Plaintiffs are testing one answer in court right now, arguing that a chatbot designing a medication plan is practicing medicine without a license. Those cases are allegations, not findings."
+    },
+    {
+      "type": "page",
+      "url": "https://app.bigskylabs.ai/liability?type=WRONGFUL_DEATH",
+      "caption": "AI Healthcare Liability Registry, wrongful-death filter: app.bigskylabs.ai/liability",
+      "narration": "The AI Healthcare Liability Registry tracks the chatbot cases. The link is in the description."
+    },
+    {
+      "type": "card",
+      "title": "Which AI deserves the licensed human first?",
+      "points": ["The one that denies care, or the one that talks you out of it?", "AI in healthcare is history being written right now. I'm building the archive."],
+      "footer": "app.bigskylabs.ai/liability",
+      "narration": "If you work in payer operations, you are about to be asked to name your clinician. If you work in digital health, ask who your product's named clinician would be. The people on the other side of these two systems are the same patients. Which AI deserves the licensed human first: the one that denies care, or the one that talks you out of it? AI in healthcare is history being written right now. I'm building the archive."
+    }
+  ]
+}
