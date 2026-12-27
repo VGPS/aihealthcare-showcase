@@ -21,7 +21,7 @@ import java.io.ByteArrayOutputStream;
  *
  * @author  Bill Blackmon
  * @since   2026-08-15
- * @updated 2026-08-15
+ * @updated 2026-12-27 — refreshed stale stat copy in the generated share image
  */
 @Slf4j
 @RestController
@@ -90,13 +90,13 @@ public class OgImageController {
         // Description
         g.setFont(new Font("SansSerif", Font.PLAIN, 24));
         g.setColor(GRAY);
-        g.drawString("57+ data sources · 5 LLM providers · multi-LLM cross-verification", lx, 325);
+        g.drawString("104+ data sources · 6 LLM providers · multi-LLM cross-verification", lx, 325);
         g.drawString("with claim-level confidence scoring and source provenance.", lx, 358);
 
         // Stat cards
         drawStatCard(g, lx,        430, "57+",   "Data Sources");
         drawStatCard(g, lx + 185,  430, "5",     "LLM Providers");
-        drawStatCard(g, lx + 370,  430, "1,837", "Auto Tests");
+        drawStatCard(g, lx + 370,  430, "3,900+", "Auto Tests");
         drawStatCard(g, lx + 555,  430, "590",   "Java Classes");
         drawStatCard(g, lx + 740,  430, "48",    "Dashboards");
 
