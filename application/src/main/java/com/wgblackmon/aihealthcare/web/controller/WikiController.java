@@ -219,7 +219,9 @@ public class WikiController {
         WikiPage page = wikiQueryPort.getPage(slug);
         if (page == null) {
             log.warn("wikiPage() | page not found for slug={}", slug);
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Wiki page not found: " + slug);
+            // 410 Gone, not 404: pages leave the wiki when the faithfulness gate quarantines them,
+            // and Google drops a 410 URL from its index faster than a 404 one.
+            throw new ResponseStatusException(HttpStatus.GONE, "Wiki page not found: " + slug);
         }
 
         SubscriptionTier tier = tierResolver.resolveTier(principal);

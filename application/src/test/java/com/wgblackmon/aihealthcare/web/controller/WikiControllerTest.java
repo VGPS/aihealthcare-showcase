@@ -186,11 +186,11 @@ class WikiControllerTest {
     }
 
     @Test
-    void wikiPage_nonexistentSlug_returns404() throws Exception {
+    void wikiPage_nonexistentSlug_returns410() throws Exception {
         when(wikiQueryPort.getPage("nonexistent")).thenReturn(null);
 
         mockMvc.perform(get("/wiki/nonexistent"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isGone());
     }
 
     @Test
