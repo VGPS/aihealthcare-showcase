@@ -47,4 +47,5 @@ NEW_SOURCES: {pipe-separated article NUMBERS (the N in "[N]") of the new article
 - Use TYPE values exactly as shown: ENTITY, CONCEPT, COMPARISON, or OVERVIEW
 - If no pages need creating or updating, respond with: ### WARNING: No actionable content in this batch
 - In PRIOR_CLAIM and NEW_CLAIM fields, cite articles by publication name only (e.g. "Forbes reports..." or "A STAT News analysis finds..."). Do NOT use position references like "Article [1]" or "Articles 27 and 17" — these numbers are internal to this session and meaningless in the published newsletter.
+- State only what the input articles say. Do not add background framing, implications, recommendations, predictions, or general context that the articles do not contain, even when it seems obvious or helpful. A short page that stays inside its sources is correct; a longer page that adds analysis will be rejected and not published.
 - Do not add specifics — numbers, named entities, outcomes, dates — that are not stated in or directly inferable from the input articles. A compiled page's content is checked against its sources after generation; unsupported claims will be rejected.

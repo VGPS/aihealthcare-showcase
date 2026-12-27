@@ -156,6 +156,41 @@ class WikiControllerTest {
     }
 
     @Test
+    void wikiIndex_multiWordQuery_returnsOnlyPagesContainingEveryWord() throws Exception {
+        WikiPageIndexView both = buildIndexView("both", "Both", "ENTITY");
+        WikiPageIndexView onlyAi = buildIndexView("only-ai", "Only AI", "ENTITY");
+        when(pageRepository.searchByKeywordForIndex("AI")).thenReturn(List.of(both, onlyAi));
+        when(pageRepository.searchByKeywordForIndex("misdiagnosis")).thenReturn(List.of(both, onlyAi));
+        when(pageRepository.searchByKeywordForIndex("liability")).thenReturn(List.of(both));
+
+        mockMvc.perform(get("/wiki").param("query", "AI misdiagnosis liability"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("totalPages", 1L));
+    }
+
+    @Test
+    void wikiIndex_multiWordQuery_wordWithNoMatchGivesNoResults() throws Exception {
+        when(pageRepository.searchByKeywordForIndex("liability"))
+                .thenReturn(List.of(buildIndexView("a", "A", "ENTITY")));
+        when(pageRepository.searchByKeywordForIndex("zzzunmatched")).thenReturn(List.of());
+
+        mockMvc.perform(get("/wiki").param("query", "liability zzzunmatched"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("totalPages", 0L));
+    }
+
+    @Test
+    void wikiIndex_multiWordQueryWithType_usesTypeFilteredSearchPerWord() throws Exception {
+        WikiPageIndexView hit = buildIndexView("a", "A", "CONCEPT");
+        when(pageRepository.searchByKeywordAndPageTypeForIndex("patient", "CONCEPT")).thenReturn(List.of(hit));
+        when(pageRepository.searchByKeywordAndPageTypeForIndex("safety", "CONCEPT")).thenReturn(List.of(hit));
+
+        mockMvc.perform(get("/wiki").param("query", "patient  safety").param("pageType", "CONCEPT"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("totalPages", 1L));
+    }
+
+    @Test
     void wikiIndex_withPageType_filtersPages() throws Exception {
         when(pageRepository.findAllByPageType(eq("CONCEPT"), any(Pageable.class)))
                 .thenReturn(List.of(buildIndexView("ai-concept", "AI Concept", "CONCEPT")));

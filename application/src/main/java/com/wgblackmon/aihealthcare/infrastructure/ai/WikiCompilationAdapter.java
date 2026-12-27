@@ -230,18 +230,16 @@ public class WikiCompilationAdapter implements KnowledgeCompilationPort {
             FaithfulnessCheckResult faithResult = faithfulnessByLlmSlug.get(page.slug());
             FaithfulnessVerdict verdict = faithResult != null ? faithResult.verdict() : FaithfulnessVerdict.UNCHECKED;
 
-            if (verdict == FaithfulnessVerdict.UNSUPPORTED || verdict == FaithfulnessVerdict.UNCHECKED) {
+            // Only GROUNDED pages are published. MINOR_EXPANSION (prose that goes beyond the
+            // sources) is blocked as well, so every live page can be described as
+            // "checked against its sources" without qualification (2026-12-27).
+            if (verdict != FaithfulnessVerdict.GROUNDED) {
                 warnings.add("[FAITHFULNESS] " + canonicalSlug + ": " + verdict
                         + (faithResult != null && faithResult.rationale() != null
                                 ? " — " + faithResult.rationale() : ""));
                 log.warn("compileNewSources() | skipping persist for page={} — {} faithfulness verdict",
                         canonicalSlug, verdict);
                 continue;
-            }
-            if (verdict == FaithfulnessVerdict.MINOR_EXPANSION) {
-                warnings.add("[FAITHFULNESS] " + canonicalSlug + ": " + verdict
-                        + (faithResult != null && faithResult.rationale() != null
-                                ? " — " + faithResult.rationale() : ""));
             }
 
             if (exists) {

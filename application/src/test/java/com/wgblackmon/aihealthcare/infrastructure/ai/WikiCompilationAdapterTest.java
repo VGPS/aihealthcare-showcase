@@ -488,7 +488,9 @@ class WikiCompilationAdapterTest {
     }
 
     @Test
-    void minorExpansionVerdict_persistsWithWarning() {
+    void minorExpansionVerdict_skipsPersist_addsFaithfulnessWarning() {
+        // 2026-12-27: behaviour change on purpose. MINOR_EXPANSION used to persist with a warning;
+        // only GROUNDED pages are published now.
         mockChatResponse(LLM_RESPONSE_WITH_PAGE);
         when(pageRepository.findAll()).thenReturn(List.of());
         when(pageRepository.existsById("fda-ai-device")).thenReturn(false);
@@ -496,8 +498,9 @@ class WikiCompilationAdapterTest {
 
         CompilationReport report = adapter.compileNewSources(List.of(ARTICLE));
 
-        assertThat(report.pagesCreated()).containsExactly("fda-ai-device");
+        assertThat(report.pagesCreated()).isEmpty();
         assertThat(report.warnings()).anyMatch(w -> w.startsWith("[FAITHFULNESS]") && w.contains("MINOR_EXPANSION"));
+        verify(pageRepository, never()).save(any(WikiPageEntity.class));
     }
 
     @Test

@@ -77,6 +77,7 @@ import java.util.Set;
  * @version 1.1
  * @since   2026-07-04
  * @updated 2026-10-07 — expand preview text 300→1500 chars (~250 words); fix sourcePublications to use all sources not just URL-resolved
+ *          2026-12-27 — index search requires every query word (all-words match)
  */
 @Slf4j
 @Controller
@@ -84,6 +85,7 @@ import java.util.Set;
 public class WikiController {
 
     private static final int PAGE_SIZE = 20;
+    private static final int MAX_SEARCH_WORDS = 6;
 
     private static final DateTimeFormatter DISPLAY_FMT =
             DisplayFormats.TIMESTAMP_24H.withZone(ZoneOffset.UTC);
@@ -160,10 +162,10 @@ public class WikiController {
         List<WikiPageIndexView> views;
         long totalCount;
         if (hasQuery && hasType) {
-            views = pageRepository.searchByKeywordAndPageTypeForIndex(query.trim(), pageType);
+            views = searchAllWords(query, pageType);
             totalCount = views.size();
         } else if (hasQuery) {
-            views = pageRepository.searchByKeywordForIndex(query.trim());
+            views = searchAllWords(query, null);
             totalCount = views.size();
         } else if (hasType) {
             views = pageRepository.findAllByPageType(pageType, pageable);
@@ -202,6 +204,55 @@ public class WikiController {
 
         log.debug("wikiIndex() | return=wiki-index (showing={}, totalCount={}, page={})", pages.size(), totalCount, page);
         return "wiki-index";
+    }
+
+    /**
+     * Index-page search: returns only pages that contain EVERY word of the query
+     * (each word matched as a case-insensitive substring of title, tags or text).
+     * A page holding the whole phrase always holds all its words, so this returns
+     * a superset of the previous whole-phrase match. A one-word query runs exactly
+     * one repository call, as before. At most {@link #MAX_SEARCH_WORDS} words are used.
+     *
+     * @param query    raw user query (non-blank)
+     * @param pageType optional page type filter, or null
+     * @return matching pages in repository (title) order
+     */
+    private List<WikiPageIndexView> searchAllWords(String query, String pageType) {
+        log.debug("searchAllWords() | query={}, pageType={}", query, pageType);
+
+        List<String> words = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        for (String word : query.trim().split("\\s+")) {
+            if (!word.isEmpty() && seen.add(word.toLowerCase(java.util.Locale.ROOT))) {
+                words.add(word);
+            }
+            if (words.size() == MAX_SEARCH_WORDS) {
+                break;
+            }
+        }
+
+        List<WikiPageIndexView> result = null;
+        for (String word : words) {
+            List<WikiPageIndexView> hits = pageType == null
+                    ? pageRepository.searchByKeywordForIndex(word)
+                    : pageRepository.searchByKeywordAndPageTypeForIndex(word, pageType);
+            if (result == null) {
+                result = new ArrayList<>(hits);
+            } else {
+                Set<String> hitSlugs = new LinkedHashSet<>();
+                for (WikiPageIndexView hit : hits) {
+                    hitSlugs.add(hit.getSlug());
+                }
+                result.removeIf(view -> !hitSlugs.contains(view.getSlug()));
+            }
+            if (result.isEmpty()) {
+                break;
+            }
+        }
+        List<WikiPageIndexView> out = result == null ? List.of() : result;
+
+        log.debug("searchAllWords() | return={} pages", out.size());
+        return out;
     }
 
     /**
@@ -291,10 +342,10 @@ public class WikiController {
         Map<String, String> relatedPages = new HashMap<>();
         for (String relatedSlug : page.relatedSlugs()) {
             WikiPage related = wikiQueryPort.getPage(relatedSlug);
+            // A related slug that no longer resolves (page quarantined) is dropped, not linked:
+            // the link would lead to a 410 page.
             if (related != null) {
                 relatedPages.put(relatedSlug, related.title());
-            } else {
-                relatedPages.put(relatedSlug, relatedSlug);
             }
         }
 
