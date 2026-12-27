@@ -8,6 +8,7 @@ import com.wgblackmon.aihealthcare.domain.model.WebhookEventType;
 import com.wgblackmon.aihealthcare.domain.model.WebhookPayload;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WebhookChannelPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WebhookNotificationPort;
+import com.wgblackmon.aihealthcare.domain.service.WebhookUrlPolicy;
 import com.wgblackmon.aihealthcare.infrastructure.config.RateLimiter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -20,8 +21,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.net.InetAddress;
-import java.net.URI;
 import java.security.Principal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -42,7 +41,8 @@ import java.util.UUID;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-04
- * @updated 2026-12-27 — POST /{id}/test is limited to 5 per user per minute (429 + Retry-After);
+ * @updated 2026-12-27 — URL validation moved to WebhookUrlPolicy (closes ::127.0.0.1, fc00::/7,
+ *          100.64/10 and 0/8 bypasses); POST /{id}/test is limited to 5 per user per minute (429 + Retry-After);
  *          a session-authenticated client previously hit it ~12,000 times in an hour with no limit
  */
 @Slf4j
@@ -251,29 +251,9 @@ public class WebhookController {
 
     String validateWebhookUrl(String url) {
         log.debug("validateWebhookUrl() | url={}", url);
-        try {
-            URI uri = URI.create(url);
-            String scheme = uri.getScheme();
-            if (scheme == null || !scheme.equals("https")) {
-                return "Webhook URL must use HTTPS";
-            }
-            String host = uri.getHost();
-            if (host == null || host.isBlank()) {
-                return "Webhook URL has no host";
-            }
-            InetAddress[] addresses = InetAddress.getAllByName(host);
-            for (InetAddress addr : addresses) {
-                if (addr.isLoopbackAddress() || addr.isSiteLocalAddress()
-                        || addr.isLinkLocalAddress() || addr.isAnyLocalAddress()
-                        || addr.isMulticastAddress()) {
-                    return "Webhook URL must not resolve to a private or loopback address";
-                }
-            }
-        } catch (Exception e) {
-            return "Invalid webhook URL: " + e.getMessage();
-        }
-        log.debug("validateWebhookUrl() | return=null (valid)");
-        return null;
+        String result = WebhookUrlPolicy.rejectionReason(url);
+        log.debug("validateWebhookUrl() | return={}", result == null ? "null (valid)" : result);
+        return result;
     }
 
 }

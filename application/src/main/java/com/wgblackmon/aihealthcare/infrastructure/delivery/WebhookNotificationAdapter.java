@@ -3,6 +3,7 @@ package com.wgblackmon.aihealthcare.infrastructure.delivery;
 import com.wgblackmon.aihealthcare.domain.model.WebhookChannel;
 import com.wgblackmon.aihealthcare.domain.model.WebhookPayload;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WebhookNotificationPort;
+import com.wgblackmon.aihealthcare.domain.service.WebhookUrlPolicy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
+import java.util.function.UnaryOperator;
 
 /**
  * REST-based adapter implementing {@link WebhookNotificationPort}.
@@ -32,10 +34,17 @@ import java.time.Duration;
  * {@code application.yml} are NOT read by Spring Boot 3.4 (the property is
  * {@code spring.http.client.*}), so no global timeout reaches this client.
  *
+ * <p>Every URL is checked against {@link WebhookUrlPolicy} immediately before it is called (not
+ * only when the channel was saved), so a name that later resolves to an internal address is
+ * refused. The check resolves the host just before the connection, and the JDK caches that
+ * lookup for about 30 seconds by default, so the connection normally reuses the same answer.
+ * That caching is a JVM default this class relies on, not something it enforces; the
+ * application sets no override of {@code networkaddress.cache.ttl}.
+ *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-08-04
- * @updated 2026-12-27 — explicit 3s connect / 5s read timeouts
+ * @updated 2026-12-27 — explicit 3s connect / 5s read timeouts; URL policy re-checked at send time
  */
 @Slf4j
 @Component
@@ -46,32 +55,45 @@ public class WebhookNotificationAdapter implements WebhookNotificationPort {
     static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
 
     private final RestClient restClient;
+    private final UnaryOperator<String> urlPolicy;
 
     /**
      * Spring-managed constructor — builds a {@link RestClient} from the
-     * Boot-managed {@link RestClient.Builder} with explicit short timeouts.
+     * Boot-managed {@link RestClient.Builder} with explicit short timeouts, and
+     * checks every URL against {@link WebhookUrlPolicy} right before delivery.
      *
      * @param restClientBuilder Boot-autoconfigured builder, injected fresh per injection point
      */
     @Autowired
     public WebhookNotificationAdapter(RestClient.Builder restClientBuilder) {
+        this(restClientBuilder, WebhookUrlPolicy::rejectionReason);
+    }
+
+    /**
+     * Package-private constructor for unit tests that must call a loopback server:
+     * lets a test replace the URL policy (return {@code null} to allow every URL).
+     */
+    WebhookNotificationAdapter(RestClient.Builder restClientBuilder, UnaryOperator<String> urlPolicy) {
         log.debug("WebhookNotificationAdapter()");
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(CONNECT_TIMEOUT);
         factory.setReadTimeout(READ_TIMEOUT);
         this.restClient = restClientBuilder.requestFactory(factory).build();
+        this.urlPolicy = urlPolicy;
         log.debug("WebhookNotificationAdapter() | return=void");
     }
 
     /**
      * Package-private constructor for unit testing — accepts a pre-built
      * {@link RestClient} so tests can exercise real network behavior or a mock.
+     * Uses the real URL policy.
      *
      * @param restClient pre-configured RestClient (injected by tests)
      */
     WebhookNotificationAdapter(RestClient restClient) {
         log.debug("WebhookNotificationAdapter() | restClient injected");
         this.restClient = restClient;
+        this.urlPolicy = WebhookUrlPolicy::rejectionReason;
         log.debug("WebhookNotificationAdapter() | return=void");
     }
 
@@ -79,6 +101,14 @@ public class WebhookNotificationAdapter implements WebhookNotificationPort {
     public boolean send(WebhookChannel channel, WebhookPayload payload) {
         log.debug("send() | channelId={}, channelType={}, eventType={}",
                   channel.id(), channel.channelType(), payload.eventType());
+        // Re-check at send time, not only when the channel was created: a hostname can start
+        // resolving to an internal address long after it passed validation.
+        String rejection = urlPolicy.apply(channel.webhookUrl());
+        if (rejection != null) {
+            log.warn("send() | refusing delivery for channel '{}': {}", channel.name(), rejection);
+            log.debug("send() | return=false (url policy)");
+            return false;
+        }
         try {
             String json = formatPayload(channel, payload);
             restClient.post()

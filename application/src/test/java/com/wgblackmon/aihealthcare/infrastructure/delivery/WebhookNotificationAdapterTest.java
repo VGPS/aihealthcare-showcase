@@ -53,7 +53,7 @@ class WebhookNotificationAdapterTest {
     @Test
     void send_endpointThatAcceptsButNeverAnswers_failsWithinTimeoutInsteadOfHangingTheThread() throws Exception {
         try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
-            WebhookNotificationAdapter springStyle = new WebhookNotificationAdapter(RestClient.builder());
+            WebhookNotificationAdapter springStyle = new WebhookNotificationAdapter(RestClient.builder(), url -> null);
             WebhookChannel ch = channel("ch-hang", WebhookChannelType.CUSTOM,
                     "http://localhost:" + silent.getLocalPort() + "/hook");
 
@@ -63,6 +63,72 @@ class WebhookNotificationAdapterTest {
 
             assertThat(result).isFalse();
             assertThat(elapsedMs).isLessThan(WebhookNotificationAdapter.READ_TIMEOUT.toMillis() + 3_000);
+        }
+    }
+
+    @Test
+    void send_postRedirect_isNotFollowedToTheOtherAddress() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger targetHits = new java.util.concurrent.atomic.AtomicInteger();
+        com.sun.net.httpserver.HttpServer target = com.sun.net.httpserver.HttpServer.create(
+                new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+        target.createContext("/internal", ex -> {
+            targetHits.incrementAndGet();
+            ex.sendResponseHeaders(200, -1);
+            ex.close();
+        });
+        target.start();
+        com.sun.net.httpserver.HttpServer redirector = com.sun.net.httpserver.HttpServer.create(
+                new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+        for (int code : new int[]{302, 307, 308}) {
+            redirector.createContext("/r" + code, ex -> {
+                ex.getResponseHeaders().add("Location",
+                        "http://localhost:" + target.getAddress().getPort() + "/internal");
+                ex.sendResponseHeaders(code, -1);
+                ex.close();
+            });
+        }
+        redirector.start();
+        try {
+            WebhookNotificationAdapter springStyle = new WebhookNotificationAdapter(RestClient.builder(), url -> null);
+            for (int code : new int[]{302, 307, 308}) {
+                WebhookChannel ch = channel("ch-r" + code, WebhookChannelType.CUSTOM,
+                        "http://localhost:" + redirector.getAddress().getPort() + "/r" + code);
+                springStyle.send(ch, payload());
+            }
+            assertThat(targetHits.get()).as("redirect targets reached").isZero();
+        } finally {
+            redirector.stop(0);
+            target.stop(0);
+        }
+    }
+
+    @Test
+    void send_storedInternalUrl_isRefusedWithoutConnecting() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger hits = new java.util.concurrent.atomic.AtomicInteger();
+        com.sun.net.httpserver.HttpServer server = com.sun.net.httpserver.HttpServer.create(
+                new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/", ex -> {
+            hits.incrementAndGet();
+            ex.sendResponseHeaders(200, -1);
+            ex.close();
+        });
+        server.start();
+        try {
+            int port = server.getAddress().getPort();
+            WebhookNotificationAdapter real = new WebhookNotificationAdapter(RestClient.builder());
+            String[] urls = {
+                    "http://localhost:" + port + "/hook",       // plain http
+                    "https://localhost:" + port + "/hook",      // resolves to loopback
+                    "https://[::127.0.0.1]:" + port + "/hook",  // IPv4-compatible loopback
+                    "https://127.0.0.1:" + port + "/hook"
+            };
+            for (String url : urls) {
+                assertThat(real.send(channel("ch-int", WebhookChannelType.CUSTOM, url), payload()))
+                        .as(url).isFalse();
+            }
+            assertThat(hits.get()).as("requests reaching the internal server").isZero();
+        } finally {
+            server.stop(0);
         }
     }
 

@@ -39,6 +39,7 @@ export GIT_SSH_COMMAND="C:/Windows/System32/OpenSSH/ssh.exe"
 # See feedback_showcase_mirror memory for the incident history behind each entry.
 EXCLUDE_PATHS=(
   "docs/outreach"
+  "docs/plan-alerts-slack-webhooks.md"
   "AIHealthcare-Marketing-Plan-v2.md"
   "data_input/seed_acquisition_outreach.sql"
   "data_input/update_acquisition_contacts_tier1.sql"

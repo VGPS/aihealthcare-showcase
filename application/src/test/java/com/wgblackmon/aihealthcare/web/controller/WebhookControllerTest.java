@@ -162,6 +162,21 @@ class WebhookControllerTest {
     }
 
     @Test
+    @DisplayName("POST /api/v1/webhooks rejects the IPv4-compatible IPv6 loopback URL that bypassed validation")
+    @WithMockUser(username = "sub@test.com")
+    void createChannel_ipv4CompatibleLoopbackUrl_returns400AndSavesNothing() throws Exception {
+        when(tierResolver.resolveTier(any(java.security.Principal.class))).thenReturn(SubscriptionTier.SUBSCRIBER);
+
+        mockMvc.perform(post("/api/v1/webhooks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"probe\", \"webhookUrl\": \"https://[::127.0.0.1]:22/x\", \"channelType\": \"CUSTOM\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Webhook URL must not resolve to a private or loopback address"));
+
+        verify(webhookChannelPort, never()).save(any(WebhookChannel.class));
+    }
+
+    @Test
     @DisplayName("POST /api/v1/webhooks/{id}/test is limited per user: 6th call in a minute gets 429")
     @WithMockUser(username = "looper@test.com")
     void testChannel_exceedingLimit_returns429AndStopsSending() throws Exception {
