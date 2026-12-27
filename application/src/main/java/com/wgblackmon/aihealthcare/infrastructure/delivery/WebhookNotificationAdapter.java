@@ -6,8 +6,11 @@ import com.wgblackmon.aihealthcare.domain.port.outbound.WebhookNotificationPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+
+import java.time.Duration;
 
 /**
  * REST-based adapter implementing {@link WebhookNotificationPort}.
@@ -23,32 +26,40 @@ import org.springframework.web.client.RestClient;
  * <p>Delivery failures are logged but never propagated — webhook
  * notification is best-effort.
  *
- * <p>The {@link RestClient} is built from the Boot-managed {@link RestClient.Builder}
- * rather than {@code RestClient.create()}, so the global {@code spring.http.clients.*}
- * timeouts reach this client — webhook endpoints are third-party and can hang.
+ * <p>The {@link RestClient} is built from the Boot-managed {@link RestClient.Builder} but
+ * sets its own short timeouts. Webhook endpoints are third-party and can hang, and each
+ * delivery blocks a web or scheduler thread. The {@code spring.http.clients.*} keys in
+ * {@code application.yml} are NOT read by Spring Boot 3.4 (the property is
+ * {@code spring.http.client.*}), so no global timeout reaches this client.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-08-04
- * @updated 2026-12-03
+ * @updated 2026-12-27 — explicit 3s connect / 5s read timeouts
  */
 @Slf4j
 @Component
 public class WebhookNotificationAdapter implements WebhookNotificationPort {
 
+    /** Slack, Teams and similar endpoints answer in well under a second when healthy. */
+    static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
+    static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
+
     private final RestClient restClient;
 
     /**
      * Spring-managed constructor — builds a {@link RestClient} from the
-     * Boot-managed {@link RestClient.Builder}, carrying the global
-     * {@code spring.http.clients.*} timeouts.
+     * Boot-managed {@link RestClient.Builder} with explicit short timeouts.
      *
      * @param restClientBuilder Boot-autoconfigured builder, injected fresh per injection point
      */
     @Autowired
     public WebhookNotificationAdapter(RestClient.Builder restClientBuilder) {
         log.debug("WebhookNotificationAdapter()");
-        this.restClient = restClientBuilder.build();
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(CONNECT_TIMEOUT);
+        factory.setReadTimeout(READ_TIMEOUT);
+        this.restClient = restClientBuilder.requestFactory(factory).build();
         log.debug("WebhookNotificationAdapter() | return=void");
     }
 

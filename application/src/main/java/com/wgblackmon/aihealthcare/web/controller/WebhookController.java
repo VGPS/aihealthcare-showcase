@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.web.controller;
 
+import com.wgblackmon.aihealthcare.domain.model.RateLimitResult;
 import com.wgblackmon.aihealthcare.domain.model.SubscriptionTier;
 import com.wgblackmon.aihealthcare.domain.model.WebhookChannel;
 import com.wgblackmon.aihealthcare.domain.model.WebhookChannelType;
@@ -7,6 +8,7 @@ import com.wgblackmon.aihealthcare.domain.model.WebhookEventType;
 import com.wgblackmon.aihealthcare.domain.model.WebhookPayload;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WebhookChannelPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WebhookNotificationPort;
+import com.wgblackmon.aihealthcare.infrastructure.config.RateLimiter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,13 +42,18 @@ import java.util.UUID;
  * @author  Bill Blackmon
  * @version 1.0
  * @since   2026-08-04
- * @updated 2026-09-11
+ * @updated 2026-12-27 — POST /{id}/test is limited to 5 per user per minute (429 + Retry-After);
+ *          a session-authenticated client previously hit it ~12,000 times in an hour with no limit
  */
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/webhooks")
 public class WebhookController {
 
+    /** Test notifications allowed per user per minute (see {@link #testChannel}). */
+    static final int TEST_LIMIT_PER_MINUTE = 5;
+
+    private final RateLimiter testRateLimiter = new RateLimiter(TEST_LIMIT_PER_MINUTE);
     private final WebhookChannelPort webhookChannelPort;
     private final WebhookNotificationPort webhookNotificationPort;
     private final TierResolver tierResolver;
@@ -209,6 +216,18 @@ public class WebhookController {
         if (!channel.ownerEmail().equals(principal.getName()) && !tierResolver.isAdmin(principal)) {
             log.debug("testChannel() | return=403");
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        // Each test makes a blocking outbound HTTP call on a web thread; the shared API limiter
+        // only covers X-API-Key callers, so a logged-in session could loop this unbounded.
+        RateLimitResult limit = testRateLimiter.tryAcquire(principal.getName());
+        if (!limit.allowed()) {
+            long retryAfter = Math.max(1, limit.retryAfterMillis() / 1000);
+            log.warn("testChannel() | rate limited, id={}, retryAfterSeconds={}", id, retryAfter);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header("Retry-After", String.valueOf(retryAfter))
+                    .body(Map.of("status", "rate_limited",
+                                 "error", "Too many webhook tests. Retry in " + retryAfter + " seconds"));
         }
 
         WebhookPayload testPayload = new WebhookPayload(

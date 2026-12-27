@@ -160,4 +160,26 @@ class WebhookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("delivered"));
     }
+
+    @Test
+    @DisplayName("POST /api/v1/webhooks/{id}/test is limited per user: 6th call in a minute gets 429")
+    @WithMockUser(username = "looper@test.com")
+    void testChannel_exceedingLimit_returns429AndStopsSending() throws Exception {
+        when(webhookChannelPort.findById("ch1"))
+                .thenReturn(Optional.of(testChannel("ch1", "looper@test.com")));
+        when(webhookNotificationPort.send(any(), any())).thenReturn(true);
+
+        for (int i = 0; i < WebhookController.TEST_LIMIT_PER_MINUTE; i++) {
+            mockMvc.perform(post("/api/v1/webhooks/ch1/test")).andExpect(status().isOk());
+        }
+
+        mockMvc.perform(post("/api/v1/webhooks/ch1/test"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().exists("Retry-After"))
+                .andExpect(jsonPath("$.status").value("rate_limited"));
+
+        verify(webhookNotificationPort, org.mockito.Mockito.times(WebhookController.TEST_LIMIT_PER_MINUTE))
+                .send(any(), any());
+    }
 }

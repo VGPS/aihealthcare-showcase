@@ -51,6 +51,22 @@ class WebhookNotificationAdapterTest {
     }
 
     @Test
+    void send_endpointThatAcceptsButNeverAnswers_failsWithinTimeoutInsteadOfHangingTheThread() throws Exception {
+        try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
+            WebhookNotificationAdapter springStyle = new WebhookNotificationAdapter(RestClient.builder());
+            WebhookChannel ch = channel("ch-hang", WebhookChannelType.CUSTOM,
+                    "http://localhost:" + silent.getLocalPort() + "/hook");
+
+            long start = System.nanoTime();
+            boolean result = springStyle.send(ch, payload());
+            long elapsedMs = (System.nanoTime() - start) / 1_000_000;
+
+            assertThat(result).isFalse();
+            assertThat(elapsedMs).isLessThan(WebhookNotificationAdapter.READ_TIMEOUT.toMillis() + 3_000);
+        }
+    }
+
+    @Test
     void send_invalidUrl_returnsFalse() {
         WebhookChannel ch = channel("ch1", WebhookChannelType.SLACK, "https://invalid.nonexistent.test/webhook");
         boolean result = adapter.send(ch, payload());
