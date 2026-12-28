@@ -64,6 +64,8 @@ class RegistryFeedControllerTest {
     @MockitoBean
     private TierResolver tierResolver;
     @MockitoBean
+    private com.wgblackmon.aihealthcare.domain.port.outbound.FeedTokenPort feedTokenPort;
+    @MockitoBean
     private LiabilityIncidentPort liability;
     @MockitoBean
     private PayerLitigationPort payer;
@@ -113,8 +115,40 @@ class RegistryFeedControllerTest {
     }
 
     @Test
-    void anonymousIsSentToLogin() throws Exception {
-        mockMvc.perform(get("/feed/liability.xml")).andExpect(status().is3xxRedirection());
+    void anonymousWithoutTokenGets401() throws Exception {
+        mockMvc.perform(get("/feed/liability.xml")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void validTokenWorksWithoutSignIn() throws Exception {
+        stubOne();
+        String hash = com.wgblackmon.aihealthcare.domain.service.FeedTokenService.hash("good-token");
+        when(feedTokenPort.findEmailByTokenHash(hash)).thenReturn(java.util.Optional.of("holder@test.com"));
+        when(tierResolver.hasFullAccessByEmail("holder@test.com")).thenReturn(true);
+
+        mockMvc.perform(get("/feed/liability.xml").param("token", "good-token"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("private")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<title>Title</title>")));
+    }
+
+    @Test
+    void unknownTokenGets403() throws Exception {
+        when(feedTokenPort.findEmailByTokenHash(org.mockito.ArgumentMatchers.anyString()))
+                .thenReturn(java.util.Optional.empty());
+
+        mockMvc.perform(get("/feed/liability.xml").param("token", "nope"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void tokenWhoseOwnerLostAccessGets403() throws Exception {
+        String hash = com.wgblackmon.aihealthcare.domain.service.FeedTokenService.hash("old-token");
+        when(feedTokenPort.findEmailByTokenHash(hash)).thenReturn(java.util.Optional.of("lapsed@test.com"));
+        when(tierResolver.hasFullAccessByEmail("lapsed@test.com")).thenReturn(false);
+
+        mockMvc.perform(get("/feed/liability.xml").param("token", "old-token"))
+                .andExpect(status().isForbidden());
     }
 
     @Test

@@ -16,7 +16,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.Optional;
 
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -41,6 +45,8 @@ class FeedsPageControllerTest {
     private ApiKeyPort apiKeyPort;
     @MockitoBean
     private AppUserPort appUserPort;
+    @MockitoBean
+    private com.wgblackmon.aihealthcare.domain.port.outbound.FeedTokenPort feedTokenPort;
 
     @BeforeEach
     void users() {
@@ -68,5 +74,39 @@ class FeedsPageControllerTest {
     @Test
     void anonymousIsSentToLogin() throws Exception {
         mockMvc.perform(get("/feeds")).andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void createTokenShowsItOnceAndStoresOnlyTheHash() throws Exception {
+        String body = mockMvc.perform(post("/feeds/token").with(user("sub@test.com")).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("feeds"))
+                .andExpect(model().attributeExists("newToken"))
+                .andReturn().getResponse().getContentAsString();
+
+        org.mockito.ArgumentCaptor<String> hash = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(feedTokenPort).replace(org.mockito.ArgumentMatchers.eq("sub@test.com"), hash.capture());
+        org.assertj.core.api.Assertions.assertThat(hash.getValue()).hasSize(64);
+        org.assertj.core.api.Assertions.assertThat(body).contains("?token=").doesNotContain(hash.getValue());
+    }
+
+    @Test
+    void createTokenNeedsCsrf() throws Exception {
+        mockMvc.perform(post("/feeds/token").with(user("sub@test.com")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void freeTierCannotCreateToken() throws Exception {
+        mockMvc.perform(post("/feeds/token").with(user("free@test.com")).with(csrf()))
+                .andExpect(redirectedUrl("/pricing"));
+        org.mockito.Mockito.verify(feedTokenPort, org.mockito.Mockito.never()).replace(anyString(), anyString());
+    }
+
+    @Test
+    void revokeRemovesTheToken() throws Exception {
+        mockMvc.perform(post("/feeds/token/revoke").with(user("sub@test.com")).with(csrf()))
+                .andExpect(redirectedUrl("/feeds"));
+        verify(feedTokenPort).revoke("sub@test.com");
     }
 }

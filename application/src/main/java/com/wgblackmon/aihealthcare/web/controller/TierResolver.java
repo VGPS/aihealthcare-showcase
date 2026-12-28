@@ -94,6 +94,20 @@ public class TierResolver {
     }
 
     /**
+     * Returns {@code true} if the user with this email holds a paid tier (SUBSCRIBER, DEMO or
+     * ENTERPRISE). No admin check: used for feed-token holders, who are not signed in (RSS-1).
+     */
+    public boolean hasFullAccessByEmail(String email) {
+        log.debug("hasFullAccessByEmail() | email={}", email);
+        SubscriptionTier tier = resolveTier(email);
+        boolean result = tier == SubscriptionTier.SUBSCRIBER
+                || tier == SubscriptionTier.DEMO
+                || tier == SubscriptionTier.ENTERPRISE;
+        log.debug("hasFullAccess() | return={}", result);
+        return result;
+    }
+
+    /**
      * Returns {@code true} if the principal has enterprise-level access:
      * SUBSCRIBER, ENTERPRISE, DEMO, or ADMIN.
      */

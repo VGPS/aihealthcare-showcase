@@ -121,6 +121,9 @@ public class SecurityConfig {
                 .requestMatchers("/legislation", "/legislation/**").permitAll()
                 .requestMatchers("/liability", "/liability/**").permitAll()
                 .requestMatchers("/payer-litigation", "/payer-litigation/**").permitAll()
+                // Registry feeds: the controller does its own check (session with full access, or a feed token),
+                // because feed readers cannot sign in. Unauthenticated callers get 401, not a login redirect.
+                .requestMatchers("/feed/*.xml").permitAll()
                 .requestMatchers("/workforce-displacement", "/workforce-displacement/**").permitAll()
                 .requestMatchers("/trends", "/trends/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/research/ai-search").permitAll()
