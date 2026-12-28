@@ -47,8 +47,9 @@
 
     <!-- Filters -->
     <form method="get" th:action="@{/fda-ai}" class="flex flex-wrap items-end gap-3 mb-4 text-xs">
-        <label class="flex flex-col gap-1">Company contains
-            <input type="text" name="company" th:value="${activeCompany}"
+        <label class="flex flex-col gap-1">Company name contains
+            <input type="text" name="company" th:value="${activeCompany}" placeholder="e.g. siemens"
+                   title="Matches part of the manufacturer name the FDA lists. Not case-sensitive."
                    class="border border-border rounded px-2 py-1 bg-white" maxlength="80"></label>
         <label class="flex flex-col gap-1">Panel
             <select name="panel" class="border border-border rounded px-2 py-1 bg-white">
