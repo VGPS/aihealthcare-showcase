@@ -73,7 +73,7 @@
                 <option value="newest" th:selected="${sort == 'newest'}">Newest first</option>
                 <option value="oldest" th:selected="${sort == 'oldest'}">Oldest first</option>
                 <option value="company" th:selected="${sort == 'company'}">Company A-Z</option>
-                <option value="panel" th:selected="${sort == 'panel'}">Panel A-Z</option>
+                <option value="panel" th:selected="${sort == 'panel'}">Panel (specialty) A-Z</option>
             </select></label>
         <button type="submit" class="bg-primary-600 text-white px-4 py-1.5 rounded font-medium hover:bg-primary-700">Filter</button>
         <a th:href="@{/fda-ai}" class="text-primary-600 hover:underline py-1.5">Clear</a>
