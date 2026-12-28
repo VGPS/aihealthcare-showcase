@@ -287,6 +287,87 @@ class SlopLinterTest {
                 f.rule().equals("banned-phrase") && f.severity() == SlopLinter.Severity.BLOCK);
     }
 
+    // -------------------------------------------------------------------------
+    // Rules 10 & 11 — sentence flow
+    // -------------------------------------------------------------------------
+
+    @Test
+    void longSentence_over30Words_warns() {
+        String text = "The hospital system said that the new triage tool, which had been tested across "
+                + "several departments over a period of many months, reduced the time that patients "
+                + "waited for a first review by a clinician in the emergency department.";
+        SlopLinter.LintResult result = linter.lintWiki(text);
+        assertThat(result.findings()).anyMatch(f ->
+                f.rule().equals("long-sentence") && f.severity() == SlopLinter.Severity.WARN);
+    }
+
+    @Test
+    void shortSentences_noFlowFindings() {
+        String text = "The tool cut wait times. Nurses reviewed each case. Results were published in June.";
+        SlopLinter.LintResult result = linter.lintWiki(text);
+        assertThat(result.findings()).noneMatch(f ->
+                f.rule().equals("long-sentence") || f.rule().equals("comma-dense"));
+    }
+
+    @Test
+    void commaDense_fourCommas_warns() {
+        String text = "The vendor, which launched in 2024, said it, along with partners, planned to expand, pending approval.";
+        SlopLinter.LintResult result = linter.lintWiki(text);
+        assertThat(result.findings()).anyMatch(f ->
+                f.rule().equals("comma-dense") && f.severity() == SlopLinter.Severity.WARN);
+    }
+
+    @Test
+    void commaCount_ignoresNumberAndDateCommas() {
+        assertThat(SlopLinter.commaCount("Revenue hit 1,200 units on Dec 24, 2026.")).isZero();
+        assertThat(SlopLinter.commaCount("It rose, then fell.")).isEqualTo(1);
+    }
+
+    @Test
+    void flowPenalty_isCapped() {
+        String longSentence = "word ".repeat(35).trim() + ". ";
+        SlopLinter.LintResult result = linter.lintWiki(longSentence.repeat(10));
+        assertThat(result.score()).isGreaterThanOrEqualTo(85);
+    }
+
+    @Test
+    void splitFlowSentences_keepsHeadingsAndUrlLinesSeparate() {
+        String md = "WHAT IS MISSING\n\nI read the full post. It gave no baseline.\n\n"
+                + "More from the app:\nAI Liability Registry: https://app.example.com/liability\n"
+                + "Company Directory: https://app.example.com/directory";
+        List<String> sentences = SlopLinter.splitFlowSentences(md);
+        assertThat(sentences).containsExactly(
+                "WHAT IS MISSING",
+                "I read the full post.",
+                "It gave no baseline.",
+                "More from the app:",
+                "AI Liability Registry: https://app.example.com/liability",
+                "Company Directory: https://app.example.com/directory");
+    }
+
+    @Test
+    void splitFlowSentences_splitsAfterClosingQuote() {
+        String md = "The page calls it \"a finding of insufficient evidence.\" By that definition it sits in that bucket.";
+        assertThat(SlopLinter.splitFlowSentences(md)).hasSize(2);
+    }
+
+    @Test
+    void splitFlowSentences_joinsLowercaseContinuationLines() {
+        String md = "The hospital said the tool had been tested\nacross several departments over many months.";
+        assertThat(SlopLinter.splitFlowSentences(md)).hasSize(1);
+    }
+
+    @Test
+    void headingAndUrlBlock_notCountedAsOneLongSentence() {
+        String md = "WHAT IS MISSING\nI read the full post. It gave no baseline.\n"
+                + "More from the app:\nAI Liability Registry: https://app.example.com/liability?utm_source=a\n"
+                + "Payer Registry: https://app.example.com/payer?utm_source=a\n"
+                + "Company Directory: https://app.example.com/directory?utm_source=a\n"
+                + "Free weekly digest: https://app.example.com/register?utm_source=a\n";
+        SlopLinter.LintResult result = linter.lintWiki(md);
+        assertThat(result.findings()).noneMatch(f -> f.rule().equals("long-sentence"));
+    }
+
     @Test
     void splitSentences_skipsHeadingsAndBullets() {
         String md = "# Heading\n- Bullet one\n- Bullet two\nRegular sentence here. Another one.";

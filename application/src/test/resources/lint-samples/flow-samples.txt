@@ -1,0 +1,44 @@
+# Flow-rule fixtures for SlopLinterFlowFixtureTest.
+# Format: a header line "=== name | long=N | comma=N" followed by the sample text.
+# long = expected number of long-sentence findings (over 30 words).
+# comma = expected number of comma-dense findings (2 or more commas, numeric commas ignored).
+# Lines starting with # outside a sample are comments. Samples are plain prose, no citations.
+
+=== clean-short | long=0 | comma=0
+The tool cut wait times. Nurses reviewed each case. Results were published in June.
+
+=== run-on-no-commas | long=1 | comma=0
+The hospital said the new triage tool had been tested across several departments over many months and that it reduced the time patients waited for a first review by a clinician in the emergency department.
+
+=== comma-pileup-short | long=0 | comma=1
+The tool, built by a vendor, tested in two hospitals, reviewed by staff, and approved by regulators, cut waits.
+
+=== long-and-comma-dense | long=1 | comma=1
+The hospital, which opened in 2019, said the triage tool, tested across several departments, over many months, and reviewed by outside auditors, reduced the time patients waited for a first review by a clinician in the emergency department.
+
+=== numbers-and-dates-not-clause-commas | long=0 | comma=0
+Revenue reached 1,200,000 units on Dec 24, 2026 according to the filing.
+
+=== boundary-exactly-30-words | long=0 | comma=0
+The clinic reviewed every referral that arrived during the first week of March and sent each patient a written summary of the decision within two business days of the review.
+
+=== boundary-31-words | long=1 | comma=0
+The clinic reviewed every referral that arrived during the first week of March and sent each patient a written summary of the decision within two business days of the formal review.
+
+=== boundary-exactly-2-commas | long=0 | comma=1
+The vendor, a startup, said it planned to expand.
+
+=== boundary-1-comma | long=0 | comma=0
+The vendor said it planned to expand, pending approval.
+
+=== bullets-and-headings-skipped | long=0 | comma=0
+# Heading, with, many, commas, here
+- First item, with commas, and more, and more, and more
+- Second item, also, with, many, commas, in it
+Results were published in June.
+
+=== one-bad-among-good | long=1 | comma=0
+The tool cut wait times. The hospital said the new triage tool had been tested across several departments over many months and that it reduced the time patients waited for a first review by a clinician in the emergency department. Nurses reviewed each case.
+
+=== two-comma-dense-sentences | long=0 | comma=2
+The tool, built by a vendor, tested in two hospitals, reviewed by staff, and approved by regulators, cut waits. The plan, drafted by staff, edited by counsel, signed by the board, and filed in May, took effect.

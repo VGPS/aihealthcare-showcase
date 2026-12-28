@@ -10,13 +10,14 @@ import java.util.stream.Collectors;
  * pipeline, on existing summaries during the backfill baseline scan, and on
  * LLM-compiled wiki pages via {@link #lintWiki(String)}.
  *
- * <p>Nine rules are evaluated.  Each rule either BLOCKs (the summary must not be
+ * <p>Eleven rules are evaluated.  Each rule either BLOCKs (the summary must not be
  * shown to users without an edit pass) or WARNs (quality is degraded but the summary
  * is displayable).  A summary passes when its score is at or above the configured
- * threshold and it has zero BLOCK findings.
+ * threshold and it has zero BLOCK findings.  Rules 10 (long-sentence, over 30 words)
+ * and 11 (comma-dense, 2+ commas) are flow checks; both WARN only, with each capped at -15.
  *
- * <p>{@link #lint(String, java.util.Set)} runs all 9 rules including citation checks.
- * {@link #lintWiki(String)} runs 7 rules, skipping uncited-claim (4) and bad-citation
+ * <p>{@link #lint(String, java.util.Set)} runs all 11 rules including citation checks.
+ * {@link #lintWiki(String)} runs 9 rules, skipping uncited-claim (4) and bad-citation
  * (5) because wiki pages use prose attribution rather than {@code [S#]} tags.
  *
  * <p>Thresholds are configured via {@code aihealthcare.summary.lint.*} in
@@ -24,9 +25,9 @@ import java.util.stream.Collectors;
  * and can be extended in {@code AppConfig.slopLinter()}.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2026-09-29
- * @updated 2026-09-29
+ * @updated 2026-12-27
  */
 public class SlopLinter {
 
@@ -65,6 +66,11 @@ public class SlopLinter {
             "not only", "moreover", "furthermore", "additionally",
             "embark", "foster"
     );
+
+    /** Sentences longer than this many words trigger the long-sentence WARN. */
+    static final int MAX_SENTENCE_WORDS  = 30;
+    /** Sentences with this many commas or more trigger the comma-dense WARN (so at most 1 comma is allowed). */
+    static final int MAX_SENTENCE_COMMAS = 2;
 
     private static final Pattern CITATION      = Pattern.compile("\\[S\\d+(?:,\\s*S\\d+)*]");
     private static final Pattern BOLD          = Pattern.compile("\\*\\*[^*]+\\*\\*");
@@ -189,6 +195,34 @@ public class SlopLinter {
             score -= 10;
         }
 
+        // Rules 10 and 11 use line-aware splitting so a heading or URL line is never glued
+        // onto the next paragraph and mistaken for one very long sentence.
+        List<String> flowSentences = splitFlowSentences(md);
+
+        // Rule 10 — long sentence: over MAX_SENTENCE_WORDS words (WARN, -3 each, capped at -15)
+        int longPenalty = 0;
+        for (String s : flowSentences) {
+            int words = wordCount(s);
+            if (words > MAX_SENTENCE_WORDS) {
+                out.add(new Finding("long-sentence", Severity.WARN,
+                        words + " words: " + excerpt(s)));
+                longPenalty += 3;
+            }
+        }
+        score -= Math.min(longPenalty, 15);
+
+        // Rule 11 — comma-dense sentence: MAX_SENTENCE_COMMAS or more commas (WARN, -3 each, capped at -15)
+        int commaPenalty = 0;
+        for (String s : flowSentences) {
+            int commas = commaCount(s);
+            if (commas >= MAX_SENTENCE_COMMAS) {
+                out.add(new Finding("comma-dense", Severity.WARN,
+                        commas + " commas: " + excerpt(s)));
+                commaPenalty += 3;
+            }
+        }
+        score -= Math.min(commaPenalty, 15);
+
         return new LintResult(Math.max(score, 0), Collections.unmodifiableList(out));
     }
 
@@ -246,6 +280,73 @@ public class SlopLinter {
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Splits text into sentences for the flow rules, treating each line as its own block.
+     *
+     * <p>{@link #splitSentences(String)} joins every line with a space, so a heading such as
+     * "WHAT IS MISSING" or a URL line with no closing punctuation gets glued onto the next
+     * paragraph and counted as part of one huge sentence. Here a new line starts a new block
+     * unless it begins with a lowercase letter (a hard-wrapped continuation of the previous
+     * line). Heading ({@code #}), bullet and numbered lines are skipped, as in
+     * {@link #splitSentences(String)}.
+     */
+    static List<String> splitFlowSentences(String md) {
+        if (md == null || md.isBlank()) return List.of();
+        List<String> blocks = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        for (String line : md.split("\\R")) {
+            String t = line.trim();
+            boolean skip = t.isEmpty() || t.startsWith("#")
+                    || t.matches("^[-*•].*") || t.matches("^\\d+\\..*");
+            if (skip) {
+                if (cur.length() > 0) { blocks.add(cur.toString()); cur.setLength(0); }
+                continue;
+            }
+            boolean continuation = cur.length() > 0 && Character.isLowerCase(t.charAt(0));
+            if (!continuation && cur.length() > 0) {
+                blocks.add(cur.toString());
+                cur.setLength(0);
+            }
+            if (cur.length() > 0) cur.append(' ');
+            cur.append(t);
+        }
+        if (cur.length() > 0) blocks.add(cur.toString());
+        List<String> out = new ArrayList<>();
+        for (String block : blocks) {
+            // Also split after a closing quote or bracket that follows the full stop (…falsity." Next).
+            for (String s : block.split("(?<=[.!?]|[.!?][\"”’')\\]])\\s+(?=[A-Z\"“])")) {
+                String trimmed = s.trim();
+                if (!trimmed.isEmpty()) out.add(trimmed);
+            }
+        }
+        return out;
+    }
+
+    /** Number of whitespace-separated words in a sentence. */
+    static int wordCount(String sentence) {
+        if (sentence == null || sentence.isBlank()) return 0;
+        return sentence.trim().split("\\s+").length;
+    }
+
+    /**
+     * Counts commas in a sentence, ignoring commas inside numbers ("1,200") and between a
+     * day and a year ("Dec 24, 2026"), which are not clause joins.
+     */
+    static int commaCount(String sentence) {
+        if (sentence == null) return 0;
+        String cleaned = sentence.replaceAll("(?<=\\d),\\s?(?=\\d)", "");
+        int count = 0;
+        for (int i = 0; i < cleaned.length(); i++) {
+            if (cleaned.charAt(i) == ',') count++;
+        }
+        return count;
+    }
+
+    private static String excerpt(String s) {
+        String t = s.trim();
+        return t.length() <= 60 ? t : t.substring(0, 60) + "...";
     }
 
     private static Set<String> tokenize(String text) {
