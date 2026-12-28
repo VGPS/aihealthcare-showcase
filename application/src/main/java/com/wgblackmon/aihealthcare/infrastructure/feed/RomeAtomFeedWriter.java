@@ -36,6 +36,9 @@ import java.util.List;
 @Component
 public class RomeAtomFeedWriter implements FeedWriterPort {
 
+    /** Atom requires an author; the feeds are published by the site itself. */
+    private static final String AUTHOR = "AI Healthcare Intelligence";
+
     @Override
     public String writeAtom(FeedChannel channel, List<FeedEntry> entries) {
         log.debug("writeAtom() | channel={}, entries={}", channel.id(), entries.size());
@@ -46,6 +49,7 @@ public class RomeAtomFeedWriter implements FeedWriterPort {
         feed.setTitle(channel.title());
         feed.setDescription(channel.subtitle());
         feed.setLink(channel.htmlUrl());
+        feed.setAuthor(AUTHOR);
         SyndLink self = new SyndLinkImpl();
         self.setRel("self");
         self.setType("application/atom+xml");
@@ -61,6 +65,7 @@ public class RomeAtomFeedWriter implements FeedWriterPort {
             se.setUri(e.id());
             se.setTitle(e.title());
             se.setLink(e.linkUrl());
+            se.setAuthor(AUTHOR);
             if (e.relatedUrl() != null) {
                 SyndLink related = new SyndLinkImpl();
                 related.setRel("related");

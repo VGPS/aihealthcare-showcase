@@ -126,6 +126,7 @@ class RegistryFeedServiceAndWriterTest {
         SyndEntry entry = parsed.getEntries().get(0);
         assertThat(entry.getTitle()).isEqualTo("Tom & Jerry <script>x</script> \"q\"");
         assertThat(entry.getUri()).isEqualTo(BASE + "/liability#a");
+        assertThat(xml).doesNotContain("<name />").contains("<name>AI Healthcare Intelligence</name>");
         assertThat(entry.getUpdatedDate().toInstant()).isEqualTo(T2);
         assertThat(parsed.getLinks()).anyMatch(l -> "self".equals(l.getRel())
                 && l.getHref().equals(BASE + "/feed/liability.xml"));
