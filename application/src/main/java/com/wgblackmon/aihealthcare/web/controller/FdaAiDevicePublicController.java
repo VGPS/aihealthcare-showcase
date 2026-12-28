@@ -2,6 +2,7 @@ package com.wgblackmon.aihealthcare.web.controller;
 
 import com.wgblackmon.aihealthcare.domain.model.FdaAiDevice;
 import com.wgblackmon.aihealthcare.domain.model.FdaPathway;
+import com.wgblackmon.aihealthcare.domain.port.outbound.Fda510kDetailPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.FdaAiDevicePort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.HealthcareAiCompanyPort;
 import com.wgblackmon.aihealthcare.domain.service.CompanyAliasResolver;
@@ -30,7 +31,7 @@ import java.util.Optional;
  * directory company, resolved at request time (nothing is stored on the device row).
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-12-28
  * @updated 2026-12-28
  */
@@ -45,13 +46,16 @@ public class FdaAiDevicePublicController {
           + "company, review panel and decision date, with a link to each FDA record.";
 
     private final FdaAiDevicePort devicePort;
+    private final Fda510kDetailPort detailPort;
     private final HealthcareAiCompanyPort companyPort;
     private final String baseUrl;
 
-    public FdaAiDevicePublicController(FdaAiDevicePort devicePort, HealthcareAiCompanyPort companyPort,
+    public FdaAiDevicePublicController(FdaAiDevicePort devicePort, Fda510kDetailPort detailPort,
+                                       HealthcareAiCompanyPort companyPort,
                                        @Value("${aihealthcare.base-url}") String baseUrl) {
         log.debug("FdaAiDevicePublicController() | devicePort={}", devicePort.getClass().getSimpleName());
         this.devicePort = devicePort;
+        this.detailPort = detailPort;
         this.companyPort = companyPort;
         this.baseUrl = baseUrl;
     }
@@ -104,6 +108,7 @@ public class FdaAiDevicePublicController {
         model.addAttribute("lastSeen",
                 java.time.LocalDate.ofInstant(device.lastSeenOnFdaList(), java.time.ZoneOffset.UTC).toString());
         model.addAttribute("fdaRecordUrl", fdaRecordUrl(device));
+        model.addAttribute("detail510k", detailPort.findByKNumber(device.submissionNumber()).orElse(null));
         model.addAttribute("directorySlug", directorySlug(device.companyName()).orElse(null));
         model.addAttribute("baseUrl", baseUrl);
         model.addAttribute("canonicalUrl", baseUrl + "/fda-ai/" + device.submissionNumber());

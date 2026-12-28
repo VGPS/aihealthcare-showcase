@@ -1,7 +1,9 @@
 package com.wgblackmon.aihealthcare.web.controller;
 
+import com.wgblackmon.aihealthcare.domain.model.Fda510kDetail;
 import com.wgblackmon.aihealthcare.domain.model.FdaAiDevice;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ApiKeyPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.Fda510kDetailPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.FdaAiDevicePort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.HealthcareAiCompanyPort;
 import com.wgblackmon.aihealthcare.infrastructure.config.SecurityConfig;
@@ -48,6 +50,9 @@ class FdaAiDevicePublicControllerTest {
     private FdaAiDevicePort devicePort;
 
     @MockitoBean
+    private Fda510kDetailPort detailPort;
+
+    @MockitoBean
     private HealthcareAiCompanyPort companyPort;
 
     private static FdaAiDevice dev(String number, String company, String panel) {
@@ -88,6 +93,33 @@ class FdaAiDevicePublicControllerTest {
                .andExpect(model().attribute("lastSeen", "2026-12-28"))
                .andExpect(model().attributeExists("fdaRecordUrl"))
                .andExpect(model().attribute("directorySlug", (Object) null));
+    }
+
+    @Test
+    void detailShowsTheFdaRecordSectionWhenALookupIsStored() throws Exception {
+        when(devicePort.findBySubmissionNumber("K260140")).thenReturn(Optional.of(dev("K260140", "Aevice", "Anesthesiology")));
+        when(detailPort.findByKNumber("K260140")).thenReturn(Optional.of(new Fda510kDetail("K260140",
+                "Aevice Health Pte. , Ltd.", "Singapore", null, "SG", LocalDate.of(2026, 1, 20),
+                LocalDate.of(2026, 9, 25), "SESE", "Substantially Equivalent", "Traditional", false,
+                "Summary", Instant.parse("2026-12-28T12:00:00Z"))));
+
+        String html = mockMvc.perform(get("/fda-ai/K260140"))
+               .andExpect(status().isOk())
+               .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("Calendar days to decision", "Substantially Equivalent", "248",
+                "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260140.pdf", "Singapore (SG)");
+    }
+
+    @Test
+    void detailOmitsTheFdaRecordSectionWhenNoLookupIsStored() throws Exception {
+        when(devicePort.findBySubmissionNumber("DEN9")).thenReturn(Optional.of(dev("DEN9", "Acme", "Radiology")));
+        when(detailPort.findByKNumber("DEN9")).thenReturn(Optional.empty());
+
+        String html = mockMvc.perform(get("/fda-ai/DEN9")).andExpect(status().isOk())
+               .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).doesNotContain("Calendar days to decision");
     }
 
     @Test

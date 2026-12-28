@@ -40,6 +40,46 @@
         <dd class="col-span-2" th:text="${lastSeen}"></dd>
     </dl>
 
+    <!-- FDA 510(k) record (openFDA) -->
+    <section th:if="${detail510k}" class="mt-6">
+        <h2 class="text-lg font-semibold">FDA 510(k) record</h2>
+        <dl class="mt-2 grid grid-cols-3 gap-y-2 text-sm bg-white dark:bg-surface-raised border border-border rounded-lg p-4">
+            <dt class="text-on-surface-muted">Applicant on filing</dt>
+            <dd class="col-span-2" th:text="${detail510k.applicantName() != null} ? ${detail510k.applicantName()} : '—'"></dd>
+            <dt class="text-on-surface-muted">Applicant location</dt>
+            <dd class="col-span-2"
+                th:text="${(detail510k.city() != null ? detail510k.city() : '') + (detail510k.state() != null ? ', ' + detail510k.state() : '') + (detail510k.countryCode() != null ? ' (' + detail510k.countryCode() + ')' : '')}"></dd>
+            <dt class="text-on-surface-muted">FDA received</dt>
+            <dd class="col-span-2" th:text="${detail510k.dateReceived() != null} ? ${detail510k.dateReceived()} : '—'"></dd>
+            <dt class="text-on-surface-muted">Final decision</dt>
+            <dd class="col-span-2" th:text="${detail510k.decisionDate() != null} ? ${detail510k.decisionDate()} : '—'"></dd>
+            <dt class="text-on-surface-muted">Calendar days to decision</dt>
+            <dd class="col-span-2" th:text="${detail510k.daysToDecision() != null} ? ${detail510k.daysToDecision()} : '—'"></dd>
+            <dt class="text-on-surface-muted">Decision</dt>
+            <dd class="col-span-2">
+                <span th:text="${detail510k.decisionDescription() != null} ? ${detail510k.decisionDescription()} : '—'"></span>
+                <span th:if="${detail510k.decisionCode()}" class="text-xs text-on-surface-muted"
+                      th:text="'(code ' + ${detail510k.decisionCode()} + ')'"></span>
+            </dd>
+            <dt class="text-on-surface-muted">Clearance type</dt>
+            <dd class="col-span-2" th:text="${detail510k.clearanceType() != null} ? ${detail510k.clearanceType()} : '—'"></dd>
+            <dt class="text-on-surface-muted">Third-party review</dt>
+            <dd class="col-span-2" th:text="${detail510k.thirdPartyReview()} ? 'Yes' : 'No'"></dd>
+            <dt class="text-on-surface-muted">Summary document</dt>
+            <dd class="col-span-2">
+                <a th:if="${detail510k.summaryPdfUrl()}" th:href="${detail510k.summaryPdfUrl()}" target="_blank" rel="noopener"
+                   class="text-primary-700 hover:underline">FDA 510(k) summary (PDF) →</a>
+                <span th:unless="${detail510k.summaryPdfUrl()}" class="text-on-surface-muted"
+                      th:text="${detail510k.summaryType() != null} ? 'FDA lists a ' + ${detail510k.summaryType().toLowerCase()} + '; open the FDA record below' : 'None listed by the FDA'"></span>
+            </dd>
+        </dl>
+        <p class="text-xs text-on-surface-muted mt-2">
+            Source: FDA openFDA 510(k) database (public domain), fetched
+            <span th:text="${#strings.substring(detail510k.fetchedAt().toString(), 0, 10)}"></span>.
+            The FDA states openFDA data is unvalidated and not for medical decisions. Compare any figure with the FDA record linked below.
+        </p>
+    </section>
+
     <p th:if="${fdaRecordUrl}" class="mt-4 text-sm">
         <a th:href="${fdaRecordUrl}" target="_blank" rel="noopener" class="text-primary-700 hover:underline">
             View the FDA record →</a>
