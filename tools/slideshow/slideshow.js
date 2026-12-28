@@ -10,7 +10,7 @@
  * SUBSCRIBER sees, since the resulting video is meant for prospects. Keeps
  * its own saved Playwright session (.auth/subscriber.json under this
  * folder) so it's fully self-contained and doesn't depend on the e2e/ test
- * suite. That session file is gitignored (tools/slideshow/.auth/
+ * suite. That session file is gitignored (linkedin-posts/misc/slideshow/.auth/
  * in .gitignore) — it holds a live cookie for whatever BASE_URL it was last
  * run against, so it must never be committed. It's a disposable local cache:
  * delete it any time and the script re-logs-in and regenerates it.
@@ -20,9 +20,9 @@
  *
  * Usage (run from repo root):
  *   npx playwright install chromium   (one-time, if not already installed)
- *   node tools/slideshow/slideshow.js                            # localhost:8080
- *   BASE_URL=https://app.bigskylabs.ai node tools/slideshow/slideshow.js
- *   SLIDE_SECONDS=4 node tools/slideshow/slideshow.js            # slower pacing
+ *   node linkedin-posts/misc/slideshow/slideshow.js                            # localhost:8080
+ *   BASE_URL=https://app.bigskylabs.ai node linkedin-posts/misc/slideshow/slideshow.js
+ *   SLIDE_SECONDS=4 node linkedin-posts/misc/slideshow/slideshow.js            # slower pacing
  *
  * Requires SLIDESHOW_EMAIL / SLIDESHOW_PASSWORD in .env (falls back to
  * SLIDESHOW_EMAIL=showcase-subscriber@bigskylabs.ai if unset).
@@ -112,6 +112,14 @@ const CAPTIONS = {
   "/dashboard/trends": [
     "Trends",
     "Weekly keyword analysis: what is rising, fading or new in AI-in-healthcare coverage."
+  ],
+  "/fda-ai": [
+    "FDA AI Devices",
+    "The FDA's own list of AI-enabled medical devices, searchable by company, panel, pathway and year. Each device links to its FDA record. Subscriber and above."
+  ],
+  "/feeds": [
+    "Registry Feeds",
+    "Atom feeds for the liability, payer litigation and workforce registries. Create a personal feed link to follow new records in your own reader. Subscriber and above."
   ],
   "/research/ai-search": [
     "AI Search",
@@ -259,6 +267,8 @@ const PAGES = [
     { group: 'Content', label: 'News Listing', path: '/dashboard/news' },
     { group: 'Content', label: 'Trend History', path: '/dashboard/trends/history' },
     { group: 'Content', label: 'Trends', path: '/dashboard/trends' },
+    { group: 'Content', label: 'FDA AI Devices', path: '/fda-ai' },
+    { group: 'Content', label: 'Registry Feeds', path: '/feeds' },
 
     { group: 'Research', label: 'AI Search', path: '/research/ai-search' },
     { group: 'Research', label: 'Find Articles', path: '/dashboard/search' },
