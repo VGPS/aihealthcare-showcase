@@ -198,7 +198,6 @@ public class SeoController {
         addUrl(sb, "/liability", today);
         addUrl(sb, "/payer-litigation", today);
         addUrl(sb, "/workforce-displacement", today);
-        addUrl(sb, "/fda-ai", today);
         addUrl(sb, "/claims/methodology", today);
         addUrl(sb, "/insights/", today);
         addUrl(sb, "/privacy", today);

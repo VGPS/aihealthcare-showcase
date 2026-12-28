@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--
+/**
+ * Subscriber page listing the three registry Atom feeds (RSS-1).
+ *
+ * Feeds require login (session cookie), so this page tells readers how to use them and
+ * links each feed with the registry page it mirrors.
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-12-28
+ * @updated 2026-12-28
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Registry Feeds')}">
+</head>
+<body class="bg-surface font-sans text-on-surface">
+
+<header class="bg-primary-600 text-white px-6 py-4 shadow-md">
+    <h1 class="font-display text-2xl font-bold tracking-tight">Registry Feeds</h1>
+    <p class="text-primary-200 text-sm mt-0.5">Atom feeds of new records in the three public registries</p>
+</header>
+
+<nav th:replace="~{fragments/nav :: nav('feeds')}"></nav>
+
+<main class="max-w-4xl mx-auto px-4 py-6">
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold">Registry Feeds</h1>
+        <p class="text-sm text-on-surface-muted mt-1">
+            Each feed lists the 50 newest published records of one registry. Entries carry structured
+            fields only (type, status, defendant or company, court, dates) and link to the registry page
+            and to the original source. Records still awaiting review are not included.
+            Feeds are a Subscriber feature and need your signed-in session, so open them in the browser
+            where you are logged in; standard feed readers cannot sign in.
+        </p>
+    </div>
+
+    <div class="space-y-3">
+        <div class="bg-white rounded-lg border p-4" th:each="f : ${feeds}">
+            <div class="font-semibold" th:text="${f.title}">Feed</div>
+            <p class="text-sm text-on-surface-muted" th:text="${f.description}">Description</p>
+            <div class="text-sm mt-2">
+                <a class="text-primary-600 hover:underline" th:href="${f.feedPath}" th:text="${f.feedPath}">/feed/x.xml</a>
+                <span class="mx-2 text-on-surface-muted">&middot;</span>
+                <a class="text-primary-600 hover:underline" th:href="${f.pagePath}">Registry page</a>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

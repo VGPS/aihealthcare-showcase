@@ -95,8 +95,6 @@ public class LiabilityController {
         model.addAttribute("sort",              sort);
         model.addAttribute("baseUrl",           baseUrl);
         model.addAttribute("canonicalUrl",      baseUrl + "/liability");
-        model.addAttribute("feedUrl",           baseUrl + "/feed/liability.xml");
-        model.addAttribute("feedTitle",         "AI Healthcare Liability Registry");
         model.addAttribute("pageDescription",   PAGE_DESCRIPTION);
 
         log.debug("registry() | return=liability-public, displayed={} of {}", filtered.size(), all.size());

@@ -19,7 +19,7 @@
  *                    clinical-trials | companies | company-directory | risk | frameworks | watchlist | notes |
  *                    relationships | search | pricing | about | profile | developer | webhooks | admin | admin-pipelines |
  *                    intelligence | deals | market | market-history | admin-documents | enterprise-data | social | social-drafts |
- *                    claims | roi | roi-evidence | admin-outreach | admin-wiki-gaps | admin-sso
+ *                    claims | roi | fda-ai | feeds | roi-evidence | admin-outreach | admin-wiki-gaps | admin-sso
  *
  * Nav groups: Enterprise | Dashboard | Content | Research | Legal | Reference | Admin | Account
  *
@@ -88,7 +88,7 @@
     <div class="nav-group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
         <button @click="open = !open" class="nav-link nav-group-btn"
                 title="News, trends, deal signals, and market digests"
-                th:classappend="${activePage == 'news' || activePage == 'trends' || activePage == 'trend-history' || activePage == 'market' || activePage == 'market-history' || activePage == 'market-enrichment' || activePage == 'deals' || activePage == 'claims' || activePage == 'claimsMethodology' || activePage == 'roi'} ? ' active'">
+                th:classappend="${activePage == 'news' || activePage == 'trends' || activePage == 'trend-history' || activePage == 'market' || activePage == 'market-history' || activePage == 'market-enrichment' || activePage == 'deals' || activePage == 'claims' || activePage == 'claimsMethodology' || activePage == 'roi' || activePage == 'fda-ai' || activePage == 'feeds'} ? ' active'">
             Content ▾
         </button>
         <div x-show="open" x-cloak class="nav-dropdown">
@@ -109,6 +109,10 @@
                th:classappend="${activePage == 'market-history'} ? ' active'">Market History</a>
             <a th:href="@{/dashboard/news}" title="Recent articles grouped by topic/feed — browse only, no search"
                th:classappend="${activePage == 'news'} ? ' active'">News Listing</a>
+            <a th:href="@{/fda-ai}" title="FDA list of AI-enabled medical devices — searchable by company, specialty panel, pathway and year"
+               th:classappend="${activePage == 'fda-ai'} ? ' active'">FDA AI Devices</a>
+            <a th:href="@{/feeds}" title="Atom feeds of new liability, payer-litigation and workforce-displacement registry records"
+               th:classappend="${activePage == 'feeds'} ? ' active'">Registry Feeds</a>
             <a th:href="@{/dashboard/roi}" title="Longitudinal tracking of vendor ROI claims — escalations, contradictions, evidence ratios"
                th:classappend="${activePage == 'roi'} ? ' active'">ROI Watch</a>
             <a th:href="@{/dashboard/trends/history}" title="Multi-line chart of keyword trend snapshots over time"

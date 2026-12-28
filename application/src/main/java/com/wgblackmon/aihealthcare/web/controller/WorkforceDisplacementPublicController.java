@@ -95,8 +95,6 @@ public class WorkforceDisplacementPublicController {
         model.addAttribute("sort",             sort);
         model.addAttribute("baseUrl",          baseUrl);
         model.addAttribute("canonicalUrl",     baseUrl + "/workforce-displacement");
-        model.addAttribute("feedUrl",          baseUrl + "/feed/workforce-displacement.xml");
-        model.addAttribute("feedTitle",        "Workforce Displacement Tracker");
         model.addAttribute("pageDescription",  PAGE_DESCRIPTION);
 
         log.debug("registry() | return=workforce-displacement-public, displayed={} of {}", filtered.size(), all.size());

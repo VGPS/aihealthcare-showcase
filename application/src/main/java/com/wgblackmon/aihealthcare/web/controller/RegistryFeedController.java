@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
 
 import java.nio.charset.StandardCharsets;
+import java.security.Principal;
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.HexFormat;
@@ -21,6 +22,9 @@ import java.util.List;
 /**
  * Public Atom feeds for the three registries (RSS-1): liability, payer litigation and
  * workforce displacement. Three separate feeds, never merged.
+ *
+ * Subscriber-level: login required (SecurityConfig) and FREE tiers get 403, so the registry data
+ * cannot be bulk-copied by anonymous clients.
  *
  * Each response is cacheable for 10 minutes and carries an ETag (hash of the body) and a
  * Last-Modified (newest entry), so feed readers that re-ask get a 304 with no body.
@@ -38,32 +42,40 @@ public class RegistryFeedController {
 
     private final RegistryFeedService feedService;
     private final FeedWriterPort feedWriter;
+    private final TierResolver tierResolver;
 
-    public RegistryFeedController(RegistryFeedService feedService, FeedWriterPort feedWriter) {
+    public RegistryFeedController(RegistryFeedService feedService, FeedWriterPort feedWriter,
+                                  TierResolver tierResolver) {
         this.feedService = feedService;
         this.feedWriter = feedWriter;
+        this.tierResolver = tierResolver;
     }
 
     @GetMapping("/feed/liability.xml")
-    public ResponseEntity<String> liability(WebRequest request) {
+    public ResponseEntity<String> liability(WebRequest request, Principal principal) {
         log.debug("liability() | request={}", request.getDescription(false));
-        return respond(request, feedService.liabilityChannel(), feedService.liabilityEntries());
+        return respond(request, principal, feedService.liabilityChannel(), feedService.liabilityEntries());
     }
 
     @GetMapping("/feed/payer-litigation.xml")
-    public ResponseEntity<String> payerLitigation(WebRequest request) {
+    public ResponseEntity<String> payerLitigation(WebRequest request, Principal principal) {
         log.debug("payerLitigation() | request={}", request.getDescription(false));
-        return respond(request, feedService.payerLitigationChannel(), feedService.payerLitigationEntries());
+        return respond(request, principal, feedService.payerLitigationChannel(), feedService.payerLitigationEntries());
     }
 
     @GetMapping("/feed/workforce-displacement.xml")
-    public ResponseEntity<String> workforceDisplacement(WebRequest request) {
+    public ResponseEntity<String> workforceDisplacement(WebRequest request, Principal principal) {
         log.debug("workforceDisplacement() | request={}", request.getDescription(false));
-        return respond(request, feedService.workforceDisplacementChannel(),
+        return respond(request, principal, feedService.workforceDisplacementChannel(),
                 feedService.workforceDisplacementEntries());
     }
 
-    private ResponseEntity<String> respond(WebRequest request, FeedChannel channel, List<FeedEntry> entries) {
+    private ResponseEntity<String> respond(WebRequest request, Principal principal, FeedChannel channel,
+                                           List<FeedEntry> entries) {
+        if (!tierResolver.hasFullAccess(principal)) {
+            log.debug("respond() | return=403 (subscriber feature) for {}", channel.id());
+            return ResponseEntity.status(403).build();
+        }
         String xml = feedWriter.writeAtom(channel, entries);
         String etag = "\"" + sha256Prefix(xml) + "\"";
         long lastModified = entries.stream().map(FeedEntry::updated).max(Comparator.naturalOrder())

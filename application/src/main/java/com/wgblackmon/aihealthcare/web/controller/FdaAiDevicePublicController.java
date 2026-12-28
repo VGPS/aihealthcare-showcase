@@ -60,6 +60,12 @@ public class FdaAiDevicePublicController {
         this.baseUrl = baseUrl;
     }
 
+    /** Subscriber-level feature: FREE, FREE_PENDING and anonymous users are sent to the pricing page. */
+    private static boolean hasFullAccess(Model model) {
+        String tier = (String) model.getAttribute("footerTier");
+        return tier != null && !"FREE".equals(tier) && !"FREE_PENDING".equals(tier) && !"ANONYMOUS".equals(tier);
+    }
+
     @GetMapping
     public String list(@RequestParam(required = false) String panel,
                        @RequestParam(required = false) String pathway,
@@ -70,6 +76,10 @@ public class FdaAiDevicePublicController {
                        Model model) {
         log.debug("list() | panel={}, pathway={}, year={}, company={}, sort={}, page={}",
                   panel, pathway, year, company, sort, page);
+        if (!hasFullAccess(model)) {
+            log.debug("list() | return=redirect:/pricing (subscriber feature)");
+            return "redirect:/pricing";
+        }
 
         List<FdaAiDevice> all = devicePort.findAll();
         List<FdaAiDevice> matches = FdaAiDeviceQueryService.filter(all, panel, pathway, year, company, sort);
@@ -100,6 +110,10 @@ public class FdaAiDevicePublicController {
     @GetMapping("/{submissionNumber}")
     public String detail(@PathVariable String submissionNumber, Model model) {
         log.debug("detail() | submissionNumber={}", submissionNumber);
+        if (!hasFullAccess(model)) {
+            log.debug("detail() | return=redirect:/pricing (subscriber feature)");
+            return "redirect:/pricing";
+        }
 
         FdaAiDevice device = devicePort.findBySubmissionNumber(submissionNumber)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Device not found"));

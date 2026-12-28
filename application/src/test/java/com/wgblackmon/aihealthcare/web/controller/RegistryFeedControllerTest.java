@@ -27,13 +27,15 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * MockMvc slice tests for {@link RegistryFeedController} (RSS-1): public access, content type,
+ * MockMvc slice tests for {@link RegistryFeedController} (RSS-1): Subscriber access, content type,
  * cache headers and 304 handling.
  *
  * @author  Bill Blackmon
@@ -60,11 +62,18 @@ class RegistryFeedControllerTest {
     @MockitoBean
     private ApiKeyPort apiKeyPort;
     @MockitoBean
+    private TierResolver tierResolver;
+    @MockitoBean
     private LiabilityIncidentPort liability;
     @MockitoBean
     private PayerLitigationPort payer;
     @MockitoBean
     private WorkforceDisplacementPort workforce;
+
+    @org.junit.jupiter.api.BeforeEach
+    void subscriberAccess() {
+        when(tierResolver.hasFullAccess(any())).thenReturn(true);
+    }
 
     private void stubOne() {
         Instant t = Instant.parse("2026-12-10T00:00:00Z");
@@ -74,10 +83,10 @@ class RegistryFeedControllerTest {
     }
 
     @Test
-    void feedIsPublicAtomWithCacheHeaders() throws Exception {
+    void feedIsAtomWithCacheHeadersForSubscriber() throws Exception {
         stubOne();
 
-        mockMvc.perform(get("/feed/liability.xml"))
+        mockMvc.perform(get("/feed/liability.xml").with(user("sub@test.com")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("application/atom+xml"))
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("max-age=600")))
@@ -89,17 +98,30 @@ class RegistryFeedControllerTest {
     @Test
     void matchingEtagGives304() throws Exception {
         stubOne();
-        MvcResult first = mockMvc.perform(get("/feed/liability.xml")).andReturn();
+        MvcResult first = mockMvc.perform(get("/feed/liability.xml").with(user("sub@test.com"))).andReturn();
         String etag = first.getResponse().getHeader(HttpHeaders.ETAG);
 
-        mockMvc.perform(get("/feed/liability.xml").header(HttpHeaders.IF_NONE_MATCH, etag))
+        mockMvc.perform(get("/feed/liability.xml").with(user("sub@test.com")).header(HttpHeaders.IF_NONE_MATCH, etag))
                 .andExpect(status().isNotModified());
         assertThat(etag).isNotBlank();
     }
 
     @Test
     void otherTwoFeedsAreServed() throws Exception {
-        mockMvc.perform(get("/feed/payer-litigation.xml")).andExpect(status().isOk());
-        mockMvc.perform(get("/feed/workforce-displacement.xml")).andExpect(status().isOk());
+        mockMvc.perform(get("/feed/payer-litigation.xml").with(user("sub@test.com"))).andExpect(status().isOk());
+        mockMvc.perform(get("/feed/workforce-displacement.xml").with(user("sub@test.com"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void anonymousIsSentToLogin() throws Exception {
+        mockMvc.perform(get("/feed/liability.xml")).andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void freeTierGets403() throws Exception {
+        when(tierResolver.hasFullAccess(any())).thenReturn(false);
+
+        mockMvc.perform(get("/feed/liability.xml").with(user("free@test.com")))
+                .andExpect(status().isForbidden());
     }
 }
