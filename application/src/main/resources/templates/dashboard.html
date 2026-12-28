@@ -247,6 +247,27 @@
             </div>
         </section>
 
+        <!-- FDA AI Devices and Registry Feeds (Subscriber-level) -->
+        <section th:if="${tier.name() != 'FREE' && tier.name() != 'FREE_PENDING'}">
+            <div class="bg-white rounded-lg shadow-sm p-5 h-full">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display text-lg font-semibold text-on-surface">FDA AI Devices</h2>
+                    <a th:href="@{/fda-ai}" class="text-sm text-primary-600 hover:text-primary-800 font-medium">View all &rarr;</a>
+                </div>
+                <p class="text-sm text-gray-600">Searchable copy of the FDA's own list of AI-enabled medical devices, with filters and each device's FDA record.</p>
+            </div>
+        </section>
+
+        <section th:if="${tier.name() != 'FREE' && tier.name() != 'FREE_PENDING'}">
+            <div class="bg-white rounded-lg shadow-sm p-5 h-full">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display text-lg font-semibold text-on-surface">Registry Feeds</h2>
+                    <a th:href="@{/feeds}" class="text-sm text-primary-600 hover:text-primary-800 font-medium">Get feeds &rarr;</a>
+                </div>
+                <p class="text-sm text-gray-600">Atom feeds for the liability, payer litigation and workforce registries. Create a personal link for your feed reader.</p>
+            </div>
+        </section>
+
     </div>
 
     <!-- Upgrade prompt for FREE users -->
