@@ -16,7 +16,14 @@
         <dt class="text-on-surface-muted">Submission number</dt>
         <dd class="col-span-2 font-medium" th:text="${device.submissionNumber()}"></dd>
         <dt class="text-on-surface-muted">Pathway</dt>
-        <dd class="col-span-2" th:text="${device.pathway().displayName()}"></dd>
+        <dd class="col-span-2">
+            <span th:text="${device.pathway().displayName()}"></span>
+            <span class="block text-xs text-on-surface-muted" th:switch="${device.pathway().name()}">
+                <span th:case="'PREMARKET_510K'">Cleared as substantially equivalent to a device already on the market.</span>
+                <span th:case="'DE_NOVO'">A new type of low-to-moderate-risk device with no earlier device to compare against.</span>
+                <span th:case="'PMA'">Premarket Approval: the strictest route, for high-risk devices.</span>
+            </span>
+        </dd>
         <dt class="text-on-surface-muted">Company</dt>
         <dd class="col-span-2">
             <a th:if="${directorySlug}" th:href="@{/directory/{s}(s=${directorySlug})}"

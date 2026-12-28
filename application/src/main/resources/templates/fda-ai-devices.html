@@ -31,6 +31,20 @@
         resource of AI-enabled devices, so a device missing here may still use AI.
     </div>
 
+    <!-- Pathway explainer -->
+    <details class="mb-6 text-xs text-on-surface-muted leading-relaxed">
+        <summary class="cursor-pointer font-medium text-on-surface">What do 510(k), De Novo and PMA mean?</summary>
+        <ul class="mt-2 space-y-1 list-disc pl-5">
+            <li><strong>510(k)</strong> (numbers start with K): the device was cleared as substantially equivalent
+                to a device already on the market. It is the lowest-burden route and covers most of this list.
+                The FDA calls this clearance, not approval.</li>
+            <li><strong>De Novo</strong> (numbers start with DEN): a new type of low-to-moderate-risk device with
+                no earlier device to compare against. The FDA creates a new device category.</li>
+            <li><strong>PMA</strong> (numbers start with P): Premarket Approval, the strictest route.
+                It is used for high-risk devices and requires clinical evidence of safety and effectiveness.</li>
+        </ul>
+    </details>
+
     <!-- Filters -->
     <form method="get" th:action="@{/fda-ai}" class="flex flex-wrap items-end gap-3 mb-4 text-xs">
         <label class="flex flex-col gap-1">Company contains
