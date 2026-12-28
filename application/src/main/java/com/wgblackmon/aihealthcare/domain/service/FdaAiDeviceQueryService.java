@@ -33,6 +33,9 @@ public final class FdaAiDeviceQueryService {
     /** Sort order: company name A-Z. */
     public static final String SORT_COMPANY = "company";
 
+    /** Sort order: review panel A-Z, then newest decision first within a panel; no panel last. */
+    public static final String SORT_PANEL = "panel";
+
     private FdaAiDeviceQueryService() { }
 
     /** One page of results plus the total number of matches. */
@@ -101,6 +104,13 @@ public final class FdaAiDeviceQueryService {
         if (SORT_COMPANY.equals(sort)) {
             return Comparator.comparing((FdaAiDevice d) ->
                     d.companyName() == null ? "" : d.companyName().toLowerCase(Locale.ROOT))
+                    .thenComparing(byNumber);
+        }
+        if (SORT_PANEL.equals(sort)) {
+            return Comparator.comparing(FdaAiDevice::panel,
+                            Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))
+                    .thenComparing(FdaAiDevice::decisionDate,
+                            Comparator.nullsLast(Comparator.<LocalDate>reverseOrder()))
                     .thenComparing(byNumber);
         }
         Comparator<LocalDate> order = SORT_OLDEST.equals(sort)

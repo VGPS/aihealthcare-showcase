@@ -64,6 +64,12 @@ class FdaAiDeviceQueryServiceTest {
     }
 
     @Test
+    void panelSortIsAlphabeticalThenNewestWithNoPanelLast() {
+        assertThat(FdaAiDeviceQueryService.filter(all, null, null, null, null, "panel"))
+                .extracting(FdaAiDevice::submissionNumber).containsExactly("DEN2", "P3", "K1", "K4");
+    }
+
+    @Test
     void paginateClampsPageIntoRange() {
         List<FdaAiDevice> many = new ArrayList<>();
         for (int i = 0; i < 120; i++) {
