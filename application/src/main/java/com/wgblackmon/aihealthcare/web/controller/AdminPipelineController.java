@@ -41,6 +41,7 @@ import com.wgblackmon.aihealthcare.infrastructure.delivery.OkfBundleExporterAdap
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WikiEmbeddingScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WorkforceDisplacementClassificationScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.H1bLcaHarvestScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.FdaAiDeviceRefreshScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.MaudeAllowlistRefreshScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.MaudeHarvestScheduler;
 
@@ -143,6 +144,7 @@ public class AdminPipelineController {
     private final H1bLcaHarvestScheduler h1bLcaHarvestScheduler;
     private final MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler;
     private final MaudeHarvestScheduler maudeHarvestScheduler;
+    private final FdaAiDeviceRefreshScheduler fdaAiDeviceRefreshScheduler;
     private final NotableTodayService notableTodayService;
     private final WikiFaithfulnessRecheckAdapter wikiFaithfulnessRecheck;
     private final WikiSourceReattachAdapter wikiSourceReattach;
@@ -168,11 +170,12 @@ public class AdminPipelineController {
                                    H1bLcaHarvestScheduler h1bLcaHarvestScheduler,
                                    MaudeAllowlistRefreshScheduler maudeAllowlistRefreshScheduler,
                                    MaudeHarvestScheduler maudeHarvestScheduler,
+                                   FdaAiDeviceRefreshScheduler fdaAiDeviceRefreshScheduler,
                                    NotableTodayService notableTodayService,
                                    WikiFaithfulnessRecheckAdapter wikiFaithfulnessRecheck,
                                    WikiSourceReattachAdapter wikiSourceReattach) {
-        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}, h1bLcaHarvestScheduler={}, maudeAllowlistRefreshScheduler={}, maudeHarvestScheduler={}, notableTodayService={}",
-                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler, h1bLcaHarvestScheduler, maudeAllowlistRefreshScheduler, maudeHarvestScheduler, notableTodayService);
+        log.debug("AdminPipelineController() | healthService={}, asyncRunner={}, newsletterScheduler={}, marketDigestService={}, deliverUseCase={}, priceReactionService={}, detectTrendsUseCase={}, trackFrontierClaimsUseCase={}, articleIngestionPort={}, articleStoragePort={}, pausePort={}, outreachSyncService={}, llmCallUsagePort={}, llmUsageSummaryService={}, wikiEmbeddingScheduler={}, okfBundleExporter={}, liabilityClassificationScheduler={}, workforceDisplacementClassificationScheduler={}, h1bLcaHarvestScheduler={}, maudeAllowlistRefreshScheduler={}, maudeHarvestScheduler={}, fdaAiDeviceRefreshScheduler={}, notableTodayService={}",
+                  healthService, asyncRunner, newsletterScheduler, marketDigestService, deliverUseCase, priceReactionService, detectTrendsUseCase, trackFrontierClaimsUseCase, articleIngestionPort, articleStoragePort, pausePort, outreachSyncService, llmCallUsagePort, llmUsageSummaryService, wikiEmbeddingScheduler, okfBundleExporter, liabilityClassificationScheduler, workforceDisplacementClassificationScheduler, h1bLcaHarvestScheduler, maudeAllowlistRefreshScheduler, maudeHarvestScheduler, fdaAiDeviceRefreshScheduler, notableTodayService);
         this.healthService = healthService;
         this.asyncRunner = asyncRunner;
         this.wikiFaithfulnessRecheck = wikiFaithfulnessRecheck;
@@ -196,6 +199,7 @@ public class AdminPipelineController {
         this.h1bLcaHarvestScheduler = h1bLcaHarvestScheduler;
         this.maudeAllowlistRefreshScheduler = maudeAllowlistRefreshScheduler;
         this.maudeHarvestScheduler = maudeHarvestScheduler;
+        this.fdaAiDeviceRefreshScheduler = fdaAiDeviceRefreshScheduler;
         this.notableTodayService = notableTodayService;
     }
 
@@ -689,6 +693,20 @@ public class AdminPipelineController {
     }
 
     /**
+     * Manually refreshes the FDA AI Device Tracker's device list (FDA-1): downloads FDA's
+     * AI-enabled device CSV and upserts every row into {@code fda_ai_device}. One 150 KB
+     * request, no LLM calls. Independent of the MAUDE harvest above.
+     *
+     * @return JSON acknowledgement; the refresh runs in the background
+     */
+    @PostMapping("/fda-ai-devices/refresh")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> runFdaAiDeviceRefresh() {
+        log.debug("runFdaAiDeviceRefresh()");
+        return asyncRunner.runAsync("fda-ai-devices", fdaAiDeviceRefreshScheduler::refresh);
+    }
+
+    /**
      * Exports the wiki knowledge base as an OKF v0.2 bundle — a directory of markdown
      * files with YAML frontmatter consumable by Obsidian, MkDocs, Hugo, raw git diff, etc.
      *
@@ -985,6 +1003,14 @@ public class AdminPipelineController {
                 "of openFDA reports per run (faster with aihealthcare.maude.api-key set). No LLM calls.",
                 "Weekly Wed 07:30 UTC (allowlist: monthly, 1st @ 06:15 UTC)", "MaudeHarvestScheduler",
                 "/admin/pipelines/maude/harvest", "POST", true, "Several min (paged openFDA pull)", "None (no LLM)"));
+
+        list.add(new PipelineInfo("fda-ai-devices", "FDA AI Device Tracker refresh",
+                "Downloads FDA's own AI-Enabled Medical Devices list as a CSV (decision date, submission number, " +
+                "device, company, panel, product code) and upserts every row into fda_ai_device, which backs the " +
+                "public /fda-ai tracker. Rows are never deleted. Separate from the MAUDE allowlist. Fails loudly " +
+                "(admin alert) if FDA changes the CSV header or returns fewer than 1,000 rows. No LLM calls.",
+                "Weekly Mon 06:30 UTC", "FdaAiDeviceRefreshScheduler",
+                "/admin/pipelines/fda-ai-devices/refresh", "POST", true, "Seconds (one 150 KB download)", "None (no LLM)"));
 
         list.add(new PipelineInfo("research-harvest", "Research Harvest (Perplexity)",
                 "Runs the COMBINED research pipeline (Perplexity + Google) for all configured topics. Persists new articles to DB.",

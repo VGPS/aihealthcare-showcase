@@ -48,13 +48,14 @@ public class SeoModelAdvice {
             "/", "/about", "/pricing", "/press", "/login", "/register",
             "/directory", "/wiki", "/legislation", "/trends", "/developer", "/privacy",
             "/tour", "/choose-path", "/forgot-password", "/reset-password", "/error",
-            "/insights", "/liability", "/payer-litigation", "/workforce-displacement",
+            "/insights", "/liability", "/payer-litigation", "/workforce-displacement", "/fda-ai",
             "/claims/methodology", "/dashboard/weekly-roundup"
     );
 
     /** Query params that identify a filtered (not merely paginated) list view across all list pages. */
     private static final Set<String> FILTER_PARAMS = Set.of(
-            "query", "pageType", "sector", "sort", "state", "category", "status", "q"
+            "query", "pageType", "sector", "sort", "state", "category", "status", "q",
+            "panel", "pathway", "year", "company"
     );
 
     private static final String PAGE_PARAM = "page";

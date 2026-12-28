@@ -23,6 +23,7 @@ import com.wgblackmon.aihealthcare.infrastructure.scheduler.LiabilityClassificat
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WikiEmbeddingScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.WorkforceDisplacementClassificationScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.H1bLcaHarvestScheduler;
+import com.wgblackmon.aihealthcare.infrastructure.scheduler.FdaAiDeviceRefreshScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.MaudeAllowlistRefreshScheduler;
 import com.wgblackmon.aihealthcare.infrastructure.scheduler.MaudeHarvestScheduler;
 import org.junit.jupiter.api.BeforeEach;
@@ -148,6 +149,9 @@ class AdminPipelineControllerTest {
     private MaudeHarvestScheduler maudeHarvestScheduler;
 
     @MockitoBean
+    private FdaAiDeviceRefreshScheduler fdaAiDeviceRefreshScheduler;
+
+    @MockitoBean
     private NotableTodayService notableTodayService;
 
     @BeforeEach
@@ -203,7 +207,7 @@ class AdminPipelineControllerTest {
 
         mockMvc.perform(get("/admin/pipelines"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("pipelineCount", 33));
+                .andExpect(model().attribute("pipelineCount", 34));
     }
 
     @Test
@@ -591,6 +595,30 @@ class AdminPipelineControllerTest {
     @WithMockUser(roles = "USER")
     void runMaudeHarvestReturns403ForNonAdmin() throws Exception {
         mockMvc.perform(post("/admin/pipelines/maude/harvest").with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    // --- FDA AI Device Tracker refresh endpoint (FDA-1) ---
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void runFdaAiDeviceRefreshReturns202AndRunsRefresh() throws Exception {
+        ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
+        when(asyncRunner.runAsync(eq("fda-ai-devices"), runnableCaptor.capture()))
+                .thenReturn(accepted202("fda-ai-devices"));
+
+        mockMvc.perform(post("/admin/pipelines/fda-ai-devices/refresh").with(csrf()))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.pipelineId").value("fda-ai-devices"));
+
+        runnableCaptor.getValue().run();
+        org.mockito.Mockito.verify(fdaAiDeviceRefreshScheduler).refresh();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void runFdaAiDeviceRefreshReturns403ForNonAdmin() throws Exception {
+        mockMvc.perform(post("/admin/pipelines/fda-ai-devices/refresh").with(csrf()))
                 .andExpect(status().isForbidden());
     }
 

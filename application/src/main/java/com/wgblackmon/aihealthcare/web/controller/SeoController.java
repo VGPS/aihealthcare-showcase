@@ -198,6 +198,7 @@ public class SeoController {
         addUrl(sb, "/liability", today);
         addUrl(sb, "/payer-litigation", today);
         addUrl(sb, "/workforce-displacement", today);
+        addUrl(sb, "/fda-ai", today);
         addUrl(sb, "/claims/methodology", today);
         addUrl(sb, "/insights/", today);
         addUrl(sb, "/privacy", today);
@@ -205,7 +206,7 @@ public class SeoController {
         addUrl(sb, "/dashboard/weekly-roundup", today);
         sb.append("</urlset>\n");
         String result = sb.toString();
-        log.debug("sitemapPages() | return=sitemap with 15 static pages");
+        log.debug("sitemapPages() | return=sitemap with 16 static pages");
         return result;
     }
 

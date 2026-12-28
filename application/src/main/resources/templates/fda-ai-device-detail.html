@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(|FDA AI Device ${device.submissionNumber()}|)}"></head>
+<body class="bg-surface text-on-surface">
+
+<nav th:replace="~{fragments/public-nav :: public-nav('fda-ai')}"></nav>
+
+<main class="max-w-3xl mx-auto px-4 py-8">
+
+    <a th:href="@{/fda-ai}" class="text-xs text-primary-600 hover:underline">← All FDA AI-enabled devices</a>
+
+    <h1 class="text-2xl font-semibold mt-3"
+        th:text="${device.deviceName() != null} ? ${device.deviceName()} : ${device.submissionNumber()}"></h1>
+
+    <dl class="mt-4 grid grid-cols-3 gap-y-2 text-sm bg-white dark:bg-surface-raised border border-border rounded-lg p-4">
+        <dt class="text-on-surface-muted">Submission number</dt>
+        <dd class="col-span-2 font-medium" th:text="${device.submissionNumber()}"></dd>
+        <dt class="text-on-surface-muted">Pathway</dt>
+        <dd class="col-span-2" th:text="${device.pathway().displayName()}"></dd>
+        <dt class="text-on-surface-muted">Company</dt>
+        <dd class="col-span-2">
+            <a th:if="${directorySlug}" th:href="@{/directory/{s}(s=${directorySlug})}"
+               class="text-primary-700 hover:underline" th:text="${device.companyName()}"></a>
+            <span th:unless="${directorySlug}" th:text="${device.companyName() != null} ? ${device.companyName()} : '—'"></span>
+        </dd>
+        <dt class="text-on-surface-muted">Decision date</dt>
+        <dd class="col-span-2" th:text="${device.decisionDate() != null} ? ${device.decisionDate()} : '—'"></dd>
+        <dt class="text-on-surface-muted">Review panel</dt>
+        <dd class="col-span-2" th:text="${device.panel() != null} ? ${device.panel()} : '—'"></dd>
+        <dt class="text-on-surface-muted">Product code</dt>
+        <dd class="col-span-2" th:text="${device.productCode() != null} ? ${device.productCode()} : '—'"></dd>
+        <dt class="text-on-surface-muted">Last seen on FDA list</dt>
+        <dd class="col-span-2" th:text="${lastSeen}"></dd>
+    </dl>
+
+    <p th:if="${fdaRecordUrl}" class="mt-4 text-sm">
+        <a th:href="${fdaRecordUrl}" target="_blank" rel="noopener" class="text-primary-700 hover:underline">
+            View the FDA record →</a>
+    </p>
+
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-6 text-xs text-amber-800 leading-relaxed">
+        This entry comes from the U.S. Food and Drug Administration's list of AI-enabled medical devices.
+        Being on the list means the FDA authorized the device. It is not a safety or performance rating.
+        The FDA states the list is not a comprehensive resource of AI-enabled devices.
+    </div>
+
+</main>
+</body>
+</html>

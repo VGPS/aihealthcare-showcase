@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('FDA AI-Enabled Medical Device Tracker')}"></head>
+<body class="bg-surface text-on-surface">
+
+<nav th:replace="~{fragments/public-nav :: public-nav('fda-ai')}"></nav>
+
+<main class="max-w-7xl mx-auto px-4 py-8">
+
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold">FDA AI-Enabled Medical Device Tracker</h1>
+        <p class="text-sm text-on-surface-muted mt-1">
+            A searchable copy of the FDA's own list of AI-enabled medical devices, refreshed weekly.
+            <span class="font-medium" th:text="'(' + ${totalCount} + ' devices on the list)'"></span>
+        </p>
+        <p class="text-xs text-on-surface-muted mt-1">
+            <span th:each="p : ${pathways}" th:if="${pathwayCounts.get(p) != null}" class="mr-3">
+                <span th:text="${p.displayName()}"></span>:
+                <span class="font-medium" th:text="${pathwayCounts.get(p)}"></span>
+            </span>
+        </p>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-xs text-amber-800 leading-relaxed">
+        <strong>What this is:</strong> a copy of the list the U.S. Food and Drug Administration publishes at
+        <a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices"
+           target="_blank" rel="noopener" class="underline">fda.gov</a>.
+          <strong>What it is not:</strong> a safety or performance rating. An entry means the FDA authorized
+        the device. It does not say how well the device works. The FDA states its list is not a comprehensive
+        resource of AI-enabled devices, so a device missing here may still use AI.
+    </div>
+
+    <!-- Filters -->
+    <form method="get" th:action="@{/fda-ai}" class="flex flex-wrap items-end gap-3 mb-4 text-xs">
+        <label class="flex flex-col gap-1">Company contains
+            <input type="text" name="company" th:value="${activeCompany}"
+                   class="border border-border rounded px-2 py-1 bg-white" maxlength="80"></label>
+        <label class="flex flex-col gap-1">Panel
+            <select name="panel" class="border border-border rounded px-2 py-1 bg-white">
+                <option value="">All</option>
+                <option th:each="p : ${panels}" th:value="${p}" th:text="${p}" th:selected="${p == activePanel}"></option>
+            </select></label>
+        <label class="flex flex-col gap-1">Pathway
+            <select name="pathway" class="border border-border rounded px-2 py-1 bg-white">
+                <option value="">All</option>
+                <option th:each="p : ${pathways}" th:value="${p.name()}" th:text="${p.displayName()}"
+                        th:selected="${p.name() == activePathway}"></option>
+            </select></label>
+        <label class="flex flex-col gap-1">Year
+            <select name="year" class="border border-border rounded px-2 py-1 bg-white">
+                <option value="">All</option>
+                <option th:each="y : ${years}" th:value="${y}" th:text="${y}"
+                        th:selected="${'' + y == activeYear}"></option>
+            </select></label>
+        <label class="flex flex-col gap-1">Sort
+            <select name="sort" class="border border-border rounded px-2 py-1 bg-white">
+                <option value="newest" th:selected="${sort == 'newest'}">Newest first</option>
+                <option value="oldest" th:selected="${sort == 'oldest'}">Oldest first</option>
+                <option value="company" th:selected="${sort == 'company'}">Company A-Z</option>
+            </select></label>
+        <button type="submit" class="bg-primary-600 text-white px-4 py-1.5 rounded font-medium hover:bg-primary-700">Filter</button>
+        <a th:href="@{/fda-ai}" class="text-primary-600 hover:underline py-1.5">Clear</a>
+    </form>
+
+    <p class="text-xs text-on-surface-muted mb-3 border-b border-border pb-3">
+        <span class="font-medium" th:text="${totalMatches}"></span> matching devices
+        (page <span th:text="${pageNumber}"></span> of <span th:text="${totalPages}"></span>)
+    </p>
+
+    <div th:if="${devices.empty}" class="text-sm text-on-surface-muted py-12 text-center">
+        No devices match the current filter.
+    </div>
+
+    <div th:unless="${devices.empty}" class="space-y-2">
+        <div th:each="d : ${devices}"
+             class="bg-white dark:bg-surface-raised border border-border rounded-lg p-3 hover:border-primary-300 transition-colors">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="flex-1 min-w-0">
+                    <a th:href="@{/fda-ai/{n}(n=${d.submissionNumber()})}"
+                       class="font-medium text-sm text-primary-700 hover:underline"
+                       th:text="${d.deviceName() != null} ? ${d.deviceName()} : ${d.submissionNumber()}"></a>
+                    <div class="text-xs text-on-surface-muted mt-0.5" th:text="${d.companyName()}"></div>
+                    <div class="mt-1 flex flex-wrap gap-1">
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"
+                              th:text="${d.pathway().displayName()}"></span>
+                        <span th:if="${d.panel()}" class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700"
+                              th:text="${d.panel()}"></span>
+                    </div>
+                </div>
+                <div class="text-right shrink-0 min-w-[110px]">
+                    <div class="text-xs font-medium text-on-surface-muted">Decision</div>
+                    <div class="text-xs" th:text="${d.decisionDate() != null} ? ${d.decisionDate()} : '—'"></div>
+                    <div class="text-xs text-on-surface-muted" th:text="${d.submissionNumber()}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pager -->
+    <div class="flex items-center gap-4 mt-6 text-sm" th:if="${totalPages > 1}">
+        <a th:if="${pageNumber > 1}"
+           th:href="@{/fda-ai(panel=${activePanel},pathway=${activePathway},year=${activeYear},company=${activeCompany},sort=${sort},page=${pageNumber - 1})}"
+           class="text-primary-600 hover:underline">← Previous</a>
+        <a th:if="${pageNumber < totalPages}"
+           th:href="@{/fda-ai(panel=${activePanel},pathway=${activePathway},year=${activeYear},company=${activeCompany},sort=${sort},page=${pageNumber + 1})}"
+           class="text-primary-600 hover:underline">Next →</a>
+    </div>
+
+    <p class="text-xs text-on-surface-muted mt-8 border-t border-border pt-4">
+        Source: U.S. Food and Drug Administration, AI-Enabled Medical Devices list. Each device links to its
+        FDA record. AI in healthcare is history being written right now. This tracker is part of the archive.
+        <a href="/register" class="text-primary-600 hover:underline ml-1">Get the weekly digest →</a>
+    </p>
+
+</main>
+</body>
+</html>
