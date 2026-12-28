@@ -39,6 +39,10 @@
     <!-- Canonical URL -->
     <link rel="canonical" th:href="${canonicalUrl}"/>
 
+    <!-- Feed auto-discovery (RSS-1) — registry controllers set feedUrl/feedTitle -->
+    <link th:if="${feedUrl != null}" rel="alternate" type="application/atom+xml"
+          th:title="${feedTitle}" th:href="${feedUrl}"/>
+
     <!-- Open Graph -->
     <meta property="og:title" th:content="${pageTitle} + ' — AIHealthcare'"/>
     <meta property="og:description" th:content="${pageDescription != null ? pageDescription : defaultDescription}"/>

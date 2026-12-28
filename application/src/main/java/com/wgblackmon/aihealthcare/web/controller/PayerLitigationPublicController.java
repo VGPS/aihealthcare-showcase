@@ -82,6 +82,8 @@ public class PayerLitigationPublicController {
         model.addAttribute("sort",                sort);
         model.addAttribute("baseUrl",              baseUrl);
         model.addAttribute("canonicalUrl",         baseUrl + "/payer-litigation");
+        model.addAttribute("feedUrl",              baseUrl + "/feed/payer-litigation.xml");
+        model.addAttribute("feedTitle",            "Payer AI Litigation Registry");
         model.addAttribute("pageDescription",      PAGE_DESCRIPTION);
 
         log.debug("registry() | return=payer-litigation-public, displayed={} of {}", filtered.size(), all.size());

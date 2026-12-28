@@ -1889,6 +1889,20 @@ public class AppConfig {
     }
 
     @Bean
+    public com.wgblackmon.aihealthcare.domain.service.RegistryFeedService registryFeedService(
+            com.wgblackmon.aihealthcare.domain.port.outbound.LiabilityIncidentPort liabilityPort,
+            com.wgblackmon.aihealthcare.domain.port.outbound.PayerLitigationPort payerPort,
+            com.wgblackmon.aihealthcare.domain.port.outbound.WorkforceDisplacementPort workforcePort,
+            @Value("${aihealthcare.base-url}") String baseUrl) {
+        log.debug("registryFeedService() | baseUrl={}", baseUrl);
+        com.wgblackmon.aihealthcare.domain.service.RegistryFeedService result =
+                new com.wgblackmon.aihealthcare.domain.service.RegistryFeedService(
+                        liabilityPort, payerPort, workforcePort, baseUrl);
+        log.debug("registryFeedService() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
+
+    @Bean
     public com.wgblackmon.aihealthcare.domain.service.NotableTodayService notableTodayService(
             com.wgblackmon.aihealthcare.domain.port.outbound.FrontierClaimPort claimPort,
             com.wgblackmon.aihealthcare.domain.port.outbound.LiabilityIncidentPort liabilityPort,
