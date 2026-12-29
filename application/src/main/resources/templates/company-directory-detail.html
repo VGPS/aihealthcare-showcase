@@ -146,6 +146,40 @@
         </div>
     </div>
 
+    <!-- Follow by email (FOLLOW-1) — anonymous double opt-in, no login required -->
+    <div id="follow" th:if="${showFollow}" class="bg-white rounded-lg border border-outline-variant shadow-sm p-5 mb-6">
+        <h3 class="font-display font-semibold text-base text-on-surface mb-1">
+            Follow <span th:text="${company.name()}">Company</span> by email
+        </h3>
+        <p class="text-sm text-on-surface-variant mb-3">
+            Get an email when new articles about this company appear. No account needed.
+            We email only after you confirm, and every email has an unsubscribe link.
+        </p>
+        <p th:if="${followCoverageCount != null and followCoverageCount >= 0}" id="follow-coverage"
+           class="text-xs text-on-surface-variant mb-3"
+           th:text="${followCoverageCount == 0
+               ? 'No articles with this name in the headline in the last 30 days, so you may not hear from us soon.'
+               : followCoverageCount + (followCoverageCount == 1 ? ' article' : ' articles') + ' with this name in the headline in the last 30 days.'}">
+            12 articles in the last 30 days.
+        </p>
+        <p th:if="${followMessage != null}" class="text-sm text-green-700 font-medium mb-3" th:text="${followMessage}">Sent</p>
+        <p th:if="${followError != null}" class="text-sm text-red-600 font-medium mb-3" th:text="${followError}">Error</p>
+        <form th:action="@{/follow}" method="post" class="flex flex-wrap gap-2 items-center">
+            <input type="hidden" name="slug" th:value="${slug}"/>
+            <input type="hidden" name="formToken" th:value="${followFormToken}"/>
+            <!-- Honeypot: hidden from people, bots fill it -->
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"
+                   style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"/>
+            <input id="follow-email" type="email" name="email" required maxlength="254" aria-label="Email address"
+                   placeholder="you@example.com"
+                   class="flex-1 border border-outline-variant rounded px-3 py-2 text-sm" style="min-width:200px"/>
+            <button type="submit"
+                    class="bg-primary-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-primary-700 transition-colors">
+                Follow
+            </button>
+        </form>
+    </div>
+
     <!-- Signal Intelligence Panel — authenticated users only -->
     <div th:if="${sentiment != null}" sec:authorize="isAuthenticated()" class="bg-white rounded-lg border border-outline-variant shadow-sm p-5 mb-6">
         <h3 class="font-display font-semibold text-base text-on-surface mb-3">Market Intelligence Signals</h3>

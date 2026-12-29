@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+/**
+ * Result page for the follow-a-company-by-email links (FOLLOW-1): shows the outcome of
+ * confirming a follow or unsubscribing from one. Public, no login required.
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-12-29
+ * @updated 2026-12-29
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Follow a company')}">
+</head>
+
+<body class="bg-surface font-sans text-on-surface min-h-screen flex flex-col">
+
+<header class="bg-primary-600 text-white px-6 py-4 shadow-md">
+    <p class="font-display text-2xl font-bold tracking-tight text-white">AIHealthcare</p>
+    <p class="text-primary-200 text-sm mt-0.5">AI-in-Healthcare Intelligence Platform</p>
+</header>
+
+<main class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="max-w-lg w-full bg-white rounded-lg shadow-card p-8 text-center">
+        <div th:if="${success}" class="text-green-600 text-5xl mb-4">&#10003;</div>
+        <div th:unless="${success}" class="text-red-500 text-5xl mb-4">&#10007;</div>
+        <h1 class="font-display text-xl font-semibold text-on-surface mb-2" th:text="${heading}">Heading</h1>
+        <p class="text-on-surface-variant text-sm mb-6" th:text="${message}">Message</p>
+        <form th:if="${confirmToken != null}" th:action="@{/follow/confirm}" method="post" class="mb-4">
+            <input type="hidden" name="token" th:value="${confirmToken}">
+            <button type="submit"
+                    class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded-md">
+                Yes, follow
+            </button>
+        </form>
+        <a th:if="${slug != null}" th:href="@{/directory/{slug}(slug=${slug})}"
+           class="text-primary-600 hover:text-primary-700 text-sm font-medium underline">Back to the company page</a>
+        <a th:if="${slug == null}" th:href="@{/directory}"
+           class="text-primary-600 hover:text-primary-700 text-sm font-medium underline">Browse the company directory</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

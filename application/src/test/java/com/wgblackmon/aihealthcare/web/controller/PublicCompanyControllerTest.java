@@ -9,6 +9,8 @@ import com.wgblackmon.aihealthcare.domain.port.outbound.ApiKeyPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.CompanySentimentPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.H1bLcaPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SubscriberPort;
+import com.wgblackmon.aihealthcare.domain.service.FollowService;
+import com.wgblackmon.aihealthcare.domain.service.FormTimeTrap;
 import com.wgblackmon.aihealthcare.infrastructure.config.SecurityConfig;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.StateLawRepository;
 import com.wgblackmon.aihealthcare.infrastructure.persistence.WikiPageRepository;
@@ -39,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @since   2026-08-26
  * @updated 2026-08-27
  */
-@WebMvcTest(PublicCompanyController.class)
+@WebMvcTest(value = PublicCompanyController.class, properties = "aihealthcare.follow.enabled=true")
 @Import(SecurityConfig.class)
 class PublicCompanyControllerTest {
 
@@ -69,6 +71,12 @@ class PublicCompanyControllerTest {
 
     @MockitoBean
     private H1bLcaPort h1bLcaPort;
+
+    @MockitoBean
+    private FollowService followService;
+
+    @MockitoBean
+    private FormTimeTrap formTimeTrap;
 
     @Test
     void directory_returnsOkWithCompanies() throws Exception {
@@ -253,6 +261,61 @@ class PublicCompanyControllerTest {
         mockMvc.perform(get("/directory/grelin-health"))
                .andExpect(status().isOk())
                .andExpect(view().name("company-directory-detail"));
+    }
+
+    @Test
+    void detail_rendersFollowFormWithCsrfHoneypotAndSlug() throws Exception {
+        // FOLLOW-1: anonymous visitors see the follow-by-email box when the feature is on.
+        when(browseCompaniesUseCase.getCompany("grelin-health")).thenReturn(Optional.of(sampleCompany()));
+        when(followService.canAlert(any())).thenReturn(true);
+        when(followService.recentCoverageCount(any())).thenReturn(12);
+        when(formTimeTrap.issue(any())).thenReturn("1.sig");
+
+        mockMvc.perform(get("/directory/grelin-health"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("action=\"/follow\"")))
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"_csrf\"")))
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"website\"")))
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"slug\" value=\"grelin-health\"")))
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("type=\"email\"")))
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"formToken\" value=\"1.sig\"")))
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("12 articles with this name")));
+    }
+
+    @Test
+    void detail_nameTooShortForAlerts_hidesFollowBox() throws Exception {
+        when(browseCompaniesUseCase.getCompany("grelin-health")).thenReturn(Optional.of(sampleCompany()));
+        when(followService.canAlert(any())).thenReturn(false);
+
+        mockMvc.perform(get("/directory/grelin-health"))
+               .andExpect(status().isOk())
+               .andExpect(model().attribute("showFollow", false))
+               .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("action=\"/follow\""))));
+    }
+
+    @Test
+    void detail_zeroCoverage_saysSo() throws Exception {
+        when(browseCompaniesUseCase.getCompany("grelin-health")).thenReturn(Optional.of(sampleCompany()));
+        when(followService.canAlert(any())).thenReturn(true);
+        when(followService.recentCoverageCount(any())).thenReturn(0);
+        when(formTimeTrap.issue(any())).thenReturn("1.sig");
+
+        mockMvc.perform(get("/directory/grelin-health"))
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("No articles with this name")));
+    }
+
+    @Test
+    void detail_showsFollowFlashMessageAndError() throws Exception {
+        when(browseCompaniesUseCase.getCompany("grelin-health")).thenReturn(Optional.of(sampleCompany()));
+        when(followService.canAlert(any())).thenReturn(true);
+        when(formTimeTrap.issue(any())).thenReturn("1.sig");
+
+        mockMvc.perform(get("/directory/grelin-health")
+                       .flashAttr("followMessage", "Check your inbox. If the address is valid, you'll get an email to confirm.")
+                       .flashAttr("followError", "Please enter a valid email address."))
+               .andExpect(status().isOk())
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("Check your inbox.")))
+               .andExpect(content().string(org.hamcrest.Matchers.containsString("Please enter a valid email address.")));
     }
 
     @Test

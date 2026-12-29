@@ -89,7 +89,11 @@ import com.wgblackmon.aihealthcare.domain.port.outbound.AnalystNotePort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WatchlistMatchPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.WatchlistPort;
 import com.wgblackmon.aihealthcare.domain.service.DailyBriefingRenderer;
+import com.wgblackmon.aihealthcare.domain.port.outbound.FollowEmailPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.FollowPort;
 import com.wgblackmon.aihealthcare.domain.service.DailyBriefingService;
+import com.wgblackmon.aihealthcare.domain.service.FollowService;
+import com.wgblackmon.aihealthcare.domain.service.FormTimeTrap;
 import com.wgblackmon.aihealthcare.domain.port.outbound.FrameworkLlmPort;
 import com.wgblackmon.aihealthcare.domain.port.outbound.SentimentAnalysisPort;
 import com.wgblackmon.aihealthcare.domain.service.BrowseCompaniesService;
@@ -438,6 +442,35 @@ public class AppConfig {
                 companySentimentPort, analystNotePort,
                 newsletterDeliveryPort, dailyBriefingRenderer, lookbackHours);
         log.debug("dailyBriefingService() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
+
+    /**
+     * Creates the {@link FollowService} for anonymous follow-a-company-by-email (FOLLOW-1).
+     */
+    @Bean
+    public FollowService followService(
+            FollowPort followPort,
+            FollowEmailPort followEmailPort,
+            ArticleIngestionPort articleIngestionPort,
+            @Value("${aihealthcare.follow.max-confirmations-per-day:25}") int maxConfirmationsPerDay) {
+        log.debug("followService() | maxConfirmationsPerDay={}", maxConfirmationsPerDay);
+        FollowService result = new FollowService(
+                followPort, followEmailPort, articleIngestionPort, maxConfirmationsPerDay);
+        log.debug("followService() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
+
+    /**
+     * Creates the signed-timestamp speed bump for the public follow form (FOLLOW-1). The key is
+     * random per start, so a restart simply asks open forms to be reloaded.
+     */
+    @Bean
+    public FormTimeTrap formTimeTrap() {
+        byte[] key = new byte[32];
+        new java.security.SecureRandom().nextBytes(key);
+        FormTimeTrap result = new FormTimeTrap(key);
+        log.debug("formTimeTrap() | return={}", result.getClass().getSimpleName());
         return result;
     }
 

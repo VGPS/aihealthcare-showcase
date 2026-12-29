@@ -86,7 +86,7 @@ public class SecurityConfig {
                                  "/forgot-password", "/reset-password",
                                  "/css/**", "/js/**", "/webjars/**", "/videos/**",
                                  "/pricing", "/about", "/tour", "/press", "/press/og.png", "/error", "/privacy",
-                                 "/directory", "/directory/**").permitAll()
+                                 "/directory", "/directory/**", "/follow", "/follow/**").permitAll()
                 .requestMatchers("/d/**").permitAll()
                 .requestMatchers("/saml2/**", "/login/saml2/**").permitAll()
                 .requestMatchers("/api/v1/stripe/webhook").permitAll()

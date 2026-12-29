@@ -4,6 +4,8 @@ import com.wgblackmon.aihealthcare.domain.model.CompanySignal;
 import com.wgblackmon.aihealthcare.domain.model.DefendantType;
 import com.wgblackmon.aihealthcare.domain.model.H1bLcaFilingSummary;
 import com.wgblackmon.aihealthcare.domain.model.LawCategory;
+import com.wgblackmon.aihealthcare.domain.service.FollowService;
+import com.wgblackmon.aihealthcare.domain.service.FormTimeTrap;
 import com.wgblackmon.aihealthcare.domain.service.FrontierAnchorSlugResolver;
 import com.wgblackmon.aihealthcare.domain.service.PipeDelimitedUtils;
 import com.wgblackmon.aihealthcare.domain.service.SlugUtils;
@@ -40,6 +42,7 @@ import com.wgblackmon.aihealthcare.domain.model.CompanySentiment;
 import com.wgblackmon.aihealthcare.domain.port.outbound.CompanySentimentPort;
 
 import java.security.Principal;
+import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -91,6 +94,9 @@ public class PublicCompanyController {
     private final StateLawRepository stateLawRepository;
     private final CompanySentimentPort companySentimentPort;
     private final H1bLcaPort h1bLcaPort;
+    private final FollowService followService;
+    private final FormTimeTrap formTimeTrap;
+    private final boolean followEnabled;
     private final String baseUrl;
 
     public PublicCompanyController(BrowseCompaniesUseCase browseCompaniesUseCase,
@@ -100,6 +106,9 @@ public class PublicCompanyController {
                                     StateLawRepository stateLawRepository,
                                     CompanySentimentPort companySentimentPort,
                                     H1bLcaPort h1bLcaPort,
+                                    FollowService followService,
+                                    FormTimeTrap formTimeTrap,
+                                    @Value("${aihealthcare.follow.enabled:false}") boolean followEnabled,
                                     @Value("${aihealthcare.base-url}") String baseUrl) {
         log.debug("PublicCompanyController() | browseCompaniesUseCase={}, subscriberPort={}, tierResolver={}, "
                 + "wikiPageRepository={}, stateLawRepository={}, companySentimentPort={}, h1bLcaPort={}, baseUrl={}",
@@ -118,6 +127,9 @@ public class PublicCompanyController {
         this.stateLawRepository = stateLawRepository;
         this.companySentimentPort = companySentimentPort;
         this.h1bLcaPort = h1bLcaPort;
+        this.followService = followService;
+        this.formTimeTrap = formTimeTrap;
+        this.followEnabled = followEnabled;
         this.baseUrl = baseUrl;
     }
 
@@ -341,6 +353,13 @@ public class PublicCompanyController {
         model.addAttribute("relatedWikiPages", relatedWikiPages);
         model.addAttribute("relevantLaws", findRelevantLaws(c));
         model.addAttribute("h1bFilings", h1bFilings);
+
+        boolean showFollow = followEnabled && followService.canAlert(c.name());
+        model.addAttribute("showFollow", showFollow);
+        if (showFollow) {
+            model.addAttribute("followFormToken", formTimeTrap.issue(Instant.now()));
+            model.addAttribute("followCoverageCount", followService.recentCoverageCount(c.name()));
+        }
 
         log.debug("detail() | return=company-directory-detail, name={}", c.name());
         return "company-directory-detail";
