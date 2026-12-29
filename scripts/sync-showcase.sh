@@ -59,6 +59,14 @@ EXCLUDE_PATHS=(
   "pom.xml"
   "application/src/main/resources/data.sql"
   "application/src/main/resources/application.yml"
+  "CLAUDE.md"
+  "CLAUDE_karpathy.md"
+  ".claude"
+  "docs/CONVENTIONS.md"
+  "docs/flow-lint-rules.md"
+  "docs/linkedInRules.md"
+  "docs/youtubeRules.md"
+  "docs/verified-facts.md"
 )
 
 # ---------------------------------------------------------------------------
