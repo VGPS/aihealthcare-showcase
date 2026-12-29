@@ -78,6 +78,12 @@ public class VendorCompareController {
         log.debug("VendorCompareController() | return=void");
     }
 
+    /** Subscriber-level feature (owner decision 2026-12-28): FREE, FREE_PENDING and anonymous users are sent to pricing. */
+    private static boolean hasFullAccess(Model model) {
+        String tier = (String) model.getAttribute("footerTier");
+        return tier != null && !"FREE".equals(tier) && !"FREE_PENDING".equals(tier) && !"ANONYMOUS".equals(tier);
+    }
+
     /**
      * Renders the vendor comparison page.
      *
@@ -107,6 +113,10 @@ public class VendorCompareController {
 
         log.debug("compare() | vendors={}, query={}, focusArea={}, maxSources={}, minVendors={}, scoring={}",
                   vendors, query, focusArea, maxSources, minVendors, scoring);
+        if (!hasFullAccess(model)) {
+            log.debug("compare() | return=redirect:/pricing (subscriber feature)");
+            return "redirect:/pricing";
+        }
 
         int cappedMax = Math.min(Math.max(maxSources, 1), MAX_SOURCES_CAP);
         int cappedVendors = Math.min(Math.max(minVendors, 1), MAX_VENDORS_CAP);

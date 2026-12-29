@@ -65,6 +65,12 @@ public class ResearchDashboardController {
         log.debug("ResearchDashboardController() | return=void");
     }
 
+    /** Subscriber-level feature (owner decision 2026-12-28): FREE, FREE_PENDING and anonymous users are sent to pricing. */
+    private static boolean hasFullAccess(Model model) {
+        String tier = (String) model.getAttribute("footerTier");
+        return tier != null && !"FREE".equals(tier) && !"FREE_PENDING".equals(tier) && !"ANONYMOUS".equals(tier);
+    }
+
     /**
      * Renders the research run history list page.
      *
@@ -80,6 +86,10 @@ public class ResearchDashboardController {
             @RequestParam(required = false, defaultValue = "timestamp_desc") String sort,
             Model model) {
         log.debug("listRuns() | sort={}", sort);
+        if (!hasFullAccess(model)) {
+            log.debug("listRuns() | return=redirect:/pricing (subscriber feature)");
+            return "redirect:/pricing";
+        }
 
         List<ResearchRun> runs = researchRunPort.findAll();
         runs = sortRuns(runs, sort);
@@ -146,6 +156,10 @@ public class ResearchDashboardController {
     @GetMapping("/{runId}")
     public String runDetail(@PathVariable String runId, Model model) {
         log.debug("runDetail() | runId={}", runId);
+        if (!hasFullAccess(model)) {
+            log.debug("runDetail() | return=redirect:/pricing (subscriber feature)");
+            return "redirect:/pricing";
+        }
 
         Optional<ResearchRun> run = researchRunPort.findByRunId(runId);
         if (run.isEmpty()) {

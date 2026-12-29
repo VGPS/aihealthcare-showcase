@@ -56,6 +56,24 @@ class VendorCompareControllerTest {
     private ApiKeyPort apiKeyPort;
 
     @MockitoBean
+    private com.wgblackmon.aihealthcare.domain.port.outbound.AppUserPort appUserPort;
+
+    @org.junit.jupiter.api.BeforeEach
+    void tierUsers() {
+        when(appUserPort.findByEmail("user")).thenReturn(java.util.Optional.of(new com.wgblackmon.aihealthcare.domain.model.AppUser(
+                "user", "h", "Sub", "USER", true, com.wgblackmon.aihealthcare.domain.model.SubscriptionTier.SUBSCRIBER, null)));
+        when(appUserPort.findByEmail("free@test.com")).thenReturn(java.util.Optional.of(new com.wgblackmon.aihealthcare.domain.model.AppUser(
+                "free@test.com", "h", "Free", "USER", true, com.wgblackmon.aihealthcare.domain.model.SubscriptionTier.FREE, null)));
+    }
+
+    @org.junit.jupiter.api.Test
+    void freeTierIsSentToPricing() throws Exception {
+        mockMvc.perform(get("/research/vendors").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("free@test.com")))
+               .andExpect(status().is3xxRedirection())
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/pricing"));
+    }
+
+    @MockitoBean
     private CompareVendorsUseCase compareVendorsUseCase;
 
     @MockitoBean
