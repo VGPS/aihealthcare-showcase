@@ -8,14 +8,14 @@ Voices (default: zira):
   piper-lessac, piper-amy,         Piper neural voices (models in C:/workspaces/piper/voices)
   piper-ryan, piper-alan
 
-Default narration: $OUTPUT_DIR/narration.txt if present, else ./narration.txt (committed seed copy)
-Default output:    $OUTPUT_DIR (default ./output)/app-walkthrough-narrated[-<voice>].mp4
-Frames come from ./frames (written by slideshow.js).
+Default narration: ../output/narration.txt
+Default output:    ../output/app-walkthrough-narrated.mp4  (zira)
+                   ../output/app-walkthrough-narrated-<voice>.mp4  (any other voice)
 """
 import argparse, re, subprocess, pathlib, tempfile
 
 import os
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent   # the slideshow folder (parent of tools/)
 OUT = pathlib.Path(os.environ.get("OUTPUT_DIR", ROOT / "output"))
 PIPER_DIR = pathlib.Path(os.environ.get("PIPER_DIR", "C:/workspaces/piper"))
 PIPER_PY = PIPER_DIR / "venv/Scripts/python.exe"
@@ -44,11 +44,12 @@ def speak(voice: str, txt: pathlib.Path, wav: pathlib.Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice", default="zira", choices=sorted(list(SAPI) + list(PIPER_MODELS)))
-    ap.add_argument("--narration", default=str(OUT / "narration.txt" if (OUT / "narration.txt").exists() else ROOT / "narration.txt"))
+    ap.add_argument("--narration", default=str(OUT / "narration.txt"))
     ap.add_argument("--out", default=None)
+    ap.add_argument("--frames", default=None, help="frames folder (default: <slideshow>/frames)")
     a = ap.parse_args()
 
-    frames = sorted((ROOT / "frames").glob("*.png"))
+    frames = sorted((pathlib.Path(a.frames) if a.frames else ROOT / "frames").glob("*.png"))
     blocks = [b for b in pathlib.Path(a.narration).read_text(encoding="utf-8").split("\n\n") if b.strip()]
     assert len(blocks) == len(frames), f"{len(blocks)} narration blocks vs {len(frames)} frames"
     final = pathlib.Path(a.out) if a.out else OUT / (

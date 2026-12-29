@@ -123,7 +123,7 @@ const CAPTIONS = {
   ],
   "/research/ai-search": [
     "AI Search",
-    "Ask a question; get a cited answer synthesized from the article archive. Hybrid retrieval: semantic, full-text and company-relationship search merged."
+    "Ask a question and pick the models to query: Claude, GPT, Gemini, Perplexity, Perplexity Deep Research or Amazon/AWS. Each returns an independent cited answer from the article archive."
   ],
   "/dashboard/search": [
     "Find Articles",

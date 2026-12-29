@@ -1,0 +1,341 @@
+Slide 1 - Enterprise: Menu - Enterprise ▸ Data Console  (/enterprise/data)
+From the Enterprise menu, choose Data Console. Enterprise accounts only.
+
+Slide 2 - Enterprise: Data Console  (/enterprise/data)
+Enterprise view. Ask for data in plain English or pick a feed. Async export jobs run with live progress, a log tail and a downloadable artifact. Schedules deliver exports by email on a cron.
+
+Slide 3 - Page: Menu - Dashboard  (/dashboard)
+From the top menu, choose Dashboard. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 4 - Page: Dashboard - Free view  (/dashboard)
+Free account view. A Free account sees headlines and trending topics. Watchlist alerts and personalised items are for Subscribers.
+
+Slide 5 - Page: Dashboard - Subscriber view  (/dashboard)
+Subscriber view. One-screen overview: article volume, pipeline runs, evaluation scores and trend charts across every source the platform harvests.
+
+Slide 6 - Content: Menu - Content ▸ Claim Tracker  (/dashboard/claims)
+From the Content menu, choose Claim Tracker. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 7 - Content: Claim Tracker - Free view  (/dashboard/claims)
+Free account view. A Free account sees only the 5 most recent claims. Filters and CSV export need a Subscriber account.
+
+Slide 8 - Content: Claim Tracker - Subscriber view  (/dashboard/claims)
+Subscriber view. LLM-extracted claims by AI vendors, each tagged with a verdict (verified, hype, contradicted), a severity and a deployment context, linked to the source article.
+
+Slide 9 - Content: Menu - Content ▸ Claims Methodology  (/claims/methodology)
+From the Content menu, choose Claims Methodology. This page is public. No login is needed.
+
+Slide 10 - Content: Claims Methodology  (/claims/methodology)
+How claims are extracted and judged: verdict definitions, live counts and the rules behind each label. Public, no login.
+
+Slide 11 - Content: Menu - Content ▸ Deal Signals  (/dashboard/deals)
+From the Content menu, choose Deal Signals. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 12 - Content: Deal Signals - Free view  (/dashboard/deals)
+Free account view. A Free account sees the 10 most recent deal signals with no paging. Subscribers get paging and the cross-referenced detail pages.
+
+Slide 13 - Content: Deal Signals - Subscriber view  (/dashboard/deals)
+Subscriber view. Funding rounds, acquisitions and partnerships detected from the news, cross-referenced with sentiment, regulatory and framework data.
+
+Slide 14 - Content: Menu - Content ▸ Market Digest  (/dashboard/market)
+From the Content menu, choose Market Digest. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 15 - Content: Market Digest - Free view  (/dashboard/market)
+Free account view. A Free account sees only the top 3 ranked entries of each digest. Subscribers see them all.
+
+Slide 16 - Content: Market Digest - Subscriber view  (/dashboard/market)
+Subscriber view. Daily ranked digest of market-moving AI-in-healthcare news, with affected tickers and impact direction.
+
+Slide 17 - Content: Menu - Content ▸ Market Enrichment  (/dashboard/market/enrichment)
+From the Content menu, choose Market Enrichment. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 18 - Content: Market Enrichment - Free view  (/dashboard/market/enrichment)
+Free account view. A Free account sees 3 of the 97 regulatory trackers, with an upgrade link for the rest.
+
+Slide 19 - Content: Market Enrichment - Subscriber view  (/dashboard/market/enrichment)
+Subscriber view. Price and guidance context attached to each digest entry.
+
+Slide 20 - Content: Menu - Content ▸ Market History  (/dashboard/market/history)
+From the Content menu, choose Market History. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 21 - Content: Market History - Free view  (/dashboard/market/history)
+Free account view. A Free account sees the 7 most recent digests. The full archive is for Subscribers.
+
+Slide 22 - Content: Market History - Subscriber view  (/dashboard/market/history)
+Subscriber view. Browse any past digest by date range.
+
+Slide 23 - Content: Menu - Content ▸ News Listing  (/dashboard/news)
+From the Content menu, choose News Listing. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 24 - Content: News Listing - Free view  (/dashboard/news)
+Free account view. A Free account sees articles from the last 7 days; Subscribers see the full archive.
+
+Slide 25 - Content: News Listing - Subscriber view  (/dashboard/news)
+Subscriber view. Every harvested article grouped by topic, with a three-sentence AI summary per topic.
+
+Slide 26 - Content: Menu - Content ▸ FDA AI Devices  (/fda-ai)
+From the Content menu, choose FDA AI Devices. Subscriber and above. Free accounts are sent to the Pricing page.
+
+Slide 27 - Content: FDA AI Devices - Free view  (/fda-ai)
+Free account view. A Free account cannot open this page and is sent to the Pricing page.
+
+Slide 28 - Content: FDA AI Devices - Subscriber view  (/fda-ai)
+Subscriber view. The FDA's own list of AI-enabled medical devices, searchable by company, panel, pathway and year. Each device links to its FDA record. Subscriber and above.
+
+Slide 29 - Content: Menu - Content ▸ Registry Feeds  (/feeds)
+From the Content menu, choose Registry Feeds. Subscriber and above. Free accounts are sent to the Pricing page.
+
+Slide 30 - Content: Registry Feeds - Free view  (/feeds)
+Free account view. A Free account cannot open this page and is sent to the Pricing page.
+
+Slide 31 - Content: Registry Feeds - Subscriber view  (/feeds)
+Subscriber view. Atom feeds for the liability, payer litigation and workforce registries. Create a personal feed link to follow new records in your own reader. Subscriber and above.
+
+Slide 32 - Content: Menu - Content ▸ ROI Watch  (/dashboard/roi)
+From the Content menu, choose ROI Watch. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 33 - Content: ROI Watch - Free view  (/dashboard/roi)
+Free account view. A Free account sees the top 5 of 10 companies. Full ROI Watch access is for Subscribers.
+
+Slide 34 - Content: ROI Watch - Subscriber view  (/dashboard/roi)
+Subscriber view. Longitudinal ROI claims per company: what each vendor said it would deliver, how claims escalated over time, and how much was verified.
+
+Slide 35 - Content: Menu - Content ▸ Trend History  (/dashboard/trends/history)
+From the Content menu, choose Trend History. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 36 - Content: Trend History - Free view  (/dashboard/trends/history)
+Free account view. A Free account sees the last 4 snapshots. The full history is for Subscribers.
+
+Slide 37 - Content: Trend History - Subscriber view  (/dashboard/trends/history)
+Subscriber view. Multi-line chart of how keyword momentum moved week over week.
+
+Slide 38 - Content: Menu - Content ▸ Trends  (/dashboard/trends)
+From the Content menu, choose Trends. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 39 - Content: Trends - Free view  (/dashboard/trends)
+Free account view. A Free account sees the top 5 rising topics. Subscribers see the full list.
+
+Slide 40 - Content: Trends - Subscriber view  (/dashboard/trends)
+Subscriber view. Weekly keyword analysis: what is rising, fading or new in AI-in-healthcare coverage.
+
+Slide 41 - Research: Menu - Research ▸ AI Search  (/research/ai-search)
+From the Research menu, choose AI Search. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 42 - Research: AI Search - Free view  (/research/ai-search)
+Free account view. A Free account sees an upgrade banner instead of the search box.
+
+Slide 43 - Research: AI Search - Subscriber view  (/research/ai-search)
+Subscriber view. Ask a question and pick the models to query: Claude, GPT, Gemini, Perplexity, Perplexity Deep Research or Amazon/AWS. Each returns an independent cited answer from the article archive.
+
+Slide 44 - Research: Menu - Research ▸ Find Articles  (/dashboard/search)
+From the Research menu, choose Find Articles. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 45 - Research: Find Articles - Free view  (/dashboard/search)
+Free account view. A Free account can search the last 7 days; Subscribers search the full archive.
+
+Slide 46 - Research: Find Articles - Subscriber view  (/dashboard/search)
+Subscriber view. Multi-field search over the archive by keyword, source, topic and date.
+
+Slide 47 - Research: Menu - Research ▸ Framework Analysis  (/dashboard/frameworks)
+From the Research menu, choose Framework Analysis. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 48 - Research: Framework Analysis - Free view  (/dashboard/frameworks)
+Free account view. A Free account can open the comparison page, which the app marks as an Enterprise feature. Company detail pages need a paid account.
+
+Slide 49 - Research: Framework Analysis - Subscriber view  (/dashboard/frameworks)
+Subscriber view. Six-dimension LLM scoring of each frontier-model company, shown as a radar chart.
+
+Slide 50 - Research: Menu - Research ▸ Intel Reports  (/research/intel)
+From the Research menu, choose Intel Reports. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 51 - Research: Intel Reports - Free view  (/research/intel)
+Free account view. A Free account sees a Subscriber Feature notice with a View Plans button instead of the report form.
+
+Slide 52 - Research: Intel Reports - Subscriber view  (/research/intel)
+Subscriber view. Generated intelligence reports on companies and themes, with citations.
+
+Slide 53 - Research: Menu - Research ▸ Research Runs  (/research/runs)
+From the Research menu, choose Research Runs. Available to every signed-in account, including Free.
+
+Slide 54 - Research: Research Runs  (/research/runs)
+Audit trail of every research run: query, mode, sources and citations.
+
+Slide 55 - Research: Menu - Research ▸ Vendor Compare  (/research/vendors)
+From the Research menu, choose Vendor Compare. Available to every signed-in account, including Free.
+
+Slide 56 - Research: Vendor Compare  (/research/vendors)
+Side-by-side vendor assessment: strengths, weaknesses and relevance.
+
+Slide 57 - Legal: Menu - Legal ▸ Legal Timeline  (/dashboard/legal)
+From the Legal menu, choose Legal Timeline. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 58 - Legal: Legal Timeline - Free view  (/dashboard/legal)
+Free account view. A Free account sees the last 30 days of events. Full archive access is for Subscribers.
+
+Slide 59 - Legal: Legal Timeline - Subscriber view  (/dashboard/legal)
+Subscriber view. Legal articles, regulatory events and payer litigation merged into one chronological view.
+
+Slide 60 - Legal: Menu - Legal ▸ Legal Trends  (/dashboard/legal/trends)
+From the Legal menu, choose Legal Trends. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 61 - Legal: Legal Trends - Free view  (/dashboard/legal/trends)
+Free account view. A Free account sees the top 3 rising legal trends. Subscribers see the full list.
+
+Slide 62 - Legal: Legal Trends - Subscriber view  (/dashboard/legal/trends)
+Subscriber view. Which legal themes are growing: privacy, liability, payer denials.
+
+Slide 63 - Legal: Menu - Legal ▸ Regulatory  (/dashboard/regulatory)
+From the Legal menu, choose Regulatory. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 64 - Legal: Regulatory - Free view  (/dashboard/regulatory)
+Free account view. A Free account sees the 5 most recent events. Full monitoring with watchlist alerts is for Subscribers.
+
+Slide 65 - Legal: Regulatory - Subscriber view  (/dashboard/regulatory)
+Subscriber view. FDA 510(k) and De Novo clearances plus CMS rules, matched against subscriber watchlists.
+
+Slide 66 - Legal: Menu - Legal ▸ Legislation  (/legislation)
+From the Legal menu, choose Legislation. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 67 - Legal: Legislation - Free view  (/legislation)
+Free account view. A Free account can open up to five law detail pages; Subscribers have no limit.
+
+Slide 68 - Legal: Legislation - Subscriber view  (/legislation)
+Subscriber view. Searchable registry of state AI-in-healthcare laws with sources and change tracking.
+
+Slide 69 - Legal: Menu - Legal ▸ Liability Registry  (/liability)
+From the Legal menu, choose Liability Registry. This page is public. No login is needed.
+
+Slide 70 - Legal: Liability Registry  (/liability)
+Public registry of AI harm and liability incidents, from court filings and from FDA MAUDE device reports that need no lawsuit. A floor, not a ceiling.
+
+Slide 71 - Legal: Menu - Legal ▸ Workforce Displacement  (/workforce-displacement)
+From the Legal menu, choose Workforce Displacement. This page is public. No login is needed.
+
+Slide 72 - Legal: Workforce Displacement  (/workforce-displacement)
+Layoffs, offshoring and AI-automation job cuts, each linked to its sources. H-1B filing data from the Department of Labor adds neutral context.
+
+Slide 73 - Page: Payer Litigation  (/payer-litigation)
+Cases over insurer and utilization-review AI, such as nH Predict and PxDx denials, with status and defendant type.
+
+Slide 74 - Reference: Menu - Reference ▸ Clinical Trials  (/dashboard/clinical-trials)
+From the Reference menu, choose Clinical Trials. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 75 - Reference: Clinical Trials - Free view  (/dashboard/clinical-trials)
+Free account view. A Free account sees 5 trials. Subscribers see the full list.
+
+Slide 76 - Reference: Clinical Trials - Subscriber view  (/dashboard/clinical-trials)
+Subscriber view. AI clinical trials being tracked.
+
+Slide 77 - Reference: Menu - Reference ▸ Companies  (/dashboard/companies)
+From the Reference menu, choose Companies. Available to every signed-in account, including Free.
+
+Slide 78 - Reference: Companies  (/dashboard/companies)
+Company discovery results awaiting review.
+
+Slide 79 - Reference: Menu - Reference ▸ Company Directory  (/directory)
+From the Reference menu, choose Company Directory. This page is public. No login is needed.
+
+Slide 80 - Reference: Company Directory  (/directory)
+Public directory of AI healthcare companies with sector filters, signal scores and sourced profiles.
+
+Slide 81 - Page: Company Profile  (/directory/oracle-health)
+A sourced company profile with clickable citations. The H-1B panel shows Department of Labor filing counts as neutral context, not as a displacement claim.
+
+Slide 82 - Reference: Menu - Reference ▸ Relationships  (/dashboard/relationships)
+From the Reference menu, choose Relationships. Available to every signed-in account, including Free.
+
+Slide 83 - Reference: Relationships  (/dashboard/relationships)
+Company relationship graph: partnerships, investments and acquisitions, with evidence articles.
+
+Slide 84 - Reference: Menu - Reference ▸ Sentiment and Risk  (/dashboard/risk)
+From the Reference menu, choose Sentiment and Risk. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 85 - Reference: Sentiment and Risk - Free view  (/dashboard/risk)
+Free account view. A Free account sees the company sentiment scores. Article-level detail pages are for Subscribers.
+
+Slide 86 - Reference: Sentiment and Risk - Subscriber view  (/dashboard/risk)
+Subscriber view. LLM sentiment and risk scoring per company, built from recent coverage.
+
+Slide 87 - Reference: Menu - Reference ▸ Wiki  (/wiki)
+From the Reference menu, choose Wiki. This page is public. No login is needed.
+
+Slide 88 - Reference: Wiki  (/wiki)
+A knowledge base compiled by an LLM from the archive. Every live page cites a source article with real text and shows how it was checked.
+
+Slide 89 - Page: Wiki Page - Free view  (/wiki/community-health-network-oracle-health-digital-chief)
+Free account view. A Free account reads the page summary. A lock then asks them to subscribe for the full wiki analysis.
+
+Slide 90 - Page: Wiki Page - Subscriber view  (/wiki/community-health-network-oracle-health-digital-chief)
+Subscriber view. Each wiki page names its source article and states how it was checked: grounded in the source, or beyond it. Pages that cannot be traced to a real article are removed.
+
+Slide 91 - Account: Menu - Account ▸ Social Posts  (/dashboard/social)
+From the Account menu, choose Social Posts. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 92 - Account: Social Posts - Free view  (/dashboard/social)
+Free account view. A Free account sees a Subscriber Feature notice instead of the post generator.
+
+Slide 93 - Account: Social Posts - Subscriber view  (/dashboard/social)
+Subscriber view. Generates LinkedIn and Facebook posts from the market digest.
+
+Slide 94 - Account: Menu - Account ▸ Post Drafts  (/dashboard/social/drafts)
+From the Account menu, choose Post Drafts. Free accounts get a limited view. Subscribers and above get the full page.
+
+Slide 95 - Account: Post Drafts - Free view  (/dashboard/social/drafts)
+Free account view. A Free account sees a Subscriber Feature notice. Saved drafts are for Subscribers.
+
+Slide 96 - Account: Post Drafts - Subscriber view  (/dashboard/social/drafts)
+Subscriber view. Saved drafts ready to edit and publish.
+
+Slide 97 - Account: Menu - Account ▸ Weekly Roundup  (/dashboard/weekly-roundup)
+From the Account menu, choose Weekly Roundup. This page is public. No login is needed.
+
+Slide 98 - Account: Weekly Roundup  (/dashboard/weekly-roundup)
+A weekly narrative of the biggest stories.
+
+Slide 99 - Account: Menu - Account ▸ Profile  (/profile)
+From the Account menu, choose Profile. Available to every signed-in account, including Free.
+
+Slide 100 - Account: Profile  (/profile)
+Tier, usage meter and billing portal.
+
+Slide 101 - Account: Menu - Account ▸ Developer  (/developer)
+From the Account menu, choose Developer. This page is public. No login is needed.
+
+Slide 102 - Account: Developer  (/developer)
+API keys and REST documentation.
+
+Slide 103 - Account: Menu - Account ▸ Watchlist  (/watchlist)
+From the Account menu, choose Watchlist. Subscriber and above. Free accounts are sent to the Pricing page.
+
+Slide 104 - Account: Watchlist - Free view  (/watchlist)
+Free account view. A Free account cannot open this page and is sent to the Pricing page.
+
+Slide 105 - Account: Watchlist - Subscriber view  (/watchlist)
+Subscriber view. Track companies, keywords and topics; matches surface from every harvest.
+
+Slide 106 - Account: Menu - Account ▸ Notes  (/notes)
+From the Account menu, choose Notes. Subscriber and above. Free accounts are sent to the Pricing page.
+
+Slide 107 - Account: Notes - Free view  (/notes)
+Free account view. A Free account cannot open this page and is sent to the Pricing page.
+
+Slide 108 - Account: Notes - Subscriber view  (/notes)
+Subscriber view. Analyst notes and release notes.
+
+Slide 109 - Account: Menu - Account ▸ Webhooks  (/settings/webhooks)
+From the Account menu, choose Webhooks. Available to every signed-in account, including Free.
+
+Slide 110 - Account: Webhooks  (/settings/webhooks)
+Push alerts to your own systems.
+
+Slide 111 - Account: Menu - Account ▸ Pricing  (/pricing)
+From the Account menu, choose Pricing. This page is public. No login is needed.
+
+Slide 112 - Account: Pricing  (/pricing)
+Tier comparison with Stripe checkout.
+
+Slide 113 - Account: Menu - Account ▸ About  (/about)
+From the Account menu, choose About. This page is public. No login is needed.
+
+Slide 114 - Account: About  (/about)
+What the platform is and how it is built.
