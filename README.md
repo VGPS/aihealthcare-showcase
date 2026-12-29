@@ -99,7 +99,7 @@ An automated AI-powered newsletter, research, and competitive intelligence platf
 | **Accurate Pipeline Last-Run Tracking** | All 7 scheduler classes (`FeedHarvestScheduler`, `EmbeddingScheduler`, `TrendDetectionScheduler`, `RegulatoryHarvestScheduler`, `WebMonitoringScheduler`, `ResearchHarvestScheduler`, `MarketAnalysisScheduler`) now call `PipelineHealthService.recordRun()` after each `@Scheduled` cron execution so the Admin Pipeline page displays accurate last-run times reflecting actual cron fires, not only manual triggers. |
 | **Pipeline Kill Switches** | Operator-controlled pause toggles for the two schedulers that build and auto-send AI-generated content to real subscribers/customers without a human review step: digest delivery (`DigestDeliveryScheduler`) and enterprise data push (`EnterpriseDataPushScheduler`). Pause state is stored in a `pipeline_pauses` JPA table (keyed by pipeline identifier; absent row = not paused), toggled via checkboxes on the Admin Pipeline page with AJAX fetch calls to `POST /admin/pipelines/digest/pause` and `POST /admin/pipelines/enterprise-push/pause`. When paused, the scheduler logs a single INFO line and exits without sending — no restart or redeploy required. |
 | **MCP Server (Model Context Protocol)** | Exposes 6 read-only intelligence tools via an HTTP/SSE MCP server (`GET /mcp/sse`, `POST /mcp/messages`) so any MCP-compatible AI agent or IDE can query AIHealthcare data without a browser: `search_legislation` (U.S. state + federal health-AI laws, filterable by state code and category), `search_companies` (AI healthcare company directory), `search_wiki` (keyword + semantic search over the LLM-compiled knowledge base; the public wiki page itself uses all-words keyword matching), `get_market_digest` (daily ranked market digest with fact/speculation classification), `get_regulatory_events` (FDA 510(k)/De Novo and CMS rules), and `get_ai_trends` (30/90/180-day keyword momentum). All tools are unauthenticated and read-only; the MCP servlet runs outside DispatcherServlet via `ServletRegistrationBean` at `/mcp/*`. |
-| **Production LLM Cost Discipline** | Four freshness gates and cadence rules cut API spend by ~50%: topic summaries and wiki compilation skip when no new article is newer than the last run; AI post-processing runs once daily (not on every 4-hour industry tick); duplicate deal-detection cron removed; AI Search defaults to Claude-only instead of fanning out to all 5 providers. Rules tracked in `CLAUDE.md` with implemented / candidate status and dates. |
+| **Production LLM Cost Discipline** | Four freshness gates and cadence rules cut API spend by ~50%: topic summaries and wiki compilation skip when no new article is newer than the last run; AI post-processing runs once daily (not on every 4-hour industry tick); duplicate deal-detection cron removed; AI Search defaults to Claude-only instead of fanning out to all 5 providers. Rules are tracked in the private project notes with implemented / candidate status and dates. |
 | **Public Page Access Control** | 8 public pages (wiki index/detail/contradictions, claims methodology, liability, trends, company directory, legislation) use a minimal public nav hiding all login-required routes from anonymous visitors; anonymous cap on trends (5 rising topics) with register CTA; liability registry fully public with no cap; legislation CSV/text export locked behind SUBSCRIBER/ADMIN; company detail sentiment panel gated behind authentication; all data exports verified SUBSCRIBER+ only |
 | **ROI Watch + Curated Evidence Store** | Two complementary ROI tracking systems: (1) **ROI Watch** at `/dashboard/roi` — automated longitudinal tracking of vendor ROI claims extracted from news via the LLM claim classifier, with structured METRIC/VALUE/UNIT fields, per-company Chart.js timelines, escalation detection, and tier-gated company limits; (2) **ROI Evidence Store** at `/admin/roi-evidence` — curated primary-research database (44 sources, 41 claims from NEJM, Bain, HFMA, SEC EDGAR, Vizient) with BigDecimal precision, 95% confidence intervals, p-values, sample sizes, 6 domain enums (`RoiSourceType`/`ReliabilityTier`/`RoiMeasurementType`/`EvidenceType`/`ConfidenceLevel`/`ReviewStatus`), and an approve/reject review workflow. The gap between vendor claims (Tier 4-5) and independent evidence (Tier 1-2) is the core value proposition. |
 | **Admin Error Log Viewer** | `/admin/logs` surfaces application ERROR/WARN entries directly in the browser — no SSH required. Filter by level (ERROR/WARN/ALL) and line count (200/500/1000). Reads the app log file server-side via `@Value`-injected path, parses timestamp/level/logger/message into color-coded rows (red=ERROR, amber=WARN), with an "all clear" empty state when no matches are found. All 9 persistence adapters upgraded from `log.warn` to `log.error` for data-type column-overflow events; 4 article-reference DB columns widened to `VARCHAR(2048)` to match RFC-maximum URL length. |
@@ -534,7 +534,7 @@ Spring Security protects all Thymeleaf UI pages behind session-based form login.
 | `/register` | Self-registration for new DEMO users (7-day trial) |
 | `/developer` | Developer portal — API documentation, key management, usage examples |
 | `/enterprise/data` | Enterprise data console — submit jobs, monitor progress, tail logs, download artifacts, manage push schedules (ENTERPRISE only) |
-| `/tour` | Public product tour — embedded subscriber-view walkthrough video, now narrated (Zira voice, starts muted), with playback speed controls (0.5×–2×); no login required. Rebuild with `tools/slideshow` (see `docs/NarrationInstructions.md`) |
+| `/tour` | Public product tour — embedded subscriber-view walkthrough video, now narrated (Zira voice, starts muted), with playback speed controls (0.5×–2×); no login required. Rebuilt with `tools/slideshow` |
 | `/privacy` | Privacy policy — data collection, opt-in process, unsubscribe, and bounce/complaint handling disclosure |
 
 ## REST API Endpoints
@@ -839,10 +839,25 @@ AIHealthcare/
 │   ├── prompts/             # 23 AI prompt templates
 │   └── templates/           # 88 Thymeleaf HTML templates + fragments
 ├── application/src/test/    # 440 test classes (3,662 tests)
-├── docs/                    # Architecture, conventions, QA plan documentation
-├── pom.xml
-└── CLAUDE.md                # AI assistant project context
+├── docs/                    # PRIVATE repo only: architecture, conventions, QA plan, slice plans
+├── pom.xml                  # PRIVATE repo only
+└── CLAUDE.md                # PRIVATE repo only: AI assistant project context
 ```
+
+### Which files live in which repository
+
+This project is kept in two repositories. The **private** repository is the working copy and holds everything. The **public showcase** repository is generated from it by `scripts/sync-showcase.sh`, which publishes one new commit of the private tree with the paths below removed. Nothing is copied by hand, and the script refuses to publish if an excluded path survives.
+
+| Path | Private | Public showcase | Why |
+|------|:------:|:---------------:|-----|
+| `application/src/main/java`, `application/src/test`, `templates/`, `prompts/`, `static/` | yes | yes | The code is the showcase: it shows the architecture and how the pieces fit. |
+| `README.md`, `e2e/`, `scripts/` | yes | yes | Documentation of the public code and its tooling. |
+| `docs/` (architecture, specs, slice plans, rules, pricing and cost notes) | yes | no | Working design and business notes. Not needed to read the code, and they would make the design easy to copy. |
+| `CLAUDE.md`, `.claude/` (agent instructions, skills, commands, plans) | yes | no | Prompts and workflows used to build and run the project. They are working know-how, not part of the product. |
+| `pom.xml`, `application.yml`, `data.sql` | yes | no | Exact dependency versions, production configuration and seed data. The public copy therefore does not build as-is. |
+| Business, outreach and marketing material, and other local notes | yes | no | Confidential business information. |
+
+Anything in this README that points at a private-only path (for example `application.yml` in the Configuration section) refers to a file that exists only in the private repository.
 
 ## AI Prompt Templates
 
