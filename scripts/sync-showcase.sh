@@ -67,6 +67,7 @@ EXCLUDE_PATHS=(
   "docs/linkedInRules.md"
   "docs/youtubeRules.md"
   "docs/verified-facts.md"
+  "docs"
 )
 
 # ---------------------------------------------------------------------------
