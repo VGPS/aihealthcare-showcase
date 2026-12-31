@@ -1,6 +1,8 @@
 package com.wgblackmon.aihealthcare.web.mcp;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wgblackmon.aihealthcare.domain.marketanalysis.MarketDigest;
+import com.wgblackmon.aihealthcare.domain.marketanalysis.MarketDigestEntry;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.port.ProduceMarketDigestUseCase;
 import com.wgblackmon.aihealthcare.domain.model.LawCategory;
 import com.wgblackmon.aihealthcare.domain.model.RegulatoryBody;
@@ -186,26 +188,26 @@ class AiHealthcareMcpToolHandlersTest {
 
     @Test
     void getRegulatoryEvents_noArgs_returnsRecentEvents() {
-        when(regulatoryUseCase.getRecentEvents(20)).thenReturn(List.of());
+        when(regulatoryUseCase.getRecentEvents(5)).thenReturn(List.of());
         var result = handlers.getRegulatoryEvents(req(Map.of()));
         assertSuccess(result);
-        verify(regulatoryUseCase).getRecentEvents(20);
+        verify(regulatoryUseCase).getRecentEvents(5);
     }
 
     @Test
     void getRegulatoryEvents_withBody_callsGetByBody() {
-        when(regulatoryUseCase.getEventsByBody(RegulatoryBody.FDA, 20)).thenReturn(List.of());
+        when(regulatoryUseCase.getEventsByBody(RegulatoryBody.FDA, 5)).thenReturn(List.of());
         var result = handlers.getRegulatoryEvents(req(Map.of("regulatoryBody", "FDA")));
         assertSuccess(result);
-        verify(regulatoryUseCase).getEventsByBody(RegulatoryBody.FDA, 20);
+        verify(regulatoryUseCase).getEventsByBody(RegulatoryBody.FDA, 5);
     }
 
     @Test
     void getRegulatoryEvents_withEventType_callsGetByEventType() {
-        when(regulatoryUseCase.getEventsByType(RegulatoryEventType.FDA_510K_CLEARANCE, 20)).thenReturn(List.of());
+        when(regulatoryUseCase.getEventsByType(RegulatoryEventType.FDA_510K_CLEARANCE, 5)).thenReturn(List.of());
         var result = handlers.getRegulatoryEvents(req(Map.of("eventType", "FDA_510K_CLEARANCE")));
         assertSuccess(result);
-        verify(regulatoryUseCase).getEventsByType(RegulatoryEventType.FDA_510K_CLEARANCE, 20);
+        verify(regulatoryUseCase).getEventsByType(RegulatoryEventType.FDA_510K_CLEARANCE, 5);
     }
 
     // -------------------------------------------------------------------------
@@ -232,6 +234,59 @@ class AiHealthcareMcpToolHandlersTest {
 
         var result = handlers.getTrends(mock(McpSchema.CallToolRequest.class));
         assertSuccess(result);
+    }
+
+    @Test
+    void getRegulatoryEvents_limitAboveFreeCap_isClampedToFive() {
+        when(regulatoryUseCase.getRecentEvents(5)).thenReturn(List.of());
+        var result = handlers.getRegulatoryEvents(req(Map.of("limit", 100)));
+        assertSuccess(result);
+        verify(regulatoryUseCase).getRecentEvents(5);
+    }
+
+    @Test
+    void getRegulatoryEvents_nonPositiveLimit_isRaisedToOne() {
+        when(regulatoryUseCase.getRecentEvents(1)).thenReturn(List.of());
+        var result = handlers.getRegulatoryEvents(req(Map.of("limit", -3)));
+        assertSuccess(result);
+        verify(regulatoryUseCase).getRecentEvents(1);
+    }
+
+    @Test
+    void capDigestEntries_trimsToFreeLimit() {
+        List<MarketDigestEntry> entries = List.of(
+                mock(MarketDigestEntry.class), mock(MarketDigestEntry.class), mock(MarketDigestEntry.class),
+                mock(MarketDigestEntry.class), mock(MarketDigestEntry.class));
+        MarketDigest digest = new MarketDigest(LocalDate.of(2026, 12, 1), entries, Instant.now());
+        assertThat(AiHealthcareMcpToolHandlers.capDigestEntries(digest).entries()).hasSize(3);
+    }
+
+    @Test
+    void capDigestEntries_leavesSmallDigestUntouched() {
+        MarketDigest digest = new MarketDigest(LocalDate.of(2026, 12, 1),
+                List.of(mock(MarketDigestEntry.class)), Instant.now());
+        assertThat(AiHealthcareMcpToolHandlers.capDigestEntries(digest)).isSameAs(digest);
+    }
+
+    @Test
+    void capTopics_trimsToFreeLimit() {
+        assertThat(AiHealthcareMcpToolHandlers.capTopics(List.of(1, 2, 3, 4, 5, 6, 7))).containsExactly(1, 2, 3, 4, 5);
+        assertThat(AiHealthcareMcpToolHandlers.capTopics(List.of(1, 2))).containsExactly(1, 2);
+    }
+
+    @Test
+    void getTrends_moreThanFreeLimit_returnsOnlyFiveRising() throws Exception {
+        List<TrendSignal> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            many.add(new TrendSignal("topic " + i, 45L, 20L, 5L, 2.0, TrendDirection.RISING, Instant.now()));
+        }
+        TrendSnapshot snapshot = new TrendSnapshot(Instant.now(), 30, many, List.of(), List.of(), 120);
+        when(trendsUseCase.getLatestSnapshot()).thenReturn(Optional.of(snapshot));
+
+        var result = handlers.getTrends(mock(McpSchema.CallToolRequest.class));
+        assertSuccess(result);
+        String json = ((McpSchema.TextContent) result.content().get(0)).text();
+        assertThat(new ObjectMapper().readTree(json).get("risingTopics")).hasSize(5);
     }
 
     // -------------------------------------------------------------------------

@@ -3,6 +3,8 @@ package com.wgblackmon.aihealthcare.web.mcp;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.wgblackmon.aihealthcare.domain.marketanalysis.MarketDigest;
+import com.wgblackmon.aihealthcare.domain.marketanalysis.MarketDigestEntry;
 import com.wgblackmon.aihealthcare.domain.marketanalysis.port.ProduceMarketDigestUseCase;
 import com.wgblackmon.aihealthcare.domain.model.LawCategory;
 import com.wgblackmon.aihealthcare.domain.model.RegulatoryBody;
@@ -18,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -28,14 +31,26 @@ import java.util.Map;
  * Exceptions are caught and returned as error results so a single bad
  * parameter never takes down the MCP session.
  *
+ * <p>The MCP endpoint needs no login, so the three tools whose website pages are
+ * tier-gated return at most the FREE-tier amount: 5 regulatory events, 5 topics per
+ * trend list, and the top 3 digest entries. The website shows more to signed-in
+ * SUBSCRIBER/DEMO users; MCP callers are anonymous, so they get the FREE view.
+ *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-11-01
- * @updated 2026-11-01
+ * @updated 2026-12-30
  */
 @Slf4j
 @Component
 public class AiHealthcareMcpToolHandlers {
+
+    /** Same as RegulatoryController.FREE_EVENT_LIMIT. */
+    static final int FREE_EVENT_LIMIT = 5;
+    /** Same as TrendController.FREE_RISING_LIMIT. */
+    static final int FREE_TREND_LIMIT = 5;
+    /** Same as MarketDashboardController.FREE_LIMIT. */
+    static final int FREE_DIGEST_ENTRY_LIMIT = 3;
 
     private final ManageStateLawsUseCase stateLawsUseCase;
     private final BrowseCompaniesUseCase companiesUseCase;
@@ -189,7 +204,7 @@ public class AiHealthcareMcpToolHandlers {
                     : marketDigestUseCase.findLatest();
 
             String result = digest.isPresent()
-                    ? objectMapper.writeValueAsString(digest.get())
+                    ? objectMapper.writeValueAsString(capDigestEntries(digest.get()))
                     : "{\"message\":\"No market digest available\"}";
             log.debug("getMarketDigest() | return present={}", digest.isPresent());
             return McpSchema.CallToolResult.builder().addTextContent(result).build();
@@ -208,7 +223,7 @@ public class AiHealthcareMcpToolHandlers {
         try {
             String type  = str(req.arguments(), "eventType");
             String body  = str(req.arguments(), "regulatoryBody");
-            int    limit = num(req.arguments(), "limit", 20);
+            int    limit = Math.max(1, Math.min(num(req.arguments(), "limit", FREE_EVENT_LIMIT), FREE_EVENT_LIMIT));
 
             var events = (type != null)
                     ? regulatoryUseCase.getEventsByType(RegulatoryEventType.valueOf(type.toUpperCase()), limit)
@@ -256,20 +271,20 @@ public class AiHealthcareMcpToolHandlers {
             root.put("totalKeywords",  s.totalKeywords());
 
             var rising = root.putArray("risingTopics");
-            for (var sig : s.risingTopics()) {
+            for (var sig : capTopics(s.risingTopics())) {
                 ObjectNode n = rising.addObject();
                 n.put("keyword",   sig.keyword());
                 n.put("momentum",  sig.momentum());
                 n.put("current30d", sig.current30d());
             }
             var fading = root.putArray("fadingTopics");
-            for (var sig : s.fadingTopics()) {
+            for (var sig : capTopics(s.fadingTopics())) {
                 ObjectNode n = fading.addObject();
                 n.put("keyword",   sig.keyword());
                 n.put("momentum",  sig.momentum());
             }
             var newTopics = root.putArray("newTopics");
-            for (var sig : s.newTopics()) {
+            for (var sig : capTopics(s.newTopics())) {
                 ObjectNode n = newTopics.addObject();
                 n.put("keyword",   sig.keyword());
                 n.put("current30d", sig.current30d());
@@ -300,6 +315,20 @@ public class AiHealthcareMcpToolHandlers {
         Object v = args.get(key);
         if (v == null) return defaultValue;
         return ((Number) v).intValue();
+    }
+
+    /** Returns the digest with only its first {@link #FREE_DIGEST_ENTRY_LIMIT} entries. */
+    static MarketDigest capDigestEntries(MarketDigest digest) {
+        List<MarketDigestEntry> entries = digest.entries();
+        if (entries.size() <= FREE_DIGEST_ENTRY_LIMIT) {
+            return digest;
+        }
+        return new MarketDigest(digest.date(), entries.subList(0, FREE_DIGEST_ENTRY_LIMIT), digest.generatedAt());
+    }
+
+    /** Returns at most {@link #FREE_TREND_LIMIT} topics from a trend list. */
+    static <T> List<T> capTopics(List<T> topics) {
+        return topics.size() <= FREE_TREND_LIMIT ? topics : topics.subList(0, FREE_TREND_LIMIT);
     }
 
     private static String nvl(String s) {

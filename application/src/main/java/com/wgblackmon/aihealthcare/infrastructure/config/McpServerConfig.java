@@ -1,10 +1,12 @@
 package com.wgblackmon.aihealthcare.infrastructure.config;
 
+import com.wgblackmon.aihealthcare.web.mcp.AiHealthcareMcpResourceHandlers;
 import com.wgblackmon.aihealthcare.web.mcp.AiHealthcareMcpToolHandlers;
 import io.modelcontextprotocol.json.McpJsonDefaults;
 import io.modelcontextprotocol.server.McpServer;
+import io.modelcontextprotocol.server.McpServerFeatures;
 import io.modelcontextprotocol.server.McpSyncServer;
-import io.modelcontextprotocol.server.transport.HttpServletSseServerTransportProvider;
+import io.modelcontextprotocol.server.transport.HttpServletStreamableServerTransportProvider;
 import io.modelcontextprotocol.spec.McpSchema;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Wires the AIHealthcare MCP server and its HTTP/SSE transport.
+ * Wires the AIHealthcare MCP server and its Streamable HTTP transport.
  *
  * <p>Six read-only intelligence tools are exposed via MCP:
  * <ul>
@@ -28,52 +30,61 @@ import java.util.Map;
  *   <li>{@code get_ai_trends}         — keyword trend analysis</li>
  * </ul>
  *
- * <p>The SSE endpoint is {@code GET /mcp/sse}; messages arrive at
- * {@code POST /mcp/messages}.  Both are permitted without authentication
- * by SecurityConfig.  The MCP servlet runs outside the DispatcherServlet —
- * it is registered via {@link ServletRegistrationBean} at {@code /mcp/*}.
+ * <p>One templated resource is also exposed: {@code wiki://pages/{slug}} (one wiki page, FREE-view preview).
+ *
+ * <p>The tools are served over <b>Streamable HTTP</b>, the current MCP standard transport
+ * (the older HTTP+SSE transport was removed 2026-12-30): one endpoint, {@code /mcp/stream},
+ * accepting POST (and GET for a server-to-client stream). Sessions are tracked with the
+ * {@code Mcp-Session-Id} header. The SDK in use (2.2.x is the newest release) implements MCP
+ * spec revisions up to 2025-11-25.
+ * {@code /mcp/**} is permitted without authentication by SecurityConfig.  The MCP servlet
+ * runs outside the DispatcherServlet — it is registered via {@link ServletRegistrationBean}
+ * at the exact path {@code /mcp/stream}.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.2
  * @since   2026-11-01
- * @updated 2026-11-01
+ * @updated 2026-12-30
  */
 @Slf4j
 @Configuration
 public class McpServerConfig {
 
-    private McpSyncServer mcpSyncServer;
+    private McpSyncServer mcpStreamableServer;
 
     @Bean
-    public HttpServletSseServerTransportProvider mcpTransportProvider() {
-        log.debug("mcpTransportProvider() | creating HttpServletSseServerTransportProvider");
-        var result = HttpServletSseServerTransportProvider.builder()
+    public HttpServletStreamableServerTransportProvider mcpStreamableTransportProvider() {
+        log.debug("mcpStreamableTransportProvider() | creating HttpServletStreamableServerTransportProvider");
+        var result = HttpServletStreamableServerTransportProvider.builder()
                 .jsonMapper(McpJsonDefaults.getMapper())
-                .sseEndpoint("/mcp/sse")
-                .messageEndpoint("/mcp/messages")
+                .mcpEndpoint("/mcp/stream")
                 .build();
-        log.debug("mcpTransportProvider() | return={}", result);
+        log.debug("mcpStreamableTransportProvider() | return={}", result);
         return result;
     }
 
     @Bean
-    public ServletRegistrationBean<HttpServletSseServerTransportProvider> mcpServletRegistration(
-            HttpServletSseServerTransportProvider transport) {
-        log.debug("mcpServletRegistration() | registering MCP servlet at /mcp/*");
-        var reg = new ServletRegistrationBean<>(transport, "/mcp/*");
+    public ServletRegistrationBean<HttpServletStreamableServerTransportProvider> mcpStreamableServletRegistration(
+            HttpServletStreamableServerTransportProvider transport) {
+        log.debug("mcpStreamableServletRegistration() | registering MCP servlet at /mcp/stream");
+        var reg = new ServletRegistrationBean<>(transport, "/mcp/stream");
         reg.setAsyncSupported(true);
-        reg.setName("mcpSseServlet");
-        log.debug("mcpServletRegistration() | return={}", reg);
+        reg.setName("mcpStreamableServlet");
+        log.debug("mcpStreamableServletRegistration() | return={}", reg);
         return reg;
     }
 
     @Bean
-    public McpSyncServer mcpServer(HttpServletSseServerTransportProvider transport,
-                                   AiHealthcareMcpToolHandlers handlers) {
-        log.debug("mcpServer() | creating MCP server with 6 intelligence tools");
-        mcpSyncServer = McpServer.sync(transport)
+    public McpSyncServer mcpStreamableSyncServer(HttpServletStreamableServerTransportProvider transport,
+                                                 AiHealthcareMcpToolHandlers handlers,
+                                                 AiHealthcareMcpResourceHandlers resourceHandlers) {
+        log.debug("mcpStreamableSyncServer() | creating Streamable HTTP MCP server with 6 tools and 1 resource template");
+        mcpStreamableServer = McpServer.sync(transport)
                 .serverInfo("aihealthcare-intelligence", "1.0.0")
-                .capabilities(McpSchema.ServerCapabilities.builder().tools(true).build())
+                .capabilities(McpSchema.ServerCapabilities.builder().tools(true).resources(false, false).build())
+                .resourceTemplates(new McpServerFeatures.SyncResourceTemplateSpecification(
+                        AiHealthcareMcpResourceHandlers.templates().get(0),
+                        (e, r) -> resourceHandlers.readWikiPage(r)))
                 .toolCall(searchLegislationTool(),   (e, r) -> handlers.searchLegislation(r))
                 .toolCall(searchCompaniesTool(),     (e, r) -> handlers.searchCompanies(r))
                 .toolCall(searchWikiTool(),          (e, r) -> handlers.searchWiki(r))
@@ -81,15 +92,15 @@ public class McpServerConfig {
                 .toolCall(getRegulatoryEventsTool(), (e, r) -> handlers.getRegulatoryEvents(r))
                 .toolCall(getAiTrendsTool(),         (e, r) -> handlers.getTrends(r))
                 .build();
-        log.debug("mcpServer() | return={}", mcpSyncServer);
-        return mcpSyncServer;
+        log.debug("mcpStreamableSyncServer() | return={}", mcpStreamableServer);
+        return mcpStreamableServer;
     }
 
     @PreDestroy
     public void shutdownMcpServer() {
         log.debug("shutdownMcpServer() | closing MCP server gracefully");
-        if (mcpSyncServer != null) {
-            mcpSyncServer.closeGracefully();
+        if (mcpStreamableServer != null) {
+            mcpStreamableServer.closeGracefully();
         }
         log.debug("shutdownMcpServer() | return=void");
     }
@@ -173,7 +184,7 @@ public class McpServerConfig {
                         "regulatoryBody", Map.of("type", "string",
                                 "description", "FDA, CMS, ONC, OTHER"),
                         "limit",          Map.of("type", "integer",
-                                "description", "Maximum events to return (default 20)")
+                                "description", "Maximum events to return (default and maximum 5)")
                 ),
                 "required", List.of()
         )).description(
