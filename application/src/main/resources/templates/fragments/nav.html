@@ -207,7 +207,7 @@
          sec:authorize="hasRole('ADMIN')">
         <button @click="open = !open" class="nav-link nav-group-btn"
                 title="Platform operations — pipelines, outreach CRM, users, newsletter, SSO"
-                th:classappend="${activePage == 'admin-outreach' || activePage == 'admin-pipelines' || activePage == 'admin' || activePage == 'newsletter' || activePage == 'admin-documents' || activePage == 'admin-wiki-gaps' || activePage == 'admin-sso' || activePage == 'admin-liability' || activePage == 'admin-payer-litigation' || activePage == 'roi-evidence' || activePage == 'admin-workforce-displacement' || activePage == 'admin-safety-commitments'} ? ' active'">
+                th:classappend="${activePage == 'admin-outreach' || activePage == 'admin-pipelines' || activePage == 'admin' || activePage == 'newsletter' || activePage == 'admin-documents' || activePage == 'admin-wiki-gaps' || activePage == 'admin-sso' || activePage == 'admin-liability' || activePage == 'admin-payer-litigation' || activePage == 'roi-evidence' || activePage == 'admin-workforce-displacement' || activePage == 'admin-safety-commitments' || activePage == 'admin-campaign-traffic'} ? ' active'">
             Admin ▾
         </button>
         <div x-show="open" x-cloak class="nav-dropdown nav-dropdown-right">
@@ -235,6 +235,8 @@
                th:classappend="${activePage == 'admin-workforce-displacement'} ? ' active'">Workforce Displacement</a>
             <a th:href="@{/admin/safety-commitments}" title="Safety commitment tracker — public AI safety statements and how far each has been checked"
                th:classappend="${activePage == 'admin-safety-commitments'} ? ' active'">Safety Commitments</a>
+            <a th:href="@{/admin/campaign-traffic}" title="Visits that arrived through UTM-tagged links such as LinkedIn posts, by day and page"
+               th:classappend="${activePage == 'admin-campaign-traffic'} ? ' active'">Campaign Traffic</a>
             <a th:href="@{/admin/logs}" title="Application error and warning log viewer — surfaces ERROR/WARN entries without SSH"
                th:classappend="${activePage == 'admin-logs'} ? ' active'">Error Log</a>
         </div>

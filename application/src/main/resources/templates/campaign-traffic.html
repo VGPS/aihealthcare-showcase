@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Campaign Traffic')}"></head>
+<body class="bg-surface text-on-surface">
+
+<nav th:replace="~{fragments/nav :: nav('admin-campaign-traffic')}"></nav>
+
+<main class="max-w-7xl mx-auto px-4 py-8">
+
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold text-on-surface">Campaign Traffic</h1>
+        <p class="text-sm text-on-surface-muted mt-1">
+            Page views that arrived through a link tagged with <code>?utm_source=...</code>, for example a
+            LinkedIn post. Use it to see which post and which page brought visitors, even when LinkedIn hides
+            the referrer.
+        </p>
+        <div class="bg-white dark:bg-surface-raised border border-border rounded-lg p-4 mt-4 text-sm">
+            <div class="font-medium text-on-surface mb-2">How to use this page</div>
+            <ol class="list-decimal ml-5 space-y-1 text-on-surface-muted">
+                <li><strong>Tag every link you share.</strong> Add
+                    <code>?utm_source=linkedin&amp;utm_medium=post&amp;utm_campaign=YYYY-MM-DD-slug</code>
+                    to the page URL. Use lower case letters, digits, dots, dashes and underscores only.</li>
+                <li><strong>Read the chart.</strong> Each bar is one day. Each colour is one page.</li>
+                <li><strong>Read the table.</strong> It lists the same counts by day, page, source and campaign.</li>
+                <li><strong>Know what is left out.</strong> Bots, link-preview fetchers, admin and API paths,
+                    assets and untagged visits are not counted. No IP address or browser detail is stored.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 mb-4 text-sm">
+        <span class="text-on-surface-muted">Window:</span>
+        <a th:each="w : ${windows}" th:href="@{/admin/campaign-traffic(days=${w})}"
+           th:text="${w} + ' days'"
+           th:classappend="${report.days == w} ? ' bg-primary-600 text-white' : ' bg-white text-on-surface'"
+           class="px-3 py-1 rounded-full border border-border"></a>
+        <span class="ml-auto text-on-surface-muted">
+            Total tagged visits: <strong th:text="${report.total}">0</strong>
+        </span>
+    </div>
+
+    <section class="bg-white dark:bg-surface-raised border border-border rounded-lg p-5 mb-8">
+        <h2 class="text-lg font-medium mb-3">Visits per day, by page</h2>
+        <div th:if="${report.total == 0}" class="text-sm text-on-surface-muted py-6">
+            No tagged visits in this window yet. Share a link with <code>?utm_source=linkedin</code> and
+            open it in a normal browser to test.
+        </div>
+        <div th:unless="${report.total == 0}"><canvas id="campaignChart" height="110"></canvas></div>
+    </section>
+
+    <section class="bg-white dark:bg-surface-raised border border-border rounded-lg p-5">
+        <h2 class="text-lg font-medium mb-3">Counts</h2>
+        <div th:if="${#lists.isEmpty(report.rows)}" class="text-sm text-on-surface-muted">Nothing to list.</div>
+        <div th:unless="${#lists.isEmpty(report.rows)}" class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                <tr class="text-left text-on-surface-muted border-b border-border">
+                    <th class="py-2 pr-4">Date (UTC)</th>
+                    <th class="py-2 pr-4">Page</th>
+                    <th class="py-2 pr-4">Source</th>
+                    <th class="py-2 pr-4">Campaign</th>
+                    <th class="py-2 text-right">Visits</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${report.rows}" class="border-b border-border">
+                    <td class="py-2 pr-4" th:text="${r.day}"></td>
+                    <td class="py-2 pr-4"><a th:href="@{${r.path}}" class="text-primary-600 hover:underline"
+                                             th:text="${r.path}"></a></td>
+                    <td class="py-2 pr-4" th:text="${r.source}"></td>
+                    <td class="py-2 pr-4" th:text="${r.campaign != null ? r.campaign : '(none)'}"></td>
+                    <td class="py-2 text-right font-medium" th:text="${r.hits}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    var labels = /*[[${report.labels}]]*/ [];
+    var seriesByPath = /*[[${report.seriesByPath}]]*/ {};
+    var palette = ['#006875', '#7ab800', '#525e7d', '#33a6b7', '#558100', '#4a6266', '#9cd633', '#004b56'];
+    var canvas = document.getElementById('campaignChart');
+    if (canvas) {
+        var datasets = Object.keys(seriesByPath).map(function (path, i) {
+            return { label: path, data: seriesByPath[path], backgroundColor: palette[i % palette.length] };
+        });
+        new Chart(canvas, {
+            type: 'bar',
+            data: { labels: labels.map(function (d) { return d.substring(5); }), datasets: datasets },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } },
+                scales: {
+                    x: { stacked: true, ticks: { maxTicksLimit: 15, font: { size: 10 } } },
+                    y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

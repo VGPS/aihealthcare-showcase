@@ -1723,6 +1723,43 @@ public class AppConfig {
     }
 
     /**
+     * Registers the {@link CampaignHitFilter}, which records page views that arrive through
+     * UTM-tagged links. A private {@link RateLimiter} caps writes at 60 rows a minute in total
+     * so fake tagged requests cannot bloat the table. Ordered after Spring Security.
+     *
+     * @param port Adapter implementing campaign hit persistence (auto-detected).
+     * @return The filter registration bean.
+     */
+    @Bean
+    public FilterRegistrationBean<CampaignHitFilter> campaignHitFilterRegistration(
+            com.wgblackmon.aihealthcare.domain.port.outbound.CampaignHitPort port) {
+        log.debug("campaignHitFilterRegistration() | port={}", port.getClass().getSimpleName());
+        FilterRegistrationBean<CampaignHitFilter> registration = new FilterRegistrationBean<>();
+        registration.setFilter(new CampaignHitFilter(port, new RateLimiter(60)));
+        registration.addUrlPatterns("/*");
+        registration.setOrder(org.springframework.boot.autoconfigure.security.SecurityProperties.DEFAULT_FILTER_ORDER + 2);
+        log.debug("campaignHitFilterRegistration() | return=FilterRegistrationBean");
+        return registration;
+    }
+
+    /**
+     * Creates the {@link com.wgblackmon.aihealthcare.domain.service.CampaignTrafficService}
+     * bean behind the admin campaign-traffic page.
+     *
+     * @param port Adapter implementing campaign hit persistence (auto-detected).
+     * @return The wired service.
+     */
+    @Bean
+    public com.wgblackmon.aihealthcare.domain.service.CampaignTrafficService campaignTrafficService(
+            com.wgblackmon.aihealthcare.domain.port.outbound.CampaignHitPort port) {
+        log.debug("campaignTrafficService() | port={}", port.getClass().getSimpleName());
+        com.wgblackmon.aihealthcare.domain.service.CampaignTrafficService result =
+                new com.wgblackmon.aihealthcare.domain.service.CampaignTrafficService(port, java.time.Clock.systemUTC());
+        log.debug("campaignTrafficService() | return={}", result.getClass().getSimpleName());
+        return result;
+    }
+
+    /**
      * Creates the {@link com.wgblackmon.aihealthcare.domain.service.SsoProviderService}
      * bean — SSO Identity Provider CRUD operations.
      *
