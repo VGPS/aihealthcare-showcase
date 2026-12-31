@@ -10,11 +10,30 @@
     <div class="mb-6">
         <h1 class="text-2xl font-semibold">Safety Commitment Tracker</h1>
         <p class="text-sm text-on-surface-muted mt-1">
-            A record of public AI safety commitments by developers, vendors and health organizations.
-            Each entry shows who made it, whether anyone outside the organization has checked it,
-            who controls what the checker may publish, and what enforces it.
+            AI developers, vendors and health organizations make public safety statements.
+            This page records what each one said and how well anyone else has checked it.
             <span class="font-medium" th:text="'(' + ${totalCount} + ' commitments on record)'"></span>
         </p>
+        <p class="text-sm text-on-surface-muted mt-2">
+            <strong>How to use it:</strong> filter by type, by who checked the statement, or by what enforces it.
+            Click a title to read the source.
+            Each entry answers four questions: who made the statement, whether an outside party checked it,
+            who controls what that party may publish, and what enforces it.
+        </p>
+        <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 text-xs text-on-surface-muted mt-3">
+            <div><dt class="inline font-semibold">Self-Reported:</dt>
+                <dd class="inline">the only account is the organization's own.</dd></div>
+            <div><dt class="inline font-semibold">Partially Verified:</dt>
+                <dd class="inline">an outside party checked part of it, with limits on what it could publish.</dd></div>
+            <div><dt class="inline font-semibold">Independently Verified:</dt>
+                <dd class="inline">an outside party checked it and was free to publish the result.</dd></div>
+            <div><dt class="inline font-semibold">Disputed:</dt>
+                <dd class="inline">a credible party contests the statement.</dd></div>
+            <div><dt class="inline font-semibold">Enforcement:</dt>
+                <dd class="inline">None Stated, Voluntary, Contractual or Legally Binding, as far as the source shows.</dd></div>
+            <div><dt class="inline font-semibold">Why it matters:</dt>
+                <dd class="inline">a statement and a verified fact are different things, and readers should see which is which.</dd></div>
+        </dl>
     </div>
 
     <!-- Disclaimer -->
