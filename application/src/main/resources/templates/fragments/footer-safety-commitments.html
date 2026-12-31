@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!--
+/**
+ * Dedicated footer for the public Safety Commitment Tracker (/safety-commitments).
+ *
+ * Distinct from the shared fragments/footer.html: it keeps the same brand, contact and
+ * live platform-stats pieces, but replaces the generic Quick Links with a "Related
+ * registries" column that explains what each linked page does and how it connects to
+ * safety commitments (statements here, consequences and rules elsewhere). Only public
+ * pages (no login) are linked. Does not render the tier-aware upgrade button; the shared
+ * footer still owns that behavior for every other page.
+ *
+ * Usage: &lt;footer th:replace="~{fragments/footer-safety-commitments :: footer-safety-commitments}"&gt;&lt;/footer&gt;
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-12-31
+ * @updated 2026-12-31
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer-safety-commitments" class="bg-gray-50 border-t border-gray-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+
+        <!-- Positioning statement -->
+        <p class="text-center text-sm italic text-gray-400 pb-6 border-b border-gray-100 mb-6">
+            "AI in healthcare is history being written right now. I'm building the archive."
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+
+            <!-- Column 1: Brand + what this registry is -->
+            <div>
+                <div class="font-display font-bold text-on-surface text-base mb-2">AIHealthcare</div>
+                <p class="text-gray-500 italic text-xs mb-1">AI did what to whom. When, where, and why.</p>
+                <p class="text-gray-500 leading-relaxed">
+                    The Safety Commitment Tracker records what AI developers and vendors have said
+                    publicly about safety and how far each statement has been checked by someone else.
+                    It is a record of statements, not a safety rating.
+                </p>
+                <p class="text-gray-400 text-xs mt-3">&copy; 2026 BigSkyLabs.ai</p>
+            </div>
+
+            <!-- Column 2: Related registries, each with an explanation -->
+            <div>
+                <div class="font-semibold text-on-surface mb-2">Related registries</div>
+                <ul class="space-y-2 text-gray-500">
+                    <li>
+                        <a th:href="@{/liability}" class="font-medium hover:text-primary-600 transition-colors">AI Liability Registry</a>
+                        <span class="block text-xs text-gray-400 leading-snug">Lawsuits, FDA flags and sanctions where AI is named in healthcare harm. The consequence side of a safety promise.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/payer-litigation}" class="font-medium hover:text-primary-600 transition-colors">Payer Litigation Registry</a>
+                        <span class="block text-xs text-gray-400 leading-snug">Cases over insurers' AI-driven coverage and prior-authorization denials.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/workforce-displacement}" class="font-medium hover:text-primary-600 transition-colors">Workforce Displacement</a>
+                        <span class="block text-xs text-gray-400 leading-snug">Layoffs, offshoring and AI-automation job cuts in healthcare, with source links.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/legislation}" class="font-medium hover:text-primary-600 transition-colors">State Legislation Registry</a>
+                        <span class="block text-xs text-gray-400 leading-snug">State AI-healthcare laws. Shows where voluntary commitments meet binding rules.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/claims/methodology}" class="font-medium hover:text-primary-600 transition-colors">Claims Methodology</a>
+                        <span class="block text-xs text-gray-400 leading-snug">How vendor AI claims are rated against evidence, with live counts and verdict definitions.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/wiki/contradictions}" class="font-medium hover:text-primary-600 transition-colors">Reversal Watch</a>
+                        <span class="block text-xs text-gray-400 leading-snug">Places where newer sources contradict earlier statements in the knowledge wiki.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/directory}" class="font-medium hover:text-primary-600 transition-colors">Company Directory</a>
+                        <span class="block text-xs text-gray-400 leading-snug">Profiles of the companies that make these statements, with cited coverage.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Contact + keep reading -->
+            <div>
+                <div class="font-semibold text-on-surface mb-2">Corrections &amp; contact</div>
+                <ul class="space-y-1.5 text-gray-500">
+                    <li>
+                        <a href="mailto:newsletter@bigskylabs.ai" class="hover:text-primary-600 transition-colors">
+                            <span class="mr-1">&#9993;</span> Send a correction or a source
+                        </a>
+                    </li>
+                    <li class="text-gray-400 text-xs leading-relaxed mt-2">
+                        Know of a safety statement that belongs here, or a source that changes a rating?
+                        Send the link. Ratings are set by hand from the sources named on each entry.
+                    </li>
+                    <li>
+                        <a th:href="@{/safety-commitments#methodology}" class="hover:text-primary-600 transition-colors">How ratings are set &amp; how to dispute one</a>
+                    </li>
+                    <li class="pt-2">
+                        <a th:href="@{/register}" class="hover:text-primary-600 transition-colors">Get the weekly digest</a>
+                    </li>
+                    <li><a th:href="@{/about}" class="hover:text-primary-600 transition-colors">About</a></li>
+                    <li><a th:href="@{/privacy}" class="hover:text-primary-600 transition-colors">Privacy Policy</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- Live platform stats (shown only when the shared FooterModelAdvice supplied them) -->
+        <div th:if="${platformStats != null}"
+             class="mt-8 pt-6 border-t border-gray-100 flex flex-wrap justify-center gap-x-10 gap-y-2 text-center">
+            <div>
+                <span class="font-semibold text-on-surface" th:text="${platformStats.companyCount}">0</span>
+                <span class="text-gray-500 text-sm"> companies</span>
+            </div>
+            <div>
+                <span class="font-semibold text-on-surface" th:text="${platformStats.articleCount}">0</span>
+                <span class="text-gray-500 text-sm"> saved articles</span>
+            </div>
+            <div>
+                <span class="font-semibold text-on-surface" th:text="${platformStats.dataSourceCount}">0</span>
+                <span class="text-gray-500 text-sm"> data sources</span>
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

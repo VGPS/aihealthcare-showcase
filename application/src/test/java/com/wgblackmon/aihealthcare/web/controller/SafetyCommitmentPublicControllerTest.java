@@ -109,6 +109,34 @@ class SafetyCommitmentPublicControllerTest {
     }
 
     @Test
+    void get_registry_rendersDedicatedFooterWithRelatedRegistryLinks() throws Exception {
+        when(port.findAll()).thenReturn(List.of());
+
+        mockMvc.perform(get("/safety-commitments"))
+               .andExpect(status().isOk())
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("Related registries")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("href=\"/liability\"")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("href=\"/workforce-displacement\"")));
+    }
+
+    @Test
+    void get_registry_showsMethodologyAndDisputeProcess() throws Exception {
+        when(port.findAll()).thenReturn(List.of());
+
+        mockMvc.perform(get("/safety-commitments"))
+               .andExpect(status().isOk())
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("id=\"methodology\"")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("within 5 business days")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("Safety%20Commitment%20Dispute")));
+    }
+
+    @Test
     void get_registry_noAuth_returns200() throws Exception {
         when(port.findAll()).thenReturn(List.of());
 

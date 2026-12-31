@@ -16,7 +16,7 @@
         </p>
         <p class="text-sm text-on-surface-muted mt-2">
             <strong>How to use it:</strong> filter by type, by who checked the statement, or by what enforces it.
-            Click a title to read the source.
+            Click a title to read the source. <a href="#methodology" class="text-primary-600 hover:underline">How ratings are set and how to dispute one</a>.
             Each entry answers four questions: who made the statement, whether an outside party checked it,
             who controls what that party may publish, and what enforces it.
         </p>
@@ -174,6 +174,51 @@
         </div>
     </div>
 
+    <!-- How ratings are set + dispute process (mirrors the Claims Methodology dispute section) -->
+    <section id="methodology" class="mt-10 border-t border-border pt-6">
+        <h2 class="text-lg font-semibold mb-3">How ratings are set, and how to dispute one</h2>
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 text-sm text-gray-700 space-y-3">
+            <p>
+                <strong>Ratings are set by hand.</strong> No model assigns them. Each entry names its source,
+                and its notes say what was read in full and what was not. If an entry rests on news coverage
+                of a statement and not on the statement itself, the notes say so.
+            </p>
+            <p>
+                A new entry is published as <em>Self-Reported</em>. A higher level is set only after reading the
+                source that did the checking.
+            </p>
+            <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Partially Verified:</strong> an outside party published its own findings, but the
+                    organization kept some control over what could be published, such as redaction, delay or
+                    review rights.</li>
+                <li><strong>Independently Verified:</strong> an outside party checked the statement and was free to
+                    publish the result, with no organizational or financial control by the organization. No entry
+                    has this rating yet.</li>
+                <li><strong>Disputed:</strong> a credible party contests the statement.</li>
+            </ul>
+            <p>
+                A rating describes how well a statement was checked. It is not a finding that the statement is
+                true or false, and it is not a judgment of anyone's sincerity.
+            </p>
+            <p>
+                <strong>Dispute a rating or a fact.</strong> If you believe a rating is wrong, or an entry
+                misstates its source, send the entry title, the correction you propose, and a link to the published
+                source that supports it. Corrections backed by a primary document, such as the organization's own
+                page, a court or regulatory filing, or an evaluator's published report, will be reviewed and
+                updated within 5 business days.
+            </p>
+            <p>
+                <a href="mailto:newsletter@bigskylabs.ai?subject=Safety%20Commitment%20Dispute"
+                   class="inline-flex items-center gap-1 text-primary-600 font-medium hover:underline">
+                    Submit a dispute → newsletter@bigskylabs.ai
+                </a>
+            </p>
+            <p class="text-xs text-gray-400">
+                Requests to remove an entry without contradicting evidence are not accepted.
+            </p>
+        </div>
+    </section>
+
     <!-- Footer note -->
     <p class="text-xs text-on-surface-muted mt-8 border-t border-border pt-4">
         AI in healthcare is history being written right now. This registry is part of the archive.
@@ -182,5 +227,8 @@
     </p>
 
 </main>
+
+<footer th:replace="~{fragments/footer-safety-commitments :: footer-safety-commitments}"></footer>
+
 </body>
 </html>
