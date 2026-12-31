@@ -12,6 +12,7 @@
         <a th:href="@{/admin/liability}" class="text-sm text-primary-600 hover:underline">← Back to Tracker</a>
         <h1 class="text-2xl font-semibold text-on-surface">Edit Incident</h1>
     </div>
+    <p class="text-sm text-on-surface-muted -mt-3 mb-6">Correct this incident against its source, then save. Changes appear on the public page right away. Leave Notes explaining anything you could not confirm.</p>
 
     <div class="bg-white dark:bg-surface-raised border border-border rounded-lg p-6">
         <form th:action="@{/admin/liability/{id}/update(id=${incident.incidentId()})}"
@@ -167,5 +168,6 @@
     </div>
 
 </main>
+<footer th:replace="~{fragments/footer-admin-registry :: footer-admin-registry('liability', '/liability', 'AI Liability Registry', 'What readers see. Drafts in Pending Review never appear on the public page.')}"></footer>
 </body>
 </html>

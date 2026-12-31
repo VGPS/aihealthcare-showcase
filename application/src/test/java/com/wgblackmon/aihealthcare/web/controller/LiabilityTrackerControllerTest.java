@@ -208,4 +208,19 @@ class LiabilityTrackerControllerTest {
         mockMvc.perform(get("/admin/liability"))
                .andExpect(status().isForbidden());
     }
+
+    @Test
+    void get_list_rendersExplanationStepsAndAdminFooter() throws Exception {
+        when(port.findAll()).thenReturn(List.of());
+        when(port.findByStatus(any())).thenReturn(List.of());
+        when(port.findRelatedArticles(anyString(), anyInt())).thenReturn(List.of());
+        mockMvc.perform(get("/admin/liability"))
+               .andExpect(status().isOk())
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("How to add or review an entry")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("Other admin registries")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("href=\"/admin/pipelines\"")));
+    }
 }

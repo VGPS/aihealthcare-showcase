@@ -11,10 +11,21 @@
     <div class="mb-6">
         <h1 class="text-2xl font-semibold text-on-surface">Workforce Displacement Tracker</h1>
         <p class="text-sm text-on-surface-muted mt-1">
-            Structured record of layoffs, offshoring moves, and AI-automation job cuts in the
-            healthcare / health-insurance sector. Seed events manually; related articles are
-            auto-linked by company name.
+            This is the admin side of the public registry at
+            <a th:href="@{/workforce-displacement}" class="text-primary-600 hover:underline">/workforce-displacement</a>.
+            It records layoffs, offshoring moves and AI-automation job cuts in the healthcare and health-insurance sector. The classifier scans competitor, industry and Perplexity-sourced articles daily at 06:55 UTC and proposes drafts into Pending Review. It proposes an H-1B substitution only when the article alleges it and Department of Labor filing data corroborates it. You can also add events by hand.
         </p>
+        <div class="bg-white dark:bg-surface-raised border border-border rounded-lg p-4 mt-4 text-sm">
+            <div class="font-medium text-on-surface mb-2">How to add or review an entry</div>
+            <ol class="list-decimal ml-5 space-y-1 text-on-surface-muted">
+                <li><strong>Open the draft's source link</strong> and read it. Check the employer, headcount, function and date against the source.</li>
+                <li><strong>Edit if anything is off.</strong> Correct fields before approving.</li>
+                <li><strong>Approve or reject.</strong> Approve publishes the event as Alleged, never Confirmed. Reject deletes the draft permanently.</li>
+                <li><strong>Set Confirmed or Disputed</strong> only after reading a source that supports it, such as an employer or regulator statement.</li>
+                <li><strong>Check the public page.</strong> Open <a th:href="@{/workforce-displacement}" target="_blank" class="text-primary-600 hover:underline">/workforce-displacement</a> to confirm it reads correctly.</li>
+            </ol>
+            <p class="text-xs text-on-surface-muted mt-3">The list is a floor, not a ceiling. If the classifier misses an older story, add it by hand with its source links in Notes.</p>
+        </div>
     </div>
 
     <!-- Flash messages -->
@@ -283,5 +294,6 @@
     </section>
 
 </main>
+<footer th:replace="~{fragments/footer-admin-registry :: footer-admin-registry('workforce-displacement', '/workforce-displacement', 'Workforce Displacement Registry', 'What readers see. Drafts in Pending Review never appear on the public page.')}"></footer>
 </body>
 </html>

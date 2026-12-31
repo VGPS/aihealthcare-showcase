@@ -97,4 +97,17 @@ class WorkforceDisplacementPublicControllerTest {
         mockMvc.perform(get("/workforce-displacement"))
                .andExpect(status().isOk());
     }
+
+    @Test
+    void get_registry_rendersRegistryFooterWithoutLinkingItself() throws Exception {
+        when(port.findAll()).thenReturn(List.of());
+        mockMvc.perform(get("/workforce-displacement"))
+               .andExpect(status().isOk())
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("Related registries")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("href=\"/liability\"")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("Send a correction or a source")));
+    }
 }

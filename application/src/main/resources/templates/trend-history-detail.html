@@ -18,7 +18,7 @@
 
 <header class="bg-primary-600 text-white px-6 py-4 shadow-md">
     <h1 class="font-display text-2xl font-bold tracking-tight">Trend Snapshot</h1>
-    <p class="text-primary-200 text-sm mt-0.5" th:text="${generatedAt}">Date</p>
+    <p class="text-primary-200 text-sm mt-0.5" th:text="'Rising, fading and new keywords from the weekly trend run of ' + ${generatedAt}">Date</p>
 </header>
 
 <nav th:replace="~{fragments/nav :: nav('trend-history')}"></nav>

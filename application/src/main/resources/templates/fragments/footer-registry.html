@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!--
+/**
+ * Footer for the public registry pages (liability, payer litigation, workforce displacement).
+ *
+ * Takes the current registry key and a one-sentence description of that registry. Shows the
+ * description, then a "Related registries" column that lists every other public registry with a
+ * one-line explanation (the current one is left out), and a corrections and contact column.
+ * Only public pages (no login) are linked. The Safety Commitment Tracker keeps its own
+ * footer-safety-commitments fragment; the shared footer.html still serves every other page.
+ *
+ * Usage: &lt;footer th:replace="~{fragments/footer-registry :: footer-registry('liability', 'text')}"&gt;&lt;/footer&gt;
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-12-31
+ * @updated 2026-12-31
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer-registry(current, blurb)" class="bg-gray-50 border-t border-gray-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+
+        <p class="text-center text-sm italic text-gray-400 pb-6 border-b border-gray-100 mb-6">
+            "AI in healthcare is history being written right now. I'm building the archive."
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+
+            <div>
+                <div class="font-display font-bold text-on-surface text-base mb-2">AIHealthcare</div>
+                <p class="text-gray-500 italic text-xs mb-1">AI did what to whom. When, where, and why.</p>
+                <p class="text-gray-500 leading-relaxed" th:text="${blurb}">What this registry records.</p>
+                <p class="text-gray-400 text-xs mt-3">&copy; 2026 BigSkyLabs.ai</p>
+            </div>
+
+            <div>
+                <div class="font-semibold text-on-surface mb-2">Related registries</div>
+                <ul class="space-y-2 text-gray-500">
+                    <li th:unless="${current == 'liability'}">
+                        <a th:href="@{/liability}" class="font-medium hover:text-primary-600 transition-colors">AI Liability Registry</a>
+                        <span class="block text-xs text-gray-400 leading-snug">Lawsuits, FDA flags and sanctions where AI is named in healthcare harm.</span>
+                    </li>
+                    <li th:unless="${current == 'payer-litigation'}">
+                        <a th:href="@{/payer-litigation}" class="font-medium hover:text-primary-600 transition-colors">Payer Litigation Registry</a>
+                        <span class="block text-xs text-gray-400 leading-snug">Cases over insurers' AI-driven coverage and prior-authorization denials.</span>
+                    </li>
+                    <li th:unless="${current == 'workforce-displacement'}">
+                        <a th:href="@{/workforce-displacement}" class="font-medium hover:text-primary-600 transition-colors">Workforce Displacement</a>
+                        <span class="block text-xs text-gray-400 leading-snug">Layoffs, offshoring and AI-automation job cuts in healthcare, with source links.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/safety-commitments}" class="font-medium hover:text-primary-600 transition-colors">Safety Commitments</a>
+                        <span class="block text-xs text-gray-400 leading-snug">What AI developers have promised publicly and who has checked it.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/legislation}" class="font-medium hover:text-primary-600 transition-colors">State Legislation Registry</a>
+                        <span class="block text-xs text-gray-400 leading-snug">State AI-healthcare laws and their effective dates.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/claims/methodology}" class="font-medium hover:text-primary-600 transition-colors">Claims Methodology</a>
+                        <span class="block text-xs text-gray-400 leading-snug">How vendor AI claims are rated against evidence.</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/directory}" class="font-medium hover:text-primary-600 transition-colors">Company Directory</a>
+                        <span class="block text-xs text-gray-400 leading-snug">Profiles of the companies named in these registries, with cited coverage.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <div class="font-semibold text-on-surface mb-2">Corrections &amp; contact</div>
+                <ul class="space-y-1.5 text-gray-500">
+                    <li>
+                        <a href="mailto:newsletter@bigskylabs.ai" class="hover:text-primary-600 transition-colors">
+                            <span class="mr-1">&#9993;</span> Send a correction or a source
+                        </a>
+                    </li>
+                    <li class="text-gray-400 text-xs leading-relaxed mt-2">
+                        Entries are index records of public sources, not legal findings. If a record is wrong or
+                        a source is missing, send the link and the correction.
+                    </li>
+                    <li class="pt-2"><a th:href="@{/register}" class="hover:text-primary-600 transition-colors">Get the weekly digest</a></li>
+                    <li><a th:href="@{/about}" class="hover:text-primary-600 transition-colors">About</a></li>
+                    <li><a th:href="@{/privacy}" class="hover:text-primary-600 transition-colors">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div th:if="${platformStats != null}"
+             class="mt-8 pt-6 border-t border-gray-100 flex flex-wrap justify-center gap-x-10 gap-y-2 text-center">
+            <div><span class="font-semibold text-on-surface" th:text="${platformStats.companyCount}">0</span><span class="text-gray-500 text-sm"> companies</span></div>
+            <div><span class="font-semibold text-on-surface" th:text="${platformStats.articleCount}">0</span><span class="text-gray-500 text-sm"> saved articles</span></div>
+            <div><span class="font-semibold text-on-surface" th:text="${platformStats.dataSourceCount}">0</span><span class="text-gray-500 text-sm"> data sources</span></div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

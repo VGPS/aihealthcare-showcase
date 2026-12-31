@@ -109,4 +109,17 @@ class LiabilityControllerTest {
                .andExpect(status().isOk())
                .andExpect(model().attribute("activeDefendantType", "INDIVIDUAL_CLINICIAN"));
     }
+
+    @Test
+    void get_registry_rendersRegistryFooterWithoutLinkingItself() throws Exception {
+        when(port.findAll()).thenReturn(List.of());
+        mockMvc.perform(get("/liability"))
+               .andExpect(status().isOk())
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("Related registries")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("href=\"/payer-litigation\"")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("Send a correction or a source")));
+    }
 }

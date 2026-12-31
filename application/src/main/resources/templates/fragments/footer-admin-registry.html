@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <!--
 /**
- * Footer for the admin Safety Commitment Tracker (/admin/safety-commitments).
+ * Footer for the admin registry pages (liability, payer litigation, workforce displacement,
+ * safety commitments) and their edit forms.
  *
- * A short admin-side footer: links to the public registry this page edits, the other
- * admin registries that follow the same review workflow, and the admin pipelines page.
- * Distinct from the public fragments/footer-safety-commitments.html and the shared
- * fragments/footer.html; it carries no stats and no upgrade button.
+ * Takes the current registry key plus the path, label and note of that registry's public page.
+ * Shows a "Public side" column, an "Other admin registries" column (the current one is left
+ * out) and an "Admin tools" column. Replaces the earlier footer-safety-commitments-admin
+ * fragment so the four admin registries share one footer. No stats, no upgrade button.
  *
- * Usage: &lt;footer th:replace="~{fragments/footer-safety-commitments-admin :: footer-safety-commitments-admin}"&gt;&lt;/footer&gt;
+ * Usage: &lt;footer th:replace="~{fragments/footer-admin-registry :: footer-admin-registry('liability', '/liability', 'AI Liability Registry', 'note')}"&gt;&lt;/footer&gt;
  *
  * @author  Bill Blackmon
  * @version 1.0
@@ -18,16 +19,16 @@
 -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<footer th:fragment="footer-safety-commitments-admin" class="bg-gray-50 border-t border-gray-200 mt-10">
+<footer th:fragment="footer-admin-registry(current, publicPath, publicLabel, publicNote)" class="bg-gray-50 border-t border-gray-200 mt-10">
     <div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
         <div>
             <div class="font-semibold text-on-surface mb-2">Public side</div>
             <ul class="space-y-2 text-gray-500">
                 <li>
-                    <a th:href="@{/safety-commitments}" class="font-medium hover:text-primary-600 transition-colors">Safety Commitments (public)</a>
-                    <span class="block text-xs text-gray-400 leading-snug">What readers see. Drafts in Pending Review never appear here.</span>
+                    <a th:href="@{${publicPath}}" class="font-medium hover:text-primary-600 transition-colors" th:text="${publicLabel} + ' (public)'">Registry (public)</a>
+                    <span class="block text-xs text-gray-400 leading-snug" th:text="${publicNote}">What readers see.</span>
                 </li>
-                <li>
+                <li th:if="${current == 'safety-commitments'}">
                     <a th:href="@{/safety-commitments#methodology}" class="font-medium hover:text-primary-600 transition-colors">Methodology and disputes</a>
                     <span class="block text-xs text-gray-400 leading-snug">Rating levels and the 5-business-day correction promise.</span>
                 </li>
@@ -36,17 +37,21 @@
         <div>
             <div class="font-semibold text-on-surface mb-2">Other admin registries</div>
             <ul class="space-y-2 text-gray-500">
-                <li>
+                <li th:unless="${current == 'liability'}">
                     <a th:href="@{/admin/liability}" class="font-medium hover:text-primary-600 transition-colors">Liability incidents</a>
                     <span class="block text-xs text-gray-400 leading-snug">Review queue for lawsuits, FDA flags and sanctions.</span>
                 </li>
-                <li>
+                <li th:unless="${current == 'payer-litigation'}">
                     <a th:href="@{/admin/payer-litigation}" class="font-medium hover:text-primary-600 transition-colors">Payer litigation</a>
                     <span class="block text-xs text-gray-400 leading-snug">Review queue for insurer AI denial cases.</span>
                 </li>
-                <li>
+                <li th:unless="${current == 'workforce-displacement'}">
                     <a th:href="@{/admin/workforce-displacement}" class="font-medium hover:text-primary-600 transition-colors">Workforce displacement</a>
                     <span class="block text-xs text-gray-400 leading-snug">Review queue for layoffs, offshoring and AI automation.</span>
+                </li>
+                <li th:unless="${current == 'safety-commitments'}">
+                    <a th:href="@{/admin/safety-commitments}" class="font-medium hover:text-primary-600 transition-colors">Safety commitments</a>
+                    <span class="block text-xs text-gray-400 leading-snug">Manual entry and ratings for public AI safety statements.</span>
                 </li>
             </ul>
         </div>
@@ -55,7 +60,7 @@
             <ul class="space-y-2 text-gray-500">
                 <li>
                     <a th:href="@{/admin/pipelines}" class="font-medium hover:text-primary-600 transition-colors">Pipelines</a>
-                    <span class="block text-xs text-gray-400 leading-snug">Manual pipeline triggers. This registry has none: it is manual entry only.</span>
+                    <span class="block text-xs text-gray-400 leading-snug">Manual pipeline triggers, including the classifier runs that propose registry drafts.</span>
                 </li>
                 <li>
                     <a th:href="@{/admin}" class="font-medium hover:text-primary-600 transition-colors">Admin home</a>

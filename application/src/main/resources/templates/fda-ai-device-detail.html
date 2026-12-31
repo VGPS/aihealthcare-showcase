@@ -11,6 +11,10 @@
 
     <h1 class="text-2xl font-semibold mt-3"
         th:text="${device.deviceName() != null} ? ${device.deviceName()} : ${device.submissionNumber()}"></h1>
+    <p class="text-sm text-on-surface-muted mt-1">
+        The FDA's own listing for this AI-enabled device, copied from FDA data. A listing is not a safety rating,
+        and the FDA says its list is not comprehensive.
+    </p>
 
     <dl class="mt-4 grid grid-cols-3 gap-y-2 text-sm bg-white dark:bg-surface-raised border border-border rounded-lg p-4">
         <dt class="text-on-surface-muted">Submission number</dt>
@@ -92,5 +96,6 @@
     </div>
 
 </main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

@@ -11,10 +11,21 @@
     <div class="mb-6">
         <h1 class="text-2xl font-semibold text-on-surface">Payer/Prior-Authorization AI Litigation Tracker</h1>
         <p class="text-sm text-on-surface-muted mt-1">
-            Structured record of lawsuits and class actions against health insurers and UM/prior-authorization
-            AI vendors over algorithmic coverage and denial decisions. Seed cases manually; related articles
-            are auto-linked by defendant name.
+            This is the admin side of the public registry at
+            <a th:href="@{/payer-litigation}" class="text-primary-600 hover:underline">/payer-litigation</a>.
+            It records lawsuits and class actions against health insurers and utilization-management or prior-authorization AI vendors over algorithmic coverage and denial decisions. The classifier scans legal and industry articles daily at 06:50 UTC and proposes drafts into Pending Review. You can also add cases by hand.
         </p>
+        <div class="bg-white dark:bg-surface-raised border border-border rounded-lg p-4 mt-4 text-sm">
+            <div class="font-medium text-on-surface mb-2">How to add or review an entry</div>
+            <ol class="list-decimal ml-5 space-y-1 text-on-surface-muted">
+                <li><strong>Open the draft's source link</strong> and read it. Check the caption, court, case number, plaintiff and defendant against the source.</li>
+                <li><strong>Edit if anything is off.</strong> Fix fields and set the correct case status before approving.</li>
+                <li><strong>Approve or reject.</strong> Approve publishes the case as Discovery, so edit the status afterwards if the case is at another stage. Reject deletes the draft permanently.</li>
+                <li><strong>Add by hand</strong> for a case you can source from a docket or filing. Put what you read in Notes.</li>
+                <li><strong>Check the public page.</strong> Open <a th:href="@{/payer-litigation}" target="_blank" class="text-primary-600 hover:underline">/payer-litigation</a> to confirm it reads correctly.</li>
+            </ol>
+            <p class="text-xs text-on-surface-muted mt-3">Allegations stay allegations. An alleged error rate is the plaintiffs' figure unless a court has found otherwise.</p>
+        </div>
     </div>
 
     <!-- Flash messages -->
@@ -306,5 +317,6 @@
     </section>
 
 </main>
+<footer th:replace="~{fragments/footer-admin-registry :: footer-admin-registry('payer-litigation', '/payer-litigation', 'Payer Litigation Registry', 'What readers see. Drafts in Pending Review never appear on the public page.')}"></footer>
 </body>
 </html>
