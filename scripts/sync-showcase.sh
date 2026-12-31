@@ -38,6 +38,7 @@ export GIT_SSH_COMMAND="C:/Windows/System32/OpenSSH/ssh.exe"
 # Paths that must never be public. Matched as an exact file or a directory prefix.
 # See feedback_showcase_mirror memory for the incident history behind each entry.
 EXCLUDE_PATHS=(
+  "William_Blackmon_Resume.docx"
   "docs/outreach"
   "docs/plan-alerts-slack-webhooks.md"
   "AIHealthcare-Marketing-Plan-v2.md"
