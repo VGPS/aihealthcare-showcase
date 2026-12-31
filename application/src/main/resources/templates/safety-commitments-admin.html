@@ -11,10 +11,36 @@
     <div class="mb-6">
         <h1 class="text-2xl font-semibold text-on-surface">Safety Commitment Tracker</h1>
         <p class="text-sm text-on-surface-muted mt-1">
-            Public AI safety statements and how far each has been checked by an outside party.
-            Entries are added by hand. Set a verification level above Self-Reported only after
-            reading the source that did the checking.
+            This is the admin side of the public registry at
+            <a th:href="@{/safety-commitments}" class="text-primary-600 hover:underline">/safety-commitments</a>.
+            It records public AI safety statements (incident disclosures, training pauses, outside-evaluator
+            arrangements, limits proposals, legislative requests, governance programs) and how far each has been
+            checked by someone outside the organization. There is no classifier or scheduler: every entry is added
+            and rated by hand.
         </p>
+        <div class="bg-white dark:bg-surface-raised border border-border rounded-lg p-4 mt-4 text-sm">
+            <div class="font-medium text-on-surface mb-2">How to add or review an entry</div>
+            <ol class="list-decimal ml-5 space-y-1 text-on-surface-muted">
+                <li><strong>Find the primary source.</strong> Use the organization's own page, a court filing or the
+                    evaluator's published report. Prefer it over news coverage of it.</li>
+                <li><strong>Read what the source says.</strong> Note who made the statement, who checked it, who
+                    controls what the checker may publish, and what enforces it.</li>
+                <li><strong>Add it below</strong> (or open a draft in Pending Review with Edit). Put what you did and
+                    did not read in Notes.</li>
+                <li><strong>Choose the level.</strong> Leave it at Self-Reported unless you have read the source that
+                    did the checking. Approving a draft always publishes as Self-Reported, never stronger.</li>
+                <li><strong>Check the public page.</strong> Open <a th:href="@{/safety-commitments}" target="_blank"
+                    class="text-primary-600 hover:underline">/safety-commitments</a> to confirm it reads correctly.
+                    Drafts never appear there.</li>
+                <li><strong>Handle corrections.</strong> Corrections sent by email are promised a review within 5
+                    business days. Edit the entry and its Notes, or set Disputed if a credible party contests it.</li>
+            </ol>
+            <p class="text-xs text-on-surface-muted mt-3">
+                Level definitions are on the public
+                <a th:href="@{/safety-commitments#methodology}" class="text-primary-600 hover:underline">methodology</a>
+                section. Delete removes an entry permanently.
+            </p>
+        </div>
     </div>
 
     <!-- Flash messages -->
@@ -228,5 +254,7 @@
     </section>
 
 </main>
+
+<footer th:replace="~{fragments/footer-safety-commitments-admin :: footer-safety-commitments-admin}"></footer>
 </body>
 </html>

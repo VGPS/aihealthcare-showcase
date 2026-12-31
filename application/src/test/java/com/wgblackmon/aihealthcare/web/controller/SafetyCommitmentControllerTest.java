@@ -69,6 +69,21 @@ class SafetyCommitmentControllerTest {
     }
 
     @Test
+    void get_list_rendersExplanationStepsAndAdminFooter() throws Exception {
+        when(port.findAll()).thenReturn(List.of());
+        when(port.findByVerification(SafetyVerification.PENDING_REVIEW)).thenReturn(List.of());
+
+        mockMvc.perform(get(BASE))
+               .andExpect(status().isOk())
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("How to add or review an entry")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("Other admin registries")))
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                       .string(org.hamcrest.Matchers.containsString("href=\"/admin/pipelines\"")));
+    }
+
+    @Test
     void get_list_returns200AndModelAttributes() throws Exception {
         when(port.findAll()).thenReturn(List.of(sample("a", SafetyVerification.SELF_REPORTED)));
         when(port.findByVerification(SafetyVerification.PENDING_REVIEW)).thenReturn(List.of());

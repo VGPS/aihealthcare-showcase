@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+/**
+ * Footer for the admin Safety Commitment Tracker (/admin/safety-commitments).
+ *
+ * A short admin-side footer: links to the public registry this page edits, the other
+ * admin registries that follow the same review workflow, and the admin pipelines page.
+ * Distinct from the public fragments/footer-safety-commitments.html and the shared
+ * fragments/footer.html; it carries no stats and no upgrade button.
+ *
+ * Usage: &lt;footer th:replace="~{fragments/footer-safety-commitments-admin :: footer-safety-commitments-admin}"&gt;&lt;/footer&gt;
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2026-12-31
+ * @updated 2026-12-31
+ */
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer-safety-commitments-admin" class="bg-gray-50 border-t border-gray-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+        <div>
+            <div class="font-semibold text-on-surface mb-2">Public side</div>
+            <ul class="space-y-2 text-gray-500">
+                <li>
+                    <a th:href="@{/safety-commitments}" class="font-medium hover:text-primary-600 transition-colors">Safety Commitments (public)</a>
+                    <span class="block text-xs text-gray-400 leading-snug">What readers see. Drafts in Pending Review never appear here.</span>
+                </li>
+                <li>
+                    <a th:href="@{/safety-commitments#methodology}" class="font-medium hover:text-primary-600 transition-colors">Methodology and disputes</a>
+                    <span class="block text-xs text-gray-400 leading-snug">Rating levels and the 5-business-day correction promise.</span>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div class="font-semibold text-on-surface mb-2">Other admin registries</div>
+            <ul class="space-y-2 text-gray-500">
+                <li>
+                    <a th:href="@{/admin/liability}" class="font-medium hover:text-primary-600 transition-colors">Liability incidents</a>
+                    <span class="block text-xs text-gray-400 leading-snug">Review queue for lawsuits, FDA flags and sanctions.</span>
+                </li>
+                <li>
+                    <a th:href="@{/admin/payer-litigation}" class="font-medium hover:text-primary-600 transition-colors">Payer litigation</a>
+                    <span class="block text-xs text-gray-400 leading-snug">Review queue for insurer AI denial cases.</span>
+                </li>
+                <li>
+                    <a th:href="@{/admin/workforce-displacement}" class="font-medium hover:text-primary-600 transition-colors">Workforce displacement</a>
+                    <span class="block text-xs text-gray-400 leading-snug">Review queue for layoffs, offshoring and AI automation.</span>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div class="font-semibold text-on-surface mb-2">Admin tools</div>
+            <ul class="space-y-2 text-gray-500">
+                <li>
+                    <a th:href="@{/admin/pipelines}" class="font-medium hover:text-primary-600 transition-colors">Pipelines</a>
+                    <span class="block text-xs text-gray-400 leading-snug">Manual pipeline triggers. This registry has none: it is manual entry only.</span>
+                </li>
+                <li>
+                    <a th:href="@{/admin}" class="font-medium hover:text-primary-600 transition-colors">Admin home</a>
+                    <span class="block text-xs text-gray-400 leading-snug">Users and system status.</span>
+                </li>
+            </ul>
+            <p class="text-gray-400 text-xs mt-4">&copy; 2026 BigSkyLabs.ai</p>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
