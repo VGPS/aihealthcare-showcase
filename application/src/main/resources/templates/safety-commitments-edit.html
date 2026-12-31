@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Edit Safety Commitment')}"></head>
+<body class="bg-surface text-on-surface">
+
+<nav th:replace="~{fragments/nav :: nav('admin-safety-commitments')}"></nav>
+
+<main class="max-w-4xl mx-auto px-4 py-8">
+
+    <div class="mb-6 flex items-center gap-3">
+        <a th:href="@{/admin/safety-commitments}" class="text-sm text-primary-600 hover:underline">← Back to Tracker</a>
+        <h1 class="text-2xl font-semibold text-on-surface">Edit Commitment</h1>
+    </div>
+
+    <div class="bg-white dark:bg-surface-raised border border-border rounded-lg p-6">
+        <form th:action="@{/admin/safety-commitments/{id}/update(id=${commitment.commitmentId()})}"
+              method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1">Title <span class="text-red-500">*</span></label>
+                <input type="text" name="title" required maxlength="500"
+                       th:value="${commitment.title()}"
+                       class="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"/>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-1">Type <span class="text-red-500">*</span></label>
+                <select name="commitmentType" required class="w-full border border-border rounded px-3 py-2 text-sm">
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.displayName()}"
+                            th:selected="${t == commitment.commitmentType()}"></option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-1">Verification <span class="text-red-500">*</span></label>
+                <select name="verification" required class="w-full border border-border rounded px-3 py-2 text-sm">
+                    <option th:each="v : ${verifications}" th:value="${v}" th:text="${v.displayName()}"
+                            th:selected="${v == commitment.verification()}"></option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-1">Enforcement <span class="text-red-500">*</span></label>
+                <select name="enforcement" required class="w-full border border-border rounded px-3 py-2 text-sm">
+                    <option th:each="e : ${enforcements}" th:value="${e}" th:text="${e.displayName()}"
+                            th:selected="${e == commitment.enforcement()}"></option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-1">Made by <span class="text-red-500">*</span></label>
+                <input type="text" name="organization" required maxlength="500"
+                       th:value="${commitment.organization()}"
+                       class="w-full border border-border rounded px-3 py-2 text-sm"/>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-1">Date</label>
+                <input type="date" name="commitmentDate"
+                       th:value="${commitment.commitmentDate()}"
+                       class="w-full border border-border rounded px-3 py-2 text-sm"/>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-1">Outside reviewer</label>
+                <input type="text" name="independentReviewer" maxlength="500"
+                       th:value="${commitment.independentReviewer()}"
+                       class="w-full border border-border rounded px-3 py-2 text-sm"/>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1">Publication terms</label>
+                <input type="text" name="publicationTerms" maxlength="1000"
+                       th:value="${commitment.publicationTerms()}"
+                       class="w-full border border-border rounded px-3 py-2 text-sm"/>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1">Source URL</label>
+                <input type="url" name="sourceUrl" maxlength="2000"
+                       th:value="${commitment.sourceUrl()}"
+                       class="w-full border border-border rounded px-3 py-2 text-sm"/>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1">Notes</label>
+                <textarea name="notes" rows="4"
+                          class="w-full border border-border rounded px-3 py-2 text-sm"
+                          th:text="${commitment.notes()}"></textarea>
+            </div>
+
+            <div class="md:col-span-2 flex gap-3">
+                <button type="submit"
+                        class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2 rounded">
+                    Save Changes
+                </button>
+                <a th:href="@{/admin/safety-commitments}"
+                   class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-5 py-2 rounded">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+</main>
+</body>
+</html>

@@ -152,7 +152,7 @@
     <div class="nav-group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
         <button @click="open = !open" class="nav-link nav-group-btn"
                 title="Legal, regulatory, and legislative tracking"
-                th:classappend="${activePage == 'legal' || activePage == 'regulatory' || activePage == 'legal-trends' || activePage == 'legislation' || activePage == 'liability' || activePage == 'workforce-displacement'} ? ' active'">
+                th:classappend="${activePage == 'legal' || activePage == 'regulatory' || activePage == 'legal-trends' || activePage == 'legislation' || activePage == 'liability' || activePage == 'workforce-displacement' || activePage == 'safety-commitments'} ? ' active'">
             Legal ▾
         </button>
         <div x-show="open" x-cloak class="nav-dropdown">
@@ -170,6 +170,8 @@
                th:classappend="${activePage == 'liability'} ? ' active'">Liability Registry</a>
             <a th:href="@{/workforce-displacement}" title="Layoffs, offshoring moves, and AI-automation job cuts in healthcare"
                th:classappend="${activePage == 'workforce-displacement'} ? ' active'">Workforce Displacement</a>
+            <a th:href="@{/safety-commitments}" title="Public AI safety commitments and whether anyone outside the organization has checked them"
+               th:classappend="${activePage == 'safety-commitments'} ? ' active'">Safety Commitments</a>
         </div>
     </div>
 
@@ -205,7 +207,7 @@
          sec:authorize="hasRole('ADMIN')">
         <button @click="open = !open" class="nav-link nav-group-btn"
                 title="Platform operations — pipelines, outreach CRM, users, newsletter, SSO"
-                th:classappend="${activePage == 'admin-outreach' || activePage == 'admin-pipelines' || activePage == 'admin' || activePage == 'newsletter' || activePage == 'admin-documents' || activePage == 'admin-wiki-gaps' || activePage == 'admin-sso' || activePage == 'admin-liability' || activePage == 'admin-payer-litigation' || activePage == 'roi-evidence' || activePage == 'admin-workforce-displacement'} ? ' active'">
+                th:classappend="${activePage == 'admin-outreach' || activePage == 'admin-pipelines' || activePage == 'admin' || activePage == 'newsletter' || activePage == 'admin-documents' || activePage == 'admin-wiki-gaps' || activePage == 'admin-sso' || activePage == 'admin-liability' || activePage == 'admin-payer-litigation' || activePage == 'roi-evidence' || activePage == 'admin-workforce-displacement' || activePage == 'admin-safety-commitments'} ? ' active'">
             Admin ▾
         </button>
         <div x-show="open" x-cloak class="nav-dropdown nav-dropdown-right">
@@ -231,6 +233,8 @@
                th:classappend="${activePage == 'roi-evidence'} ? ' active'">ROI Evidence</a>
             <a th:href="@{/admin/workforce-displacement}" title="Workforce displacement tracker — layoffs, offshoring, AI-automation job cuts"
                th:classappend="${activePage == 'admin-workforce-displacement'} ? ' active'">Workforce Displacement</a>
+            <a th:href="@{/admin/safety-commitments}" title="Safety commitment tracker — public AI safety statements and how far each has been checked"
+               th:classappend="${activePage == 'admin-safety-commitments'} ? ' active'">Safety Commitments</a>
             <a th:href="@{/admin/logs}" title="Application error and warning log viewer — surfaces ERROR/WARN entries without SSH"
                th:classappend="${activePage == 'admin-logs'} ? ' active'">Error Log</a>
         </div>

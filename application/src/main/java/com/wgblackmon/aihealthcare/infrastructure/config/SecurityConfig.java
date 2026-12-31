@@ -125,6 +125,7 @@ public class SecurityConfig {
                 // because feed readers cannot sign in. Unauthenticated callers get 401, not a login redirect.
                 .requestMatchers("/feed/*.xml").permitAll()
                 .requestMatchers("/workforce-displacement", "/workforce-displacement/**").permitAll()
+                .requestMatchers("/safety-commitments", "/safety-commitments/**").permitAll()
                 .requestMatchers("/trends", "/trends/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/research/ai-search").permitAll()
                 .requestMatchers("/stripe/**").permitAll()
