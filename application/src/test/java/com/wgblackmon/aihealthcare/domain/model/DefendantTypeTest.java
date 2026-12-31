@@ -20,6 +20,8 @@ class DefendantTypeTest {
                 DefendantType.VENDOR,
                 DefendantType.HEALTH_SYSTEM,
                 DefendantType.INDIVIDUAL_CLINICIAN,
+                DefendantType.PAYER,
+                DefendantType.PAYER_SUBSIDIARY,
                 DefendantType.OTHER
         );
     }

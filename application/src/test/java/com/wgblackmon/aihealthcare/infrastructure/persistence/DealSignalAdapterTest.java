@@ -171,7 +171,7 @@ class DealSignalAdapterTest {
         String oversizedCompany = "A".repeat(600);
         String oversizedCounterparty = "B".repeat(600);
         String oversizedAmount = "C".repeat(150);
-        String oversizedArticleId = "D".repeat(600);
+        String oversizedArticleId = "D".repeat(2500);
 
         DealSignal oversized = new DealSignal(
                 "s-oversized", oversizedArticleId, "Title", DealSignalType.FUNDING,
@@ -182,7 +182,7 @@ class DealSignalAdapterTest {
 
         DealSignal loaded = adapter.findById("s-oversized");
         assertThat(loaded).isNotNull();
-        assertThat(loaded.articleId()).hasSize(500);
+        assertThat(loaded.articleId()).hasSize(2048);
         assertThat(loaded.companyName()).hasSize(500);
         assertThat(loaded.counterpartyName()).hasSize(500);
         assertThat(loaded.dealAmount()).hasSize(100);

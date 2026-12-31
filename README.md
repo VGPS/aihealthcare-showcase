@@ -384,7 +384,7 @@ POST /api/v1/research  (or ResearchHarvestScheduler daily at 04:00 UTC)
 | Security Testing | spring-security-test (@WithMockUser) | — |
 | Web Testing | MockMvc (@WebMvcTest slices) | — |
 | Persistence Testing | @DataJpaTest (H2 in-memory) | — |
-| Coverage | 3,900+ tests across 467 test classes | — |
+| Coverage | 4,258 tests (full suite green 2026-12-31) | — |
 
 ### Infrastructure & DevOps
 | Component | Technology | Version |
@@ -789,7 +789,7 @@ aihealthcare:
 
 ## Testing
 
-3,900+ tests across 467 test classes — all pass with no live AI or network calls.
+4,258 tests (full suite green 2026-12-31) — all pass with no live AI or network calls.
 
 ```bash
 # Run all unit tests (no AI calls, uses H2 in-memory DB for @DataJpaTest)

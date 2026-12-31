@@ -44,7 +44,10 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      # "create", not "create-drop": Spring evicts old cached test contexts once the
+      # cache is full, and create-drop would then drop every table out from under
+      # the contexts still in use (141 "relation does not exist" errors in a full run).
+      ddl-auto: create
     show-sql: false
     properties:
       hibernate:

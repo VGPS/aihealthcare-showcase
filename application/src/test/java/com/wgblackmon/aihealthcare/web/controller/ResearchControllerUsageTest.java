@@ -65,7 +65,11 @@ class ResearchControllerUsageTest {
             """;
 
     @Test
-    void research_noEmailHeader_allowedWithoutUsageCheck() throws Exception {
+    void research_noEmailHeader_stillMeteredAgainstAuthenticatedCaller() throws Exception {
+        UsageRecord usage = new UsageRecord("user", "2026-05", 5, 15);
+        when(usageTrackingPort.getOrCreateUsage(anyString(), anyString())).thenReturn(usage);
+        when(tierGatingService.canQuery(usage)).thenReturn(true);
+        when(usageTrackingPort.incrementAndGet(anyString(), anyString())).thenReturn(usage);
         when(conductResearchUseCase.conduct(any())).thenReturn(sampleAnswer());
 
         mockMvc.perform(post("/api/v1/research")
@@ -73,7 +77,7 @@ class ResearchControllerUsageTest {
                         .content(QUERY_JSON))
                 .andExpect(status().isOk());
 
-        verify(usageTrackingPort, never()).getOrCreateUsage(anyString(), anyString());
+        verify(usageTrackingPort).getOrCreateUsage(org.mockito.ArgumentMatchers.eq("user"), anyString());
     }
 
     @Test

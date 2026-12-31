@@ -112,7 +112,10 @@ class FrontierClaimTest {
                 ClaimType.REGULATORY_CLAIM,
                 ClaimType.PARTNERSHIP_CLAIM,
                 ClaimType.OUTCOME_CLAIM,
-                ClaimType.COST_CLAIM
+                ClaimType.COST_CLAIM,
+                ClaimType.DENIAL_AUTOMATION_CLAIM,
+                ClaimType.ACCURACY_CLAIM,
+                ClaimType.REGULATORY_COMPLIANCE_CLAIM
         );
     }
 

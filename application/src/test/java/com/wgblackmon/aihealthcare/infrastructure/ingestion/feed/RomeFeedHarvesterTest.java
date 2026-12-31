@@ -142,7 +142,8 @@ class RomeFeedHarvesterTest {
         assertThat(FeedTier.values())
                 .containsExactlyInAnyOrder(FeedTier.ACADEMIC, FeedTier.REGULATORY,
                         FeedTier.INDUSTRY, FeedTier.COMPETITOR,
-                        FeedTier.PERPLEXITY, FeedTier.LEGAL, FeedTier.RESEARCH);
+                        FeedTier.PERPLEXITY, FeedTier.LEGAL, FeedTier.RESEARCH,
+                        FeedTier.VC_FUNDING);
     }
 
     @Test
