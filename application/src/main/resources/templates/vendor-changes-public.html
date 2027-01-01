@@ -25,9 +25,12 @@
         <strong>What this record is:</strong> the changed lines on pages a vendor publishes, as our
         monitor extracted them. Lines are cut at 500 characters and a change shows at most 50 lines per side;
         the counts show the true totals. <strong>What it is not:</strong> a finding that any change was
-        improper, and not a copy of the vendor's pages. Tracking began on the date of the oldest entry,
-        so anything earlier is not covered. The monitor checks on a schedule, so several edits between
-        checks appear as one change. Layout edits can show up as changed lines.
+        improper, and not a copy of the vendor's pages. Entries marked <strong>Archive snapshot</strong> were
+        found by comparing two Internet Archive copies of the page: the date shown is the later copy's date, the
+        edit happened sometime after the earlier copy, and the archived copy is linked so you can check it.
+        Other entries were seen by our own monitor. Our monitor checks on a schedule, so several edits between
+        checks appear as one change, and the archive holds about one copy a month at best. Layout edits can
+        show up as changed lines.
     </div>
 
     <!-- Vendor filter -->
@@ -61,6 +64,11 @@
                     <div class="mt-1 flex flex-wrap gap-1">
                         <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"
                               th:text="${c.vendorName}"></span>
+                        <span th:if="${c.archive}"
+                              class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800"
+                              title="Found by comparing two Internet Archive snapshots. The edit happened on or before this date, after the previous snapshot.">Archive snapshot</span>
+                        <a th:if="${c.archive and c.archiveUrl != null}" th:href="${c.archiveUrl}" target="_blank" rel="noopener"
+                           class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-primary-700 hover:underline">View archived copy</a>
                         <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700"
                               th:text="'+' + ${c.addedCount} + ' added'"></span>
                         <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700"
@@ -68,7 +76,8 @@
                     </div>
                 </div>
                 <div class="text-right shrink-0 min-w-[120px]">
-                    <div class="text-xs font-medium text-on-surface-muted">Seen</div>
+                    <div class="text-xs font-medium text-on-surface-muted"
+                         th:text="${c.archive} ? 'Archived by' : 'Seen'"></div>
                     <div class="text-xs text-on-surface"
                          th:text="${r.seenAt}"></div>
                 </div>

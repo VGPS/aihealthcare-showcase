@@ -81,6 +81,32 @@ class VendorPageChangePublicControllerTest {
     }
 
     @Test
+    void get_archiveChange_isLabeledAndLinksToTheArchivedCopy() throws Exception {
+        VendorPageChange archived = new VendorPageChange("9", "https://example.com/9", "Vendor A", "Title 9",
+                Instant.parse("2024-02-15T00:00:00Z"), List.of("x"), List.of("y"), 1, 1, "a", "b",
+                com.wgblackmon.aihealthcare.domain.model.PageChangeSource.ARCHIVE,
+                "https://web.archive.org/web/20240215000000/https://example.com/9");
+        when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of(archived));
+
+        mockMvc.perform(get("/vendor-changes"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(containsString("Archive snapshot")))
+               .andExpect(content().string(containsString("View archived copy")))
+               .andExpect(content().string(containsString("https://web.archive.org/web/20240215000000/")))
+               .andExpect(content().string(containsString("Archived by")));
+    }
+
+    @Test
+    void get_liveChange_isNotLabeledAsArchive() throws Exception {
+        when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of(
+                change("1", "Vendor A", "new wording", "old wording")));
+
+        mockMvc.perform(get("/vendor-changes"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(org.hamcrest.Matchers.not(containsString("View archived copy"))));
+    }
+
+    @Test
     void get_withNoChanges_showsEmptyState() throws Exception {
         when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of());
 

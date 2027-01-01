@@ -12,6 +12,11 @@ import java.util.List;
  * (see {@link PageDiff}); the counts are the totals before capping. The history is append-only
  * and is never expired, because the dated record is the product.
  *
+ * <p>{@code source} says how the change was observed. A {@link PageChangeSource#LIVE} change was
+ * seen by our monitor at {@code detectedAt}. An {@link PageChangeSource#ARCHIVE} change was derived
+ * from two Internet Archive snapshots: {@code detectedAt} is the later snapshot's date (an upper
+ * bound on when the edit happened) and {@code archiveUrl} links to that snapshot.
+ *
  * <p>A vendor's own wording is kept only as the changed lines, each capped in length. This type
  * does not hold a full copy of any page.
  *
@@ -19,16 +24,18 @@ import java.util.List;
  * @param pageUrl      the monitored page URL
  * @param vendorName   configured source name, for example "OpenAI Healthcare"
  * @param pageTitle    the page's HTML title at detection time
- * @param detectedAt   when the harvester saw the changed page
+ * @param detectedAt   when the change was seen (LIVE) or the later snapshot's date (ARCHIVE)
  * @param addedLines   lines present only in the new version (capped)
  * @param removedLines lines present only in the old version (capped)
  * @param addedCount   total added lines before capping
  * @param removedCount total removed lines before capping
  * @param previousHash SHA-256 of the page text before the change
  * @param newHash      SHA-256 of the page text after the change
+ * @param source       LIVE or ARCHIVE (null is treated as LIVE)
+ * @param archiveUrl   link to the later archived snapshot; null for LIVE changes
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2027-01-01
  * @updated 2027-01-01
  */
@@ -43,7 +50,9 @@ public record VendorPageChange(
         int addedCount,
         int removedCount,
         String previousHash,
-        String newHash) {
+        String newHash,
+        PageChangeSource source,
+        String archiveUrl) {
 
     public VendorPageChange {
         if (changeId == null || changeId.isBlank()) {
@@ -57,5 +66,19 @@ public record VendorPageChange(
         }
         addedLines   = addedLines   == null ? List.of() : List.copyOf(addedLines);
         removedLines = removedLines == null ? List.of() : List.copyOf(removedLines);
+        source       = source == null ? PageChangeSource.LIVE : source;
+    }
+
+    /** A change seen live by our own monitor (no archive link). */
+    public VendorPageChange(String changeId, String pageUrl, String vendorName, String pageTitle,
+                            Instant detectedAt, List<String> addedLines, List<String> removedLines,
+                            int addedCount, int removedCount, String previousHash, String newHash) {
+        this(changeId, pageUrl, vendorName, pageTitle, detectedAt, addedLines, removedLines,
+             addedCount, removedCount, previousHash, newHash, PageChangeSource.LIVE, null);
+    }
+
+    /** @return true when this change was derived from Internet Archive snapshots */
+    public boolean isArchive() {
+        return source == PageChangeSource.ARCHIVE;
     }
 }

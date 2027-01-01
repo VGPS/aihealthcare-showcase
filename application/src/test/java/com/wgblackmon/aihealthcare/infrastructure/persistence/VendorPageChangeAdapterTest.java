@@ -82,6 +82,36 @@ class VendorPageChangeAdapterTest {
     }
 
     @Test
+    void archiveChange_roundTripsSourceAndArchiveUrl_andExistsByArchiveUrl() {
+        String id = UUID.randomUUID().toString();
+        String archive = "https://web.archive.org/web/20240215000000/https://example.com/" + id;
+        adapter.save(new VendorPageChange(id, "https://example.com/" + id, "Test Vendor", "T",
+                Instant.now(), List.of("a"), List.of(), 1, 0, "a".repeat(64), "b".repeat(64),
+                com.wgblackmon.aihealthcare.domain.model.PageChangeSource.ARCHIVE, archive));
+
+        VendorPageChange found = adapter.findRecent(500).stream()
+                .filter(c -> c.changeId().equals(id)).findFirst().orElseThrow();
+
+        assertThat(found.isArchive()).isTrue();
+        assertThat(found.archiveUrl()).isEqualTo(archive);
+        assertThat(adapter.existsByArchiveUrl(archive)).isTrue();
+        assertThat(adapter.existsByArchiveUrl(archive + "-other")).isFalse();
+        assertThat(adapter.existsByArchiveUrl(null)).isFalse();
+    }
+
+    @Test
+    void liveChange_defaultsToLiveWithNoArchiveUrl() {
+        String id = UUID.randomUUID().toString();
+        adapter.save(change(id, Instant.now(), List.of("a"), List.of()));
+
+        VendorPageChange found = adapter.findRecent(500).stream()
+                .filter(c -> c.changeId().equals(id)).findFirst().orElseThrow();
+
+        assertThat(found.isArchive()).isFalse();
+        assertThat(found.archiveUrl()).isNull();
+    }
+
+    @Test
     void findRecent_zeroLimit_returnsEmpty() {
         assertThat(adapter.findRecent(0)).isEmpty();
     }

@@ -59,7 +59,21 @@ public class VendorPageChangeEntity {
     @Column(name = "new_hash", length = 64)
     private String newHash;
 
+    /** LIVE or ARCHIVE. Nullable with no DB default (rows written before the backfill are LIVE). */
+    @Column(name = "source", length = 20)
+    private String source;
+
+    /** Link to the later archived snapshot for ARCHIVE changes; null for LIVE. */
+    @Column(name = "archive_url", length = 2048)
+    private String archiveUrl;
+
     public VendorPageChangeEntity() {}
+
+    public String getSource()                   { return source; }
+    public void   setSource(String v)           { this.source = v; }
+
+    public String getArchiveUrl()               { return archiveUrl; }
+    public void   setArchiveUrl(String v)       { this.archiveUrl = v; }
 
     public String getChangeId()                 { return changeId; }
     public void   setChangeId(String v)         { this.changeId = v; }

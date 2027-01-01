@@ -31,4 +31,13 @@ public interface VendorPageChangePort {
      * @return changes ordered by detection time descending (never null)
      */
     List<VendorPageChange> findRecent(int limit);
+
+    /**
+     * Tells whether a change derived from the given archived snapshot is already stored, so an
+     * archive backfill can be re-run without duplicating rows.
+     *
+     * @param archiveUrl the archived snapshot link stored on the change
+     * @return true if a change with that archive URL exists
+     */
+    boolean existsByArchiveUrl(String archiveUrl);
 }

@@ -1,5 +1,6 @@
 package com.wgblackmon.aihealthcare.infrastructure.persistence;
 
+import com.wgblackmon.aihealthcare.domain.model.PageChangeSource;
 import com.wgblackmon.aihealthcare.domain.model.VendorPageChange;
 import com.wgblackmon.aihealthcare.domain.port.outbound.VendorPageChangePort;
 import lombok.extern.slf4j.Slf4j;
@@ -56,6 +57,14 @@ public class VendorPageChangeAdapter implements VendorPageChangePort {
         return result;
     }
 
+    @Override
+    public boolean existsByArchiveUrl(String archiveUrl) {
+        log.debug("existsByArchiveUrl() | archiveUrl={}", archiveUrl);
+        boolean result = archiveUrl != null && repository.existsByArchiveUrl(archiveUrl);
+        log.debug("existsByArchiveUrl() | return={}", result);
+        return result;
+    }
+
     private VendorPageChangeEntity toEntity(VendorPageChange c) {
         VendorPageChangeEntity e = new VendorPageChangeEntity();
         e.setChangeId(c.changeId());
@@ -69,6 +78,8 @@ public class VendorPageChangeAdapter implements VendorPageChangePort {
         e.setRemovedCount(c.removedCount());
         e.setPreviousHash(c.previousHash());
         e.setNewHash(c.newHash());
+        e.setSource(c.source().name());
+        e.setArchiveUrl(truncate(c.archiveUrl(), URL_MAX));
         return e;
     }
 
@@ -84,7 +95,9 @@ public class VendorPageChangeAdapter implements VendorPageChangePort {
                 e.getAddedCount(),
                 e.getRemovedCount(),
                 e.getPreviousHash(),
-                e.getNewHash());
+                e.getNewHash(),
+                e.getSource() == null ? PageChangeSource.LIVE : PageChangeSource.valueOf(e.getSource()),
+                e.getArchiveUrl());
     }
 
     private List<String> splitLines(String joined) {
