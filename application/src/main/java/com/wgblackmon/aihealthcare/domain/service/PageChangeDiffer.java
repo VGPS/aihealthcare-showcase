@@ -1,0 +1,104 @@
+package com.wgblackmon.aihealthcare.domain.service;
+
+import com.wgblackmon.aihealthcare.domain.model.PageDiff;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Pure line-level comparison of two versions of a page's extracted text.
+ *
+ * <p>Each non-blank line is trimmed, then compared as a multiset: a line counts as added when
+ * the new text has more copies of it than the old text, and as removed in the opposite case.
+ * Reordering and whitespace-only edits therefore produce no difference, while an edited line
+ * shows as one removed line plus one added line. The output is capped so a wholesale rewrite
+ * cannot store a page in full: at most {@link #MAX_LINES} lines per side, each at most
+ * {@link #MAX_LINE_CHARS} characters. The returned counts are the totals before capping.
+ *
+ * <p>No framework dependencies. Does not fetch pages or persist anything.
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2027-01-01
+ * @updated 2027-01-01
+ */
+public final class PageChangeDiffer {
+
+    /** Maximum number of added lines, and of removed lines, kept per change. */
+    public static final int MAX_LINES = 50;
+
+    /** Maximum length of one kept line; longer lines are cut and end with an ellipsis. */
+    public static final int MAX_LINE_CHARS = 500;
+
+    private PageChangeDiffer() {
+    }
+
+    /**
+     * Compares two versions of a page.
+     *
+     * @param oldText the earlier extracted text (null is treated as empty)
+     * @param newText the later extracted text (null is treated as empty)
+     * @return the capped added and removed lines with their uncapped counts
+     */
+    public static PageDiff diff(String oldText, String newText) {
+        List<String> oldLines = lines(oldText);
+        List<String> newLines = lines(newText);
+
+        List<String> added   = unmatched(newLines, counts(oldLines));
+        List<String> removed = unmatched(oldLines, counts(newLines));
+
+        return new PageDiff(cap(added), cap(removed), added.size(), removed.size());
+    }
+
+    private static List<String> lines(String text) {
+        List<String> result = new ArrayList<>();
+        if (text == null) {
+            return result;
+        }
+        for (String raw : text.split("\\R")) {
+            String line = raw.trim();
+            if (!line.isEmpty()) {
+                result.add(line);
+            }
+        }
+        return result;
+    }
+
+    private static Map<String, Integer> counts(List<String> lines) {
+        Map<String, Integer> counts = new HashMap<>();
+        for (String line : lines) {
+            counts.merge(line, 1, Integer::sum);
+        }
+        return counts;
+    }
+
+    /** Lines of {@code source} that have no remaining match in {@code otherCounts}, in source order. */
+    private static List<String> unmatched(List<String> source, Map<String, Integer> otherCounts) {
+        Map<String, Integer> remaining = new HashMap<>(otherCounts);
+        List<String> result = new ArrayList<>();
+        for (String line : source) {
+            int left = remaining.getOrDefault(line, 0);
+            if (left > 0) {
+                remaining.put(line, left - 1);
+            } else {
+                result.add(line);
+            }
+        }
+        return result;
+    }
+
+    private static List<String> cap(List<String> lines) {
+        List<String> capped = new ArrayList<>();
+        for (String line : lines) {
+            if (capped.size() == MAX_LINES) {
+                break;
+            }
+            capped.add(line.length() > MAX_LINE_CHARS
+                    ? line.substring(0, MAX_LINE_CHARS - 1) + "…"
+                    : line);
+        }
+        return capped;
+    }
+}

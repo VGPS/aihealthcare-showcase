@@ -1,7 +1,9 @@
 package com.wgblackmon.aihealthcare.infrastructure.ingestion.web;
 
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import com.wgblackmon.aihealthcare.domain.model.VendorPageChange;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ContentHashPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.VendorPageChangePort;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.feed.FeedSourceConfig;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.feed.FeedSourceConfig.FeedTier;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.feed.FeedSourceProperties;
@@ -42,6 +44,9 @@ class WebPageHarvesterTest {
     @Mock
     private RobotsTxtGate robotsTxtGate;
 
+    @Mock
+    private VendorPageChangePort vendorPageChangePort;
+
     private WebPageHarvester harvester;
 
     private static final FeedSourceConfig COMPETITOR_SOURCE = new FeedSourceConfig(
@@ -65,7 +70,7 @@ class WebPageHarvesterTest {
         entry.setKeywords(List.of());
         properties.setSources(List.of(entry));
 
-        harvester = spy(new WebPageHarvester(properties, contentHashPort, robotsTxtGate));
+        harvester = spy(new WebPageHarvester(properties, contentHashPort, robotsTxtGate, vendorPageChangePort));
     }
 
     @Test
@@ -208,7 +213,7 @@ class WebPageHarvesterTest {
         entry.setKeywords(List.of("healthcare"));
         props.setSources(List.of(entry));
 
-        WebPageHarvester filteredHarvester = spy(new WebPageHarvester(props, contentHashPort, robotsTxtGate));
+        WebPageHarvester filteredHarvester = spy(new WebPageHarvester(props, contentHashPort, robotsTxtGate, vendorPageChangePort));
         doReturn("<html><head><title>Anthropic in Healthcare</title></head>" +
                  "<body><main>New healthcare AI content from Anthropic</main></body></html>")
                 .when(filteredHarvester).fetchPageHtml("https://example.com/anthropic");
@@ -235,7 +240,7 @@ class WebPageHarvesterTest {
         entry.setKeywords(List.of("healthcare"));
         props.setSources(List.of(entry));
 
-        WebPageHarvester filteredHarvester = spy(new WebPageHarvester(props, contentHashPort, robotsTxtGate));
+        WebPageHarvester filteredHarvester = spy(new WebPageHarvester(props, contentHashPort, robotsTxtGate, vendorPageChangePort));
         doReturn("<html><head><title>Anthropic Safety Research</title></head>" +
                  "<body><main>New safety policy announcement with no medical content</main></body></html>")
                 .when(filteredHarvester).fetchPageHtml("https://example.com/anthropic");
@@ -271,5 +276,68 @@ class WebPageHarvesterTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).bodyText().length())
                 .isLessThanOrEqualTo(WebPageHarvester.MAX_BODY_LENGTH);
+    }
+
+    // ── VC-1: vendor page change history ────────────────────────────────────
+
+    private static final String URL = "https://example.com/health";
+
+    private String page(String mainText) {
+        return "<html><head><title>T</title></head><body><main><p>" + mainText + "</p></main></body></html>";
+    }
+
+    @Test
+    void history_firstSeen_storesBaselineAndNoChangeRow() {
+        doReturn(page("Hello")).when(harvester).fetchPageHtml(URL);
+        when(contentHashPort.getHash(URL)).thenReturn(null);
+        when(contentHashPort.getText(URL)).thenReturn(null);
+
+        harvester.harvestChangedPages();
+
+        verify(contentHashPort).saveText(eq(URL), eq("Hello"));
+        verify(vendorPageChangePort, never()).save(any());
+    }
+
+    @Test
+    void history_changedPage_savesAddedAndRemovedLines() {
+        doReturn(page("Kept line</p><p>New claim")).when(harvester).fetchPageHtml(URL);
+        when(contentHashPort.getHash(URL)).thenReturn("old-hash");
+        when(contentHashPort.getText(URL)).thenReturn("Kept line\n\nOld claim");
+
+        harvester.harvestChangedPages();
+
+        org.mockito.ArgumentCaptor<VendorPageChange> captor =
+                org.mockito.ArgumentCaptor.forClass(VendorPageChange.class);
+        verify(vendorPageChangePort).save(captor.capture());
+        VendorPageChange saved = captor.getValue();
+        assertThat(saved.addedLines()).containsExactly("New claim");
+        assertThat(saved.removedLines()).containsExactly("Old claim");
+        assertThat(saved.vendorName()).isEqualTo("Test Competitor");
+        assertThat(saved.previousHash()).isEqualTo("old-hash");
+        verify(contentHashPort).saveText(eq(URL), anyString());
+    }
+
+    @Test
+    void history_emptyFetch_neverTouchesHistoryOrWorkingCopy() {
+        doReturn("").when(harvester).fetchPageHtml(URL);
+        when(contentHashPort.getHash(URL)).thenReturn("old-hash");
+        when(contentHashPort.getText(URL)).thenReturn("Some earlier text");
+
+        harvester.harvestChangedPages();
+
+        verify(vendorPageChangePort, never()).save(any());
+        verify(contentHashPort, never()).saveText(anyString(), anyString());
+    }
+
+    @Test
+    void history_saveFailure_doesNotStopArticleCreation() {
+        doReturn(page("Changed text")).when(harvester).fetchPageHtml(URL);
+        when(contentHashPort.getHash(URL)).thenReturn("old-hash");
+        when(contentHashPort.getText(URL)).thenReturn("Earlier text");
+        doThrow(new RuntimeException("db down")).when(vendorPageChangePort).save(any());
+
+        List<NewsArticle> result = harvester.harvestChangedPages();
+
+        assertThat(result).hasSize(1);
     }
 }

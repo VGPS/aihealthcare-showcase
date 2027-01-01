@@ -15,9 +15,9 @@ import java.time.Instant;
  * row tracks a single URL's most-recent content hash and check timestamp.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2026-04-19
- * @updated 2026-04-19
+ * @updated 2027-01-01
  */
 @Entity
 @Table(name = "page_content_hashes")
@@ -32,6 +32,13 @@ public class PageContentHashEntity {
 
     @Column(name = "last_checked_at", nullable = false)
     private Instant lastCheckedAt;
+
+    /**
+     * Working copy of the last extracted page text (VC-1), used only to diff the next change.
+     * Nullable with no DB default so {@code ddl-auto: update} adds it without touching old rows.
+     */
+    @Column(name = "last_text", columnDefinition = "TEXT")
+    private String lastText;
 
     /** No-arg constructor required by JPA. */
     protected PageContentHashEntity() {
@@ -65,5 +72,13 @@ public class PageContentHashEntity {
 
     public void setLastCheckedAt(Instant lastCheckedAt) {
         this.lastCheckedAt = lastCheckedAt;
+    }
+
+    public String getLastText() {
+        return lastText;
+    }
+
+    public void setLastText(String lastText) {
+        this.lastText = lastText;
     }
 }

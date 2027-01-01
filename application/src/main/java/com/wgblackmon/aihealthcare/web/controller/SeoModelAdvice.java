@@ -48,7 +48,7 @@ public class SeoModelAdvice {
             "/", "/about", "/pricing", "/press", "/login", "/register",
             "/directory", "/wiki", "/legislation", "/trends", "/developer", "/privacy",
             "/tour", "/choose-path", "/forgot-password", "/reset-password", "/error",
-            "/insights", "/liability", "/payer-litigation", "/workforce-displacement", "/safety-commitments",
+            "/insights", "/liability", "/payer-litigation", "/workforce-displacement", "/safety-commitments", "/vendor-changes",
             "/claims/methodology", "/dashboard/weekly-roundup"
     );
 

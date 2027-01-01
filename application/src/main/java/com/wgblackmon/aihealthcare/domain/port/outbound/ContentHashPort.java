@@ -30,4 +30,24 @@ public interface ContentHashPort {
      * @param contentHash the SHA-256 hex digest of the page content
      */
     void saveHash(String pageUrl, String contentHash);
+
+    /**
+     * Retrieves the extracted text of the last version seen for the page (VC-1).
+     *
+     * <p>This is a working copy used only to compute the next line-level diff. It is
+     * overwritten on every change and is never displayed or exported.
+     *
+     * @param pageUrl the URL of the monitored page
+     * @return the last stored text, or {@code null} if none has been stored yet
+     */
+    String getText(String pageUrl);
+
+    /**
+     * Replaces the working copy of the page text. The page's hash row must already exist
+     * (call {@link #saveHash} first); if it does not, nothing is stored.
+     *
+     * @param pageUrl the URL of the monitored page
+     * @param text    the extracted text of the version just seen
+     */
+    void saveText(String pageUrl, String text);
 }

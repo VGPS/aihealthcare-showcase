@@ -126,6 +126,7 @@ public class SecurityConfig {
                 .requestMatchers("/feed/*.xml").permitAll()
                 .requestMatchers("/workforce-displacement", "/workforce-displacement/**").permitAll()
                 .requestMatchers("/safety-commitments", "/safety-commitments/**").permitAll()
+                .requestMatchers("/vendor-changes", "/vendor-changes/**").permitAll()
                 .requestMatchers("/trends", "/trends/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/research/ai-search").permitAll()
                 .requestMatchers("/stripe/**").permitAll()

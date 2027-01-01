@@ -1,7 +1,11 @@
 package com.wgblackmon.aihealthcare.infrastructure.ingestion.web;
 
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import com.wgblackmon.aihealthcare.domain.model.PageDiff;
+import com.wgblackmon.aihealthcare.domain.model.VendorPageChange;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ContentHashPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.VendorPageChangePort;
+import com.wgblackmon.aihealthcare.domain.service.PageChangeDiffer;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.ExcerptTruncator;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.feed.FeedSourceConfig;
 import com.wgblackmon.aihealthcare.infrastructure.ingestion.feed.FeedSourceProperties;
@@ -40,9 +44,13 @@ import java.util.UUID;
  * {@link com.wgblackmon.aihealthcare.infrastructure.persistence.ArticleStorageAdapter}.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * <p>VC-1: when a page changes, the added and removed lines are also appended to the
+ * vendor page change history via {@link VendorPageChangePort}.
+ *
+ * @author  Bill Blackmon
+ * @version 1.2
  * @since   2026-04-19
- * @updated 2026-12-10
+ * @updated 2027-01-01
  */
 @Slf4j
 @Component
@@ -54,14 +62,17 @@ public class WebPageHarvester {
     private final List<FeedSourceConfig> competitorSources;
     private final ContentHashPort contentHashPort;
     private final RobotsTxtGate robotsTxtGate;
+    private final VendorPageChangePort vendorPageChangePort;
 
     public WebPageHarvester(FeedSourceProperties properties,
                             ContentHashPort contentHashPort,
-                            RobotsTxtGate robotsTxtGate) {
-        log.debug("WebPageHarvester() | properties={}, contentHashPort={}, robotsTxtGate={}",
+                            RobotsTxtGate robotsTxtGate,
+                            VendorPageChangePort vendorPageChangePort) {
+        log.debug("WebPageHarvester() | properties={}, contentHashPort={}, robotsTxtGate={}, vendorPageChangePort={}",
                   properties.getClass().getSimpleName(),
                   contentHashPort.getClass().getSimpleName(),
-                  robotsTxtGate.getClass().getSimpleName());
+                  robotsTxtGate.getClass().getSimpleName(),
+                  vendorPageChangePort.getClass().getSimpleName());
         List<FeedSourceConfig> filtered = new ArrayList<>();
         for (FeedSourceConfig config : properties.toFeedSourceConfigs()) {
             if (config.tier() == FeedSourceConfig.FeedTier.COMPETITOR && config.active()) {
@@ -71,6 +82,7 @@ public class WebPageHarvester {
         this.competitorSources = List.copyOf(filtered);
         this.contentHashPort = contentHashPort;
         this.robotsTxtGate = robotsTxtGate;
+        this.vendorPageChangePort = vendorPageChangePort;
         log.debug("WebPageHarvester() | initialized with {} competitor sources",
                   competitorSources.size());
     }
@@ -137,6 +149,11 @@ public class WebPageHarvester {
                  storedHash != null ? storedHash.substring(0, 8) + "..." : "NEW",
                  newHash.substring(0, 8) + "...");
 
+        String title = doc.title().isBlank() ? source.name() : doc.title();
+
+        // VC-1: record which lines changed, independent of the keyword filter below.
+        recordChangeHistory(source, title, mainContent, storedHash, newHash);
+
         // Keyword filter: if source declares keywords, skip article if none match page content
         if (!source.matchesKeywords(mainContent)) {
             log.debug("harvestPage() | keyword filter: no match for '{}', skipping article", source.name());
@@ -144,7 +161,6 @@ public class WebPageHarvester {
             return null;
         }
 
-        String title = doc.title().isBlank() ? source.name() : doc.title();
         String bodyText = ExcerptTruncator.truncate(mainContent, MAX_BODY_LENGTH);
 
         long epochSeconds = Instant.now().getEpochSecond();
@@ -166,6 +182,51 @@ public class WebPageHarvester {
 
         log.debug("harvestPage() | return={}", article.title());
         return article;
+    }
+
+    /**
+     * Records the added and removed lines for a changed page (VC-1).
+     *
+     * <p>The first time a page is seen there is nothing to compare against, so only the working
+     * copy is stored (a baseline). A blank extraction (a failed fetch returns an empty page) is
+     * ignored entirely, so it can neither overwrite the working copy nor record a false
+     * "everything removed" change. A failure here is logged and never stops the harvest.
+     *
+     * @param source       the page configuration
+     * @param title        the page title at detection time
+     * @param newText      the extracted text of the version just fetched
+     * @param previousHash the hash stored before this change, or {@code null} if first seen
+     * @param newHash      the hash of {@code newText}
+     */
+    private void recordChangeHistory(FeedSourceConfig source, String title, String newText,
+                                     String previousHash, String newHash) {
+        log.debug("recordChangeHistory() | source={}, newText.length={}, previousHash={}, newHash={}",
+                  source.name(), newText.length(), previousHash, newHash);
+        if (newText.isBlank()) {
+            log.warn("recordChangeHistory() | empty page text for '{}'; history not updated", source.name());
+            log.debug("recordChangeHistory() | return=void");
+            return;
+        }
+        try {
+            String previousText = contentHashPort.getText(source.url());
+            if (previousText != null && !previousText.isBlank()) {
+                PageDiff diff = PageChangeDiffer.diff(previousText, newText);
+                if (!diff.isEmpty()) {
+                    vendorPageChangePort.save(new VendorPageChange(
+                            UUID.randomUUID().toString(), source.url(), source.name(), title,
+                            Instant.now(), diff.added(), diff.removed(),
+                            diff.addedCount(), diff.removedCount(), previousHash, newHash));
+                    log.info("recordChangeHistory() | '{}' changed: +{} -{} lines",
+                             source.name(), diff.addedCount(), diff.removedCount());
+                }
+            } else {
+                log.info("recordChangeHistory() | baseline stored for '{}'", source.name());
+            }
+            contentHashPort.saveText(source.url(), newText);
+        } catch (Exception ex) {
+            log.error("recordChangeHistory() | failed for '{}': {}", source.name(), ex.getMessage(), ex);
+        }
+        log.debug("recordChangeHistory() | return=void");
     }
 
     /**

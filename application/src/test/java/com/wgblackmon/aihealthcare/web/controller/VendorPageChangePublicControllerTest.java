@@ -1,0 +1,91 @@
+package com.wgblackmon.aihealthcare.web.controller;
+
+import com.wgblackmon.aihealthcare.domain.model.VendorPageChange;
+import com.wgblackmon.aihealthcare.domain.port.outbound.ApiKeyPort;
+import com.wgblackmon.aihealthcare.domain.port.outbound.VendorPageChangePort;
+import com.wgblackmon.aihealthcare.infrastructure.config.SecurityConfig;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.Instant;
+import java.util.List;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+/**
+ * MockMvc slice tests for the public {@link VendorPageChangePublicController}.
+ *
+ * <p>No authentication is required because the route is permitAll(). Verifies that the page
+ * renders, that the vendor filter narrows the list, and that the changed lines reach the HTML.
+ *
+ * @author  Bill Blackmon
+ * @version 1.0
+ * @since   2027-01-01
+ * @updated 2027-01-01
+ */
+@Import(SecurityConfig.class)
+@WebMvcTest(VendorPageChangePublicController.class)
+class VendorPageChangePublicControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private ApiKeyPort apiKeyPort;
+
+    @MockitoBean
+    private VendorPageChangePort port;
+
+    private VendorPageChange change(String id, String vendor, String added, String removed) {
+        return new VendorPageChange(id, "https://example.com/" + id, vendor, "Title " + id,
+                Instant.parse("2027-01-01T12:30:00Z"), List.of(added), List.of(removed), 1, 1, "a", "b");
+    }
+
+    @Test
+    void get_history_returns200WithModelAttributes() throws Exception {
+        when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of(
+                change("1", "Vendor A", "new wording", "old wording")));
+
+        mockMvc.perform(get("/vendor-changes"))
+               .andExpect(status().isOk())
+               .andExpect(view().name("vendor-changes-public"))
+               .andExpect(model().attribute("totalCount", 1))
+               .andExpect(model().attribute("changes", hasSize(1)))
+               .andExpect(content().string(containsString("new wording")))
+               .andExpect(content().string(containsString("old wording")))
+               .andExpect(content().string(containsString("2027-01-01 12:30 UTC")));
+    }
+
+    @Test
+    void get_withVendorFilter_narrowsList() throws Exception {
+        when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of(
+                change("1", "Vendor A", "a-add", "a-rem"),
+                change("2", "Vendor B", "b-add", "b-rem")));
+
+        mockMvc.perform(get("/vendor-changes").param("vendor", "Vendor B"))
+               .andExpect(status().isOk())
+               .andExpect(model().attribute("changes", hasSize(1)))
+               .andExpect(model().attribute("totalCount", 2))
+               .andExpect(model().attribute("activeVendor", "Vendor B"));
+    }
+
+    @Test
+    void get_withNoChanges_showsEmptyState() throws Exception {
+        when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of());
+
+        mockMvc.perform(get("/vendor-changes"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(containsString("No changes recorded yet")));
+    }
+}

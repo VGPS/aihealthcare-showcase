@@ -67,4 +67,33 @@ class ContentHashAdapterTest {
         assertThat(adapter.getHash("https://example.com/page-a")).isEqualTo("hash-a");
         assertThat(adapter.getHash("https://example.com/page-b")).isEqualTo("hash-b");
     }
+
+    @Test
+    void getText_unknownUrl_returnsNull() {
+        assertThat(adapter.getText("https://example.com/unknown")).isNull();
+    }
+
+    @Test
+    void saveText_thenGetText_returnsStoredText() {
+        adapter.saveHash("https://example.com/page", "h1");
+        adapter.saveText("https://example.com/page", "line one\nline two");
+
+        assertThat(adapter.getText("https://example.com/page")).isEqualTo("line one\nline two");
+    }
+
+    @Test
+    void saveText_withoutHashRow_storesNothing() {
+        adapter.saveText("https://example.com/no-row", "text");
+
+        assertThat(adapter.getText("https://example.com/no-row")).isNull();
+    }
+
+    @Test
+    void saveHash_afterSaveText_keepsTheWorkingCopy() {
+        adapter.saveHash("https://example.com/page", "h1");
+        adapter.saveText("https://example.com/page", "kept text");
+        adapter.saveHash("https://example.com/page", "h2");
+
+        assertThat(adapter.getText("https://example.com/page")).isEqualTo("kept text");
+    }
 }
