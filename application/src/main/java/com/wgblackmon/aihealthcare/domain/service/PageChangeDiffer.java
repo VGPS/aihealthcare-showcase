@@ -17,8 +17,8 @@ import java.util.regex.Pattern;
  * Reordering and whitespace-only edits therefore produce no difference, while an edited line
  * shows as one removed line plus one added line. The output is capped so a wholesale rewrite
  * cannot store a page in full: at most {@link #MAX_LINES} lines per side, each at most
- * {@link #MAX_LINE_CHARS} characters. The returned counts are the totals before capping. Lines that
- * are leaked HTML attribute markup (two or more {@code name="value"} pairs) are ignored.
+ * {@link #MAX_LINE_CHARS} characters. The returned counts are the totals before capping. Page-furniture
+ * lines (leaked markup, glued language pickers, bare stubs such as "English") are ignored.
  *
  * <p>No framework dependencies. Does not fetch pages or persist anything.
  *
@@ -36,6 +36,11 @@ public final class PageChangeDiffer {
     public static final int MAX_LINE_CHARS = 500;
 
     private static final Pattern ATTRIBUTE_PAIR = Pattern.compile("[A-Za-z][\\w:-]*=\"");
+
+    private static final Pattern GLUED_WORDS = Pattern.compile("[a-z)][A-Z]");
+
+    private static final java.util.Set<String> STUBS =
+            java.util.Set.of("english", "select language", "privacy & terms", "openai");
 
     private PageChangeDiffer() {
     }
@@ -64,7 +69,7 @@ public final class PageChangeDiffer {
         }
         for (String raw : text.split("\\R")) {
             String line = raw.trim();
-            if (!line.isEmpty() && !looksLikeMarkup(line)) {
+            if (!line.isEmpty() && !isNoise(line)) {
                 result.add(line);
             }
         }
@@ -72,10 +77,19 @@ public final class PageChangeDiffer {
     }
 
     /**
-     * True for a line that is leaked HTML attribute markup rather than page wording: it holds two
-     * or more {@code name="value"} pairs. Such lines are ignored so they never appear as changes.
+     * True for a line that is page furniture rather than wording: leaked HTML markup, a language
+     * picker run together without spaces, or a bare stub such as "English" or "...". Such lines are
+     * ignored so they never appear as changes.
      */
+    static boolean isNoise(String line) {
+        return looksLikeMarkup(line) || looksLikeLanguagePicker(line) || isStub(line);
+    }
+
+    /** Two or more {@code name="value"} pairs, or a fragment such as {@code p:only-of-type]:mb-0">}. */
     static boolean looksLikeMarkup(String line) {
+        if (line.contains("\">") || line.contains("]:") || line.contains("</")) {
+            return true;
+        }
         Matcher matcher = ATTRIBUTE_PAIR.matcher(line);
         int pairs = 0;
         while (matcher.find()) {
@@ -85,6 +99,33 @@ public final class PageChangeDiffer {
             }
         }
         return false;
+    }
+
+    /** Language names glued together ("English (US)Spanish (Spain)Bulgarian...") or its screen-reader caption. */
+    static boolean looksLikeLanguagePicker(String line) {
+        if (line.toLowerCase().contains("drop down list to change the language")) {
+            return true;
+        }
+        Matcher matcher = GLUED_WORDS.matcher(line);
+        int joins = 0;
+        while (matcher.find()) {
+            joins++;
+            if (joins >= 5) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isStub(String line) {
+        boolean hasLetterOrDigit = false;
+        for (int i = 0; i < line.length(); i++) {
+            if (Character.isLetterOrDigit(line.charAt(i))) {
+                hasLetterOrDigit = true;
+                break;
+            }
+        }
+        return !hasLetterOrDigit || STUBS.contains(line.toLowerCase());
     }
 
     private static Map<String, Integer> counts(List<String> lines) {

@@ -117,4 +117,25 @@ class PageChangeDifferTest {
 
         assertThat(diff.added()).hasSize(1);
     }
+
+    @Test
+    void gluedLanguagePicker_isIgnored() {
+        String picker = "English (US)Spanish (Spain)Spanish (LatAm)JapaneseArabicAmharicBulgarianBengali";
+
+        assertThat(PageChangeDiffer.diff("Real line", "Real line\n" + picker).isEmpty()).isTrue();
+    }
+
+    @Test
+    void markupFragmentAndStubs_areIgnored() {
+        String added = "p:only-of-type]:mb-0\">\nEnglish\n…\nSelect language";
+
+        assertThat(PageChangeDiffer.diff("Real line", "Real line\n" + added).isEmpty()).isTrue();
+    }
+
+    @Test
+    void normalSentenceWithCamelCaseBrand_isKept() {
+        PageDiff diff = PageChangeDiffer.diff("", "OpenAI and ChatGPT updated the policy on Nov 20.");
+
+        assertThat(diff.added()).hasSize(1);
+    }
 }
