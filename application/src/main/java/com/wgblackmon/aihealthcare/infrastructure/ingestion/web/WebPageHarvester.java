@@ -293,7 +293,9 @@ public class WebPageHarvester {
         // Strip volatile boilerplate (nav, header/footer chrome, cookie banners,
         // related/recommended widgets) that changes between fetches of an otherwise
         // unchanged page, which previously produced false "content changed" hashes.
-        root.select("nav, header, footer, aside, iframe, form, "
+        // Images carry no text, but their alt/srcset attributes can contain a ">" that defeats the
+        // regex tag-stripper below and leaks raw attribute markup into the extracted text (VC-1).
+        root.select("nav, header, footer, aside, iframe, form, img, source, "
                 + "[class*=cookie], [id*=cookie], [class*=related], [class*=recommend], "
                 + "[aria-hidden=true]").remove();
 

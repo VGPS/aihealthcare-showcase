@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Pure line-level comparison of two versions of a page's extracted text.
@@ -15,12 +17,13 @@ import java.util.Map;
  * Reordering and whitespace-only edits therefore produce no difference, while an edited line
  * shows as one removed line plus one added line. The output is capped so a wholesale rewrite
  * cannot store a page in full: at most {@link #MAX_LINES} lines per side, each at most
- * {@link #MAX_LINE_CHARS} characters. The returned counts are the totals before capping.
+ * {@link #MAX_LINE_CHARS} characters. The returned counts are the totals before capping. Lines that
+ * are leaked HTML attribute markup (two or more {@code name="value"} pairs) are ignored.
  *
  * <p>No framework dependencies. Does not fetch pages or persist anything.
  *
  * @author  Bill Blackmon
- * @version 1.0
+ * @version 1.1
  * @since   2027-01-01
  * @updated 2027-01-01
  */
@@ -31,6 +34,8 @@ public final class PageChangeDiffer {
 
     /** Maximum length of one kept line; longer lines are cut and end with an ellipsis. */
     public static final int MAX_LINE_CHARS = 500;
+
+    private static final Pattern ATTRIBUTE_PAIR = Pattern.compile("[A-Za-z][\\w:-]*=\"");
 
     private PageChangeDiffer() {
     }
@@ -59,11 +64,27 @@ public final class PageChangeDiffer {
         }
         for (String raw : text.split("\\R")) {
             String line = raw.trim();
-            if (!line.isEmpty()) {
+            if (!line.isEmpty() && !looksLikeMarkup(line)) {
                 result.add(line);
             }
         }
         return result;
+    }
+
+    /**
+     * True for a line that is leaked HTML attribute markup rather than page wording: it holds two
+     * or more {@code name="value"} pairs. Such lines are ignored so they never appear as changes.
+     */
+    static boolean looksLikeMarkup(String line) {
+        Matcher matcher = ATTRIBUTE_PAIR.matcher(line);
+        int pairs = 0;
+        while (matcher.find()) {
+            pairs++;
+            if (pairs >= 2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Map<String, Integer> counts(List<String> lines) {

@@ -63,7 +63,7 @@ public class VendorPageBackfillService {
             WaybackClient waybackClient,
             WebPageHarvester pageHarvester,
             VendorPageChangePort changePort,
-            @Value("${aihealthcare.vendor-history.backfill.sources:OpenAI for Healthcare,Anthropic Healthcare AI,Google Health AI}")
+            @Value("${aihealthcare.vendor-history.backfill.sources:OpenAI Usage Policies,Anthropic Acceptable Use Policy,Google Generative AI Prohibited Use Policy}")
             String pilotSources,
             @Value("${aihealthcare.vendor-history.backfill.from-year:2024}") int fromYear,
             @Value("${aihealthcare.vendor-history.backfill.max-snapshots:40}") int maxSnapshots,

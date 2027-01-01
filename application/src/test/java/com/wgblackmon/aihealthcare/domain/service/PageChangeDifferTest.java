@@ -101,4 +101,20 @@ class PageChangeDifferTest {
 
         assertThat(diff.added().get(0)).hasSize(PageChangeDiffer.MAX_LINE_CHARS).endsWith("…");
     }
+
+    @Test
+    void leakedAttributeMarkupLines_areIgnored() {
+        String leak = "alt=\"a card\" loading=\"lazy\" src=\"/x.png\"";
+
+        PageDiff diff = PageChangeDiffer.diff("Real line", "Real line\n" + leak);
+
+        assertThat(diff.isEmpty()).isTrue();
+    }
+
+    @Test
+    void lineWithOneQuotedPair_isKeptAsWording() {
+        PageDiff diff = PageChangeDiffer.diff("", "We said title=\"safe\" once");
+
+        assertThat(diff.added()).hasSize(1);
+    }
 }
