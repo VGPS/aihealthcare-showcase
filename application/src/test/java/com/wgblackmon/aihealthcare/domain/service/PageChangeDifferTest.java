@@ -138,4 +138,12 @@ class PageChangeDifferTest {
 
         assertThat(diff.added()).hasSize(1);
     }
+
+    @Test
+    void typographicVariants_doNotCountAsChanges() {
+        String before = "Don’t use it — “ever”";
+        String after = "Don't use it - \"ever\"";
+
+        assertThat(PageChangeDiffer.diff(before, after).isEmpty()).isTrue();
+    }
 }

@@ -83,16 +83,31 @@
                 </div>
             </div>
 
-            <ul class="mt-3 space-y-1 text-xs" th:unless="${c.removedLines.empty}">
-                <li th:each="line : ${c.removedLines}"
-                    class="border-l-2 border-red-400 bg-red-50 text-red-900 pl-2 py-0.5"
-                    th:text="${line}"></li>
-            </ul>
-            <ul class="mt-2 space-y-1 text-xs" th:unless="${c.addedLines.empty}">
-                <li th:each="line : ${c.addedLines}"
-                    class="border-l-2 border-green-500 bg-green-50 text-green-900 pl-2 py-0.5"
-                    th:text="${line}"></li>
-            </ul>
+            <div class="mt-3" th:unless="${r.lines.removed.empty}">
+                <div class="text-xs font-semibold text-red-800 mb-1">
+                    Removed <span class="font-normal text-on-surface-muted"
+                        th:text="${r.previousSeenAt != null} ? '(earlier version, ' + ${r.previousSeenAt} + ')' : '(earlier version, date not recorded)'"></span>
+                </div>
+                <ul class="space-y-1 text-xs">
+                    <li th:each="line : ${r.lines.removed}"
+                        class="border-l-2 border-red-400 bg-red-50 text-red-900 pl-2 py-0.5"
+                        th:classappend="${line.indent > 0} ? ' ml-6'"><span th:each="seg : ${line.segments}" th:text="${seg.text}" th:classappend="${seg.changed} ? ' bg-red-200 font-semibold underline'"></span></li>
+                </ul>
+            </div>
+            <div class="mt-3" th:unless="${r.lines.added.empty}">
+                <div class="text-xs font-semibold text-green-800 mb-1">
+                    Added <span class="font-normal text-on-surface-muted"
+                        th:text="'(' + ${c.archive ? 'later snapshot, ' : 'seen, '} + ${r.seenAt} + ')'"></span>
+                </div>
+                <ul class="space-y-1 text-xs">
+                    <li th:each="line : ${r.lines.added}"
+                        class="border-l-2 border-green-500 bg-green-50 text-green-900 pl-2 py-0.5"
+                        th:classappend="${line.indent > 0} ? ' ml-6'"><span th:each="seg : ${line.segments}" th:text="${seg.text}" th:classappend="${seg.changed} ? ' bg-green-200 font-semibold underline'"></span></li>
+                </ul>
+            </div>
+            <p class="text-xs text-on-surface-muted mt-2" th:if="${r.lines.removed.size() + r.lines.added.size() > 0}">
+                Bold underlined words are the ones that differ between an edited line and its replacement. Indented lines are list items.
+            </p>
             <p class="text-xs text-on-surface-muted mt-2"
                th:if="${c.addedCount > c.addedLines.size() or c.removedCount > c.removedLines.size()}">
                 Showing the first lines only; the counts above are the full totals.

@@ -33,9 +33,10 @@ import java.util.List;
  * @param newHash      SHA-256 of the page text after the change
  * @param source       LIVE or ARCHIVE (null is treated as LIVE)
  * @param archiveUrl   link to the later archived snapshot; null for LIVE changes
+ * @param previousSeenAt when the earlier version (the removed lines) was captured or last seen; null if not recorded
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2027-01-01
  * @updated 2027-01-01
  */
@@ -52,7 +53,8 @@ public record VendorPageChange(
         String previousHash,
         String newHash,
         PageChangeSource source,
-        String archiveUrl) {
+        String archiveUrl,
+        Instant previousSeenAt) {
 
     public VendorPageChange {
         if (changeId == null || changeId.isBlank()) {
@@ -69,12 +71,21 @@ public record VendorPageChange(
         source       = source == null ? PageChangeSource.LIVE : source;
     }
 
+    /** A change without a recorded earlier-version date. */
+    public VendorPageChange(String changeId, String pageUrl, String vendorName, String pageTitle,
+                            Instant detectedAt, List<String> addedLines, List<String> removedLines,
+                            int addedCount, int removedCount, String previousHash, String newHash,
+                            PageChangeSource source, String archiveUrl) {
+        this(changeId, pageUrl, vendorName, pageTitle, detectedAt, addedLines, removedLines,
+             addedCount, removedCount, previousHash, newHash, source, archiveUrl, null);
+    }
+
     /** A change seen live by our own monitor (no archive link). */
     public VendorPageChange(String changeId, String pageUrl, String vendorName, String pageTitle,
                             Instant detectedAt, List<String> addedLines, List<String> removedLines,
                             int addedCount, int removedCount, String previousHash, String newHash) {
         this(changeId, pageUrl, vendorName, pageTitle, detectedAt, addedLines, removedLines,
-             addedCount, removedCount, previousHash, newHash, PageChangeSource.LIVE, null);
+             addedCount, removedCount, previousHash, newHash, PageChangeSource.LIVE, null, null);
     }
 
     /** @return true when this change was derived from Internet Archive snapshots */

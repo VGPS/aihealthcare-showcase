@@ -2,6 +2,7 @@ package com.wgblackmon.aihealthcare.web.controller;
 
 import com.wgblackmon.aihealthcare.domain.model.VendorPageChange;
 import com.wgblackmon.aihealthcare.domain.port.outbound.VendorPageChangePort;
+import com.wgblackmon.aihealthcare.domain.service.ChangeLineAligner;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -44,7 +45,8 @@ public class VendorPageChangePublicController {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'").withZone(ZoneOffset.UTC);
 
     /** A change plus its display-ready detection time (Instants are formatted here, not in the template). */
-    public record ChangeRow(VendorPageChange change, String seenAt) {}
+    public record ChangeRow(VendorPageChange change, String seenAt, String previousSeenAt,
+                            ChangeLineAligner.Aligned lines) {}
 
     private final VendorPageChangePort port;
     private final String baseUrl;
@@ -74,7 +76,9 @@ public class VendorPageChangePublicController {
         }
 
         List<ChangeRow> rows = filtered.stream()
-                .map(c -> new ChangeRow(c, SEEN_FMT.format(c.detectedAt())))
+                .map(c -> new ChangeRow(c, SEEN_FMT.format(c.detectedAt()),
+                        c.previousSeenAt() == null ? null : SEEN_FMT.format(c.previousSeenAt()),
+                        ChangeLineAligner.align(c.removedLines(), c.addedLines())))
                 .collect(Collectors.toList());
 
         model.addAttribute("changes",        rows);

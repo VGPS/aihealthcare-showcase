@@ -55,16 +55,32 @@ class VendorPageChangePublicControllerTest {
     @Test
     void get_history_returns200WithModelAttributes() throws Exception {
         when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of(
-                change("1", "Vendor A", "new wording", "old wording")));
+                change("1", "Vendor A", "fresh sentence appears", "dropped clause gone")));
 
         mockMvc.perform(get("/vendor-changes"))
                .andExpect(status().isOk())
                .andExpect(view().name("vendor-changes-public"))
                .andExpect(model().attribute("totalCount", 1))
                .andExpect(model().attribute("changes", hasSize(1)))
-               .andExpect(content().string(containsString("new wording")))
-               .andExpect(content().string(containsString("old wording")))
-               .andExpect(content().string(containsString("2027-01-01 12:30 UTC")));
+               .andExpect(content().string(containsString("fresh sentence appears")))
+               .andExpect(content().string(containsString("dropped clause gone")))
+               .andExpect(content().string(containsString("2027-01-01 12:30 UTC")))
+               .andExpect(content().string(containsString("earlier version, date not recorded")));
+    }
+
+    @Test
+    void get_history_showsEarlierVersionDateAndHighlightsChangedWord() throws Exception {
+        VendorPageChange c = new VendorPageChange("9", "https://example.com/9", "Vendor A", "Title 9",
+                Instant.parse("2027-01-01T12:30:00Z"),
+                List.of("We collect personal information"), List.of("We collect personal data"), 1, 1,
+                "a", "b", com.wgblackmon.aihealthcare.domain.model.PageChangeSource.LIVE, null,
+                Instant.parse("2026-11-05T08:00:00Z"));
+        when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of(c));
+
+        mockMvc.perform(get("/vendor-changes"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(containsString("earlier version, 2026-11-05 08:00 UTC")))
+               .andExpect(content().string(containsString("font-semibold underline")));
     }
 
     @Test
@@ -99,7 +115,7 @@ class VendorPageChangePublicControllerTest {
     @Test
     void get_liveChange_isNotLabeledAsArchive() throws Exception {
         when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of(
-                change("1", "Vendor A", "new wording", "old wording")));
+                change("1", "Vendor A", "fresh sentence appears", "dropped clause gone")));
 
         mockMvc.perform(get("/vendor-changes"))
                .andExpect(status().isOk())

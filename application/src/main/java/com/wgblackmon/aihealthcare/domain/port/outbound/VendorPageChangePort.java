@@ -40,4 +40,13 @@ public interface VendorPageChangePort {
      * @return true if a change with that archive URL exists
      */
     boolean existsByArchiveUrl(String archiveUrl);
+
+    /**
+     * Returns when the most recent stored change for a page was detected, used as the
+     * "earlier version" date of the next live change.
+     *
+     * @param pageUrl the monitored page URL
+     * @return the latest detection time, or empty if the page has no stored change
+     */
+    java.util.Optional<java.time.Instant> findLatestDetectedAt(String pageUrl);
 }

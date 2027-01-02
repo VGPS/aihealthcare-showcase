@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  * <p>No framework dependencies. Does not fetch pages or persist anything.
  *
  * @author  Bill Blackmon
- * @version 1.1
+ * @version 1.2
  * @since   2027-01-01
  * @updated 2027-01-01
  */
@@ -41,6 +41,12 @@ public final class PageChangeDiffer {
 
     private static final java.util.Set<String> STUBS =
             java.util.Set.of("english", "select language", "privacy & terms", "openai");
+
+    private static final String QUOTES_SINGLE = "\u2018\u2019\u201B";
+    private static final String QUOTES_DOUBLE = "\u201C\u201D";
+    private static final String DASHES = "\u2010-\u2015\u2212";
+    private static final String ELLIPSIS = "\u2026";
+    private static final Pattern WHITESPACE = Pattern.compile("[\\s\u00A0\u2000-\u200B\u202F\u205F\u3000]+");
 
     private PageChangeDiffer() {
     }
@@ -128,10 +134,25 @@ public final class PageChangeDiffer {
         return !hasLetterOrDigit || STUBS.contains(line.toLowerCase());
     }
 
+    /**
+     * Comparison key for a line: typographic variants (curly quotes, dash types, non-breaking and
+     * other unusual spaces) are folded to plain forms and runs of whitespace collapse to one space,
+     * so an edit that only changes those does not count as a change. The original line is what is
+     * stored and shown.
+     */
+    public static String key(String line) {
+        String k = line
+                .replaceAll("[" + QUOTES_SINGLE + "]", "'")
+                .replaceAll("[" + QUOTES_DOUBLE + "]", "\"")
+                .replaceAll("[" + DASHES + "]", "-")
+                .replace(ELLIPSIS, ".");
+        return WHITESPACE.matcher(k).replaceAll(" ").trim();
+    }
+
     private static Map<String, Integer> counts(List<String> lines) {
         Map<String, Integer> counts = new HashMap<>();
         for (String line : lines) {
-            counts.merge(line, 1, Integer::sum);
+            counts.merge(key(line), 1, Integer::sum);
         }
         return counts;
     }
@@ -141,9 +162,10 @@ public final class PageChangeDiffer {
         Map<String, Integer> remaining = new HashMap<>(otherCounts);
         List<String> result = new ArrayList<>();
         for (String line : source) {
-            int left = remaining.getOrDefault(line, 0);
+            String key = key(line);
+            int left = remaining.getOrDefault(key, 0);
             if (left > 0) {
-                remaining.put(line, left - 1);
+                remaining.put(key, left - 1);
             } else {
                 result.add(line);
             }

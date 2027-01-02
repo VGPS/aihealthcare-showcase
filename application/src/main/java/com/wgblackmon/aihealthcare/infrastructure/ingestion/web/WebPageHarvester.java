@@ -1,6 +1,7 @@
 package com.wgblackmon.aihealthcare.infrastructure.ingestion.web;
 
 import com.wgblackmon.aihealthcare.domain.model.NewsArticle;
+import com.wgblackmon.aihealthcare.domain.model.PageChangeSource;
 import com.wgblackmon.aihealthcare.domain.model.PageDiff;
 import com.wgblackmon.aihealthcare.domain.model.VendorPageChange;
 import com.wgblackmon.aihealthcare.domain.port.outbound.ContentHashPort;
@@ -212,10 +213,12 @@ public class WebPageHarvester {
             if (previousText != null && !previousText.isBlank()) {
                 PageDiff diff = PageChangeDiffer.diff(previousText, newText);
                 if (!diff.isEmpty()) {
+                    Instant earlierSeen = vendorPageChangePort.findLatestDetectedAt(source.url()).orElse(null);
                     vendorPageChangePort.save(new VendorPageChange(
                             UUID.randomUUID().toString(), source.url(), source.name(), title,
                             Instant.now(), diff.added(), diff.removed(),
-                            diff.addedCount(), diff.removedCount(), previousHash, newHash));
+                            diff.addedCount(), diff.removedCount(), previousHash, newHash,
+                            PageChangeSource.LIVE, null, earlierSeen));
                     log.info("recordChangeHistory() | '{}' changed: +{} -{} lines",
                              source.name(), diff.addedCount(), diff.removedCount());
                 }

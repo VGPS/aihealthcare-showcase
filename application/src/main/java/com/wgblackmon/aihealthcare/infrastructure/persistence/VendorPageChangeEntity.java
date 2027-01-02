@@ -67,7 +67,15 @@ public class VendorPageChangeEntity {
     @Column(name = "archive_url", length = 2048)
     private String archiveUrl;
 
+    /** When the earlier version was captured or last seen; null if not recorded (older rows). */
+    @Column(name = "previous_seen_at")
+    private java.time.Instant previousSeenAt;
+
     public VendorPageChangeEntity() {}
+
+    public java.time.Instant getPreviousSeenAt()       { return previousSeenAt; }
+    public void setPreviousSeenAt(java.time.Instant v) { this.previousSeenAt = v; }
+
 
     public String getSource()                   { return source; }
     public void   setSource(String v)           { this.source = v; }

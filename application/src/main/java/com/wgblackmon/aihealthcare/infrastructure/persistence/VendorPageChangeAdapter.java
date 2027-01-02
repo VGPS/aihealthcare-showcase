@@ -65,6 +65,17 @@ public class VendorPageChangeAdapter implements VendorPageChangePort {
         return result;
     }
 
+    @Override
+    public java.util.Optional<java.time.Instant> findLatestDetectedAt(String pageUrl) {
+        log.debug("findLatestDetectedAt() | pageUrl={}", pageUrl);
+        java.util.Optional<java.time.Instant> result = pageUrl == null
+                ? java.util.Optional.empty()
+                : repository.findFirstByPageUrlOrderByDetectedAtDesc(pageUrl)
+                            .map(VendorPageChangeEntity::getDetectedAt);
+        log.debug("findLatestDetectedAt() | return={}", result);
+        return result;
+    }
+
     private VendorPageChangeEntity toEntity(VendorPageChange c) {
         VendorPageChangeEntity e = new VendorPageChangeEntity();
         e.setChangeId(c.changeId());
@@ -80,6 +91,7 @@ public class VendorPageChangeAdapter implements VendorPageChangePort {
         e.setNewHash(c.newHash());
         e.setSource(c.source().name());
         e.setArchiveUrl(truncate(c.archiveUrl(), URL_MAX));
+        e.setPreviousSeenAt(c.previousSeenAt());
         return e;
     }
 
@@ -97,7 +109,8 @@ public class VendorPageChangeAdapter implements VendorPageChangePort {
                 e.getPreviousHash(),
                 e.getNewHash(),
                 e.getSource() == null ? PageChangeSource.LIVE : PageChangeSource.valueOf(e.getSource()),
-                e.getArchiveUrl());
+                e.getArchiveUrl(),
+                e.getPreviousSeenAt());
     }
 
     private List<String> splitLines(String joined) {

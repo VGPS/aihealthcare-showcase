@@ -144,6 +144,7 @@ public class VendorPageBackfillService {
         int alreadyStored = 0;
         String previousText = null;
         String previousHash = null;
+        java.time.Instant previousCapturedAt = null;
 
         for (WaybackClient.Snapshot snapshot : snapshots) {
             pause();
@@ -181,13 +182,14 @@ public class VendorPageBackfillService {
                                 UUID.randomUUID().toString(), source.url(), source.name(), title,
                                 snapshot.capturedAt(), diff.added(), diff.removed(),
                                 diff.addedCount(), diff.removedCount(), previousHash, hash,
-                                PageChangeSource.ARCHIVE, snapshot.viewUrl()));
+                                PageChangeSource.ARCHIVE, snapshot.viewUrl(), previousCapturedAt));
                         saved++;
                     }
                 }
             }
             previousText = text;
             previousHash = hash;
+            previousCapturedAt = snapshot.capturedAt();
         }
 
         PageReport report = new PageReport(source.name(), listed, fetched, empty, failed, saved, alreadyStored);

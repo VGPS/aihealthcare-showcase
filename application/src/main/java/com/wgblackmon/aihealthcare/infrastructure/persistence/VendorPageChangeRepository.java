@@ -18,5 +18,7 @@ public interface VendorPageChangeRepository extends JpaRepository<VendorPageChan
     /** Newest changes first; the page size in {@code pageable} is the limit. */
     List<VendorPageChangeEntity> findAllByOrderByDetectedAtDesc(Pageable pageable);
 
+    java.util.Optional<VendorPageChangeEntity> findFirstByPageUrlOrderByDetectedAtDesc(String pageUrl);
+
     boolean existsByArchiveUrl(String archiveUrl);
 }
