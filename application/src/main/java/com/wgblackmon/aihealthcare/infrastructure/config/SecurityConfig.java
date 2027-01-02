@@ -131,6 +131,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/research/ai-search").permitAll()
                 .requestMatchers("/stripe/**").permitAll()
                 .requestMatchers("/claims/methodology").permitAll()
+                .requestMatchers("/patient-guide").permitAll()
                 .requestMatchers("/mcp/**").permitAll()
                 .requestMatchers("/dashboard/claims").authenticated()
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")

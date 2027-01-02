@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head(pageTitle='If AI Was Involved in Your Care')}"></head>
+<body class="bg-gray-50 text-gray-900">
+
+<nav th:replace="~{fragments/public-nav :: public-nav('patient-guide')}"></nav>
+
+<div class="max-w-4xl mx-auto px-4 py-10">
+
+    <!-- Page header -->
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">If AI was involved in your care</h1>
+        <p class="mt-2 text-sm text-gray-500">
+            What you can ask, what your state's law says, and where to report a problem.
+            Laws last checked December 26, 2026. Reporting channels last checked January 2, 2027.
+        </p>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-8 text-sm text-amber-900">
+        <strong>This is a reference, not advice.</strong>
+        It points to public records and official pages. It is not legal or medical advice.
+        Laws change and plan rules differ, so read each official page before you act.
+        The registries linked here record public filings and reports. They are a floor, not a ceiling.
+    </div>
+
+    <!-- 1. Ask -->
+    <section class="mb-10">
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">1. Ask</h2>
+        <p class="text-sm text-gray-600 mb-3">
+            Questions you can put to a clinic, hospital or insurer. No law guarantees an answer to each one.
+        </p>
+        <ul class="list-disc pl-6 space-y-1 text-sm text-gray-700">
+            <li>Was AI used in my visit, my notes or a decision about my care?</li>
+            <li>Who reviewed what the AI produced before it affected me?</li>
+            <li>Was my visit recorded or transcribed by an AI tool, and did I consent?</li>
+            <li>If my insurer denied a request, did a licensed clinician make that decision?</li>
+            <li>Where do I appeal, and by what date?</li>
+        </ul>
+        <p class="mt-3 text-sm text-gray-600">
+            Lawsuits filed in 2025 and 2026 allege that patients were recorded by AI note-taking tools without consent.
+            As of December 4, 2026 a roundup found no ruling on any of them. Read them as allegations in the
+            <a th:href="@{/liability}" class="text-blue-600 hover:underline">AI Liability Registry</a>.
+        </p>
+    </section>
+
+    <!-- 2. Check your state -->
+    <section class="mb-10">
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">2. Check your state</h2>
+        <p class="text-sm text-gray-600 mb-3">
+            These laws were read in their official text. Live status for every state is in the
+            <a th:href="@{/legislation}" class="text-blue-600 hover:underline">state law registry</a>.
+        </p>
+
+        <h3 class="text-sm font-semibold text-gray-800 mt-4 mb-2">AI in insurance coverage decisions</h3>
+        <div class="overflow-x-auto bg-white border border-gray-200 rounded-xl">
+            <table class="min-w-full text-sm">
+                <thead class="bg-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr><th class="px-4 py-2">State</th><th class="px-4 py-2">Law</th><th class="px-4 py-2">In effect</th><th class="px-4 py-2">What it says</th></tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 text-gray-700">
+                <tr>
+                    <td class="px-4 py-2">Alabama</td><td class="px-4 py-2">SB 63</td><td class="px-4 py-2">Oct 1, 2026</td>
+                    <td class="px-4 py-2">AI cannot be the sole basis for a coverage denial. A licensed professional makes the final adverse decision.</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2">Colorado</td><td class="px-4 py-2">HB 26-1139</td><td class="px-4 py-2">Jan 1, 2027</td>
+                    <td class="px-4 py-2">A medical-necessity denial cannot rest solely on AI output. A licensed clinician must review and approve.</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2">Georgia</td><td class="px-4 py-2">SB 444</td><td class="px-4 py-2">Jan 1, 2027</td>
+                    <td class="px-4 py-2">AI may not issue an adverse determination until a natural person has done a utilization review with a clinical peer.</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2">Utah</td><td class="px-4 py-2">SB 319</td><td class="px-4 py-2">Jan 1, 2027</td>
+                    <td class="px-4 py-2">Insurers must post a notice if they use AI in authorization review. The reviewer of an adverse decision must use independent medical judgment.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="mt-2 text-xs text-gray-500">
+            Georgia, Utah and Alabama say their insurance departments do not handle employer self-funded plans.
+            Utah's page points those complaints to the U.S. Department of Labor at 866-444-3272.
+            Check whether your plan is fully insured before you rely on a state law.
+        </p>
+
+        <h3 class="text-sm font-semibold text-gray-800 mt-6 mb-2">AI companion chatbots</h3>
+        <div class="overflow-x-auto bg-white border border-gray-200 rounded-xl">
+            <table class="min-w-full text-sm">
+                <thead class="bg-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr><th class="px-4 py-2">State</th><th class="px-4 py-2">Law</th><th class="px-4 py-2">In effect</th><th class="px-4 py-2">What it says</th></tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 text-gray-700">
+                <tr>
+                    <td class="px-4 py-2">Oregon</td><td class="px-4 py-2">SB 1546</td><td class="px-4 py-2">Jan 1, 2027</td>
+                    <td class="px-4 py-2">Operators must give a not-a-person notice and run a self-harm protocol with the 988 lifeline. Private right of action.</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2">Washington</td><td class="px-4 py-2">HB 2225</td><td class="px-4 py-2">Jan 1, 2027</td>
+                    <td class="px-4 py-2">Chatbots must say they are artificial at the start and at least every 3 hours. A violation is an unfair or deceptive act.</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2">Rhode Island</td><td class="px-4 py-2">S 2195</td><td class="px-4 py-2">Jan 1, 2027</td>
+                    <td class="px-4 py-2">Not-human notice at the start and at least every 3 hours. Attorney general enforces. Based on the amended bill text.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="mt-2 text-xs text-gray-500">
+            These cover AI companion chatbots. They are not rules for clinical tools used inside a hospital.
+            Oregon's law excludes patient-care support software in a facility.
+        </p>
+    </section>
+
+    <!-- 3. Report -->
+    <section class="mb-10">
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">3. Report</h2>
+
+        <div class="space-y-4">
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5">
+                <h3 class="font-semibold text-gray-900">A problem with a medical device, including an AI-enabled one</h3>
+                <p class="mt-1 text-sm text-gray-700">
+                    The FDA says patients, caregivers and consumers can send voluntary reports to MedWatch.
+                    File online at
+                    <a href="https://www.accessdata.fda.gov/scripts/medwatch/" rel="noopener" class="text-blue-600 hover:underline">accessdata.fda.gov/scripts/medwatch</a>.
+                    Call 1-800-332-1088 to request a paper form.
+                    Manufacturers and user facilities have their own mandatory duties to report.
+                </p>
+                <p class="mt-1 text-xs text-gray-500">
+                    Source: <a href="https://www.fda.gov/medical-devices/medical-device-safety/medical-device-reporting-mdr-how-report-medical-device-problems" rel="noopener" class="hover:underline">FDA, Medical Device Reporting</a>.
+                    A report records that a problem happened. It does not show the AI caused it.
+                    See the <a th:href="@{/fda-ai}" class="hover:underline">FDA AI device list</a> (members).
+                </p>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5">
+                <h3 class="font-semibold text-gray-900">Your health information was mishandled</h3>
+                <p class="mt-1 text-sm text-gray-700">
+                    The U.S. Department of Health and Human Services Office for Civil Rights takes HIPAA privacy and security complaints.
+                    Read its page for how and when to file:
+                    <a href="https://www.hhs.gov/hipaa/filing-a-complaint/complaint-process/index.html" rel="noopener" class="text-blue-600 hover:underline">How to file a complaint</a>.
+                </p>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5">
+                <h3 class="font-semibold text-gray-900">An insurer denied care or coverage</h3>
+                <p class="mt-1 text-sm text-gray-700">
+                    Try the insurer's own appeal first. Utah requires you to finish the policy's appeal before an independent review,
+                    and Alabama asks you to contact the insurer before filing.
+                    Then contact your state's insurance department:
+                </p>
+                <ul class="mt-2 space-y-1 text-sm text-gray-700">
+                    <li><strong>Alabama:</strong> <a href="https://aldoi.gov/consumers/filecomplaint.aspx" rel="noopener" class="text-blue-600 hover:underline">online complaint form</a>, phone 334-241-4141.</li>
+                    <li><strong>Colorado:</strong> <a href="https://doi.colorado.gov/for-consumers/file-a-complaint" rel="noopener" class="text-blue-600 hover:underline">Division of Insurance, File a Complaint</a>.</li>
+                    <li><strong>Georgia:</strong> <a href="https://oci.georgia.gov/file-consumer-insurance-complaint" rel="noopener" class="text-blue-600 hover:underline">online consumer complaint portal</a>, phone (404) 656-2070 or (800) 656-2298.</li>
+                    <li><strong>Utah:</strong> <a href="https://insurance.utah.gov/complaints/" rel="noopener" class="text-blue-600 hover:underline">complaint portal</a>, phone 801-957-9200 or 800-439-3805.</li>
+                </ul>
+                <p class="mt-2 text-xs text-gray-500">
+                    Each department lists plan types it cannot handle, such as Medicare, Medicaid and self-funded employer plans.
+                    Read that list first. Denial litigation is tracked in the <a th:href="@{/payer-litigation}" class="hover:underline">payer litigation registry</a>.
+                </p>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5">
+                <h3 class="font-semibold text-gray-900">A chatbot broke a state chatbot law or harmed someone</h3>
+                <p class="mt-1 text-sm text-gray-700">
+                    Consumer protection offices take general complaints. Check each office's page for what it can and cannot do.
+                </p>
+                <ul class="mt-2 space-y-1 text-sm text-gray-700">
+                    <li><strong>Oregon:</strong> <a href="https://justice.oregon.gov/consumercomplaints/" rel="noopener" class="text-blue-600 hover:underline">Department of Justice complaint form</a>, hotline 1-877-877-9392.</li>
+                    <li><strong>Washington:</strong> <a href="https://www.atg.wa.gov/file-complaint" rel="noopener" class="text-blue-600 hover:underline">Attorney General, File a Complaint</a>, phone 1-800-551-4636 inside Washington.</li>
+                    <li><strong>Rhode Island:</strong> <a href="https://riag.ri.gov/forms/consumer-complaint" rel="noopener" class="text-blue-600 hover:underline">Attorney General consumer complaint form</a>.</li>
+                    <li><strong>Colorado:</strong> <a href="https://coag.gov/file-complaint/" rel="noopener" class="text-blue-600 hover:underline">Attorney General, File a Complaint</a>.</li>
+                </ul>
+                <p class="mt-2 text-xs text-gray-500">
+                    Private lawsuits for chatbot harm are listed, as allegations, in the
+                    <a th:href="@{/liability}" class="hover:underline">AI Liability Registry</a>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- What this page cannot tell you -->
+    <section class="mb-10">
+        <h2 class="text-xl font-semibold text-gray-900 mb-2">What this page cannot tell you</h2>
+        <ul class="list-disc pl-6 space-y-1 text-sm text-gray-700">
+            <li>Whether AI was used in your care. Only your provider or insurer can say.</li>
+            <li>Whether you have a legal claim. A lawyer can answer that.</li>
+            <li>Whether a law applies to your plan or provider. Each law has its own scope.</li>
+        </ul>
+        <p class="mt-3 text-sm text-gray-600">
+            To see how vendor claims are rated, read the
+            <a th:href="@{/claims/methodology}" class="text-blue-600 hover:underline">claims methodology</a>.
+        </p>
+    </section>
+
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
