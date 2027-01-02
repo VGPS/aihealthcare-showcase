@@ -202,6 +202,7 @@ public class SeoController {
         addUrl(sb, "/vendor-changes", today);
         addUrl(sb, "/claims/methodology", today);
         addUrl(sb, "/patient-guide", today);
+        addUrl(sb, "/who-pays-ai", today);
         addUrl(sb, "/insights/", today);
         addUrl(sb, "/privacy", today);
         addUrl(sb, "/press", today);

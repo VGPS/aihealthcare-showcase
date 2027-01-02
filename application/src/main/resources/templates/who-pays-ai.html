@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head(pageTitle='Who Pays When AI Runs Inside the EHR')}"></head>
+<body class="bg-gray-50 text-gray-900">
+
+<nav th:replace="~{fragments/public-nav :: public-nav('who-pays-ai')}"></nav>
+
+<div class="max-w-4xl mx-auto px-4 py-10">
+
+    <!-- Page header -->
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">Who pays when AI runs inside the EHR?</h1>
+        <p class="mt-2 text-sm text-gray-500">
+            What public reporting shows about who pays the token cost of AI built into an electronic health record,
+            and what happens when that cost is higher than expected. Sources last checked January 2, 2027.
+        </p>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-8 text-sm text-amber-900">
+        <strong>This is a reference, not advice.</strong>
+        It collects a handful of public reports. Most come from single health systems or from trade newsletters.
+        They show what some organizations say they pay. They do not show what every organization pays.
+        Each item names its source, and secondhand items are labeled.
+    </div>
+
+    <!-- 1. What the sources show -->
+    <section class="mb-10">
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">1. What the sources show</h2>
+
+        <div class="space-y-4">
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5">
+                <h3 class="font-semibold text-gray-900">One health system pays through its Epic contract</h3>
+                <p class="mt-1 text-sm text-gray-700">
+                    The Cavalier Daily reports that UVA Health pays for Epic's AI tools through a mix of licensing agreements
+                    and usage-based pricing. It also reports that the health system has no special agreement exempting it from AI usage charges.
+                </p>
+                <p class="mt-2 text-sm text-gray-700">
+                    A UVA Health representative said: "we primarily monitor the costs and utilization of those services
+                    rather than directly managing individual AI tokens."
+                </p>
+                <p class="mt-1 text-xs text-gray-500">
+                    Source: <a href="https://www.cavalierdaily.com/article/2026/12/uva-health-continues-to-implement-ai-tools-as-usage-based-pricing-models-evolve" rel="noopener" class="hover:underline">The Cavalier Daily, December 30, 2026</a>.
+                    The pricing description is the reporter's wording. UVA Health did not say what it pays Epic.
+                </p>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5">
+                <h3 class="font-semibold text-gray-900">The same feature can cost very different amounts</h3>
+                <p class="mt-1 text-sm text-gray-700">
+                    A November newsletter citing Becker's says Ochsner's CIO described one Epic AI feature that could cost
+                    $10 or $10,000 depending on usage and the pricing model.
+                </p>
+                <p class="mt-1 text-xs text-gray-500">
+                    Source: <a href="https://hitdoc.substack.com/p/epics-ai-bill-could-be-10-or-10k" rel="noopener" class="hover:underline">The Feed, November 4, 2026</a>.
+                    Secondhand: the Becker's original was not readable and is not cited here.
+                </p>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5">
+                <h3 class="font-semibold text-gray-900">A customer cannot yet see who drove the bill</h3>
+                <p class="mt-1 text-sm text-gray-700">
+                    The same newsletter says Epic is building per-user cost tracking and forecasting tools.
+                    It says "Today a customer can see spend only by function and over time."
+                </p>
+                <p class="mt-1 text-xs text-gray-500">
+                    Source: <a href="https://hitdoc.substack.com/p/epics-ai-bill-could-be-10-or-10k" rel="noopener" class="hover:underline">The Feed, November 4, 2026</a>,
+                    a newsletter by a health IT adviser. It is commentary. Epic's own statement on billing was not read.
+                </p>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5">
+                <h3 class="font-semibold text-gray-900">One task, two prompts, a gap of more than 12 times</h3>
+                <p class="mt-1 text-sm text-gray-700">
+                    WVU Medicine's associate CMIO told healthsystemCIO in June that one physician's Epic Agent Factory prompt
+                    used 250,000 input tokens on a task an engineer completed with 20,000. That is a gap of 12.5 times.
+                </p>
+                <p class="mt-2 text-sm text-gray-700">
+                    The same article describes an agent that pulls two years of flowsheet rows instead of the specific data a prompt needs.
+                    It says that runs up tokens quickly, and that the biggest token risk he described sits with the people building AI tools.
+                </p>
+                <p class="mt-1 text-xs text-gray-500">
+                    Source: <a href="https://healthsystemcio.com/2026/09/30/ai-token-cost-governance/" rel="noopener" class="hover:underline">healthsystemCIO, September 30, 2026</a>.
+                    This is one health system's example. It shows where a cost can come from. It is not an average.
+                </p>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5">
+                <h3 class="font-semibold text-gray-900">Patients can drive usage too (unconfirmed)</h3>
+                <p class="mt-1 text-sm text-gray-700">
+                    The newsletter says patients linking MyChart to ChatGPT at Advocate Health rose more than 7,000% from July to August.
+                    It says every one of those links consumes Advocate's Epic resources.
+                </p>
+                <p class="mt-1 text-xs text-gray-500">
+                    Source: <a href="https://hitdoc.substack.com/p/epics-ai-bill-could-be-10-or-10k" rel="noopener" class="hover:underline">The Feed, November 4, 2026</a>.
+                    Neither Epic nor Advocate Health was seen confirming these figures.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Controls -->
+    <section class="mb-10">
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">2. Controls health system leaders described</h2>
+        <p class="text-sm text-gray-600 mb-3">
+            From a September 30, 2026 panel of health system IT leaders. The article assigns no blame for overruns.
+        </p>
+        <ul class="list-disc pl-6 space-y-1 text-sm text-gray-700">
+            <li>Bar vendors from releasing new AI features without approval, and keep an administrator off switch (SUNY Upstate Medical University).</li>
+            <li>Check whether a tool bills flat, by the token, or flat now but able to convert to tokens later, including for vendors already under contract (LCMC Health).</li>
+            <li>Ask for milestones, because vendors were unwilling to commit productivity claims in writing (Children's Nebraska).</li>
+            <li>Count the token use of a failed pilot as part of the cost of the trial (LCMC Health).</li>
+        </ul>
+        <p class="mt-2 text-xs text-gray-500">
+            Source: <a href="https://healthsystemcio.com/2026/09/30/ai-token-cost-governance/" rel="noopener" class="hover:underline">healthsystemCIO, September 30, 2026</a>.
+        </p>
+    </section>
+
+    <!-- 3. Not found -->
+    <section class="mb-10">
+        <h2 class="text-xl font-semibold text-gray-900 mb-2">3. What this page could not find</h2>
+        <ul class="list-disc pl-6 space-y-1 text-sm text-gray-700">
+            <li>A public case of a vendor and a hospital disputing a token bill. That is a search result, not proof that none exists.</li>
+            <li>Epic's own published price for its AI features or its own account of how it bills.</li>
+            <li>Any payer payment for the cost of AI. Whether payers reimburse it was not verified.</li>
+        </ul>
+        <p class="mt-3 text-sm text-gray-600">
+            To see how vendor claims about AI are rated against evidence, read the
+            <a th:href="@{/claims/methodology}" class="text-blue-600 hover:underline">claims methodology</a>.
+        </p>
+    </section>
+
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

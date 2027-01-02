@@ -49,7 +49,7 @@ public class SeoModelAdvice {
             "/directory", "/wiki", "/legislation", "/trends", "/developer", "/privacy",
             "/tour", "/choose-path", "/forgot-password", "/reset-password", "/error",
             "/insights", "/liability", "/payer-litigation", "/workforce-displacement", "/safety-commitments", "/vendor-changes",
-            "/claims/methodology", "/patient-guide", "/dashboard/weekly-roundup"
+            "/claims/methodology", "/patient-guide", "/who-pays-ai", "/dashboard/weekly-roundup"
     );
 
     /** Query params that identify a filtered (not merely paginated) list view across all list pages. */

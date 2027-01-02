@@ -117,3 +117,7 @@ data_input/outreach_cli.js
 tools/slideshow/.auth/
 tools/slideshow/frames/
 tools/slideshow/output/
+
+# Third-party documents (white papers, reports): never commit; keep summaries in docs/*.md instead
+docs/*.pdf
+docs/**/*.pdf

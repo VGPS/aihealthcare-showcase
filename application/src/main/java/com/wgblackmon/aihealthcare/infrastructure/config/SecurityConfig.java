@@ -132,6 +132,7 @@ public class SecurityConfig {
                 .requestMatchers("/stripe/**").permitAll()
                 .requestMatchers("/claims/methodology").permitAll()
                 .requestMatchers("/patient-guide").permitAll()
+                .requestMatchers("/who-pays-ai").permitAll()
                 .requestMatchers("/mcp/**").permitAll()
                 .requestMatchers("/dashboard/claims").authenticated()
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
