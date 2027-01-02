@@ -68,8 +68,9 @@ class WhoPaysAiControllerTest {
                .andExpect(content().string(containsString("Patients can drive usage too (unconfirmed)")))
                .andExpect(content().string(containsString("It is not an average.")))
                .andExpect(content().string(containsString("This is a gap in the search, not evidence that none exists.")))
-               .andExpect(content().string(containsString("Epic's website and documentation were not checked.")))
-               .andExpect(content().string(containsString("Treat both statements as unverified.")));
+               .andExpect(content().string(containsString("Epic's customer-only documentation was not checked.")))
+               .andExpect(content().string(containsString("does not mention generative AI or tokens")))
+               .andExpect(content().string(containsString("does not prove it.")));
     }
 
     @Test
