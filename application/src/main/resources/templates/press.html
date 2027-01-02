@@ -11,7 +11,7 @@
  *          user-selected canonical")
  */
 -->
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -51,6 +51,9 @@
 </head>
 
 <body class="bg-surface font-sans text-on-surface min-h-screen flex flex-col">
+<th:block sec:authorize="isAuthenticated()">
+    <nav th:replace="~{fragments/nav :: nav('')}"></nav>
+</th:block>
 
 <header class="bg-primary-600 text-white px-6 py-4 shadow-md">
     <div class="max-w-4xl mx-auto flex items-center justify-between">

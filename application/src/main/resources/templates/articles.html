@@ -9,11 +9,14 @@
  * @updated 2026-07-28
  */
 -->
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/head :: head('Articles — ' + ${topic})}">
 </head>
 
 <body class="bg-surface font-sans text-on-surface">
+<th:block sec:authorize="isAuthenticated()">
+    <nav th:replace="~{fragments/nav :: nav('')}"></nav>
+</th:block>
 
 <header class="bg-primary-600 text-white px-6 py-4 shadow-md">
     <div class="flex items-center gap-3">

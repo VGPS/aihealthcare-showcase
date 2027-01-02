@@ -130,4 +130,26 @@ class VendorPageChangePublicControllerTest {
                .andExpect(status().isOk())
                .andExpect(content().string(containsString("No changes recorded yet")));
     }
+
+    @Test
+    void anonymousVisitor_seesShortPublicMenu() throws Exception {
+        when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of());
+
+        mockMvc.perform(get("/vendor-changes"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(containsString("Sign In")))
+               .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Content ▾"))));
+    }
+
+    @Test
+    @org.springframework.security.test.context.support.WithMockUser
+    void signedInUser_seesFullMemberMenu() throws Exception {
+        when(port.findRecent(VendorPageChangePublicController.MAX_CHANGES)).thenReturn(List.of());
+
+        mockMvc.perform(get("/vendor-changes"))
+               .andExpect(status().isOk())
+               .andExpect(content().string(containsString("Content ▾")))
+               .andExpect(content().string(containsString("Payer AI Litigation")))
+               .andExpect(content().string(containsString("Vendor Page Changes")));
+    }
 }

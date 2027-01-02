@@ -3,7 +3,8 @@
 /**
  * Minimal navigation fragment for public-facing pages that require no login.
  *
- * Shows only: brand icon, the active public page, Pricing, About, and a
+ * Signed-in users are shown the full member menu (fragments/nav) instead, for uniform navigation (2027-01-02).
+ * Anonymous visitors see only: brand icon, the active public page, Pricing, About, and a
  * Sign In button. Authenticated users additionally see Dashboard and Logout.
  * Hides all member-only groups (Content, Research, Legal, Reference) so
  * unauthenticated visitors arriving from external links (LinkedIn, etc.) are
@@ -11,7 +12,7 @@
  *
  * Usage: <nav th:replace="~{fragments/public-nav :: public-nav('company-directory')}">
  *
- * activePage values: company-directory | wiki | legislation | liability | payer-litigation | workforce-displacement | pricing | about | tour | privacy
+ * activePage values: company-directory | wiki | legislation | liability | payer-litigation | workforce-displacement | safety-commitments | vendor-changes | pricing | about | tour | privacy
  *
  * @author  Bill Blackmon
  * @version 1.1
@@ -21,7 +22,15 @@
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<nav th:fragment="public-nav(activePage)" class="nav-bar">
+<th:block th:fragment="public-nav(activePage)">
+
+<!-- Signed-in users get the full member menu, so every page shows the same navigation. -->
+<th:block sec:authorize="isAuthenticated()">
+    <nav th:replace="~{fragments/nav :: nav(${activePage})}"></nav>
+</th:block>
+
+<!-- Anonymous visitors get the short public menu. -->
+<nav sec:authorize="!isAuthenticated()" class="nav-bar">
 
     <!-- Brand icon -->
     <a th:href="@{/directory}" class="nav-link" style="padding: 0 0.5rem;">
@@ -86,4 +95,6 @@
        class="nav-link nav-logout" style="background:#1e3a5f;color:#fff;border-radius:6px;padding:0.4rem 1rem;">Sign In</a>
 
 </nav>
+
+</th:block>
 </html>
