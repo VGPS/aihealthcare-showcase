@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patient Guide - where to report card</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1200px; height: 628px; background: #0b2a2e; font-family: "Segoe UI", Arial, sans-serif; color: #f4f7f7; overflow: hidden; }
+  .wrap { padding: 44px 64px 0 64px; }
+  .kicker { font-size: 20px; letter-spacing: 3px; text-transform: uppercase; color: #7fd6cf; font-weight: 600; }
+  h1 { font-size: 44px; line-height: 1.15; margin-top: 10px; font-weight: 700; }
+  .rows { margin-top: 26px; }
+  .row { display: flex; align-items: center; padding: 13px 0; border-top: 1px solid rgba(255,255,255,0.14); font-size: 26px; line-height: 1.25; }
+  .row:first-child { border-top: none; }
+  .prob { flex: 0 0 470px; color: #ffffff; font-weight: 600; }
+  .arrow { flex: 0 0 56px; color: #7fd6cf; font-size: 30px; }
+  .route { flex: 1; color: #d6e6e6; }
+  .route b { color: #7fd6cf; font-weight: 700; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: #071d20; display: flex; align-items: center; justify-content: space-between; padding: 0 64px; font-size: 19px; color: #b8cfd0; }
+  .foot strong { color: #ffffff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Patient guide</div>
+  <h1>Where to report a healthcare AI problem</h1>
+  <div class="rows">
+    <div class="row"><span class="prob">A medical device problem</span><span class="arrow">&rarr;</span><span class="route"><b>FDA MedWatch</b> (online report)</span></div>
+    <div class="row"><span class="prob">An insurer denied care or coverage</span><span class="arrow">&rarr;</span><span class="route">Insurer appeal, then the <b>state insurance department</b></span></div>
+    <div class="row"><span class="prob">Health information mishandled</span><span class="arrow">&rarr;</span><span class="route"><b>HHS Office for Civil Rights</b> (HIPAA)</span></div>
+    <div class="row"><span class="prob">A chatbot broke a state law</span><span class="arrow">&rarr;</span><span class="route"><b>State consumer protection office</b></span></div>
+  </div>
+</div>
+<div class="foot">
+  <span>A device report records a problem. It does not show the AI caused it.</span>
+  <strong>app.bigskylabs.ai/patient-guide</strong>
+</div>
+</body>
+</html>
