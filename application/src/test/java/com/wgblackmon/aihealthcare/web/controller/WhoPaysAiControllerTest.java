@@ -67,7 +67,9 @@ class WhoPaysAiControllerTest {
                .andExpect(content().string(containsString("Secondhand: the Becker's original was not readable")))
                .andExpect(content().string(containsString("Patients can drive usage too (unconfirmed)")))
                .andExpect(content().string(containsString("It is not an average.")))
-               .andExpect(content().string(containsString("That is a search result, not proof that none exists.")));
+               .andExpect(content().string(containsString("This is a gap in the search, not evidence that none exists.")))
+               .andExpect(content().string(containsString("Epic's website and documentation were not checked.")))
+               .andExpect(content().string(containsString("Treat both statements as unverified.")));
     }
 
     @Test
