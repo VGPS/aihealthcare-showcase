@@ -74,6 +74,16 @@ class WhoPaysAiControllerTest {
     }
 
     @Test
+    void get_page_keepsBillingCodesAndCaveats() throws Exception {
+        mockMvc.perform(get("/who-pays-ai"))
+               .andExpect(content().string(containsString("0510U")))
+               .andExpect(content().string(containsString("1063T and 1064T")))
+               .andExpect(content().string(containsString("The exact list was not confirmed.")))
+               .andExpect(content().string(containsString("No separate scribe code was found.")))
+               .andExpect(content().string(containsString("Unverified: this comes from vendor and billing-company blogs")));
+    }
+
+    @Test
     void get_page_keepsTokenFigures() throws Exception {
         mockMvc.perform(get("/who-pays-ai"))
                .andExpect(content().string(containsString("250,000 input tokens")))
