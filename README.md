@@ -97,7 +97,7 @@ An automated AI-powered newsletter, research, and competitive intelligence platf
 | **FDA AI Device Tracker** | Subscriber-level page at `/fda-ai` (+ `/fda-ai/{submissionNumber}`) with the FDA's list of AI-enabled medical devices (1,709 rows), filters, and the FDA 510(k) record from openFDA on 510(k) device pages. Weekly refresh, no LLM. Login required; FREE users are sent to pricing |
 | **Registry Atom Feeds** | Subscriber-level Atom 1.0 feeds (`/feed/liability.xml`, `/feed/payer-litigation.xml`, `/feed/workforce-displacement.xml`) of published registry records, listed on `/feeds`. Signed-in session or a revocable personal feed link (`?token=`) for feed readers; 401/403 otherwise |
 | **Safety Commitment Tracker** | Public registry (`/safety-commitments`, admin at `/admin/safety-commitments`) of AI developer safety statements: who made each, whether anyone outside has checked it, who controls what the checker may publish, and what enforces it. Manual entry and review, no LLM cost |
-| **Vendor Page Change History** | Public page (`/vendor-changes`) recording the lines AI vendors added to and removed from their own monitored pages, with the date each change was seen. Changed lines only, never expired, no LLM cost. An admin-triggered backfill derives earlier history from Internet Archive snapshots, marked as archive-derived with a link to the archived copy |
+| **Vendor Page Change History** | Public page (`/vendor-changes`) recording the lines AI vendors added to and removed from their own monitored pages, with the date each change was seen. Changed lines only, never expired, no LLM cost. An admin-triggered backfill derives earlier history from Internet Archive snapshots, marked as archive-derived with a link to the archived copy. Each change shows the earlier-version date, highlights the changed words and indents list items. Signed-in users see the full member menu on every page, guarded by `NavigationUniformityTest` |
 | **Campaign Traffic** | Admin page (`/admin/campaign-traffic`) charting visits that arrive through UTM-tagged links (for example LinkedIn posts) by day and page. Stores no IP address or browser detail; bots and link-preview fetchers are ignored. No LLM cost |
 | **Accurate Pipeline Last-Run Tracking** | All 7 scheduler classes (`FeedHarvestScheduler`, `EmbeddingScheduler`, `TrendDetectionScheduler`, `RegulatoryHarvestScheduler`, `WebMonitoringScheduler`, `ResearchHarvestScheduler`, `MarketAnalysisScheduler`) now call `PipelineHealthService.recordRun()` after each `@Scheduled` cron execution so the Admin Pipeline page displays accurate last-run times reflecting actual cron fires, not only manual triggers. |
 | **Pipeline Kill Switches** | Operator-controlled pause toggles for the two schedulers that build and auto-send AI-generated content to real subscribers/customers without a human review step: digest delivery (`DigestDeliveryScheduler`) and enterprise data push (`EnterpriseDataPushScheduler`). Pause state is stored in a `pipeline_pauses` JPA table (keyed by pipeline identifier; absent row = not paused), toggled via checkboxes on the Admin Pipeline page with AJAX fetch calls to `POST /admin/pipelines/digest/pause` and `POST /admin/pipelines/enterprise-push/pause`. When paused, the scheduler logs a single INFO line and exits without sending — no restart or redeploy required. |
@@ -386,7 +386,7 @@ POST /api/v1/research  (or ResearchHarvestScheduler daily at 04:00 UTC)
 | Security Testing | spring-security-test (@WithMockUser) | — |
 | Web Testing | MockMvc (@WebMvcTest slices) | — |
 | Persistence Testing | @DataJpaTest (H2 in-memory) | — |
-| Coverage | 4,352 tests (4,258 full suite green 2026-12-31, plus 31 campaign-traffic and 63 vendor-page-history tests) | — |
+| Coverage | 4,370 tests (4,258 full suite green 2026-12-31, plus 31 campaign-traffic, 77 vendor-page-history and 4 navigation tests) | — |
 
 ### Infrastructure & DevOps
 | Component | Technology | Version |
@@ -791,7 +791,7 @@ aihealthcare:
 
 ## Testing
 
-4,352 tests (4,258 full suite green 2026-12-31, plus 31 campaign-traffic and 63 vendor-page-history tests) — all pass with no live AI or network calls.
+4,370 tests (4,258 full suite green 2026-12-31, plus 31 campaign-traffic, 77 vendor-page-history and 4 navigation tests) — all pass with no live AI or network calls.
 
 ```bash
 # Run all unit tests (no AI calls, uses H2 in-memory DB for @DataJpaTest)
