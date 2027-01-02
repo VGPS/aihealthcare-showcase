@@ -87,7 +87,7 @@ public class ClaimTrackerController {
      * @param company optional company name filter (case-insensitive)
      * @param verdict optional verdict filter
      * @param type    optional claim type filter
-     * @param sort    sort column: company, verdict, type, claimDate, detectedAt (default)
+     * @param sort    sort column: company, verdict, type, claim, source, claimDate, detectedAt (default)
      * @param dir     sort direction: asc or desc (default: desc for detectedAt, asc for others)
      */
     @GetMapping
@@ -342,6 +342,11 @@ public class ClaimTrackerController {
             return Comparator.comparing((FrontierClaim c) -> c.verdict().name());
         } else if ("type".equals(sort)) {
             return Comparator.comparing((FrontierClaim c) -> c.claimType().name());
+        } else if ("claim".equals(sort)) {
+            return Comparator.comparing(FrontierClaim::claimText, String.CASE_INSENSITIVE_ORDER);
+        } else if ("source".equals(sort)) {
+            return Comparator.comparing(FrontierClaim::sourceTitle,
+                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         } else if ("claimDate".equals(sort)) {
             return Comparator.comparing(FrontierClaim::claimDate,
                     Comparator.nullsLast(Comparator.naturalOrder()));

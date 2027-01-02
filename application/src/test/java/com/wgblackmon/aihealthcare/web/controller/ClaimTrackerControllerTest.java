@@ -203,6 +203,73 @@ class ClaimTrackerControllerTest {
 
     @Test
     @WithMockUser
+    @SuppressWarnings("unchecked")
+    void claimTracker_sortByClaim_ordersByClaimTextAscending() throws Exception {
+        when(claimsUseCase.getAll()).thenReturn(List.of(
+                buildClaim("a", "OpenAI", "Zeta claim.", ClaimVerdict.MARKETING_HYPE),
+                buildClaim("b", "OpenAI", "alpha claim.", ClaimVerdict.MARKETING_HYPE),
+                buildClaim("c", "OpenAI", "Mid claim.", ClaimVerdict.MARKETING_HYPE)));
+        when(tierResolver.hasFullAccess(any())).thenReturn(true);
+
+        List<FrontierClaim> shown = (List<FrontierClaim>) mockMvc
+                .perform(get("/dashboard/claims").param("sort", "claim").param("dir", "asc"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("sortField", "claim"))
+                .andReturn().getModelAndView().getModel().get("claims");
+
+        org.assertj.core.api.Assertions.assertThat(shown)
+                .extracting(FrontierClaim::claimId).containsExactly("b", "c", "a");
+    }
+
+    @Test
+    @WithMockUser
+    @SuppressWarnings("unchecked")
+    void claimTracker_sortBySource_putsMissingSourceTitlesLast() throws Exception {
+        FrontierClaim noSource = new FrontierClaim("n", "OpenAI", "No source.", null, null, null,
+                ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE, "Notes.", null, null, null,
+                "art-1", NOW, null, null, null, null);
+        FrontierClaim withSource = buildClaim("s", "OpenAI", "Has source.", ClaimVerdict.MARKETING_HYPE);
+        when(claimsUseCase.getAll()).thenReturn(List.of(noSource, withSource));
+        when(tierResolver.hasFullAccess(any())).thenReturn(true);
+
+        List<FrontierClaim> shown = (List<FrontierClaim>) mockMvc
+                .perform(get("/dashboard/claims").param("sort", "source").param("dir", "asc"))
+                .andExpect(status().isOk())
+                .andReturn().getModelAndView().getModel().get("claims");
+
+        org.assertj.core.api.Assertions.assertThat(shown)
+                .extracting(FrontierClaim::claimId).containsExactly("s", "n");
+    }
+
+    @Test
+    @WithMockUser
+    void claimTracker_sortLinks_keepSeverityAndContextFilters() throws Exception {
+        FrontierClaim severeClinical = new FrontierClaim("sev", "OpenAI", "Severe clinical claim.", null,
+                "https://example.com", "Source", ClaimType.CAPABILITY_CLAIM, ClaimVerdict.MARKETING_HYPE,
+                "Notes.", HypeSeverity.SEVERE, null, DeploymentContext.CLINICAL, "art-1", NOW, null,
+                null, null, null);
+        when(claimsUseCase.getAll()).thenReturn(List.of(severeClinical));
+        when(tierResolver.hasFullAccess(any())).thenReturn(true);
+
+        mockMvc.perform(get("/dashboard/claims").param("severity", "SEVERE").param("context", "CLINICAL"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString("severity=SEVERE&amp;context=CLINICAL&amp;sort=claim")));
+    }
+
+    @Test
+    @WithMockUser
+    void claimTracker_typeFilter_freeTierStillCappedAtFive() throws Exception {
+        when(claimsUseCase.getAll()).thenReturn(buildManyClaims(8));
+        when(tierResolver.hasFullAccess(any())).thenReturn(false);
+
+        mockMvc.perform(get("/dashboard/claims").param("type", "CAPABILITY_CLAIM"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("claims", hasSize(5)));
+    }
+
+    @Test
+    @WithMockUser
     void claimTracker_defaultSort_isDetectedAtDesc() throws Exception {
         when(claimsUseCase.getAll()).thenReturn(List.of());
         when(tierResolver.hasFullAccess(any())).thenReturn(false);

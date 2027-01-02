@@ -193,7 +193,7 @@
                     <!-- Company: sortable only when 2+ distinct companies in current result set -->
                     <th class="px-3 py-2.5 text-left whitespace-nowrap">
                         <a th:if="${sortableCompany}" class="hover:text-primary-700"
-                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},sort='company',dir=${sortField == 'company' ? (sortDir == 'asc' ? 'desc' : 'asc') : 'asc'})}">
+                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},severity=${filterSeverity},context=${filterContext},sort='company',dir=${sortField == 'company' ? (sortDir == 'asc' ? 'desc' : 'asc') : 'asc'})}">
                             Company
                             <span th:if="${sortField == 'company'}" th:text="${sortDir == 'asc' ? ' ↑' : ' ↓'}"></span>
                         </a>
@@ -203,7 +203,7 @@
                     <!-- Verdict: sortable only when 2+ distinct verdicts in current result set -->
                     <th class="px-3 py-2.5 text-left whitespace-nowrap">
                         <a th:if="${sortableVerdict}" class="hover:text-primary-700"
-                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},sort='verdict',dir=${sortField == 'verdict' ? (sortDir == 'asc' ? 'desc' : 'asc') : 'asc'})}">
+                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},severity=${filterSeverity},context=${filterContext},sort='verdict',dir=${sortField == 'verdict' ? (sortDir == 'asc' ? 'desc' : 'asc') : 'asc'})}">
                             Verdict
                             <span th:if="${sortField == 'verdict'}" th:text="${sortDir == 'asc' ? ' ↑' : ' ↓'}"></span>
                         </a>
@@ -213,26 +213,42 @@
                     <!-- Type: sortable only when 2+ distinct types in current result set -->
                     <th class="px-3 py-2.5 text-left whitespace-nowrap">
                         <a th:if="${sortableType}" class="hover:text-primary-700"
-                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},sort='type',dir=${sortField == 'type' ? (sortDir == 'asc' ? 'desc' : 'asc') : 'asc'})}">
+                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},severity=${filterSeverity},context=${filterContext},sort='type',dir=${sortField == 'type' ? (sortDir == 'asc' ? 'desc' : 'asc') : 'asc'})}">
                             Type
                             <span th:if="${sortField == 'type'}" th:text="${sortDir == 'asc' ? ' ↑' : ' ↓'}"></span>
                         </a>
                         <span th:if="${!sortableType}">Type</span>
                     </th>
 
-                    <th class="px-3 py-2.5 text-left">Claim</th>
+                    <!-- Claim text: always sortable when there are rows -->
+                    <th class="px-3 py-2.5 text-left whitespace-nowrap">
+                        <a th:if="${!#lists.isEmpty(claims)}" class="hover:text-primary-700"
+                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},severity=${filterSeverity},context=${filterContext},sort='claim',dir=${sortField == 'claim' ? (sortDir == 'asc' ? 'desc' : 'asc') : 'asc'})}">
+                            Claim
+                            <span th:if="${sortField == 'claim'}" th:text="${sortDir == 'asc' ? ' ↑' : ' ↓'}"></span>
+                        </a>
+                        <span th:if="${#lists.isEmpty(claims)}">Claim</span>
+                    </th>
 
                     <!-- Detected At: always sortable, default desc -->
                     <th class="px-3 py-2.5 text-left whitespace-nowrap">
                         <a th:if="${!#lists.isEmpty(claims)}" class="hover:text-primary-700"
-                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},sort='detectedAt',dir=${sortField == 'detectedAt' ? (sortDir == 'desc' ? 'asc' : 'desc') : 'desc'})}">
+                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},severity=${filterSeverity},context=${filterContext},sort='detectedAt',dir=${sortField == 'detectedAt' ? (sortDir == 'desc' ? 'asc' : 'desc') : 'desc'})}">
                             Detected
                             <span th:if="${sortField == 'detectedAt'}" th:text="${sortDir == 'desc' ? ' ↓' : ' ↑'}"></span>
                         </a>
                         <span th:if="${#lists.isEmpty(claims)}">Detected</span>
                     </th>
 
-                    <th class="px-3 py-2.5 text-left">Source</th>
+                    <!-- Source title: always sortable when there are rows -->
+                    <th class="px-3 py-2.5 text-left whitespace-nowrap">
+                        <a th:if="${!#lists.isEmpty(claims)}" class="hover:text-primary-700"
+                           th:href="@{/dashboard/claims(company=${filterCompany},verdict=${filterVerdict},type=${filterType},severity=${filterSeverity},context=${filterContext},sort='source',dir=${sortField == 'source' ? (sortDir == 'asc' ? 'desc' : 'asc') : 'asc'})}">
+                            Source
+                            <span th:if="${sortField == 'source'}" th:text="${sortDir == 'asc' ? ' ↑' : ' ↓'}"></span>
+                        </a>
+                        <span th:if="${#lists.isEmpty(claims)}">Source</span>
+                    </th>
 
                     <!-- Actions: Admin only -->
                     <th class="px-3 py-2.5 text-left"
